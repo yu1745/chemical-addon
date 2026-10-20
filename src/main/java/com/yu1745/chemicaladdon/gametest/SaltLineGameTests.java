@@ -101,6 +101,26 @@ public class SaltLineGameTests {
 		helper.succeed();
 	}
 
+	/** Salt ore generates everywhere in the overworld, with an extra vein feature under desert, badlands and beaches. */
+	@GameTest(template = "empty_15")
+	public static void saltOreIsInOverworldGenerationAndRicherInDeserts(GameTestHelper helper) {
+		var access = helper.getLevel().registryAccess();
+		var biomes = access.registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+		var common = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.PLACED_FEATURE,
+			new ResourceLocation(ChemicalAddon.MODID, "salt_ore"));
+		var rich = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.PLACED_FEATURE,
+			new ResourceLocation(ChemicalAddon.MODID, "salt_ore_rich"));
+		java.util.function.BiPredicate<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>,
+			net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature>> has = (biome, feature) ->
+			biomes.getOrThrow(biome).getGenerationSettings().features().stream()
+				.anyMatch(step -> step.stream().anyMatch(h -> h.is(feature)));
+		helper.assertTrue(has.test(net.minecraft.world.level.biome.Biomes.PLAINS, common), "plains carry salt ore");
+		helper.assertTrue(!has.test(net.minecraft.world.level.biome.Biomes.PLAINS, rich), "plains have no rich veins");
+		helper.assertTrue(has.test(net.minecraft.world.level.biome.Biomes.DESERT, rich), "deserts carry rich salt veins");
+		helper.assertTrue(has.test(net.minecraft.world.level.biome.Biomes.BEACH, rich), "beaches carry rich salt veins");
+		helper.succeed();
+	}
+
 	/** Crude sea-salt brine keeps some Ca and Mg; slaked lime drops the Mg, soda ash the Ca. */
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)
 	public static void limeAndSodaAshStripCalciumAndMagnesiumFromCrudeBrine(GameTestHelper helper) {

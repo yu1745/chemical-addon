@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#chemicaladdon:salt_rich",
+  "features": "chemicaladdon:salt_ore_rich",
+  "step": "underground_ores"
+}

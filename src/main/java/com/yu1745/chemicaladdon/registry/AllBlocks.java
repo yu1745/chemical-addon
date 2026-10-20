@@ -517,6 +517,27 @@ public class AllBlocks {
 				.simpleItem()
 				.register();
 
+	/** L1 salt ore: rock salt veins in stone (worldgen: data/chemicaladdon/worldgen, more under arid land and beaches). */
+	public static final BlockEntry<net.minecraft.world.level.block.Block> SALT_ORE =
+			REGISTRATE.block("salt_ore", net.minecraft.world.level.block.Block::new)
+				.initialProperties(() -> net.minecraft.world.level.block.Blocks.STONE)
+				.properties(p -> p.strength(2.0f, 3.0f).requiresCorrectToolForDrops())
+				.lang("Salt Ore")
+				.addLayer(() -> net.minecraft.client.renderer.RenderType::cutoutMipped)
+				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
+					prov.models().withExistingParent(ctx.getName(), prov.modLoc("block/ore_overlay"))
+						.texture("base", prov.mcLoc("block/stone"))
+						.texture("ore", prov.modLoc("block/salt_ore"))))
+				.loot((lt, b) -> lt.add(b, lt.createSilkTouchDispatchTable(b, lt.applyExplosionDecay(b,
+					net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(AllItems.ROCK_SALT.get())
+						.apply(net.minecraft.world.level.storage.loot.functions.SetItemCountFunction.setCount(
+							net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.between(1, 3)))
+						.apply(net.minecraft.world.level.storage.loot.functions.ApplyBonusCount.addOreBonusCount(
+							net.minecraft.world.item.enchantment.Enchantments.BLOCK_FORTUNE))))))
+				.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE, net.minecraft.tags.BlockTags.NEEDS_STONE_TOOL)
+				.simpleItem()
+				.register();
+
 	/** L1 seawater intake: endless, rate-limited seawater source in ocean/beach water. */
 	public static final BlockEntry<com.yu1745.chemicaladdon.source.SeawaterIntakeBlock> SEAWATER_INTAKE =
 			REGISTRATE.block("seawater_intake", com.yu1745.chemicaladdon.source.SeawaterIntakeBlock::new)

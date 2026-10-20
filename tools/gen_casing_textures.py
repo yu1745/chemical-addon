@@ -158,6 +158,30 @@ RED = [(90, 20, 16), (200, 50, 40)]
 PAPER = [(200, 196, 180), (240, 236, 222)]
 
 
+SALT = [(196, 170, 168), (226, 208, 204), (246, 238, 234), (255, 255, 255)]
+
+
+def salt_ore():
+	"""Ore overlay over vanilla stone: a few blocky halite clusters, lit from the top left."""
+	px = grid(CLEAR)
+	clusters = ((3, 3, 3), (10, 2, 2), (11, 9, 3), (4, 10, 2), (7, 6, 2))
+	for cx, cy, r in clusters:
+		for y in range(cy, min(16, cy + r)):
+			for x in range(cx, min(16, cx + r)):
+				px[y][x] = SALT[1]
+		for x in range(cx, min(16, cx + r)):
+			px[cy][x] = SALT[3] if x == cx else SALT[2]
+		for y in range(cy, min(16, cy + r)):
+			px[y][cx] = SALT[2] if y != cy else SALT[3]
+		if cy + r < 16:
+			for x in range(cx, min(16, cx + r)):
+				px[cy + r][x] = SALT[0]
+		if cx + r < 16:
+			for y in range(cy + 1, min(16, cy + r + 1)):
+				px[y][cx + r] = SALT[0]
+	return to_image(px)
+
+
 def instrument(kind):
 	"""Instrument face overlay (transparent): full brass frame plus a device glyph.
 	Laid over the tinted vanilla iron block like the steel casing."""
@@ -359,6 +383,7 @@ if __name__ == "__main__":
 	controller(FIRE).save(TEX / "furnace_controller.png")
 	controller(CRYSTAL).save(TEX / "crystallizer_controller.png")
 	part_face("port").save(TEX / "decant_port.png")
+	salt_ore().save(TEX / "salt_ore.png")
 	if a.preview:
 		bases = [Image.open(v).convert("RGBA") for v in a.vanilla]
 		preview(bases, frames, a.preview, ctrl)

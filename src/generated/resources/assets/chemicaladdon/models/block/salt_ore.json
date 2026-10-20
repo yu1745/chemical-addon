@@ -1,0 +1,7 @@
+{
+  "parent": "chemicaladdon:block/ore_overlay",
+  "textures": {
+    "base": "minecraft:block/stone",
+    "ore": "chemicaladdon:block/salt_ore"
+  }
+}

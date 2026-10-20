@@ -1,4 +1,4 @@
-// 1.20.1	2026-10-20T21:30:06.222727395	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-10-20T21:34:57.350681881	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 404f8d84274018255af4e6938f419a71dbabebf5 assets/chemicaladdon/blockstates/air.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 60b9015792fb318c83af85b54214b2eae520cb3d assets/chemicaladdon/blockstates/baume_gauge.json
@@ -42,6 +42,7 @@ b3507515342d63816d21224140418095c0caa7fb assets/chemicaladdon/blockstates/plc_co
 90a869c365c0b49b75d56c11faebb0794bb8ac1c assets/chemicaladdon/blockstates/pressure_gauge_panel.json
 d47ca4b4332ecfdbd22d5100051d556063d1217d assets/chemicaladdon/blockstates/process_state_transmitter.json
 c8162e40ea06e28f1098f9e26048f0fdb94070a7 assets/chemicaladdon/blockstates/reactor_controller.json
+ced7ad5b1e9cffdab65bc657d5d21f1571768b9e assets/chemicaladdon/blockstates/salt_ore.json
 1d6dabc1776a6ce313626c8997b9c894daf8a5df assets/chemicaladdon/blockstates/seawater_intake.json
 d60222b5a99abd0f2e222bc26bec6a27c9cf7a40 assets/chemicaladdon/blockstates/settling_basin.json
 a3feb880dc1f6623c6ba7716410c5f2041d83049 assets/chemicaladdon/blockstates/solid_bed_gauge.json
@@ -57,8 +58,8 @@ a33d1c8ee8ca36ddd5c5deb034e10f9069825ad8 assets/chemicaladdon/blockstates/thermo
 536d12200c23ce9f6efb73f7201066c80376749d assets/chemicaladdon/blockstates/vessel_acid_brick.json
 f05f3d10f49e1f574f8e45c303efbe837692574f assets/chemicaladdon/blockstates/vessel_copper.json
 7400640d102ad3914d4560f60729f8f4133cba7f assets/chemicaladdon/blockstates/vessel_steel.json
-38075c3d1984dfc8521096e26ab27ef1c6495dc1 assets/chemicaladdon/lang/en_ud.json
-5394b0f0487908e2b06df3524b02e0f8a156a3ab assets/chemicaladdon/lang/en_us.json
+c87509b33d5c703db18753223f787e49da927e58 assets/chemicaladdon/lang/en_ud.json
+965c71d43c54cdec9d71c26c93939e66c99cad13 assets/chemicaladdon/lang/en_us.json
 736302a02c48b95eab2dc5fc031636ef7f903874 assets/chemicaladdon/models/block/air.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 9c7eb855f23d37c311128a377d653dff22953656 assets/chemicaladdon/models/block/baume_gauge.json
@@ -92,6 +93,7 @@ f7fa1f9fea91f1d0e76e85ed1b90d23dab0f73ff assets/chemicaladdon/models/block/plc_i
 801c96cbb284c5beda555a9c3b7ddcb52fc1497d assets/chemicaladdon/models/block/pressure_gauge.json
 c6df2bfd1edebd29d69cca4d0ee1fd4ae8c33605 assets/chemicaladdon/models/block/process_state_transmitter.json
 0a66b51a8114b2ae82b511a9421a9b259558a798 assets/chemicaladdon/models/block/reactor_controller.json
+b181defed11f4c8fa09bd4156c0c16bc57ddca57 assets/chemicaladdon/models/block/salt_ore.json
 f02625b7cfe09675b9a9c57681103b4cf09e13aa assets/chemicaladdon/models/block/seawater_intake.json
 07b534b0a8fb18e8caa51e5c969afeebae02529c assets/chemicaladdon/models/block/settling_basin.json
 91b29fdde75bae8a38313b0f0ba772a50a075f72 assets/chemicaladdon/models/block/solid_bed_gauge.json
@@ -191,6 +193,7 @@ dfe67189b552f9b699b4dcc9a127a210bad56b2e assets/chemicaladdon/models/item/quickl
 70aafa49f7fd581212a9c761e45f1fcdc556dbfa assets/chemicaladdon/models/item/reactor_controller.json
 86d6aae26dd331797439ab1f076ab3f4c103bbf2 assets/chemicaladdon/models/item/rock_salt.json
 da494c4c9c320f621094d9e3d48f5bd1704ef6ce assets/chemicaladdon/models/item/rock_salt_grain.json
+7137b3dca91df256a57323f3b389e2d95169d1a7 assets/chemicaladdon/models/item/salt_ore.json
 0aa73b8486e6ba7f93cddf4bd3ebc530fc9b74d9 assets/chemicaladdon/models/item/seawater_intake.json
 1c0f4ab7b48071e04cdc82e71ab90c285f428035 assets/chemicaladdon/models/item/settling_basin.json
 2b904915c49f23dbc0887d13ca3ab42cff0b5e3e assets/chemicaladdon/models/item/silver_nitrate_paper.json
@@ -242,6 +245,7 @@ ef194a0b843654755b34c51f2671bceb447ca6b9 data/chemicaladdon/loot_tables/blocks/p
 ae9c316e16d55c8934d981096e03104a95b3cc75 data/chemicaladdon/loot_tables/blocks/pressure_gauge_panel.json
 feb7acbc76bbf7947f57c02a2fd2dc70ec512b26 data/chemicaladdon/loot_tables/blocks/process_state_transmitter.json
 5cdcece99856b213105f26fe5befcf25753790a7 data/chemicaladdon/loot_tables/blocks/reactor_controller.json
+beb222cc49dc443f0a5b989065a7f35ba20e7575 data/chemicaladdon/loot_tables/blocks/salt_ore.json
 ef21f19492d19c4802cd82cb1eb16c8e43a52b65 data/chemicaladdon/loot_tables/blocks/seawater_intake.json
 4cdeb036650a539511f418ad9c964b9f92a97284 data/chemicaladdon/loot_tables/blocks/settling_basin.json
 0cf9f82f192d7bba023dd14d8e46a04ede394b66 data/chemicaladdon/loot_tables/blocks/solid_bed_gauge.json
@@ -254,4 +258,5 @@ ad00d4e26ffe52fe5426e1767ac0d55415adc57f data/chemicaladdon/loot_tables/blocks/t
 5e6072a2d927cce926bf1591264f2f9726019e92 data/chemicaladdon/loot_tables/blocks/vessel_acid_brick.json
 319f22cc0c723fb9e7ad04a11e88ea26bf4e59d3 data/chemicaladdon/loot_tables/blocks/vessel_copper.json
 216556aa8c203b24023e715d79900e154dda3d04 data/chemicaladdon/loot_tables/blocks/vessel_steel.json
-8816ff367c885f4785d01c04f40e23656e89925e data/minecraft/tags/blocks/mineable/pickaxe.json
+521c915920fc82ca94f81286a52a63c69c73b1e2 data/minecraft/tags/blocks/mineable/pickaxe.json
+64584daeeb021a949f274f25e4c96f2f5fd75f09 data/minecraft/tags/blocks/needs_stone_tool.json

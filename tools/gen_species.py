@@ -1093,6 +1093,7 @@ EXTRA_LANG_ZH = {
     "item.chemicaladdon.fluid_vial": "样品瓶",
     "item.chemicaladdon.temperature_debug": "温度调试棒",
     "item.chemicaladdon.potash_fertilizer": "钾肥",
+    "block.chemicaladdon.salt_ore": "盐矿石",
     "item.chemicaladdon.potash_fertilizer.tooltip": "右键作物：催熟周围 5×5 范围，甘蔗、仙人掌、下界疣也有效",
     "item.chemicaladdon.mixed_residue": "混合盐渣",
     "goggles.chemicaladdon.temperature": "温度：%s°C",
