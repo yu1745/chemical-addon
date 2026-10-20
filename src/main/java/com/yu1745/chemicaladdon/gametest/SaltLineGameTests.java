@@ -121,6 +121,15 @@ public class SaltLineGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(template = "empty_15")
+	public static void noviceFishermenSellRockSalt(GameTestHelper helper) {
+		var novice = net.minecraft.world.entity.npc.VillagerTrades.TRADES
+			.get(net.minecraft.world.entity.npc.VillagerProfession.FISHERMAN).get(1);
+		helper.assertTrue(java.util.Arrays.asList(novice).contains(com.yu1745.chemicaladdon.source.SaltTrades.FISHERMAN_SALT),
+			"the novice fisherman offers rock salt");
+		helper.succeed();
+	}
+
 	/** Crude sea-salt brine keeps some Ca and Mg; slaked lime drops the Mg, soda ash the Ca. */
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)
 	public static void limeAndSodaAshStripCalciumAndMagnesiumFromCrudeBrine(GameTestHelper helper) {
