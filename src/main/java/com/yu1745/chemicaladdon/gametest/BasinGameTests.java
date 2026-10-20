@@ -387,33 +387,9 @@ public class BasinGameTests {
 	}
 
 	private static SettlingBasinBlockEntity buildBasin(GameTestHelper helper, int w, int rings) {
-		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
-		BlockState controller = AllBlocks.SETTLING_BASIN.get().defaultBlockState();
-		int half = (w - 1) / 2;
-		int cx = 1 + half;
-		for (int x = 1; x <= w; x++) {
-			for (int z = 1; z <= w; z++) {
-				helper.setBlock(new BlockPos(x, 1, z), brick); // floor
-			}
-		}
-		for (int y = 2; y <= rings + 1; y++) {
-			for (int x = 1; x <= w; x++) {
-				for (int z = 1; z <= w; z++) {
-					if (x == cx && z == cx) {
-						continue; // the interior column stays air up to the rim
-					}
-					if (x == 1 || x == w || z == 1 || z == w) {
-						helper.setBlock(new BlockPos(x, y, z), x == cx && z == 1 && y == 2 ? controller : brick);
-					}
-				}
-			}
-		}
-		SettlingBasinBlockEntity be = (SettlingBasinBlockEntity) helper.getBlockEntity(new BlockPos(cx, 2, 1));
-		helper.assertTrue(be.tryAssemble().ok(), w + "x" + w + "x" + rings + " pool should assemble");
-		return be;
+		return GameTestFixtures.buildBasin(helper, BlockPos.ZERO, w, rings);
 	}
 
-	/** 3×3×1 pool, assembled. */
 	private static SettlingBasinBlockEntity buildBasin(GameTestHelper helper) {
 		return buildBasin(helper, 3, 1);
 	}

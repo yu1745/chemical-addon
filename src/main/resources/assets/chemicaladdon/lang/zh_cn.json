@@ -16,6 +16,7 @@
   "goggles.chemicaladdon.basin_sun.rain": "下雨：不蒸发",
   "goggles.chemicaladdon.basin_sun.covered": "池面被遮挡：晒不到太阳",
   "goggles.chemicaladdon.basin_sun.dry": "池中没有可晒的溶液",
+  "goggles.chemicaladdon.basin_scoop_empty": "池底沉淀不足一份，铲不出来",
   "goggles.chemicaladdon.basin_sun.spent": "母液已晒到极限：剩下的是富镁苦卤，可抽出另作他用",
   "goggles.chemicaladdon.seawater_intake.ok": "正在取海水",
   "goggles.chemicaladdon.seawater_intake.not_sea": "不在海洋或海滩生物群系，取不到海水",

@@ -1175,6 +1175,54 @@ public class ReactorTank implements IFluidHandler {
 		return extractedUnits;
 	}
 
+	/**
+	 * Harvest a dry crystal bed (L1 solar pans): when one species makes up at
+	 * least {@code purity} of the settled solids, whole items of it are taken
+	 * and everything else — trace solids, pore liquor — stays in the vessel, so
+	 * the native inventory remains exact. Returns the items handed out (0 when
+	 * the bed is mixed, under one item, or the crystal has no item).
+	 */
+	public int harvestDominantSediment(Consumer<ItemStack> sink, double purity) {
+		if (!containsEngineBackedMixture()) return 0;
+		Map<String, Double> bed = new LinkedHashMap<>();
+		for (FluidStack stack : fluids) if (Mixture.isMixture(stack)) {
+			KernelSolutionState state = Mixture.engineSolution(stack);
+			if (state == null) continue;
+			double factor = (double) stack.getAmount() / state.referenceMb();
+			for (var solid : state.solids())
+				if (solid.location() == KernelSolutionState.SolidLocation.SEDIMENT)
+					bed.merge(solid.speciesId(), solid.mol() * factor, Double::sum);
+		}
+		double total = bed.values().stream().mapToDouble(Double::doubleValue).sum();
+		var dominant = bed.entrySet().stream().max(Map.Entry.comparingByValue()).orElse(null);
+		if (dominant == null || dominant.getValue() < purity * total) return 0;
+		ResourceLocation id = ResourceLocation.tryParse(dominant.getKey());
+		Item item = id == null ? null : ForgeRegistries.ITEMS.getValue(id);
+		double molPerItem = RulesEngine.MB_PER_ITEM / 1000d;
+		int items = (int) Math.floor(dominant.getValue() / molPerItem + 1e-9);
+		if (item == null || item == Items.AIR || items <= 0) return 0;
+		double share = items * molPerItem / dominant.getValue();
+		IPhreeqc q = Kernel.get();
+		synchronized (q) {
+			for (FluidStack stack : fluids) if (Mixture.isMixture(stack)) {
+				KernelSolutionState stored = Mixture.engineSolution(stack);
+				if (stored == null || stack.getAmount() <= 0) continue;
+				KernelSolutionState actual = stored.scale(q, stack.getAmount());
+				List<KernelSolutionState.SolidPhase> remain = new ArrayList<>();
+				for (var solid : actual.solids()) {
+					boolean taken = solid.location() == KernelSolutionState.SolidLocation.SEDIMENT
+						&& solid.speciesId().equals(dominant.getKey());
+					double left = taken ? solid.mol() * (1 - share) : solid.mol();
+					if (left > 0) remain.add(new KernelSolutionState.SolidPhase(solid.speciesId(), left, solid.location()));
+				}
+				Mixture.setEngineSolution(stack, actual.withSolids(remain));
+			}
+		}
+		sink.accept(new ItemStack(item, items));
+		onChanged.run();
+		return items;
+	}
+
 		// ------------------------------------------------- basin domain transfers (C)
 
 	/** Replace the whole fluid list for an atomic process write-back. */

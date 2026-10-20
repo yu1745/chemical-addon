@@ -31,6 +31,31 @@ final class GameTestFixtures {
 	private GameTestFixtures() {
 	}
 
+	/** W×W copper pool {@code rings} deep with its floor at y=1, offset by {@code o}; controller mid north wall. */
+	static com.yu1745.chemicaladdon.reactor.SettlingBasinBlockEntity buildBasin(net.minecraft.gametest.framework.GameTestHelper helper,
+		net.minecraft.core.BlockPos o, int w, int rings) {
+		var brick = com.yu1745.chemicaladdon.registry.AllBlocks.VESSEL_COPPER.get().defaultBlockState();
+		var controller = com.yu1745.chemicaladdon.registry.AllBlocks.SETTLING_BASIN.get().defaultBlockState();
+		int cx = 1 + (w - 1) / 2;
+		for (int x = 1; x <= w; x++) {
+			for (int z = 1; z <= w; z++) {
+				helper.setBlock(o.offset(x, 1, z), brick); // floor
+			}
+		}
+		for (int y = 2; y <= rings + 1; y++) {
+			for (int x = 1; x <= w; x++) {
+				for (int z = 1; z <= w; z++) {
+					if (x == 1 || x == w || z == 1 || z == w) {
+						helper.setBlock(o.offset(x, y, z), x == cx && z == 1 && y == 2 ? controller : brick);
+					}
+				}
+			}
+		}
+		var be = (com.yu1745.chemicaladdon.reactor.SettlingBasinBlockEntity) helper.getBlockEntity(o.offset(cx, 2, 1));
+		helper.assertTrue(be.tryAssemble().ok(), w + "x" + w + "x" + rings + " pool should assemble");
+		return be;
+	}
+
 	/** Suspended plus settled solids in a tank, by item id (mB-equivalent, zero entries dropped). */
 	static Map<net.minecraft.resources.ResourceLocation, Integer> solids(com.yu1745.chemicaladdon.reactor.ReactorTank tank) {
 		Map<net.minecraft.resources.ResourceLocation, Integer> solids = new java.util.LinkedHashMap<>();

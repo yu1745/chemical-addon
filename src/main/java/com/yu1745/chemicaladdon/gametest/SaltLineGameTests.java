@@ -1,10 +1,17 @@
 package com.yu1745.chemicaladdon.gametest;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import com.yu1745.chemicaladdon.ChemicalAddon;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlockEntity;
+import com.yu1745.chemicaladdon.reactor.SettlingBasinBlockEntity;
+import com.yu1745.chemicaladdon.registry.AllItems;
+import com.yu1745.chemicaladdon.source.SeawaterIntakeBlockEntity;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -18,7 +25,57 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public class SaltLineGameTests {
 
 	private static final ResourceLocation LIMESTONE = new ResourceLocation(ChemicalAddon.MODID, "limestone");
+	private static final ResourceLocation ROCK_SALT = new ResourceLocation(ChemicalAddon.MODID, "rock_salt");
+	private static final ResourceLocation POTASH = new ResourceLocation(ChemicalAddon.MODID, "potassium_chloride");
 	private static final ResourceLocation BRUCITE = new ResourceLocation(ChemicalAddon.MODID, "magnesium_hydroxide");
+
+	/**
+	 * The whole manual L1 line: a concentrator pond takes seawater down to a fifth
+	 * (gypsum drops out), its clear brine goes to a crystalliser pond, which grows
+	 * rock salt; the bittern is drawn off before the potash comes, and a shovel
+	 * rakes out pure rock salt.
+	 */
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 200)
+	public static void twoPondsTurnSeawaterIntoPureRockSalt(GameTestHelper helper) {
+		helper.getLevel().setDayTime(1000);
+		helper.getLevel().setWeatherParameters(6000, 0, false, false);
+		SettlingBasinBlockEntity concentrator = GameTestFixtures.buildBasin(helper, BlockPos.ZERO, 7, 1);
+		SettlingBasinBlockEntity crystalliser = GameTestFixtures.buildBasin(helper, new BlockPos(7, 0, 0), 7, 1);
+		concentrator.openSkyForTest();
+		crystalliser.openSkyForTest();
+		concentrator.getTank().fill(SeawaterIntakeBlockEntity.seawater(6000), FluidAction.EXECUTE);
+		GameTestFixtures.waitFor(helper.startSequence(), () -> concentrator.getTank().getTotalAmount() <= 1200)
+			.thenExecute(() -> {
+				helper.assertFalse(GameTestFixtures.solids(concentrator.getTank()).containsKey(ROCK_SALT),
+					"no salt yet at a fifth of the volume");
+				moveClearLiquor(concentrator, crystalliser);
+			})
+			.thenWaitUntil(() -> {
+				int salt = GameTestFixtures.solids(crystalliser.getTank()).getOrDefault(ROCK_SALT, 0);
+				helper.assertTrue(salt >= 1500, "crystallising rock salt: " + GameTestFixtures.solids(crystalliser.getTank()));
+			})
+			.thenExecute(() -> {
+				helper.assertFalse(GameTestFixtures.solids(crystalliser.getTank()).containsKey(POTASH),
+					"rock salt is harvested before the bittern stage: " + GameTestFixtures.solids(crystalliser.getTank()));
+				// draw off the bittern through the side overflow, then let the bed settle
+				crystalliser.getTank().decantClear(Integer.MAX_VALUE, FluidAction.EXECUTE);
+			})
+			.thenIdle(60)
+			.thenExecute(() -> {
+				ChemicalAddon.LOGGER.info("[salt-line] bed {}", GameTestFixtures.solids(crystalliser.getTank()));
+				List<ItemStack> raked = new ArrayList<>();
+				crystalliser.scoopSediment(raked::add, raked::add);
+				ChemicalAddon.LOGGER.info("[salt-line] raked {}", raked);
+				helper.assertTrue(raked.stream().anyMatch(s -> s.is(AllItems.ROCK_SALT.get())),
+					"the shovel brings out pure rock salt: " + raked);
+			})
+			.thenSucceed();
+	}
+
+	private static void moveClearLiquor(SettlingBasinBlockEntity from, SettlingBasinBlockEntity to) {
+		var brine = from.getTank().decantClear(Integer.MAX_VALUE, FluidAction.EXECUTE);
+		to.getTank().fill(brine, FluidAction.EXECUTE);
+	}
 
 	/** Crude sea-salt brine keeps some Ca and Mg; slaked lime drops the Mg, soda ash the Ca. */
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)

@@ -441,6 +441,33 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 		}
 	}
 
+	/** Share of the bed one crystal must make up to be raked out as clean product. */
+	public static final double HARVEST_PURITY = 0.95;
+
+	/**
+	 * Hand off the settled bed as whole items: a near-pure crystal bed gives its
+	 * crystal ({@link ReactorTank#harvestDominantSediment}), a mixed bed comes out
+	 * as wet residue. Items that do not fit go to {@code overflow}.
+	 *
+	 * @return amount taken (0 when the bed holds less than one item)
+	 */
+	public long scoopSediment(java.util.function.Predicate<ItemStack> give, java.util.function.Consumer<ItemStack> overflow) {
+		java.util.function.Consumer<ItemStack> sink = stack -> {
+			if (!give.test(stack) && !stack.isEmpty()) overflow.accept(stack);
+		};
+		long taken = tank.harvestDominantSediment(sink, HARVEST_PURITY);
+		if (taken == 0) {
+			taken = tank.extractSolids(sink, true);
+		}
+		if (taken > 0) {
+			observedTankMb = tank.getTotalAmount();
+			spentAtMb = -1;
+			setChanged();
+			sync();
+		}
+		return taken;
+	}
+
 	public void openSkyForTest() {
 		openSkyForTest = true;
 	}
@@ -597,6 +624,16 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 						false);
 				} else {
 					ItemStack held = player.getItemInHand(hand);
+					if (held.is(net.minecraft.tags.ItemTags.SHOVELS)) {
+						// L1 manual path: rake the settled bed out by hand (whole items; the rest stays as seed)
+						long taken = basin.scoopSediment(player::addItem, s -> player.drop(s, false));
+						if (taken > 0) {
+							held.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+						} else {
+							player.displayClientMessage(Component.translatable("goggles.chemicaladdon.basin_scoop_empty"), true);
+						}
+						return InteractionResult.SUCCESS;
+					}
 					// Match Create Basin / reactor-controller container interaction. The
 					// side-less capability deliberately resolves to the surface port.
 					if (FluidHelper.tryEmptyItemIntoBE(level, player, hand, held, basin)
