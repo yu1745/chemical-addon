@@ -153,6 +153,36 @@ public final class PhysicalSteps {
 			gasTransferCapMb(stirring, 0));
 	}
 
+	/**
+	 * Boil or sun off up to {@code mb} of water from the vessel's mixture as one
+	 * native transaction; whatever saturates on the way crystallises into the
+	 * solid ledger. Returns the mB actually removed (0 on a rejected solve).
+	 */
+	public static int evaporate(ReactorTank tank, int mb) {
+		if (mb <= 0) return 0;
+		FluidStack stack = tank.getFluids().stream().filter(Mixture::isMixture).findFirst().orElse(null);
+		if (stack == null) return 0;
+		var state = Mixture.engineSolution(stack);
+		if (state == null) return 0;
+		try {
+			var q = com.yu1745.chemicaladdon.composition.parity.Kernel.get();
+			synchronized (q) {
+				int ventedMb = Math.min(mb, stack.getAmount() - 1);
+				if (ventedMb <= 0) return 0;
+				var actual = state.scale(q, stack.getAmount());
+				var solved = actual.evaporateWater(q, ventedMb / 1000d);
+				var next = new com.yu1745.chemicaladdon.composition.parity.KernelSolutionState(
+					solved.raw(), stack.getAmount() - ventedMb, solved.solids());
+				stack.setAmount(stack.getAmount() - ventedMb);
+				Mixture.setEngineSolution(stack, next);
+				return ventedMb;
+			}
+		} catch (RuntimeException ex) {
+			com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.warn("Native evaporation rejected: {}", ex.getMessage());
+			return 0;
+		}
+	}
+
 	/** Equipment limit on gas absorbed per step (mB): surface contact, multiplied by stirring and each bubbling distributor. */
 	public static int gasTransferCapMb(double stirring, int distributors) {
 		return (int) Math.round(GAS_SURFACE_MB_PER_STEP * Math.max(1.0, stirring) * (1 + GAS_DISTRIBUTOR_FACTOR * distributors));
@@ -194,26 +224,9 @@ public final class PhysicalSteps {
 		if (!tank.containsEngineBackedMixture()) return;
 		// Every physical mutation below is a native transaction or a solid-ledger
 		// update; no display-domain chemistry is reconstructed here.
-			if (boilOffMb > 0 && !tank.getFluids().isEmpty()) {
-				FluidStack stack = tank.getFluids().stream().filter(Mixture::isMixture).findFirst().orElse(null);
-				if (stack == null) return;
-				var state = Mixture.engineSolution(stack);
-				if (state != null) try {
-					var q = com.yu1745.chemicaladdon.composition.parity.Kernel.get();
-					synchronized (q) {
-						int ventedMb = Math.min(boilOffMb, stack.getAmount() - 1);
-						if (ventedMb <= 0) return;
-						var actual = state.scale(q, stack.getAmount());
-						var solved = actual.evaporateWater(q, ventedMb / 1000d);
-						var next = new com.yu1745.chemicaladdon.composition.parity.KernelSolutionState(
-							solved.raw(), stack.getAmount() - ventedMb, solved.solids());
-						stack.setAmount(stack.getAmount() - ventedMb);
-						Mixture.setEngineSolution(stack, next);
-						if (ventedQuanta != null) ventedQuanta[0] += (long) ventedMb * Chemistry.QUANTA_PER_MB;
-					}
-				} catch (RuntimeException ex) {
-					com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.warn("Native evaporation rejected: {}", ex.getMessage());
-				}
+			if (boilOffMb > 0) {
+				int ventedMb = evaporate(tank, boilOffMb);
+				if (ventedQuanta != null) ventedQuanta[0] += (long) ventedMb * Chemistry.QUANTA_PER_MB;
 			}
 			// Gas injection is also an explicit native REACTION.  A failed model or
 			// native solve leaves the gas stack untouched, so an unsupported gas can

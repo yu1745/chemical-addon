@@ -319,6 +319,59 @@ public class BasinGameTests {
 	}
 	/** Builds an open w×w×rings pool: brick floor at y=1, wall rings at y=2..rings+1
 	 *  with the controller mid-way on the north wall, interior air. Assembles it. */
+	// ------------------------------------------------------- L1 solar pond
+
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 60)
+	public static void sunDriesSeawaterIntoSaltAndBittern(GameTestHelper helper) {
+		clearDay(helper);
+		SettlingBasinBlockEntity be = buildBasin(helper, 9, 1);
+		be.openSkyForTest();
+		be.getTank().fill(com.yu1745.chemicaladdon.source.SeawaterIntakeBlockEntity.seawater(2000), FluidAction.EXECUTE);
+		GameTestFixtures.waitFor(helper.startSequence(), () -> solids(be).containsKey(ROCK_SALT)
+				|| be.getTank().getTotalAmount() < 40)
+			.thenExecute(() -> {
+				var solids = solids(be);
+				com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.info("[solar] {} mB left, solids {}", be.getTank().getTotalAmount(), solids);
+				helper.assertTrue(be.getSun() == SettlingBasinBlockEntity.Sun.SUNNY, "an open pool in daylight: " + be.getSun());
+				helper.assertTrue(solids.getOrDefault(GYPSUM, 0) > 0, "gypsum crystallises first: " + solids);
+				helper.assertTrue(solids.getOrDefault(ROCK_SALT, 0) > 0, "concentrated seawater crystallises salt: " + solids);
+			})
+			.thenSucceed();
+	}
+
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 10)
+	public static void coveredPoolDoesNotSunEvaporate(GameTestHelper helper) {
+		clearDay(helper);
+		SettlingBasinBlockEntity be = buildBasin(helper, 3, 1);
+		helper.setBlock(new BlockPos(2, 4, 2), Blocks.STONE.defaultBlockState());
+		be.getTank().fill(com.yu1745.chemicaladdon.source.SeawaterIntakeBlockEntity.seawater(1000), FluidAction.EXECUTE);
+		helper.runAfterDelay(TICKS * 6, () -> {
+			helper.assertTrue(be.getSun() == SettlingBasinBlockEntity.Sun.COVERED, "a roofed pool is shaded: " + be.getSun());
+			helper.assertTrue(be.getTank().getTotalAmount() == 1000, "no sun, no loss: " + be.getTank().getTotalAmount());
+			helper.succeed();
+		});
+	}
+
+	private static final net.minecraft.resources.ResourceLocation ROCK_SALT =
+		new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "rock_salt");
+	private static final net.minecraft.resources.ResourceLocation GYPSUM =
+		new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "gypsum");
+
+	private static java.util.Map<net.minecraft.resources.ResourceLocation, Integer> solids(SettlingBasinBlockEntity be) {
+		java.util.Map<net.minecraft.resources.ResourceLocation, Integer> solids = new java.util.LinkedHashMap<>();
+		for (FluidStack f : be.getTank().getFluids()) {
+			com.yu1745.chemicaladdon.fluid.Mixture.deriveSedimentAmounts(f).forEach((k, v) -> solids.merge(k, v, Integer::sum));
+			com.yu1745.chemicaladdon.fluid.Mixture.deriveSuspendedAmounts(f).forEach((k, v) -> solids.merge(k, v, Integer::sum));
+		}
+		solids.values().removeIf(v -> v <= 0);
+		return solids;
+	}
+
+	private static void clearDay(GameTestHelper helper) {
+		helper.getLevel().setDayTime(1000);
+		helper.getLevel().setWeatherParameters(6000, 0, false, false);
+	}
+
 	private static SettlingBasinBlockEntity buildBasin(GameTestHelper helper, int w, int rings) {
 		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.SETTLING_BASIN.get().defaultBlockState();

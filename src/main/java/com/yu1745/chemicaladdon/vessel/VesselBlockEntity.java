@@ -1124,6 +1124,20 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 		}
 	}
 
+	/** Every interior column's cell in the layer just above the top ring (open sky over a roofless vessel). */
+	public void forEachInteriorTop(Consumer<BlockPos> action) {
+		if (!assembled || inward == null) {
+			return;
+		}
+		Direction side = inward.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
+		int half = (size - 1) / 2;
+		for (int s = -half + 1; s <= -half + size - 2; s++) {
+			for (int d = 1; d < size - 1; d++) {
+				action.accept(cell(s, d, getRoofRelY(), side, inward));
+			}
+		}
+	}
+
 	/** Y of the floor layer relative to the controller (negative; floor is ringLayer+1 below). */
 	public int getFloorRelY() {
 		return -ringLayer - 1;

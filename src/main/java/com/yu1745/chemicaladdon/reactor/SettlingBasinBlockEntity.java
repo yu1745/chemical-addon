@@ -85,7 +85,29 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 	 *  gives up twice the overdrawn volume — flocs break apart) */
 	public static final double RESUSPEND_RATE = 2.0;
 
+	/** ticks per solar evaporation step */
+	public static final int SOLAR_INTERVAL = 40;
+	/** mB of water the sun lifts per open interior block per solar step, at a biome temperature of 1.0 */
+	public static final double SOLAR_MB_PER_BLOCK = 8;
+
+	/** Why a pond is or is not evaporating in the sun (goggles). */
+	public enum Sun {
+		SUNNY("sunny"), NIGHT("night"), RAIN("rain"), COVERED("covered"), DRY("dry");
+
+		public final String key;
+
+		Sun(String key) {
+			this.key = "goggles.chemicaladdon.basin_sun." + key;
+		}
+	}
+
 	private int tickCounter = 0;
+	private Sun sun = Sun.DRY;
+	/** mB lifted by the last solar step (goggles) */
+	private int solarMbPerStep;
+	private double solarBudgetMb;
+	/** GameTest arenas are underground; a test pool declares its sky open (never saved) */
+	private boolean openSkyForTest;
 	/** standing clear supernatant (mB) — the clean-withdrawal budget an overflow may skim */
 	private int clearCreditMb = 0;
 	/** overdraw recorded since the last settle step (mB) — churned back up next step */
@@ -303,6 +325,9 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 		if (++tickCounter % SETTLE_INTERVAL != 0) {
 			return;
 		}
+		if (tickCounter % SOLAR_INTERVAL == 0) {
+			solarEvaporate();
+		}
 		long upmb = Chemistry.UNIT_PER_MB;
 		int currentTankMb = tank.getTotalAmount();
 		int volumeDelta = currentTankMb - observedTankMb;
@@ -348,6 +373,68 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 		}
 		changed |= clearCreditMb != oldClearCredit;
 		if (changed) sync();
+	}
+
+	/**
+	 * L1 solar pond (plans/near-term.md, 核心产线 L1): an open basin under the
+	 * daytime sky loses water in proportion to its sunlit surface and the biome's
+	 * warmth. The kernel decides what crystallises as the brine concentrates
+	 * (gypsum first, then halite, leaving a Mg/K bittern); new crystals form
+	 * throughout the liquid and settle like any other slurry.
+	 */
+	private void solarEvaporate() {
+		int[] sky = new int[2];
+		boolean[] rain = new boolean[1];
+		forEachInteriorTop(p -> {
+			sky[1]++;
+			// heightmap, not sky light: any solid block overhead shades the cell
+			if (openSkyForTest || level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ()) <= p.getY()) {
+				sky[0]++;
+				rain[0] |= level.isRainingAt(p);
+			}
+		});
+		double warmth = Math.max(0.2, Math.min(2.0, level.getBiome(worldPosition).value().getBaseTemperature()));
+		Sun next = !tank.containsEngineBackedMixture() ? Sun.DRY
+			: sky[0] == 0 ? Sun.COVERED
+			: rain[0] ? Sun.RAIN
+			: !level.isDay() ? Sun.NIGHT
+			: Sun.SUNNY;
+		int lifted = 0;
+		if (next == Sun.SUNNY) {
+			solarBudgetMb += sky[0] * SOLAR_MB_PER_BLOCK * warmth;
+			int want = (int) Math.floor(solarBudgetMb);
+			long suspendedBefore = tank.suspendedUnits();
+			lifted = PhysicalSteps.evaporate(tank, want);
+			solarBudgetMb = lifted > 0 ? solarBudgetMb - lifted : 0;
+			if (lifted > 0) {
+				// evaporation only concentrates; the phase step is what lets saturated salts crystallise
+				var step = com.yu1745.chemicaladdon.composition.parity.TickDriver.step(tank.getFluids(),
+					com.yu1745.chemicaladdon.composition.parity.TickDriver.SECONDS_PER_STEP, 25);
+				if (step.valid) {
+					com.yu1745.chemicaladdon.composition.parity.WriteBack.firstOf(tank.getFluids(), step);
+				}
+			}
+			if (tank.suspendedUnits() > suspendedBefore) {
+				unclarifiedMb = tank.getTotalAmount(); // fresh crystals form throughout the liquid
+			}
+			observedTankMb = tank.getTotalAmount();
+		} else {
+			solarBudgetMb = 0;
+		}
+		if (next != sun || lifted != solarMbPerStep) {
+			sun = next;
+			solarMbPerStep = lifted;
+			setChanged();
+			sync();
+		}
+	}
+
+	public void openSkyForTest() {
+		openSkyForTest = true;
+	}
+
+	public Sun getSun() {
+		return sun;
 	}
 
 	/** Interior footprint in blocks ((W-2)² — the settling area). */
@@ -418,6 +505,9 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 				}
 			}
 		}
+		tooltip.add(Component.literal(space).append(Component.translatable(sun.key,
+			Math.round(solarMbPerStep * 1200f / SOLAR_INTERVAL)))
+			.withStyle(sun == Sun.SUNNY ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
 		if (overdrawMb > 0) {
 			tooltip.add(Component.literal(space).append(Component.translatable("goggles.chemicaladdon.basin_overdraw",
 				overdrawMb)).withStyle(ChatFormatting.RED));
@@ -436,6 +526,9 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 		tag.putInt("overdraw", overdrawMb);
 		tag.putInt("unclarified", unclarifiedMb);
 		tag.putInt("observedTank", observedTankMb);
+		tag.putInt("sun", sun.ordinal());
+		tag.putInt("solarMb", solarMbPerStep);
+		tag.putDouble("solarBudget", solarBudgetMb);
 	}
 
 	@Override
@@ -445,6 +538,9 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 		overdrawMb = Math.max(0, tag.getInt("overdraw"));
 		unclarifiedMb = Math.max(0, tag.getInt("unclarified"));
 		observedTankMb = Math.max(0, tag.getInt("observedTank"));
+		sun = Sun.values()[Math.min(Sun.values().length - 1, tag.getInt("sun"))];
+		solarMbPerStep = tag.getInt("solarMb");
+		solarBudgetMb = tag.getDouble("solarBudget");
 	}
 
 	/** Controller block of the settling basin. */
