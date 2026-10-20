@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "chemicaladdon:block/instrument",
   "textures": {
-    "all": "minecraft:block/iron_block"
+    "base": "minecraft:block/iron_block",
+    "face": "chemicaladdon:block/plc_controller"
   }
 }

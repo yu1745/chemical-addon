@@ -152,6 +152,65 @@ def stain(palette, stage, seed):
 	return to_image(px)
 
 
+DARK = (24, 22, 20, 255)
+SCREEN = [(18, 40, 30), (40, 120, 70), (120, 220, 140)]
+RED = [(90, 20, 16), (200, 50, 40)]
+PAPER = [(200, 196, 180), (240, 236, 222)]
+
+
+def instrument(kind):
+	"""Instrument face overlay (transparent): full brass frame plus a device glyph.
+	Laid over the tinted vanilla iron block like the steel casing."""
+	px = grid(CLEAR)
+	frame(px, (True, True, True, True), FRAME_SHADOW)
+
+	def box(x0, y0, x1, y1, c):
+		for y in range(y0, y1 + 1):
+			for x in range(x0, x1 + 1):
+				px[y][x] = c
+
+	def bezel(x0, y0, x1, y1):
+		box(x0 - 1, y0 - 1, x1 + 1, y1 + 1, BRASS[1])
+		box(x0 - 1, y0 - 1, x1 + 1, y0 - 1, BRASS[3])
+		box(x0 - 1, y0 - 1, x0 - 1, y1 + 1, BRASS[3])
+		box(x0, y0, x1, y1, DARK)
+
+	if kind == "plc_controller":              # status screen + key row
+		bezel(4, 4, 11, 8)
+		box(5, 5, 9, 5, SCREEN[2]); box(5, 7, 7, 7, SCREEN[1])
+		for x in (4, 7, 10):
+			box(x, 11, x + 1, 11, BRASS[3]); box(x, 12, x + 1, 12, BRASS[1])
+	elif kind == "plc_io":                    # terminal block: two rows of screw terminals
+		bezel(4, 5, 11, 10)
+		for x in (5, 7, 9):
+			for y in (6, 9):
+				box(x, y, x + 1, y, BRASS[4]); px[y][x + 1] = BRASS[2]
+		px[7][10] = SCREEN[2]; px[8][10] = RED[1]
+	elif kind == "process_state_transmitter":  # three status lamps
+		bezel(4, 6, 11, 9)
+		for x, c in ((5, RED[1]), (7, (220, 180, 40)), (9, SCREEN[2])):
+			box(x, 7, x + 1, 8, c)
+	elif kind == "test_paper_detector":       # paper slot with a test strip
+		bezel(4, 4, 11, 6)
+		box(7, 2, 8, 5, PAPER[1]); box(7, 5, 8, 5, (200, 60, 120))
+		bezel(5, 10, 10, 11); box(6, 10, 9, 10, SCREEN[1])
+	elif kind == "flow_meter":                # turbine window + flow arrow
+		bezel(5, 4, 10, 9)
+		for y in range(4, 10):
+			px[y][7 + (y % 2)] = BRASS[3]
+		box(4, 12, 10, 12, BRASS[4]); px[11][10] = BRASS[4]; px[13][10] = BRASS[4]; px[12][11] = BRASS[4]
+	elif kind == "solid_bed_gauge":           # sight glass with settled layers
+		bezel(6, 3, 9, 12)
+		box(6, 3, 9, 6, GLASS[1]); box(6, 7, 9, 9, (150, 130, 100)); box(6, 10, 9, 12, (100, 84, 64))
+		for y in (5, 8, 11):
+			px[y][11] = BRASS[4]
+	return to_image(px)
+
+
+INSTRUMENTS = ("plc_controller", "plc_io", "process_state_transmitter",
+			   "test_paper_detector", "flow_meter", "solid_bed_gauge")
+
+
 def write(name, vs):
 	vs[""].save(TEX / f"{name}.png")
 	d = TEX / name
@@ -195,6 +254,8 @@ if __name__ == "__main__":
 	for name, pal, seed in (("vessel_rust", RUST, 7), ("vessel_etch", ETCH, 11)):
 		for stage in (1, 2, 3):
 			stain(pal, stage, seed).save(TEX / f"{name}_{stage}.png")
+	for kind in INSTRUMENTS:
+		instrument(kind).save(TEX / f"{kind}.png")
 	ctrl = controller()
 	ctrl.save(TEX / "reactor_controller.png")
 	if a.preview:

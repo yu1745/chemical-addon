@@ -31,17 +31,28 @@ public class ChemicalAddonClient {
 		event.register("connected", ConnectedModel.LOADER);
 	}
 
-	/** Steel casing colour: darkens the vanilla iron block texture under the brass frame. */
+	/** Steel colour: darkens the vanilla iron block texture under the brass frame (casing and instrument housings). */
 	public static final int STEEL_TINT = 0x7E8692;
 
 	public static void registerBlockColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Block event) {
 		event.register((state, level, pos, tintIndex) -> tintIndex == 0 ? STEEL_TINT : -1,
-			com.yu1745.chemicaladdon.registry.AllBlocks.VESSEL_STEEL.get());
+			steelTinted());
+	}
+
+	private static net.minecraft.world.level.block.Block[] steelTinted() {
+		return new net.minecraft.world.level.block.Block[] {
+			com.yu1745.chemicaladdon.registry.AllBlocks.VESSEL_STEEL.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.STATUS_PORT.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.PLC_CONTROLLER.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.PLC_IO.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.TEST_PAPER_DETECTOR.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.FLOW_METER.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.SOLID_BED_GAUGE.get(),
+		};
 	}
 
 	public static void registerItemColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Item event) {
-		event.register((stack, tintIndex) -> tintIndex == 0 ? STEEL_TINT : -1,
-			com.yu1745.chemicaladdon.registry.AllBlocks.VESSEL_STEEL.get());
+		event.register((stack, tintIndex) -> tintIndex == 0 ? STEEL_TINT : -1, steelTinted());
 	}
 
 	public static void init() {

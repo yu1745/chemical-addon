@@ -119,6 +119,13 @@ public class AllBlocks {
 		});
 	}
 
+	/** Instrument housing: tinted vanilla iron under a brass-framed device face (textures/block/<name>.png). */
+	private static ModelFile instrumentModel(com.tterrag.registrate.providers.RegistrateBlockstateProvider prov, String name) {
+		return prov.models().withExistingParent(name, prov.modLoc("block/instrument"))
+			.texture("base", prov.mcLoc("block/iron_block"))
+			.texture("face", prov.modLoc("block/" + name));
+	}
+
 	/** Casing model: a base texture under the connected brass frame (models/block/vessel_casing.json). */
 	private static net.minecraftforge.client.model.generators.BlockModelBuilder casingModel(
 		com.tterrag.registrate.providers.RegistrateBlockstateProvider prov, String name, String parent,
@@ -584,7 +591,7 @@ public class AllBlocks {
 				.properties(p -> p.mapColor(MapColor.METAL).strength(2.5f, 6.0f))
 				.lang("Process State Transmitter")
 				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-					prov.models().cubeAll(ctx.getName(), prov.mcLoc("block/iron_block"))))
+					instrumentModel(prov, ctx.getName())))
 				.simpleItem()
 				.register();
 
@@ -617,24 +624,21 @@ public class AllBlocks {
 		REGISTRATE.block("plc_controller", PlcControllerBlock::new)
 			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 			.lang("Chemical PLC")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.mcLoc("block/iron_block"))))
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
 			.simpleItem().register();
 
 	public static final BlockEntry<PlcIoBlock> PLC_IO =
 		REGISTRATE.block("plc_io", PlcIoBlock::new)
 			.properties(p -> p.mapColor(MapColor.METAL).strength(2.5f, 6.0f))
 			.lang("PLC I/O Module")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.mcLoc("block/iron_block"))))
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
 			.simpleItem().register();
 
 	public static final BlockEntry<TestPaperDetectorBlock> TEST_PAPER_DETECTOR =
 		REGISTRATE.block("test_paper_detector", TestPaperDetectorBlock::new)
 			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 5.0f))
 			.lang("Test Paper Detector")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.mcLoc("block/iron_block"))))
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
 			.simpleItem().register();
 
 	public static final BlockEntry<OrpGaugeBlock> ORP_GAUGE =
@@ -646,7 +650,7 @@ public class AllBlocks {
 
 	public static final BlockEntry<ProcessSensorBlock> FLOW_METER = processSensor("flow_meter","Flow Meter");
 	public static final BlockEntry<ProcessSensorBlock> SOLID_BED_GAUGE = processSensor("solid_bed_gauge","Solid Bed Gauge");
-	private static BlockEntry<ProcessSensorBlock> processSensor(String id,String lang){return REGISTRATE.block(id,ProcessSensorBlock::new).properties(p->p.mapColor(MapColor.METAL).strength(2,5)).lang(lang).blockstate((ctx,prov)->prov.simpleBlock(ctx.get(),prov.models().cubeAll(ctx.getName(),prov.mcLoc("block/iron_block")))).simpleItem().register();}
+	private static BlockEntry<ProcessSensorBlock> processSensor(String id,String lang){return REGISTRATE.block(id,ProcessSensorBlock::new).properties(p->p.mapColor(MapColor.METAL).strength(2,5)).lang(lang).blockstate((ctx,prov)->prov.simpleBlock(ctx.get(),instrumentModel(prov,ctx.getName()))).simpleItem().register();}
 
 	public static void register() {
 	}
