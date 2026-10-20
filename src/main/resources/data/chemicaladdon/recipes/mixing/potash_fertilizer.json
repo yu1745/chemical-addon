@@ -2,10 +2,9 @@
   "type": "create:mixing",
   "ingredients": [
     { "item": "chemicaladdon:potassium_chloride" },
-    { "item": "minecraft:bone_meal" },
     { "item": "minecraft:bone_meal" }
   ],
   "results": [
-    { "item": "minecraft:bone_meal", "count": 8 }
+    { "item": "chemicaladdon:potash_fertilizer", "count": 4 }
   ]
 }

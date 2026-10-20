@@ -420,6 +420,44 @@ def make_item_texture(rgb):
     return rows
 
 
+def make_sack_texture(fill_rgb):
+    """16x16 burlap sack tied at the neck, a few pink-white granules on the label (fertilizer)."""
+    sack = [(0x8A, 0x6A, 0x3E), (0xB0, 0x8A, 0x52), (0xC9, 0xA4, 0x68)]
+    fr, fg, fb = (fill_rgb >> 16) & 0xFF, (fill_rgb >> 8) & 0xFF, fill_rgb & 0xFF
+    shape = [
+        "................",
+        "......3333......",
+        ".....322223.....",
+        "......2112......",
+        ".....111111.....",
+        "....12222221....",
+        "...1222222221...",
+        "..122222222221..",
+        "..12223333221...",
+        "..1223FFFF3221..",
+        "..1223FGFF3221..",
+        "..1223FFGF3221..",
+        "..122233332221..",
+        "..122222222221..",
+        "...1111111111...",
+        "................",
+    ]
+    rows = []
+    for line in shape:
+        row = []
+        for ch in line.ljust(16, ".")[:16]:
+            if ch in "123":
+                row += [*sack[int(ch) - 1], 255]
+            elif ch == "F":
+                row += [fr, fg, fb, 255]
+            elif ch == "G":
+                row += [min(255, fr + 40), min(255, fg + 40), min(255, fb + 40), 255]
+            else:
+                row += [0, 0, 0, 0]
+        rows.append(row)
+    return rows
+
+
 def make_vial_texture():
     """16x16 glass sample-vial base: a translucent beaker outline (rim + walls +
     floor), transparent interior where the fluid tint shows through. Paired with
@@ -498,6 +536,8 @@ def gen_textures():
     # the generic sample vial (hand-written item, not a species): glass base +
     # fluid mask for the DynamicFluidContainerModel
     write_png(os.path.join(d, "fluid_vial.png"), make_vial_texture())
+    # gameplay items (registered in AllGameplayItems, not species)
+    write_png(os.path.join(d, "potash_fertilizer.png"), make_sack_texture(0xE8B8B0))
     write_png(os.path.join(d, "fluid_vial_mask.png"), make_vial_mask_texture())
 
 def gen_atlas():
@@ -1052,6 +1092,8 @@ EXTRA_LANG_ZH = {
     "itemGroup.chemicaladdon": "化学附属",
     "item.chemicaladdon.fluid_vial": "样品瓶",
     "item.chemicaladdon.temperature_debug": "温度调试棒",
+    "item.chemicaladdon.potash_fertilizer": "钾肥",
+    "item.chemicaladdon.potash_fertilizer.tooltip": "右键作物：催熟周围 5×5 范围，甘蔗、仙人掌、下界疣也有效",
     "item.chemicaladdon.mixed_residue": "混合盐渣",
     "goggles.chemicaladdon.temperature": "温度：%s°C",
     "goggles.chemicaladdon.shell": "壳体：%s",
@@ -1308,6 +1350,7 @@ EXTRA_LANG_EN = {
     "goggles.chemicaladdon.basin_sun.rain": "Raining: no evaporation",
     "goggles.chemicaladdon.basin_sun.covered": "Surface covered: no sunlight",
     "goggles.chemicaladdon.basin_sun.dry": "No solution to evaporate",
+    "item.chemicaladdon.potash_fertilizer.tooltip": "Use on crops: grows a 5x5 area, including sugar cane, cactus and nether wart",
     "goggles.chemicaladdon.basin_scoop_empty": "Not enough settled solid on the floor to shovel out",
     "goggles.chemicaladdon.basin_sun.spent": "Mother liquor fully concentrated: draw off the magnesium-rich bittern",
     "goggles.chemicaladdon.seawater_intake.ok": "Drawing seawater",

@@ -13,6 +13,7 @@
   "goggles.chemicaladdon.basin_sun.rain": "Raining: no evaporation",
   "goggles.chemicaladdon.basin_sun.covered": "Surface covered: no sunlight",
   "goggles.chemicaladdon.basin_sun.dry": "No solution to evaporate",
+  "item.chemicaladdon.potash_fertilizer.tooltip": "Use on crops: grows a 5x5 area, including sugar cane, cactus and nether wart",
   "goggles.chemicaladdon.basin_scoop_empty": "Not enough settled solid on the floor to shovel out",
   "goggles.chemicaladdon.basin_sun.spent": "Mother liquor fully concentrated: draw off the magnesium-rich bittern",
   "goggles.chemicaladdon.seawater_intake.ok": "Drawing seawater",

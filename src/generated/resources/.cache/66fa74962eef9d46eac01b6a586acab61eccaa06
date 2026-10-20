@@ -1,4 +1,4 @@
-// 1.20.1	2026-10-20T20:25:39.72379378	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-10-20T21:30:06.222727395	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 404f8d84274018255af4e6938f419a71dbabebf5 assets/chemicaladdon/blockstates/air.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 60b9015792fb318c83af85b54214b2eae520cb3d assets/chemicaladdon/blockstates/baume_gauge.json
@@ -57,8 +57,8 @@ a33d1c8ee8ca36ddd5c5deb034e10f9069825ad8 assets/chemicaladdon/blockstates/thermo
 536d12200c23ce9f6efb73f7201066c80376749d assets/chemicaladdon/blockstates/vessel_acid_brick.json
 f05f3d10f49e1f574f8e45c303efbe837692574f assets/chemicaladdon/blockstates/vessel_copper.json
 7400640d102ad3914d4560f60729f8f4133cba7f assets/chemicaladdon/blockstates/vessel_steel.json
-d26b8ff6a7cb56720720c6b217db307d882aa230 assets/chemicaladdon/lang/en_ud.json
-a0e13a9b9c4e9c47e56bec52310f96fae59a0aca assets/chemicaladdon/lang/en_us.json
+38075c3d1984dfc8521096e26ab27ef1c6495dc1 assets/chemicaladdon/lang/en_ud.json
+5394b0f0487908e2b06df3524b02e0f8a156a3ab assets/chemicaladdon/lang/en_us.json
 736302a02c48b95eab2dc5fc031636ef7f903874 assets/chemicaladdon/models/block/air.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 9c7eb855f23d37c311128a377d653dff22953656 assets/chemicaladdon/models/block/baume_gauge.json
@@ -176,6 +176,7 @@ e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/ph_gau
 4cc065c47ea0f76cc4ea2ec8dd5815f5f4d96c9b assets/chemicaladdon/models/item/phosphogypsum.json
 d9178bd7281b6179232a4a1f1ca49866844d8486 assets/chemicaladdon/models/item/plc_controller.json
 90312fad5c2acd72eafdb2f5560c01539c4aa320 assets/chemicaladdon/models/item/plc_io.json
+d943117e88de4f9055146a2e5f7310c27ccd005f assets/chemicaladdon/models/item/potash_fertilizer.json
 098e42d57f4bc713c431255b36805d7af5dae2ca assets/chemicaladdon/models/item/potassium_alum.json
 a0cf18d2cb3e9eabd4836d381999956e1934d17b assets/chemicaladdon/models/item/potassium_alum_grain.json
 1fa79dc18d79cc53d49007a507ab465db83cfd17 assets/chemicaladdon/models/item/potassium_chloride.json

@@ -89,6 +89,18 @@ public class SaltLineGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(template = "empty_15")
+	public static void potashFertilizerGrowsSugarCaneThatBoneMealCannot(GameTestHelper helper) {
+		BlockPos sand = new BlockPos(2, 1, 2);
+		helper.setBlock(sand, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
+		helper.setBlock(sand.east(), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+		helper.setBlock(sand.above(), net.minecraft.world.level.block.Blocks.SUGAR_CANE.defaultBlockState());
+		boolean grew = com.yu1745.chemicaladdon.item.PotashFertilizerItem.grow(helper.getLevel(), helper.absolutePos(sand.above()));
+		helper.assertTrue(grew, "potash fertilizer works on sugar cane");
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.SUGAR_CANE, sand.above(2));
+		helper.succeed();
+	}
+
 	/** Crude sea-salt brine keeps some Ca and Mg; slaked lime drops the Mg, soda ash the Ca. */
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)
 	public static void limeAndSodaAshStripCalciumAndMagnesiumFromCrudeBrine(GameTestHelper helper) {

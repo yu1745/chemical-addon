@@ -2,6 +2,8 @@
   "itemGroup.chemicaladdon": "化学附属",
   "item.chemicaladdon.fluid_vial": "样品瓶",
   "item.chemicaladdon.temperature_debug": "温度调试棒",
+  "item.chemicaladdon.potash_fertilizer": "钾肥",
+  "item.chemicaladdon.potash_fertilizer.tooltip": "右键作物：催熟周围 5×5 范围，甘蔗、仙人掌、下界疣也有效",
   "item.chemicaladdon.mixed_residue": "混合盐渣",
   "goggles.chemicaladdon.temperature": "温度：%s°C",
   "goggles.chemicaladdon.shell": "壳体：%s",
