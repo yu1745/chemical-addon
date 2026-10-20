@@ -42,14 +42,14 @@ class ShellCorrosionTest {
 		Set<Hazard> present = Set.of(Hazard.ACID, Hazard.AMMONIA);
 		assertEquals(Set.of(Hazard.AMMONIA), ShellCorrosion.attacking(copper, present));
 		assertTrue(ShellCorrosion.attacking(brick, present).isEmpty());
-		assertEquals(0, ShellCorrosion.advance(0, Set.of()));
-		assertEquals(ShellCorrosion.MAX, ShellCorrosion.advance(ShellCorrosion.MAX, Set.of(Hazard.ACID)));
 	}
 
 	@Test
-	void corrosionMapsOntoTheFourVanillaOxidationStages() {
-		assertEquals(0, ShellCorrosion.stage(0));
-		assertEquals(1, ShellCorrosion.stage(ShellCorrosion.MAX / 4 + 1));
-		assertEquals(3, ShellCorrosion.stage(ShellCorrosion.MAX));
+	void accumulatorReleasesOneHitPerThreshold() {
+		assertEquals(new ShellCorrosion.Advance(0, 0), ShellCorrosion.advance(0, Set.of()));
+		assertEquals(new ShellCorrosion.Advance(2, 0), ShellCorrosion.advance(0, Set.of(Hazard.ACID, Hazard.CHLORINE)));
+		assertEquals(new ShellCorrosion.Advance(0, 1),
+			ShellCorrosion.advance(ShellCorrosion.HIT_EVERY - 1, Set.of(Hazard.ACID)));
 	}
+
 }

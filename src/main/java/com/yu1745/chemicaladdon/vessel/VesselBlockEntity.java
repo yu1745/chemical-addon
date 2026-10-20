@@ -945,24 +945,60 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 		}
 	}
 
+	/** Corroded casings of the shell: how many, and the worst stage (0..3). */
+	public record ShellDamage(int damaged, int worstStage) {}
+
 	/**
-	 * Show corrosion on the shell: copper casings take at least the given vanilla
-	 * oxidation stage (0..3). Never lowers a stage; other casings are unchanged.
+	 * Deepen corrosion on one random casing whose material is vulnerable to any of
+	 * the attacking media; a casing already at the worst stage is perforated
+	 * (removed, so the vessel breaches and spills). Returns the material hit, or
+	 * null when no casing is vulnerable.
 	 */
-	public void showCorrosionStage(int stage) {
+	public ShellMaterial corrodeOneCasing(java.util.Set<ShellMaterial.Hazard> attacking) {
 		if (!assembled || inward == null || level == null || level.isClientSide) {
-			return;
+			return null;
 		}
+		java.util.List<BlockPos> candidates = new java.util.ArrayList<>();
+		Direction side = inward.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
+		forEachShellCell(side, inward, size, height, shellCell -> {
+			if (level.getBlockState(shellCell.pos()).getBlock() instanceof com.yu1745.chemicaladdon.reactor.VesselCasingBlock casing
+				&& casing.shellMaterial().weaknesses().stream().anyMatch(attacking::contains)) {
+				candidates.add(shellCell.pos());
+			}
+		});
+		if (candidates.isEmpty()) {
+			return null;
+		}
+		BlockPos pos = candidates.get(level.random.nextInt(candidates.size()));
+		BlockState state = level.getBlockState(pos);
+		var casing = (com.yu1745.chemicaladdon.reactor.VesselCasingBlock) state.getBlock();
+		int stage = casing.corrosionStage(state);
+		if (stage >= ShellCorrosion.MAX_STAGE) {
+			level.destroyBlock(pos, false); // perforated: the existing breach spill takes over
+		} else {
+			level.setBlock(pos, casing.withCorrosionStage(state, stage + 1), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+		}
+		return casing.shellMaterial();
+	}
+
+	/** Reads the casings' block states, so it works on the client for the goggles. */
+	public ShellDamage shellDamage() {
+		if (!assembled || inward == null || level == null) {
+			return new ShellDamage(0, 0);
+		}
+		int[] acc = new int[2];
 		Direction side = inward.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
 		forEachShellCell(side, inward, size, height, shellCell -> {
 			BlockState state = level.getBlockState(shellCell.pos());
-			if (state.getBlock() instanceof com.yu1745.chemicaladdon.reactor.CopperVesselCasingBlock
-				&& state.getValue(com.yu1745.chemicaladdon.reactor.CopperVesselCasingBlock.OXIDATION) < stage) {
-				level.setBlock(shellCell.pos(),
-					state.setValue(com.yu1745.chemicaladdon.reactor.CopperVesselCasingBlock.OXIDATION, stage),
-					net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+			if (state.getBlock() instanceof com.yu1745.chemicaladdon.reactor.VesselCasingBlock casing) {
+				int stage = casing.corrosionStage(state);
+				if (stage > 0) {
+					acc[0]++;
+					acc[1] = Math.max(acc[1], stage);
+				}
 			}
 		});
+		return new ShellDamage(acc[0], acc[1]);
 	}
 
 	/** Weakest-block rating of the assembled shell's casing materials. */

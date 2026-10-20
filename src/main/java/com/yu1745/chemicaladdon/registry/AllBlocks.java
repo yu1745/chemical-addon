@@ -77,7 +77,7 @@ public class AllBlocks {
 				int stage = state.getValue(CopperVesselCasingBlock.OXIDATION);
 				String base = new String[] { "copper_block", "exposed_copper", "weathered_copper", "oxidized_copper" }[stage];
 				return net.minecraftforge.client.model.generators.ConfiguredModel.builder()
-					.modelFile(casingModel(prov, ctx.getName() + "_" + stage, prov.mcLoc("block/" + base)))
+					.modelFile(casingModel(prov, ctx.getName() + "_" + stage, "block/vessel_casing", prov.mcLoc("block/" + base)))
 					.build();
 			}, CopperVesselCasingBlock.WAXED))
 			.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
@@ -87,8 +87,8 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_RED).sound(SoundType.STONE).strength(3.0f, 6.0f)
 				.requiresCorrectToolForDrops())
 			.lang("Acid-Proof Brick Vessel Casing")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-				casingModel(prov, ctx.getName(), prov.mcLoc("block/bricks"))))
+			.blockstate((ctx, prov) -> corrodingCasing(prov, ctx.get(), ctx.getName(), "block/vessel_casing",
+				prov.mcLoc("block/bricks"), "vessel_etch"))
 			.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
 			.register(); // no item: players build with vanilla bricks
 	public static final BlockEntry<VesselCasingBlock> VESSEL_STEEL =
@@ -96,18 +96,35 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3.0f, 6.0f)
 				.requiresCorrectToolForDrops())
 			.lang("Steel Vessel Casing")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-				casingModel(prov, ctx.getName(), prov.modLoc("block/vessel_steel"))))
+			// steel = vanilla iron block texture darkened by the block colour handler
+			// (ChemicalAddonClient.registerBlockColors), so it matches the vanilla copper / bricks
+			.blockstate((ctx, prov) -> corrodingCasing(prov, ctx.get(), ctx.getName(), "block/vessel_casing_tinted",
+				prov.mcLoc("block/iron_block"), "vessel_rust"))
+			.item()
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/" + ctx.getName() + "_0")))
+			.build()
 			.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
-			.simpleItem()
 			.register();
+
+	/** Casing with a corrosion overlay ({@code <stain>_1..3}) per {@link VesselCasingBlock#CORROSION} stage. */
+	private static void corrodingCasing(com.tterrag.registrate.providers.RegistrateBlockstateProvider prov,
+		net.minecraft.world.level.block.Block block, String name, String parent,
+		net.minecraft.resources.ResourceLocation base, String stain) {
+		prov.getVariantBuilder(block).forAllStates(state -> {
+			int stage = state.getValue(VesselCasingBlock.CORROSION);
+			var model = stage == 0 ? casingModel(prov, name + "_0", parent, base)
+				: casingModel(prov, name + "_" + stage, parent + "_stained", base)
+					.texture("stain", prov.modLoc("block/" + stain + "_" + stage));
+			return net.minecraftforge.client.model.generators.ConfiguredModel.builder().modelFile(model).build();
+		});
+	}
 
 	/** Casing model: a base texture under the connected brass frame (models/block/vessel_casing.json). */
 	private static net.minecraftforge.client.model.generators.BlockModelBuilder casingModel(
-		com.tterrag.registrate.providers.RegistrateBlockstateProvider prov, String name,
+		com.tterrag.registrate.providers.RegistrateBlockstateProvider prov, String name, String parent,
 		net.minecraft.resources.ResourceLocation base) {
 		net.minecraftforge.client.model.generators.BlockModelBuilder model = prov.models()
-			.withExistingParent(name, prov.modLoc("block/vessel_casing"))
+			.withExistingParent(name, prov.modLoc(parent))
 			.texture("base", base)
 			.texture("frame", prov.modLoc("block/vessel_frame"));
 		model.customLoader(ConnectedModelBuilder::new).connected("frame", "cornerless_full");
@@ -567,7 +584,7 @@ public class AllBlocks {
 				.properties(p -> p.mapColor(MapColor.METAL).strength(2.5f, 6.0f))
 				.lang("Process State Transmitter")
 				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-					prov.models().cubeAll(ctx.getName(), prov.modLoc("block/vessel_steel"))))
+					prov.models().cubeAll(ctx.getName(), prov.mcLoc("block/iron_block"))))
 				.simpleItem()
 				.register();
 
@@ -601,7 +618,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 			.lang("Chemical PLC")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/vessel_steel"))))
+				.cubeAll(ctx.getName(), prov.mcLoc("block/iron_block"))))
 			.simpleItem().register();
 
 	public static final BlockEntry<PlcIoBlock> PLC_IO =
@@ -609,7 +626,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL).strength(2.5f, 6.0f))
 			.lang("PLC I/O Module")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/vessel_steel"))))
+				.cubeAll(ctx.getName(), prov.mcLoc("block/iron_block"))))
 			.simpleItem().register();
 
 	public static final BlockEntry<TestPaperDetectorBlock> TEST_PAPER_DETECTOR =
@@ -617,7 +634,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 5.0f))
 			.lang("Test Paper Detector")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/vessel_steel"))))
+				.cubeAll(ctx.getName(), prov.mcLoc("block/iron_block"))))
 			.simpleItem().register();
 
 	public static final BlockEntry<OrpGaugeBlock> ORP_GAUGE =
@@ -629,7 +646,7 @@ public class AllBlocks {
 
 	public static final BlockEntry<ProcessSensorBlock> FLOW_METER = processSensor("flow_meter","Flow Meter");
 	public static final BlockEntry<ProcessSensorBlock> SOLID_BED_GAUGE = processSensor("solid_bed_gauge","Solid Bed Gauge");
-	private static BlockEntry<ProcessSensorBlock> processSensor(String id,String lang){return REGISTRATE.block(id,ProcessSensorBlock::new).properties(p->p.mapColor(MapColor.METAL).strength(2,5)).lang(lang).blockstate((ctx,prov)->prov.simpleBlock(ctx.get(),prov.models().cubeAll(ctx.getName(),prov.modLoc("block/vessel_steel")))).simpleItem().register();}
+	private static BlockEntry<ProcessSensorBlock> processSensor(String id,String lang){return REGISTRATE.block(id,ProcessSensorBlock::new).properties(p->p.mapColor(MapColor.METAL).strength(2,5)).lang(lang).blockstate((ctx,prov)->prov.simpleBlock(ctx.get(),prov.models().cubeAll(ctx.getName(),prov.mcLoc("block/iron_block")))).simpleItem().register();}
 
 	public static void register() {
 	}

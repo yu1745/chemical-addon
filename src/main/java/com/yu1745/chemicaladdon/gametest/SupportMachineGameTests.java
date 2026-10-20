@@ -114,6 +114,45 @@ public class SupportMachineGameTests {
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 10)
+	public static void acidCorrodesSteelCasingsUntilTheShellIsPerforated(GameTestHelper helper) {
+		ReactorControllerBlockEntity steel = buildReactor5x5x5Of(helper, AllBlocks.VESSEL_STEEL.get().defaultBlockState());
+		var acid = java.util.EnumSet.of(com.yu1745.chemicaladdon.vessel.ShellMaterial.Hazard.ACID);
+		helper.assertTrue(steel.corrodeOneCasing(java.util.EnumSet.of(
+				com.yu1745.chemicaladdon.vessel.ShellMaterial.Hazard.AMMONIA)) == null,
+			"no steel casing is vulnerable to ammonia");
+		helper.assertTrue(steel.corrodeOneCasing(acid) == com.yu1745.chemicaladdon.vessel.ShellMaterial.STEEL,
+			"acid hits a steel casing");
+		helper.assertTrue(steel.shellDamage().damaged() == 1 && steel.shellDamage().worstStage() == 1,
+			"one hit corrodes exactly one casing by one stage");
+		for (int i = 0; i < 1000 && steel.isAssembled(); i++) {
+			steel.corrodeOneCasing(acid);
+		}
+		helper.assertTrue(!steel.isAssembled(), "a casing corroded past the worst stage perforates the shell");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 5)
+	public static void corrodedCasingsAreRepairedOneStageAtATime(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(2, 2, 2);
+		helper.setBlock(pos, AllBlocks.VESSEL_STEEL.get().defaultBlockState()
+			.setValue(com.yu1745.chemicaladdon.reactor.VesselCasingBlock.CORROSION, 2));
+		var player = helper.makeMockPlayer();
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+			new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 4));
+		helper.useBlock(pos, player);
+		helper.assertTrue(helper.getBlockState(pos).getValue(com.yu1745.chemicaladdon.reactor.VesselCasingBlock.CORROSION) == 1,
+			"an iron ingot patches one corrosion stage of a steel casing");
+		helper.setBlock(pos, AllBlocks.VESSEL_COPPER.get().defaultBlockState()
+			.setValue(com.yu1745.chemicaladdon.reactor.CopperVesselCasingBlock.OXIDATION, 3));
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+			new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_AXE));
+		helper.useBlock(pos, player);
+		helper.assertTrue(helper.getBlockState(pos).getValue(com.yu1745.chemicaladdon.reactor.CopperVesselCasingBlock.OXIDATION) == 2,
+			"an axe scrapes one oxidation stage off a copper casing");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 10)
 	public static void vanillaShellConvertsToFramedCasings(GameTestHelper helper) {
 		// 3x3x3: vanilla copper everywhere, one weathered waxed block, bricks on the roof
 		net.minecraft.world.level.block.state.BlockState copper = net.minecraft.world.level.block.Blocks.COPPER_BLOCK.defaultBlockState();

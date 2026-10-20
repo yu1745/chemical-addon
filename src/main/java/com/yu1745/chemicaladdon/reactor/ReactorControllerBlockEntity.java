@@ -418,7 +418,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 
 	// ------------------------------------------------------------- shell corrosion
 
-	/** Shell corrosion steps accumulated (0..{@link ShellCorrosion#MAX}). */
+	/** Corrosion points toward the next casing hit (0..{@link ShellCorrosion#HIT_EVERY}). */
 	private int corrosion;
 	/** Media currently attacking this shell (synced for the goggles). */
 	private Set<ShellMaterial.Hazard> attacking = EnumSet.noneOf(ShellMaterial.Hazard.class);
@@ -426,8 +426,9 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 	/**
 	 * Detect corrosive media from the derived display concentrations and the
 	 * pH this vessel just published, and advance corrosion where the shell is
-	 * vulnerable. Read-only towards chemistry; consequences beyond the counter
-	 * (dissolved impurity, leaks) are not implemented yet.
+	 * vulnerable. Every {@link ShellCorrosion#HIT_EVERY} points one vulnerable
+	 * casing corrodes a stage (or perforates) and sheds a little of its material
+	 * into the contents as an impurity the engine then dissolves.
 	 */
 	private void updateShellCorrosion() {
 		ShellMaterial.Profile shell = getShellProfile();
@@ -437,15 +438,38 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 			double ph = reading.valid ? reading.ph : Double.NaN;
 			now = ShellCorrosion.attacking(shell, ShellCorrosion.detect(ph, getTemperature(), permilleOfWater()));
 		}
-		int next = ShellCorrosion.advance(corrosion, now);
-		if (ShellCorrosion.stage(next) > ShellCorrosion.stage(corrosion)) {
-			showCorrosionStage(ShellCorrosion.stage(next)); // copper visibly oxidizes as it corrodes
+		ShellCorrosion.Advance step = ShellCorrosion.advance(corrosion, now);
+		for (int i = 0; i < step.hits(); i++) {
+			ShellMaterial hit = corrodeOneCasing(now);
+			if (hit != null) {
+				dissolveShell(hit);
+			}
 		}
+		int next = step.accumulator();
 		if (next != corrosion || !now.equals(attacking)) {
 			corrosion = next;
 			attacking = now;
 			setChanged();
 			sync();
+		}
+	}
+
+	/** Corroded shell material enters the liquid as a declared neutral solid. */
+	private void dissolveShell(ShellMaterial material) {
+		FluidStack liquid = tank.getFluids().stream().filter(Mixture::isMixture).findFirst().orElse(null);
+		var state = liquid == null ? null : Mixture.engineSolution(liquid);
+		if (state == null) {
+			return;
+		}
+		try {
+			var q = com.yu1745.chemicaladdon.composition.parity.Kernel.get();
+			synchronized (q) {
+				var actual = state.scale(q, liquid.getAmount());
+				Mixture.setEngineSolution(liquid, actual.reactDeclared(q,
+					Map.of(ShellCorrosion.dissolvedFormula(material), ShellCorrosion.DISSOLVED_PER_HIT_MOL)));
+			}
+		} catch (RuntimeException ex) {
+			com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.warn("Shell dissolution rejected for {}: {}", material, ex.getMessage());
 		}
 	}
 
@@ -702,7 +726,8 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 				.append(Component.translatable("goggles.chemicaladdon.shell.overheated", shell.maxTemperatureC()))
 				.withStyle(ChatFormatting.RED));
 		}
-		if (corrosion > 0 || !attacking.isEmpty()) {
+		ShellDamage damage = shellDamage();
+		if (damage.damaged() > 0 || !attacking.isEmpty()) {
 			MutableComponent media = Component.empty();
 			boolean first = true;
 			for (ShellMaterial.Hazard h : attacking) {
@@ -712,7 +737,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 			}
 			tooltip.add(Component.literal(spacing + " ")
 				.append(Component.translatable(attacking.isEmpty() ? "goggles.chemicaladdon.shell.corrosion"
-					: "goggles.chemicaladdon.shell.corroding", corrosion * 100 / ShellCorrosion.MAX, media))
+					: "goggles.chemicaladdon.shell.corroding", damage.damaged(), damage.worstStage(), media))
 				.withStyle(attacking.isEmpty() ? ChatFormatting.GOLD : ChatFormatting.RED));
 		}
 

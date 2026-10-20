@@ -31,6 +31,19 @@ public class ChemicalAddonClient {
 		event.register("connected", ConnectedModel.LOADER);
 	}
 
+	/** Steel casing colour: darkens the vanilla iron block texture under the brass frame. */
+	public static final int STEEL_TINT = 0x7E8692;
+
+	public static void registerBlockColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Block event) {
+		event.register((state, level, pos, tintIndex) -> tintIndex == 0 ? STEEL_TINT : -1,
+			com.yu1745.chemicaladdon.registry.AllBlocks.VESSEL_STEEL.get());
+	}
+
+	public static void registerItemColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Item event) {
+		event.register((stack, tintIndex) -> tintIndex == 0 ? STEEL_TINT : -1,
+			com.yu1745.chemicaladdon.registry.AllBlocks.VESSEL_STEEL.get());
+	}
+
 	public static void init() {
 		net.minecraft.client.gui.screens.MenuScreens.register(AllMenus.PLC.get(), PlcScreen::new);
 		// render the vessel's item buffer + fluid surface inside the hollow interior

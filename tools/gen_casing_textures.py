@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Vessel shell textures (plans/near-term.md §3): the connected brass frame overlay,
-the steel plate base and the reactor controller face, all in one palette.
+"""Vessel shell textures (plans/near-term.md §3): the connected brass frame overlay
+and the reactor controller face. Casing bases are vanilla textures.
 
 Original pixel art drawn from code in the Create brass/metal idiom -- no Create or
 vanilla texture is copied. The frame set matches the vendored Mantle
@@ -33,32 +33,8 @@ def rivet(px, x, y):
 	px[y + 1][x] = BRASS[0]
 
 
-def fill_steel(px):
-	"""Dark rolled steel, one plate per block: weld bead along the top and left edges,
-	rivet rows beside the welds, faint vertical rolling streaks. Reads as a plate grid,
-	not as masonry."""
-	for y in range(N):
-		for x in range(N):
-			c = STEEL[2]
-			if y == 0:
-				c = STEEL[3] if x % 2 else STEEL[4]   # horizontal weld bead
-			elif x == 0:
-				c = STEEL[3] if y % 2 else STEEL[4]   # vertical weld bead
-			elif y == 1 or x == 1:
-				c = STEEL[0]                      # weld shadow
-			elif x in (6, 11) and 3 <= y <= 13:
-				c = STEEL[1]                      # rolling streaks
-			elif (x + 2 * y) % 19 == 0:
-				c = STEEL[1]                      # mill scale
-			px[y][x] = c
-	for i in (4, 8, 12):                          # rivet rows along both welds
-		px[3][i] = STEEL[4]; px[4][i] = STEEL[0]
-		px[i][3] = STEEL[4]; px[i + 1][3] = STEEL[0]
-	return {"inner": STEEL}
-
-
-# Copper and brick casings show the vanilla copper / bricks textures under the frame
-# (models/block/vessel_casing.json); only steel has no vanilla block to borrow.
+# Casings show vanilla textures under the frame (models/block/vessel_casing*.json):
+# copper, bricks, and the iron block tinted dark for steel.
 
 
 def frame(px, sides, inner):
@@ -151,9 +127,28 @@ def frame_variants():
 	return out
 
 
-def steel_plate():
-	px = grid(STEEL[2])
-	fill_steel(px)
+RUST = [(74, 34, 16, 255), (128, 62, 24, 255), (176, 96, 38, 230), (206, 132, 60, 200)]
+ETCH = [(196, 190, 176, 150), (226, 222, 210, 190), (244, 242, 234, 220)]
+
+
+def stain(palette, stage, seed):
+	"""Corrosion overlay for stage 1..3: speckles at stage 1 spreading into patches
+	and streaks running down by stage 3. Deterministic per seed so stages nest."""
+	import random
+	rnd = random.Random(seed)
+	cover = {1: 0.10, 2: 0.26, 3: 0.48}[stage]
+	px = grid(CLEAR)
+	scores = [[rnd.random() for _ in range(N)] for _ in range(N)]
+	for y in range(N):                            # streaks: patches pull the score down below them
+		for x in range(N):
+			if y > 0:
+				scores[y][x] = min(scores[y][x], scores[y - 1][x] + 0.22)
+	for y in range(N):
+		for x in range(N):
+			v = scores[y][x]
+			if v < cover:
+				t = v / cover                         # 0 = core of a patch
+				px[y][x] = palette[min(len(palette) - 1, int(t * len(palette)))]
 	return to_image(px)
 
 
@@ -197,10 +192,11 @@ if __name__ == "__main__":
 	a = ap.parse_args()
 	frames = frame_variants()
 	write("vessel_frame", frames)
-	steel = steel_plate()
-	steel.save(TEX / "vessel_steel.png")
+	for name, pal, seed in (("vessel_rust", RUST, 7), ("vessel_etch", ETCH, 11)):
+		for stage in (1, 2, 3):
+			stain(pal, stage, seed).save(TEX / f"{name}_{stage}.png")
 	ctrl = controller()
 	ctrl.save(TEX / "reactor_controller.png")
 	if a.preview:
-		bases = [Image.open(v).convert("RGBA") for v in a.vanilla] + [steel]
+		bases = [Image.open(v).convert("RGBA") for v in a.vanilla]
 		preview(bases, frames, a.preview, ctrl)

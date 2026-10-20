@@ -26,6 +26,11 @@ public class CopperVesselCasingBlock extends VesselCasingBlock {
 	}
 
 	@Override
+	protected IntegerProperty stageProperty() {
+		return OXIDATION;
+	}
+
+	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(OXIDATION, WAXED);

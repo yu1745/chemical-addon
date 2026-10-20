@@ -87,6 +87,8 @@ public class ChemicalAddon {
 		// guarded because ModelEvent is client-only and would classload on a dedicated server
 		if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
 			modBus.addListener(ChemicalAddonClient::registerGeometryLoaders);
+			modBus.addListener(ChemicalAddonClient::registerBlockColors);
+			modBus.addListener(ChemicalAddonClient::registerItemColors);
 		}
 
 		// Datapack-driven species definitions (composition system, M0 skeleton)

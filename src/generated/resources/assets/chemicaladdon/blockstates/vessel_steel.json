@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
-      "model": "chemicaladdon:block/vessel_steel"
+    "corrosion=0": {
+      "model": "chemicaladdon:block/vessel_steel_0"
+    },
+    "corrosion=1": {
+      "model": "chemicaladdon:block/vessel_steel_1"
+    },
+    "corrosion=2": {
+      "model": "chemicaladdon:block/vessel_steel_2"
+    },
+    "corrosion=3": {
+      "model": "chemicaladdon:block/vessel_steel_3"
     }
   }
 }

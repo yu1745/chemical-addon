@@ -14,8 +14,12 @@ import com.yu1745.chemicaladdon.vessel.ShellMaterial.Hazard;
  */
 public final class ShellCorrosion {
 
-	/** Corrosion steps a shell survives before it is fully corroded. */
-	public static final int MAX = 600;
+	/** Corrosion points per hit on one casing (one point per attacking medium per 0.5 s step). */
+	public static final int HIT_EVERY = 60;
+	/** Worst visible corrosion stage of a casing; one more hit perforates it. */
+	public static final int MAX_STAGE = 3;
+	/** Shell material dissolved into the contents per hit (mol, game-tuned). */
+	public static final double DISSOLVED_PER_HIT_MOL = 0.005;
 
 	/** Per-mille of target units over water units (same scale as the test-paper detector). */
 	static final double AMMONIA_PERMILLE = 5;
@@ -66,13 +70,20 @@ public final class ShellCorrosion {
 		return out;
 	}
 
-	/** Visible corrosion stage 0..3 (vanilla copper oxidation order). */
-	public static int stage(int corrosion) {
-		return Math.min(3, corrosion * 4 / (MAX + 1));
+	/** Accumulator after one step, and how many casing hits it released. */
+	public record Advance(int accumulator, int hits) {}
+
+	public static Advance advance(int accumulator, Set<Hazard> attacking) {
+		int next = accumulator + attacking.size();
+		return new Advance(next % HIT_EVERY, next / HIT_EVERY);
 	}
 
-	/** Next corrosion value after one process step. */
-	public static int advance(int corrosion, Set<Hazard> attacking) {
-		return attacking.isEmpty() ? corrosion : Math.min(MAX, corrosion + attacking.size());
+	/** Neutral formula a corroded casing of this material sheds into the contents. */
+	public static String dissolvedFormula(ShellMaterial material) {
+		return switch (material) {
+			case COPPER -> "CuO";
+			case STEEL -> "FeO";
+			case ACID_BRICK -> "SiO2";
+		};
 	}
 }
