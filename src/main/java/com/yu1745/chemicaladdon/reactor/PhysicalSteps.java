@@ -222,6 +222,21 @@ public final class PhysicalSteps {
 	 */
 	public static void apply(ReactorTank tank, boolean openVessel, @Nullable IItemHandler items,
 			double stirring, @Nullable long[] ventedQuanta, int temperature, int boilOffMb, int gasCapMb) {
+		apply(tank, openVessel, items, stirring, ventedQuanta, temperature, boilOffMb, gasCapMb, null);
+	}
+
+	/**
+	 * Heat released when a gas dissolves (J per mol, positive = warms the liquid).
+	 * SO3 hydrating to sulfuric acid is the big one: a bucket's worth heats a
+	 * bucket of water by over 50 °C (plans/near-term.md L2 放热控制).
+	 */
+	public static final java.util.Map<String, Double> ABSORPTION_HEAT_J_PER_MOL = java.util.Map.of(
+		"SO3", 227_800.0, "NH3", 34_180.0, "SO2", 26_000.0, "CO2", 19_400.0, "Cl2", 23_000.0, "HCl", 74_800.0);
+
+	/** @param heatJ receives the heat of gas absorption this step (J); null = caller ignores it */
+	public static void apply(ReactorTank tank, boolean openVessel, @Nullable IItemHandler items,
+			double stirring, @Nullable long[] ventedQuanta, int temperature, int boilOffMb, int gasCapMb,
+			@Nullable double[] heatJ) {
 		boolean rawlessMixture = tank.getFluids().stream()
 			.anyMatch(stack -> Mixture.isMixture(stack) && Mixture.engineSolution(stack) == null);
 		if (rawlessMixture) {
@@ -271,6 +286,9 @@ public final class PhysicalSteps {
 						liquid.grow(transfer);
 						Mixture.setEngineSolution(liquid, next);
 						gas.shrink(transfer);
+						if (heatJ != null) {
+							heatJ[0] += transfer / 1000d * ABSORPTION_HEAT_J_PER_MOL.getOrDefault(species.engineFormula(), 0d);
+						}
 					}
 				} catch (RuntimeException ex) {
 					com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.warn("Native gas transfer rejected for {}: {}", id, ex.getMessage());

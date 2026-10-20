@@ -279,6 +279,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 				sync();
 			}
 			thermalC = pinnedTemperature;
+			pendingHeatJ = 0; // the pin absorbs any reaction heat
 			return;
 		}
 		int stored = getTemperature();
@@ -291,6 +292,11 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 				liquidMb += stack.getAmount();
 			}
 		}
+		if (liquidMb > 0 && pendingHeatJ != 0) {
+			// gas absorbed since the last heat step (SO3 into water is strongly exothermic)
+			thermalC += pendingHeatJ / (liquidMb * com.yu1745.chemicaladdon.vessel.VesselThermal.HEAT_CAPACITY_PER_MB);
+		}
+		pendingHeatJ = 0;
 		double[] burners = burnerHeat(); // {watts, hottest flame}
 		boolean burnersOn = heatTarget() > AMBIENT_TEMP; // the crystalliser gates its burners off at the endpoint
 		ShellMaterial.Profile shell = getShellProfile();
@@ -322,6 +328,8 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 
 	/** Lumped temperature carried between heat steps (°C, fractional); NaN until first read. */
 	private double thermalC = Double.NaN;
+	/** Heat of gas absorption since the last heat step (J), folded into the next one. */
+	private double pendingHeatJ;
 	/** Water owed to boiling (mB, fractional); the reaction step evaporates the whole part. */
 	private double boilOffMb;
 	/** Synced for the goggles and the steam particles. */
@@ -582,8 +590,10 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		int boil = (int) Math.floor(boilOffMb);
 		int gasBefore = gasInTankMb();
 		int distributors = getShellPartPositions(GasDistributorBlockEntity.PART_ID).size();
+		double[] absorbedJ = new double[1];
 		PhysicalSteps.apply(tank, isOpen(), items, stirringCoefficient(), vented, getTemperature(), boil,
-			PhysicalSteps.gasTransferCapMb(stirringCoefficient(), distributors));
+			PhysicalSteps.gasTransferCapMb(stirringCoefficient(), distributors), absorbedJ);
+		pendingHeatJ += absorbedJ[0];
 		boolean escaping = isOpen() && gasInTankMb() < gasBefore;
 		if (escaping != gasEscaping) {
 			gasEscaping = escaping;
