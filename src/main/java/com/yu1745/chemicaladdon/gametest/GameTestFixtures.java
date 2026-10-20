@@ -31,6 +31,17 @@ final class GameTestFixtures {
 	private GameTestFixtures() {
 	}
 
+	/** Suspended plus settled solids in a tank, by item id (mB-equivalent, zero entries dropped). */
+	static Map<net.minecraft.resources.ResourceLocation, Integer> solids(com.yu1745.chemicaladdon.reactor.ReactorTank tank) {
+		Map<net.minecraft.resources.ResourceLocation, Integer> solids = new java.util.LinkedHashMap<>();
+		for (FluidStack f : tank.getFluids()) {
+			Mixture.deriveSedimentAmounts(f).forEach((k, v) -> solids.merge(k, v, Integer::sum));
+			Mixture.deriveSuspendedAmounts(f).forEach((k, v) -> solids.merge(k, v, Integer::sum));
+		}
+		solids.values().removeIf(v -> v <= 0);
+		return solids;
+	}
+
 	/** Authored native input only: neutral PHREEQC formulae and explicit water. */
 	static FluidStack declared(double waterKg, Map<String, Double> formulaMol, int amountMb) {
 		return Mixture.fromDeclaredComposition(waterKg, formulaMol, amountMb, 25, java.util.List.of());

@@ -378,13 +378,7 @@ public class BasinGameTests {
 		new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "gypsum");
 
 	private static java.util.Map<net.minecraft.resources.ResourceLocation, Integer> solids(SettlingBasinBlockEntity be) {
-		java.util.Map<net.minecraft.resources.ResourceLocation, Integer> solids = new java.util.LinkedHashMap<>();
-		for (FluidStack f : be.getTank().getFluids()) {
-			com.yu1745.chemicaladdon.fluid.Mixture.deriveSedimentAmounts(f).forEach((k, v) -> solids.merge(k, v, Integer::sum));
-			com.yu1745.chemicaladdon.fluid.Mixture.deriveSuspendedAmounts(f).forEach((k, v) -> solids.merge(k, v, Integer::sum));
-		}
-		solids.values().removeIf(v -> v <= 0);
-		return solids;
+		return GameTestFixtures.solids(be.getTank());
 	}
 
 	private static void clearDay(GameTestHelper helper) {
