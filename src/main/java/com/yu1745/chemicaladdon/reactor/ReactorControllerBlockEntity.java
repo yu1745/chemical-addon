@@ -267,20 +267,50 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 					sync();
 				}
 			}
+			// the pin plays an unlimited burner: an open pot pinned at the boiling
+			// point keeps boiling at the fixed rate (50 mB per reaction step)
+			boolean pinBoils = isOpen() && pinnedTemperature >= com.yu1745.chemicaladdon.vessel.VesselThermal.BOILING_C;
+			if (pinBoils) {
+				boilOffMb = Math.min(1000, boilOffMb + RulesEngine.EVAPORATION_RATE_MB * (double) HEAT_TICK / REACTION_TICK);
+			}
+			if (pinBoils != boiling) {
+				boiling = pinBoils;
+				setChanged();
+				sync();
+			}
+			thermalC = pinnedTemperature;
 			return;
 		}
-		int target = heatTarget();
-		// U1/G1: the contents carry the temperature, and EVERY phase relaxes
-		// toward the burner's target (or back to ambient when unheated). After
-		// D18 a gas bystander phase is permanent, so the old "exactly one stack"
-		// early-return left it stuck at whatever temperature it entered with;
-		// vessel-level reads ({@link #getTemperature}) are amount-weighted.
-		boolean changed = false;
+		int stored = getTemperature();
+		if (Double.isNaN(thermalC) || Math.round(thermalC) != stored) {
+			thermalC = stored; // contents changed temperature from outside (hot fill, recipe heat)
+		}
+		int liquidMb = 0;
 		for (FluidStack stack : tank.getFluids()) {
-			int current = Temperature.get(stack);
-			int next = current + (target - current) / 10;
-			if (next != current) {
-				Temperature.set(stack, next);
+			if (!Miscibility.isGas(stack)) {
+				liquidMb += stack.getAmount();
+			}
+		}
+		double[] burners = burnerHeat(); // {watts, hottest flame}
+		boolean burnersOn = heatTarget() > AMBIENT_TEMP; // the crystalliser gates its burners off at the endpoint
+		ShellMaterial.Profile shell = getShellProfile();
+		double lossWPerK = com.yu1745.chemicaladdon.vessel.VesselThermal.shellFaces(getSize(), getHeight())
+			* com.yu1745.chemicaladdon.vessel.VesselThermal.LOSS_W_PER_FACE_K
+			* (shell.isEmpty() ? 1.0 : shell.heatTransfer());
+		var result = com.yu1745.chemicaladdon.vessel.VesselThermal.step(
+			new com.yu1745.chemicaladdon.vessel.VesselThermal.Input(liquidMb, thermalC,
+				burnersOn ? burners[0] : 0, burners[1], lossWPerK, AMBIENT_TEMP, isOpen()),
+			HEAT_TICK / 20.0);
+		thermalC = result.tempC();
+		boilOffMb = Math.min(1000, boilOffMb + result.boiledMb()); // bounded if evaporation keeps failing
+		boolean nowBoiling = result.boiledMb() > 0;
+		int nextTemp = (int) Math.round(thermalC);
+		boolean changed = nowBoiling != boiling || (int) Math.round(result.netWatts()) / 100 != netHeatW / 100;
+		boiling = nowBoiling;
+		netHeatW = (int) Math.round(result.netWatts());
+		for (FluidStack stack : tank.getFluids()) {
+			if (Temperature.get(stack) != nextTemp) {
+				Temperature.set(stack, nextTemp);
 				changed = true;
 			}
 		}
@@ -290,21 +320,62 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		}
 	}
 
+	/** Lumped temperature carried between heat steps (°C, fractional); NaN until first read. */
+	private double thermalC = Double.NaN;
+	/** Water owed to boiling (mB, fractional); the reaction step evaporates the whole part. */
+	private double boilOffMb;
+	/** Synced for the goggles and the steam particles. */
+	private boolean boiling;
+	private int netHeatW;
+
+	/** Steam rising out of an open, boiling vessel: the in-world sign that heat is going into evaporation. */
+	@Override
+	protected void clientTick() {
+		if (!boiling || !isOpen() || getInward() == null || level.random.nextInt(3) != 0) {
+			return;
+		}
+		Direction inward = getInward();
+		Direction side = inward.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
+		int inner = Math.max(1, getSize() - 2);
+		double s = (level.random.nextDouble() - 0.5) * inner;
+		double d = 1 + level.random.nextDouble() * inner;
+		double x = worldPosition.getX() + 0.5 + side.getStepX() * s + inward.getStepX() * d;
+		double z = worldPosition.getZ() + 0.5 + side.getStepZ() * s + inward.getStepZ() * d;
+		double y = worldPosition.getY() + getRoofRelY() + 0.1;
+		level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, x, y, z, 0, 0.06, 0);
+	}
+
+	public boolean isBoiling() {
+		return boiling;
+	}
+
+	public int getNetHeatWatts() {
+		return netHeatW;
+	}
+
+	/** Summed nominal power of every Blaze Burner under the floor, and the hottest flame among them. */
+	protected double[] burnerHeat() {
+		double[] out = { 0, 0 };
+		forEachUnderFloor(pos -> {
+			var burner = switch (BlazeBurnerBlock.getHeatLevelOf(level.getBlockState(pos))) {
+				case KINDLED -> com.yu1745.chemicaladdon.vessel.VesselThermal.Burner.KINDLED;
+				case SEETHING -> com.yu1745.chemicaladdon.vessel.VesselThermal.Burner.SEETHING;
+				default -> com.yu1745.chemicaladdon.vessel.VesselThermal.Burner.NONE;
+			};
+			out[0] += burner.watts;
+			out[1] = Math.max(out[1], burner.flameC);
+		});
+		return out;
+	}
+
 	/**
-	 * The °C the contents relax toward: a Blaze Burner directly below the
-	 * vessel's bottom layer (controller sits on the first wall layer; bottom is
-	 * one below, burner two), else ambient. The M08 crystalliser overrides this
-	 * — its physical setpoint gates the burner.
+	 * Flame temperature of the hottest Blaze Burner under the floor, else
+	 * ambient. Returning ambient switches the burners off: the M08 crystalliser
+	 * overrides this so its physical setpoint gates them.
 	 */
 	protected int heatTarget() {
-		// heating from a Blaze Burner directly below the vessel's bottom layer
-		// (controller sits on the first wall layer; bottom is one below, burner two)
-		BlockState below = level.getBlockState(worldPosition.below(2));
-		return switch (BlazeBurnerBlock.getHeatLevelOf(below)) {
-			case KINDLED -> 500;
-			case SEETHING -> 900;
-			default -> AMBIENT_TEMP;
-		};
+		double flame = level == null ? 0 : burnerHeat()[1];
+		return flame > AMBIENT_TEMP ? (int) flame : AMBIENT_TEMP;
 	}
 
 	/** Debug/dev: hold the vessel at {@code t} °C, or {@code -1} to resume normal heating. */
@@ -458,7 +529,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		CompoundTag before = tank.serializeNBT();
 		int temperatureNow = Math.round(getTemperature());
 		boolean openNow = isOpen();
-		if (quiescentTank != null && noBufferedItems() && quiescentTemperature == temperatureNow
+		if (quiescentTank != null && noBufferedItems() && boilOffMb < 1 && quiescentTemperature == temperatureNow
 			&& quiescentOpen == openNow && skippedSteps < MAX_SKIPPED_STEPS
 			&& quiescentTank.equals(settledFingerprint(before))) {
 			skippedSteps++;
@@ -489,7 +560,12 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		// mod 侧物理拍（P7.2/P7.3）：内核不管的三类自发物理（曲线物种的饱和/结晶
 		// 表、投料、蒸水）；蒸汽量上报给 M08 冷凝罐
 		long[] vented = new long[1];
-		PhysicalSteps.apply(tank, isOpen(), items, stirringCoefficient(), vented, getTemperature());
+		int boil = (int) Math.floor(boilOffMb);
+		PhysicalSteps.apply(tank, isOpen(), items, stirringCoefficient(), vented, getTemperature(), boil);
+		boilOffMb -= vented[0] / (double) Chemistry.QUANTA_PER_MB;
+		if (boilOffMb < 0 || !isOpen()) {
+			boilOffMb = 0;
+		}
 		CompoundTag after = tank.serializeNBT();
 		if (!before.equals(after)) {
 			setChanged();
@@ -745,6 +821,9 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		tag.putString("status", status.name());
 		tag.putInt("pinnedTemperature", pinnedTemperature);
 		tag.putInt("corrosion", corrosion);
+		tag.putBoolean("boiling", boiling);
+		tag.putInt("netHeatW", netHeatW);
+		tag.putDouble("boilOffMb", boilOffMb);
 		int attackMask = 0;
 		for (ShellMaterial.Hazard h : attacking) {
 			attackMask |= 1 << h.ordinal();
@@ -772,6 +851,9 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		}
 		pinnedTemperature = tag.contains("pinnedTemperature") ? tag.getInt("pinnedTemperature") : -1;
 		corrosion = tag.getInt("corrosion");
+		boiling = tag.getBoolean("boiling");
+		netHeatW = tag.getInt("netHeatW");
+		boilOffMb = tag.getDouble("boilOffMb");
 		int attackMask = tag.getInt("corrosionMedia");
 		attacking = EnumSet.noneOf(ShellMaterial.Hazard.class);
 		for (ShellMaterial.Hazard h : ShellMaterial.Hazard.values()) {
@@ -799,6 +881,15 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		tooltip.add(Component.literal(spacing).append(Component.translatable("goggles.chemicaladdon.temperature", temperature))
 			.withStyle(ChatFormatting.WHITE));
 		tooltip.add(Component.literal(spacing).append(Component.translatable(heatTierKey())).withStyle(heatColor));
+		if (boiling) {
+			tooltip.add(Component.literal(spacing).append(Component.translatable("goggles.chemicaladdon.boiling"))
+				.withStyle(ChatFormatting.AQUA));
+		} else if (Math.abs(netHeatW) >= 100) {
+			tooltip.add(Component.literal(spacing).append(Component.translatable(netHeatW > 0
+					? "goggles.chemicaladdon.heating" : "goggles.chemicaladdon.cooling",
+					String.format(java.util.Locale.ROOT, "%.1f", Math.abs(netHeatW) / 1000.0)))
+				.withStyle(ChatFormatting.GRAY));
+		}
 
 		// pressure (sealed builds up, open-topped vents to ambient)
 		tooltip.add(isOpen()

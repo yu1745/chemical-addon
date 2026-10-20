@@ -474,9 +474,8 @@ public class ReactorStructureGameTests {
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
 	public static void reactorHeatsAndReadsAllPhases(GameTestHelper helper) {
-		// U1/G1+G2: in a multi-phase vessel EVERY phase relaxes toward the burner
-		// target (the old updateHeat early-returned on fluids.size() != 1, so after
-		// D18 a bystander phase sat at its entry temperature forever), and the
+		// U1/G1+G2: in a multi-phase vessel EVERY phase takes part in the heat
+		// balance (no bystander phase stuck at its entry temperature), and the
 		// vessel-level reading is the amount-weighted average of all phases.
 		buildReactor(helper);
 		ReactorControllerBlockEntity be = reactor(helper);
@@ -496,8 +495,10 @@ public class ReactorStructureGameTests {
 			.thenExecute(() -> {
 				int t0 = Temperature.get(be.getTank().getFluids().get(0));
 				int t1 = Temperature.get(be.getTank().getFluids().get(1));
-				helper.assertTrue(t0 < 800, "the water phase must relax toward ambient (got " + t0 + "°C)");
-				helper.assertTrue(t1 < 400, "the oil phase must relax too (got " + t1 + "°C)");
+				// the contents are one lumped body (VesselThermal): phases share a
+				// temperature, which then cools toward ambient through the shell
+				helper.assertTrue(t0 == t1, "every phase carries the vessel temperature (" + t0 + " vs " + t1 + ")");
+				helper.assertTrue(t0 < 600, "an unheated vessel loses heat toward ambient (got " + t0 + "°C)");
 			})
 			.thenSucceed();
 	}

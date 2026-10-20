@@ -211,10 +211,15 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 			// only eases when fluid actually moves
 			renderedLevel.chase(targetRenderedLevel(), 0.5, LerpedFloat.Chaser.EXP);
 			renderedLevel.tickChaser();
+			clientTick();
 			return;
 		}
 		tickSpill();
 		vesselTick();
+	}
+
+	/** Client-side visuals of the assembled vessel (particles); synced state only. */
+	protected void clientTick() {
 	}
 
 	/** Server-side processing of the assembled vessel (heat / reactions / filtering). */
@@ -1103,6 +1108,20 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 	/** Interior height in blocks (ring-layer count). */
 	public int getHeight() {
 		return Math.max(height, 0);
+	}
+
+	/** Every position directly under the W×W floor (where burners heat the vessel); none when unassembled. */
+	public void forEachUnderFloor(Consumer<BlockPos> action) {
+		if (!assembled || inward == null) {
+			return;
+		}
+		Direction side = inward.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
+		int half = (size - 1) / 2;
+		for (int s = -half; s <= -half + size - 1; s++) {
+			for (int d = 0; d < size; d++) {
+				action.accept(cell(s, d, getFloorRelY() - 1, side, inward));
+			}
+		}
 	}
 
 	/** Y of the floor layer relative to the controller (negative; floor is ringLayer+1 below). */

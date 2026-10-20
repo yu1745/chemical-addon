@@ -42,14 +42,24 @@ public final class PhysicalSteps {
 	 * 一步物理拍（内核步进与写回<b>之后</b>调用）。每项成功操作安装一个新的
 	 * 不可变 RAW state；无操作时不会改罐内容。
 	 *
-	 * <p>蒸发带走的热量按 {@code Q=m·Lv} 和 materialised 水质量计算；下一拍
-	 * 是否继续沸腾由当前温度和热源决定。
+	 * <p>沸腾蒸发量由釜的热平衡（{@code VesselThermal}）决定，潜热已在那里扣除。
 	 *
 	 * @param ventedQuanta 蒸汽上报（quanta 单位；null = 上层不关心）
 	 * @param temperature  本拍釜温（蒸发判据 + 写回温度）
 	 */
 	public static void apply(ReactorTank tank, boolean openVessel, @Nullable IItemHandler items,
 			double stirring, @Nullable long[] ventedQuanta, int temperature) {
+		apply(tank, openVessel, items, stirring, ventedQuanta, temperature,
+			openVessel && temperature >= RulesEngine.WATER_BOILING_C ? RulesEngine.EVAPORATION_RATE_MB : 0);
+	}
+
+	/**
+	 * @param boilOffMb water to boil off this step, decided by the vessel's heat
+	 *                  balance ({@link com.yu1745.chemicaladdon.vessel.VesselThermal}),
+	 *                  which already paid the latent heat
+	 */
+	public static void apply(ReactorTank tank, boolean openVessel, @Nullable IItemHandler items,
+			double stirring, @Nullable long[] ventedQuanta, int temperature, int boilOffMb) {
 		boolean rawlessMixture = tank.getFluids().stream()
 			.anyMatch(stack -> Mixture.isMixture(stack) && Mixture.engineSolution(stack) == null);
 		if (rawlessMixture) {
@@ -63,14 +73,14 @@ public final class PhysicalSteps {
 		if (!tank.containsEngineBackedMixture()) return;
 		// Every physical mutation below is a native transaction or a solid-ledger
 		// update; no display-domain chemistry is reconstructed here.
-			if (openVessel && temperature >= RulesEngine.WATER_BOILING_C && !tank.getFluids().isEmpty()) {
+			if (boilOffMb > 0 && !tank.getFluids().isEmpty()) {
 				FluidStack stack = tank.getFluids().stream().filter(Mixture::isMixture).findFirst().orElse(null);
 				if (stack == null) return;
 				var state = Mixture.engineSolution(stack);
 				if (state != null) try {
 					var q = com.yu1745.chemicaladdon.composition.parity.Kernel.get();
 					synchronized (q) {
-						int ventedMb = Math.min(RulesEngine.EVAPORATION_RATE_MB, stack.getAmount() - 1);
+						int ventedMb = Math.min(boilOffMb, stack.getAmount() - 1);
 						if (ventedMb <= 0) return;
 						var actual = state.scale(q, stack.getAmount());
 						var solved = actual.evaporateWater(q, ventedMb / 1000d);
@@ -78,12 +88,6 @@ public final class PhysicalSteps {
 							solved.raw(), stack.getAmount() - ventedMb, solved.solids());
 						stack.setAmount(stack.getAmount() - ventedMb);
 						Mixture.setEngineSolution(stack, next);
-						// Q=m·Lv, C=mwater·cp; use the native materialised water mass.
-						double waterKg = com.yu1745.chemicaladdon.composition.parity.EngineBridge
-							.derive(q, actual, java.util.List.of(), java.util.List.of()).waterKg();
-						int cooling = waterKg > 0 ? Math.max(1, (int) Math.round(
-							(ventedMb / 1000d) * 2260d / (waterKg * 4.18d))) : 0;
-						Temperature.set(stack, Math.max(0, temperature - cooling));
 						if (ventedQuanta != null) ventedQuanta[0] += (long) ventedMb * Chemistry.QUANTA_PER_MB;
 					}
 				} catch (RuntimeException ex) {
