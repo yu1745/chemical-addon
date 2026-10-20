@@ -218,6 +218,6 @@
 
 - 替换资源时更新对应行；整机几何、材质、动画及不同尺寸/朝向的客户端表现一起验收后，才将多方块条目标为「已经采用正式实现」。填入采用日期和资源/提交依据。
 - 本表来自源码、注册、资源文件及生成脚本的快速盘点，未启动客户端作逐项视觉检查。本次只新增文档，不运行资源生成、测试、构建或服务器。
-- 塔式资源当前不入现有资源统计：`tower_controller` / `tower_packing` 及原吸收塔已撤销，见 [塔式复审](../plans/04-tower.md)。未来重新实现时新增条目。旧 `filter_press_plate` 已由框架/滤面替代，也不重复登记。
+- 塔式资源当前不入现有资源统计：`tower_controller` / `tower_packing` 及原吸收塔已撤销。未来重新实现时新增条目。旧 `filter_press_plate` 已由框架/滤面替代，也不重复登记。
 - `plans/README.md` 的“塔和炉尚未完成”是较粗的计划表述；当前源码已有炉式垂直切片（见 progress），但没有专属炉 Renderer。不能据此漏记炉，也不能写成完整炉式美术已完成。
 - 贴图来源主要为 [gen_species.py](../tools/gen_species.py)，方块采用关系见 [AllBlocks.java](../src/main/java/com/yu1745/chemicaladdon/registry/AllBlocks.java)，动态渲染接入见 [ChemicalAddonClient.java](../src/main/java/com/yu1745/chemicaladdon/ChemicalAddonClient.java)。脚本表内条目数及旧注释不作为当前注册数量。
