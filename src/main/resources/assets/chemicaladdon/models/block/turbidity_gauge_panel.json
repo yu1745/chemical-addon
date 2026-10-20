@@ -1,21 +1,116 @@
 {
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "face": "chemicaladdon:block/turbidity_gauge_panel",
-    "side": "chemicaladdon:block/turbidity_gauge_panel",
-    "particle": "chemicaladdon:block/turbidity_gauge_panel"
+    "base": "minecraft:block/iron_block",
+    "face": "chemicaladdon:block/turbidity_gauge",
+    "particle": "minecraft:block/iron_block"
   },
   "elements": [
     {
-      "from": [0, 0, 14],
-      "to": [16, 16, 16],
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#face"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#face"},
-        "east":  {"uv": [0, 0, 2, 16], "texture": "#side"},
-        "west":  {"uv": [0, 0, 2, 16], "texture": "#side"},
-        "up":    {"uv": [0, 0, 16, 2], "texture": "#side"},
-        "down":  {"uv": [0, 0, 16, 2], "texture": "#side"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#base",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#base",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#base",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#base",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#base",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#base",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#face"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#face"
+        }
       }
     }
   ]
