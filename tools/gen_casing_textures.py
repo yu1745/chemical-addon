@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vessel shell textures (plans/near-term.md §3): the connected brass frame overlay
+"""Vessel shell textures (plans/near-term.md, 壳体材质): the connected brass frame overlay
 and the reactor controller face. Casing bases are vanilla textures.
 
 Original pixel art drawn from code in the Create brass/metal idiom -- no Create or

@@ -19,7 +19,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /**
- * Performance baseline (plans/near-term.md §1): N loaded 3x3x3 copper reactors
+ * Performance baseline (docs/progress.md, 性能): N loaded 3x3x3 copper reactors
  * holding brine with soda ash and a little CaCl2 (calcite precipitates), timed through {@link VesselPerf}. Optional
  * and in their own batches so nothing else ticks alongside; the numbers are logged
  * ("[perf]") rather than asserted.

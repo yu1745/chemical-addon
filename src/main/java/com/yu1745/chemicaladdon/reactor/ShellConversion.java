@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Vanilla blocks players build vessel shells from, and the framed casings they
- * become on assembly (plans/near-term.md §3). Players place vanilla copper or
+ * become on assembly (plans/near-term.md, 壳体材质). Players place vanilla copper or
  * bricks; a validated shell converts them in place (same pattern as the decant
  * hose conversion) and breaking a casing returns the vanilla block.
  */

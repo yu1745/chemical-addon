@@ -4,7 +4,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Cumulative server-side timing of vessel ticks and native kernel steps, for the
- * performance baseline (plans/near-term.md §1). Two nanoTime calls per sample;
+ * performance baseline (docs/progress.md, 性能). Two nanoTime calls per sample;
  * read and reset by the perf GameTests.
  */
 public final class VesselPerf {

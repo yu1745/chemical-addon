@@ -63,7 +63,7 @@ public class AllBlocks {
 
 	/**
 	 * Opaque casing blocks of the vessel shell, one per {@link ShellMaterial}
-	 * (plans/near-term.md §3). Copper and brick casings are what vanilla copper
+	 * (plans/near-term.md, 壳体材质). Copper and brick casings are what vanilla copper
 	 * blocks and bricks turn into when a shell validates ({@link ShellConversion});
 	 * steel has no vanilla source. Each casing shows its base texture under a
 	 * connected brass frame that stays on the outer edge of each flat face.
