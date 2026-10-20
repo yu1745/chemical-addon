@@ -127,7 +127,8 @@ public final class IPhreeqc implements AutoCloseable {
         if (watch.length > 0) {
             script.append("    -molalities ").append(String.join("  ", watch)).append('\n');
         }
-        script.append("END\n").append(RUNTIME_KNOBS);
+        // -high_precision tightens the tolerance for this very solve; restore it inside
+        script.append(RUNTIME_KNOBS_INLINE).append("END\n");
         return run(script.toString());
     }
 
@@ -323,8 +324,10 @@ public final class IPhreeqc implements AutoCloseable {
                 + selected
                 // The built-in ALK function exposes the native acid/base
                 // inventory independently of free H+/OH- speciation.
-                + "USER_PUNCH 1\n -headings native_alk_eq_per_kg\n -start\n 10 PUNCH ALK\n -end\nEND\n"
-                + RUNTIME_KNOBS);
+                + "USER_PUNCH 1\n -headings native_alk_eq_per_kg\n -start\n 10 PUNCH ALK\n -end\n"
+                // -high_precision above tightens the tolerance for this very solve
+                // (to 1e-12, unreachable for concentrated brines); restore it inside
+                + RUNTIME_KNOBS_INLINE + "END\n");
     }
 
     /**
