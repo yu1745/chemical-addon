@@ -78,12 +78,51 @@ public class SulfuricAcidGameTests {
 			.thenSucceed();
 	}
 
+	/** Roasted copper (CuO) dissolves in sulfuric acid: the start of the copper sulfate route. */
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)
+	public static void copperOxideDissolvesInSulfuricAcid(GameTestHelper helper) {
+		ReactorControllerBlockEntity be = GameTestFixtures.buildReactor5x5x5(helper);
+		be.getTank().fill(GameTestFixtures.declared(1.0, java.util.Map.of("H2SO4", 1.0), 1000), FluidAction.EXECUTE);
+		be.getItems().setStackInSlot(0, new ItemStack(AllItems.COPPER_OXIDE.get()));
+		var cuo = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "copper_oxide");
+		boolean[] fed = new boolean[1];
+		GameTestFixtures.waitFor(helper.startSequence(), () -> {
+				fed[0] |= GameTestFixtures.solids(be.getTank()).containsKey(cuo);
+				return be.getItems().getStackInSlot(0).isEmpty() && !GameTestFixtures.solids(be.getTank()).containsKey(cuo);
+			})
+			.thenSucceed();
+	}
+
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 60)
+	public static void copperSulfateCrystallisesFromAnEvaporatingPool(GameTestHelper helper) {
+		helper.getLevel().setDayTime(1000);
+		helper.getLevel().setWeatherParameters(6000, 0, false, false);
+		var pool = GameTestFixtures.buildBasin(helper, BlockPos.ZERO, 7, 1);
+		pool.openSkyForTest();
+		pool.getTank().fill(GameTestFixtures.declared(1.0, java.util.Map.of("CuSO4", 1.0), 1000), FluidAction.EXECUTE);
+		var blue = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "copper_sulfate");
+		GameTestFixtures.waitFor(helper.startSequence(), () -> GameTestFixtures.solids(pool.getTank()).containsKey(blue))
+			.thenSucceed();
+	}
+
+	@GameTest(template = "empty_15")
+	public static void copperSulfateAgesCopperOneStage(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(2, 2, 2);
+		helper.setBlock(pos, net.minecraft.world.level.block.Blocks.COPPER_BLOCK.defaultBlockState());
+		helper.assertTrue(com.yu1745.chemicaladdon.item.CopperPatina.age(helper.getLevel(), helper.absolutePos(pos)), "fresh copper ages");
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.EXPOSED_COPPER, pos);
+		helper.setBlock(pos, net.minecraft.world.level.block.Blocks.WAXED_COPPER_BLOCK.defaultBlockState());
+		helper.assertFalse(com.yu1745.chemicaladdon.item.CopperPatina.age(helper.getLevel(), helper.absolutePos(pos)), "wax protects copper");
+		helper.succeed();
+	}
+
 	/** Sulfur from coal and magma, pyrite from iron ore (crushing wheels), pyrite roasting back to iron. */
 	@GameTest(template = "empty_15")
 	public static void sulfurSourceRecipesLoad(GameTestHelper helper) {
 		var recipes = helper.getLevel().getRecipeManager();
 		for (String id : java.util.List.of("chemicaladdon:crushing/coal_sulfur", "chemicaladdon:crushing/magma_sulfur",
-			"chemicaladdon:calcination/pyrite_roasting", "chemicaladdon:calcination/sulfur_contact")) {
+			"chemicaladdon:calcination/pyrite_roasting", "chemicaladdon:calcination/sulfur_contact",
+			"chemicaladdon:calcination/copper_roasting", "chemicaladdon:mixing/black_powder")) {
 			helper.assertTrue(recipes.byKey(new net.minecraft.resources.ResourceLocation(id)).isPresent(), "recipe " + id + " loads");
 		}
 		var ironOre = recipes.byKey(new net.minecraft.resources.ResourceLocation("create:crushing/iron_ore")).orElseThrow();

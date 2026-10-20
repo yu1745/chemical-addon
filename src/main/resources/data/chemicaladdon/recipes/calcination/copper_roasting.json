@@ -1,0 +1,11 @@
+{
+  "type": "chemicaladdon:calcination",
+  "ingredients": [
+    { "tag": "forge:ingots/copper" }
+  ],
+  "results": [
+    { "item": "chemicaladdon:copper_oxide" }
+  ],
+  "minTempC": 500,
+  "processingTime": 100
+}

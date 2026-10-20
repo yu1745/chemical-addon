@@ -113,6 +113,7 @@ public class ChemicalAddon {
 		MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> registerAssayCommand(event.getDispatcher()));
 		MinecraftForge.EVENT_BUS.addListener(ChemicalAddon::remapRenamedBlocks);
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.source.SaltTrades::onVillagerTrades);
+		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.item.CopperPatina::onRightClickBlock);
 
 		// re-sync the assay state when a player joins
 		MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {

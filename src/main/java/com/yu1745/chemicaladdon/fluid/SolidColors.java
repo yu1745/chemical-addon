@@ -34,6 +34,7 @@ public final class SolidColors {
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "calcium_sulfite"), 0xFFE0E8E0);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "copper_sulfate"), 0xFF2285D6);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "copper_carbonate"), 0xFF2FA896);
+		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "copper_oxide"), 0xFF2E2622);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "potassium_nitrate"), 0xFFE8E8E8);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "potassium_chloride"), 0xFFE8E8E0);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "ammonium_chloride"), 0xFFE8F0E8);

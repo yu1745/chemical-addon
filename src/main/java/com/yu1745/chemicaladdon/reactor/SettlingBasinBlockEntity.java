@@ -111,7 +111,8 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	private double solarBudgetMb;
 	/** tank volume at which solar evaporation last stalled (-1 = not stalled) */
 	private int spentAtMb = -1;
-	/** GameTest arenas are underground; a test pool declares its sky open (never saved) */
+	/** GameTest arenas are underground and share one clock and weather with ~100 parallel tests;
+	 *  a test pool declares a clear noon sky (never saved) */
 	private boolean openSkyForTest;
 	/** standing clear supernatant (mB) — the clean-withdrawal budget an overflow may skim */
 	private int clearCreditMb = 0;
@@ -401,8 +402,8 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		double warmth = Math.max(0.2, Math.min(2.0, level.getBiome(worldPosition).value().getBaseTemperature()));
 		Sun next = !tank.containsEngineBackedMixture() ? Sun.DRY
 			: sky[0] == 0 ? Sun.COVERED
-			: rain[0] ? Sun.RAIN
-			: !level.isDay() ? Sun.NIGHT
+			: rain[0] && !openSkyForTest ? Sun.RAIN
+			: !level.isDay() && !openSkyForTest ? Sun.NIGHT
 			: Sun.SUNNY;
 		int lifted = 0;
 		if (next == Sun.SUNNY && tank.getTotalAmount() == spentAtMb) {

@@ -1,4 +1,4 @@
-// 1.20.1	2026-10-20T22:06:56.219997736	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-10-20T22:22:27.85197974	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 404f8d84274018255af4e6938f419a71dbabebf5 assets/chemicaladdon/blockstates/air.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 60b9015792fb318c83af85b54214b2eae520cb3d assets/chemicaladdon/blockstates/baume_gauge.json
@@ -58,8 +58,8 @@ a33d1c8ee8ca36ddd5c5deb034e10f9069825ad8 assets/chemicaladdon/blockstates/thermo
 536d12200c23ce9f6efb73f7201066c80376749d assets/chemicaladdon/blockstates/vessel_acid_brick.json
 f05f3d10f49e1f574f8e45c303efbe837692574f assets/chemicaladdon/blockstates/vessel_copper.json
 7400640d102ad3914d4560f60729f8f4133cba7f assets/chemicaladdon/blockstates/vessel_steel.json
-7c7589ae476d1eb8a5ba37ae0bb6ce53c2b98028 assets/chemicaladdon/lang/en_ud.json
-4386741c8c05d702a1244ace663bf02daa6387b6 assets/chemicaladdon/lang/en_us.json
+4817ccda99f395ad9017fe81da4970444b97abfc assets/chemicaladdon/lang/en_ud.json
+682a328c070c363103536b594c7ca0d70dffedbe assets/chemicaladdon/lang/en_us.json
 736302a02c48b95eab2dc5fc031636ef7f903874 assets/chemicaladdon/models/block/air.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 9c7eb855f23d37c311128a377d653dff22953656 assets/chemicaladdon/models/block/baume_gauge.json
@@ -138,6 +138,7 @@ a9986ce0a8b446366d5b79720016281f11b35171 assets/chemicaladdon/models/item/cobalt
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/conductivity_gauge.json
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/conductivity_gauge_panel.json
 d37cf737e062b023b11eeb47b448086bb39dff18 assets/chemicaladdon/models/item/copper_carbonate.json
+71f599116e80d2daa2274b4d253cc034ebad4005 assets/chemicaladdon/models/item/copper_oxide.json
 a8dad51e7ec6c2711799efcce26af79b3216e11a assets/chemicaladdon/models/item/copper_sulfate.json
 bf67834846b5f1fd13cc3178c8ebf2ab8884b85b assets/chemicaladdon/models/item/copper_sulfate_grain.json
 36e41594df1242d6c8ce01a948956f9d5ac8d2d3 assets/chemicaladdon/models/item/crystallizer_controller.json

@@ -76,6 +76,7 @@ SOLIDS = [
     ("calcium_sulfite",        "亚硫酸钙", "Calcium Sulfite", 0xE0E8E0),
     ("copper_sulfate",         "硫酸铜", "Copper Sulfate",  0x2285D6),
     ("copper_carbonate",       "碱式碳酸铜", "Basic Copper Carbonate", 0x2FA896),
+    ("copper_oxide",           "氧化铜", "Copper Oxide",    0x2E2622),
     ("potassium_nitrate",      "硝酸钾", "Potassium Nitrate", 0xE8E8E8),
     ("potassium_chloride",     "氯化钾", "Potassium Chloride", 0xE8E8E0),
     ("ammonium_chloride",      "氯化铵", "Ammonium Chloride", 0xE8F0E8),

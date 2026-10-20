@@ -1,0 +1,11 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    { "item": "chemicaladdon:potassium_nitrate" },
+    { "item": "chemicaladdon:sulfur" },
+    { "item": "minecraft:charcoal" }
+  ],
+  "results": [
+    { "item": "minecraft:gunpowder", "count": 4 }
+  ]
+}
