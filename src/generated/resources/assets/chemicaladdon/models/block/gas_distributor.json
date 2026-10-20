@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "chemicaladdon:block/shell_part",
   "textures": {
+    "base": "minecraft:block/iron_block",
     "down": "chemicaladdon:block/gas_distributor_side",
     "east": "chemicaladdon:block/gas_distributor_side",
     "north": "chemicaladdon:block/gas_distributor_back",

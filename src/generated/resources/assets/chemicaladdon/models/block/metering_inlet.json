@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "chemicaladdon:block/shell_part",
   "textures": {
+    "base": "minecraft:block/iron_block",
     "down": "chemicaladdon:block/metering_inlet_side",
     "east": "chemicaladdon:block/metering_inlet_side",
     "north": "chemicaladdon:block/metering_inlet_back",

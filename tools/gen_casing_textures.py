@@ -240,6 +240,59 @@ def dial(accent):
 	return to_image(px)
 
 
+def part_face(kind):
+	"""Shell-part faces over the tinted iron housing. back = outside of the vessel
+	(the pipe or hatch the player connects), front = facing the interior."""
+	px = grid(CLEAR)
+	frame(px, (True, True, True, True), FRAME_SHADOW)
+	import math
+
+	def ring(r_hole, r_in, r_out, hole):
+		for y in range(N):
+			for x in range(N):
+				d = math.hypot(x - 7.5, y - 7.5)
+				if d <= r_hole:
+					px[y][x] = hole
+				elif d <= r_in:
+					px[y][x] = BRASS[3] if x + y < 15 else BRASS[1]
+				elif d <= r_out:
+					px[y][x] = BRASS[0]
+
+	if kind == "side":
+		pass
+	elif kind == "port":                      # pipe flange with bolt heads
+		ring(2.2, 3.8, 4.4, DARK)
+		for x, y in ((7, 3), (12, 7), (8, 12), (3, 8)):
+			px[y][x] = BRASS[4]
+	elif kind == "sparger":                   # perforated plate, holes on a grid
+		ring(4.2, 4.9, 5.4, (70, 74, 80))
+		for y in range(5, 11, 2):
+			for x in range(5, 11, 2):
+				px[y][x] = DARK
+	elif kind == "nozzle":                    # small dosing nozzle
+		ring(1.4, 2.6, 3.2, DARK)
+	elif kind == "tray":                      # mesh basket with catalyst pellets
+		for y in range(3, 13):
+			for x in range(3, 13):
+				px[y][x] = BRASS[1] if (x % 3 == 0 or y % 3 == 0) else (60, 70, 50)
+		for x, y in ((4, 4), (8, 5), (5, 8), (10, 10), (11, 4), (7, 11)):
+			px[y][x] = (200, 170, 70)
+	elif kind == "hatch":                     # bolted inspection hatch
+		for y in range(4, 12):
+			for x in range(4, 12):
+				px[y][x] = BRASS[2] if y < 5 or x < 5 else BRASS[1]
+		for x, y in ((5, 5), (10, 5), (5, 10), (10, 10)):
+			px[y][x] = BRASS[4]
+	return to_image(px)
+
+
+PARTS = {
+	"gas_distributor": ("port", "sparger"),
+	"metering_inlet": ("port", "nozzle"),
+	"catalyst_tray": ("hatch", "tray"),
+}
+
+
 INSTRUMENTS = ("plc_controller", "plc_io", "process_state_transmitter",
 			   "test_paper_detector", "flow_meter", "solid_bed_gauge")
 
@@ -289,6 +342,10 @@ if __name__ == "__main__":
 			stain(pal, stage, seed).save(TEX / f"{name}_{stage}.png")
 	for name, accent in GAUGES.items():
 		dial(accent).save(TEX / f"{name}.png")
+	for name, (back, front) in PARTS.items():
+		part_face("side").save(TEX / f"{name}_side.png")
+		part_face(back).save(TEX / f"{name}_back.png")
+		part_face(front).save(TEX / f"{name}_front.png")
 	for kind in INSTRUMENTS:
 		instrument(kind).save(TEX / f"{kind}.png")
 	ctrl = controller()

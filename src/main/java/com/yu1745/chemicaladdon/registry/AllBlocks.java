@@ -131,6 +131,19 @@ public class AllBlocks {
 			.texture("face", prov.modLoc("block/" + face));
 	}
 
+	/** Directional shell part (front = SOUTH, faces the interior): tinted iron housing under
+	 *  {@code <name>_front/_back/_side} brass overlays from gen_casing_textures.py. */
+	private static ModelFile shellPartModel(com.tterrag.registrate.providers.RegistrateBlockstateProvider prov, String name) {
+		var b = prov.models().withExistingParent(name, prov.modLoc("block/shell_part"))
+			.texture("base", prov.mcLoc("block/iron_block"))
+			.texture("north", prov.modLoc("block/" + name + "_back"))
+			.texture("south", prov.modLoc("block/" + name + "_front"));
+		for (String side : new String[] { "up", "down", "east", "west" }) {
+			b.texture(side, prov.modLoc("block/" + name + "_side"));
+		}
+		return b;
+	}
+
 	/** Casing model: a base texture under the connected brass frame (models/block/vessel_casing.json). */
 	private static net.minecraftforge.client.model.generators.BlockModelBuilder casingModel(
 		com.tterrag.registrate.providers.RegistrateBlockstateProvider prov, String name, String parent,
@@ -515,14 +528,7 @@ public class AllBlocks {
 				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 				.lang("Gas Distributor")
 				.blockstate((ctx, prov) -> {
-					ModelFile model = prov.models().getBuilder(ctx.getName())
-						.parent(new ModelFile.UncheckedModelFile("minecraft:block/cube"))
-						.texture("down", prov.modLoc("block/gas_distributor_side"))
-						.texture("up", prov.modLoc("block/gas_distributor_side"))
-						.texture("north", prov.modLoc("block/gas_distributor_back"))
-						.texture("south", prov.modLoc("block/gas_distributor_front"))
-						.texture("east", prov.modLoc("block/gas_distributor_side"))
-						.texture("west", prov.modLoc("block/gas_distributor_side"));
+					ModelFile model = shellPartModel(prov, ctx.getName());
 					prov.getVariantBuilder(ctx.get()).forAllStates(state -> {
 						Direction facing = state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING);
 						// The base model's front is SOUTH.  These rotations carry that
@@ -563,14 +569,7 @@ public class AllBlocks {
 				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 				.lang("Catalyst Tray")
 				.blockstate((ctx, prov) -> {
-					ModelFile model = prov.models().getBuilder(ctx.getName())
-						.parent(new ModelFile.UncheckedModelFile("minecraft:block/cube"))
-						.texture("down", prov.modLoc("block/catalyst_tray_side"))
-						.texture("up", prov.modLoc("block/catalyst_tray_side"))
-						.texture("north", prov.modLoc("block/catalyst_tray_back"))
-						.texture("south", prov.modLoc("block/catalyst_tray_front"))
-						.texture("east", prov.modLoc("block/catalyst_tray_side"))
-						.texture("west", prov.modLoc("block/catalyst_tray_side"));
+					ModelFile model = shellPartModel(prov, ctx.getName());
 					prov.getVariantBuilder(ctx.get()).forAllStates(state -> {
 						Direction facing = state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING);
 						// base model front is SOUTH (B2 convention)
@@ -605,14 +604,7 @@ public class AllBlocks {
 				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 				.lang("Metering Inlet")
 				.blockstate((ctx, prov) -> {
-					ModelFile model = prov.models().getBuilder(ctx.getName())
-						.parent(new ModelFile.UncheckedModelFile("minecraft:block/cube"))
-						.texture("down", prov.modLoc("block/metering_inlet_side"))
-						.texture("up", prov.modLoc("block/metering_inlet_side"))
-						.texture("north", prov.modLoc("block/metering_inlet_back"))
-						.texture("south", prov.modLoc("block/metering_inlet_front"))
-						.texture("east", prov.modLoc("block/metering_inlet_side"))
-						.texture("west", prov.modLoc("block/metering_inlet_side"));
+					ModelFile model = shellPartModel(prov, ctx.getName());
 					prov.getVariantBuilder(ctx.get()).forAllStates(state -> {
 						Direction facing = state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING);
 						int x = facing == Direction.UP ? 270 : facing == Direction.DOWN ? 90 : 0;

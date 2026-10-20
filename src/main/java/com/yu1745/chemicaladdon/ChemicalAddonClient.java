@@ -56,6 +56,9 @@ public class ChemicalAddonClient {
 			com.yu1745.chemicaladdon.registry.AllBlocks.TURBIDITY_GAUGE.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.LIQUID_LEVEL_GAUGE.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.ORP_GAUGE.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.GAS_DISTRIBUTOR.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.METERING_INLET.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.CATALYST_TRAY.get(),
 		};
 	}
 
