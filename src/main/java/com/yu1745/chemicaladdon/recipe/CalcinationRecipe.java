@@ -24,6 +24,8 @@ import net.minecraft.world.level.Level;
 public class CalcinationRecipe extends ProcessingRecipe<Container> {
 
 	private int minTempC = 20;
+	/** Runs only over a loaded catalyst tray on the kiln wall, charging it per batch (L2 contact process). */
+	private boolean catalyst;
 
 	public CalcinationRecipe(ProcessingRecipeParams params) {
 		super(AllRecipeTypes.CALCINATION, params);
@@ -32,6 +34,10 @@ public class CalcinationRecipe extends ProcessingRecipe<Container> {
 	/** Bed temperature (°C) the charge must reach before the batch runs (欠烧 = 生料). */
 	public int getMinTempC() {
 		return minTempC;
+	}
+
+	public boolean requiresCatalyst() {
+		return catalyst;
 	}
 
 	/** Overheat diagnostic threshold (°C): a bed this hot is 结瘤 territory (warning status, D1). */
@@ -90,23 +96,29 @@ public class CalcinationRecipe extends ProcessingRecipe<Container> {
 	public void readAdditional(JsonObject json) {
 		super.readAdditional(json);
 		minTempC = GsonHelper.isValidNode(json, "minTempC") ? GsonHelper.getAsInt(json, "minTempC") : 20;
+		catalyst = GsonHelper.getAsBoolean(json, "catalyst", false);
 	}
 
 	@Override
 	public void writeAdditional(JsonObject json) {
 		super.writeAdditional(json);
 		json.addProperty("minTempC", minTempC);
+		if (catalyst) {
+			json.addProperty("catalyst", true);
+		}
 	}
 
 	@Override
 	public void writeAdditional(FriendlyByteBuf buffer) {
 		super.writeAdditional(buffer);
 		buffer.writeInt(minTempC);
+		buffer.writeBoolean(catalyst);
 	}
 
 	@Override
 	public void readAdditional(FriendlyByteBuf buffer) {
 		super.readAdditional(buffer);
 		minTempC = buffer.readInt();
+		catalyst = buffer.readBoolean();
 	}
 }

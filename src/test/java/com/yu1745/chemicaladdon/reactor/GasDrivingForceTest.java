@@ -37,6 +37,17 @@ class GasDrivingForceTest {
 	}
 
 	@Test
+	void sulfurTrioxideHydratesCompletelyIntoSulfuricAcid() {
+		try (IPhreeqc q = IPhreeqc.create()) {
+			KernelSolutionState water = KernelSolutionState.fromDeclaredFeed(q, 1.0, Map.of(), 1000);
+			assertEquals(500, PhysicalSteps.dissolvableMb(q, water, "SO3", 500), "SO3 is taken up whole");
+			KernelSolutionState acid = water.reactDeclared(q, Map.of("SO3", 0.5));
+			q.observeRestored(acid.raw(), java.util.List.of("S"), "H+");
+			assertTrue(acid.raw().contains("S(6)") || acid.raw().contains("S "), "sulfur lands as sulfate: " + acid.raw().lines().filter(l -> l.contains("S")).toList());
+		}
+	}
+
+	@Test
 	void acidOnCarbonateReleasesCarbonDioxideAndPlainBrineReleasesNothing() {
 		try (IPhreeqc q = IPhreeqc.create()) {
 			KernelSolutionState fizz = KernelSolutionState.fromDeclaredFeed(q, 1.0,

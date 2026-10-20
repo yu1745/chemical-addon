@@ -1,0 +1,11 @@
+{
+  "type": "chemicaladdon:calcination",
+  "ingredients": [
+    { "item": "chemicaladdon:sulfur" }
+  ],
+  "results": [
+    { "fluid": "chemicaladdon:sulfur_dioxide", "amount": 1000 }
+  ],
+  "minTempC": 300,
+  "processingTime": 60
+}

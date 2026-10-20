@@ -346,7 +346,7 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 		if (level == null || isOpen()) {
 			return null; // calcination runs in a closed kiln; an open top vents everything
 		}
-		for (CalcinationRecipe recipe : level.getRecipeManager().getAllRecipesFor(AllRecipeTypes.calcinationType())) {
+		for (CalcinationRecipe recipe : candidates()) {
 			if (recipe.matchesCharge(() -> new ChargeBedIterator()) && temperature >= recipe.getMinTempC()) {
 				return recipe;
 			}
@@ -354,12 +354,40 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 		return null;
 	}
 
+	/**
+	 * Recipes this kiln can run now: with a loaded catalyst tray the catalysed
+	 * route comes first (sulfur → SO₃ rather than SO₂); without one, catalysed
+	 * recipes never match.
+	 */
+	private List<CalcinationRecipe> candidates() {
+		boolean catalyst = hasCatalyst();
+		List<CalcinationRecipe> out = new java.util.ArrayList<>();
+		for (CalcinationRecipe recipe : level.getRecipeManager().getAllRecipesFor(AllRecipeTypes.calcinationType())) {
+			if (recipe.requiresCatalyst() && catalyst) {
+				out.add(0, recipe);
+			} else if (!recipe.requiresCatalyst()) {
+				out.add(recipe);
+			}
+		}
+		return out;
+	}
+
+	/** A catalyst tray on the kiln wall with catalyst still in it. */
+	public boolean hasCatalyst() {
+		for (BlockPos pos : getShellPartPositions(CatalystTrayBlockEntity.PART_ID)) {
+			if (level.getBlockEntity(pos) instanceof com.yu1745.chemicaladdon.vessel.IShellPartEntity part && part.isPartEffective()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	@Nullable
 	private CalcinationRecipe findChargeRecipeIgnoringHeat() {
 		if (level == null || isOpen()) {
 			return null;
 		}
-		for (CalcinationRecipe recipe : level.getRecipeManager().getAllRecipesFor(AllRecipeTypes.calcinationType())) {
+		for (CalcinationRecipe recipe : candidates()) {
 			if (recipe.matchesCharge(() -> new ChargeBedIterator())) {
 				return recipe;
 			}
@@ -488,6 +516,9 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 		}
 		for (FluidStack out : recipe.getFluidResults()) {
 			tank.fill(out.copy(), FluidAction.EXECUTE);
+		}
+		if (recipe.requiresCatalyst()) {
+			chargePartBatch(CatalystTrayBlockEntity.PART_ID);
 		}
 	}
 

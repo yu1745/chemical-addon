@@ -1,0 +1,100 @@
+package com.yu1745.chemicaladdon.gametest;
+
+import javax.annotation.Nullable;
+
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
+import com.yu1745.chemicaladdon.ChemicalAddon;
+import com.yu1745.chemicaladdon.reactor.CatalystTrayBlockEntity;
+import com.yu1745.chemicaladdon.reactor.FurnaceControllerBlockEntity;
+import com.yu1745.chemicaladdon.reactor.ReactorControllerBlockEntity;
+import com.yu1745.chemicaladdon.registry.AllBlocks;
+import com.yu1745.chemicaladdon.registry.AllFluids;
+import com.yu1745.chemicaladdon.registry.AllItems;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+/** L2 sulfuric acid (plans/near-term.md, 核心产线 L2): sulfur → SO₂ / SO₃ in the kiln, SO₃ into water. */
+@GameTestHolder(ChemicalAddon.MODID)
+@PrefixGameTestTemplate(false)
+public class SulfuricAcidGameTests {
+
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 60)
+	public static void sulfurBurnsToDioxideWithoutCatalyst(GameTestHelper helper) {
+		FurnaceControllerBlockEntity kiln = buildKiln(helper, false);
+		kiln.getItems().setStackInSlot(0, new ItemStack(AllItems.SULFUR.get(), 2));
+		GameTestFixtures.waitFor(helper.startSequence(), () -> gasMb(kiln, AllFluids.SULFUR_DIOXIDE.get().getSource()) >= 1000)
+			.thenExecute(() -> helper.assertTrue(gasMb(kiln, AllFluids.SULFUR_TRIOXIDE.get().getSource()) == 0,
+				"no catalyst, no SO3"))
+			.thenSucceed();
+	}
+
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 60)
+	public static void vanadiumTrayTurnsTheKilnIntoAContactConverter(GameTestHelper helper) {
+		FurnaceControllerBlockEntity kiln = buildKiln(helper, true);
+		kiln.getItems().setStackInSlot(0, new ItemStack(AllItems.SULFUR.get(), 2));
+		// below 450 °C the converter is cold and the first charge still burns to SO2 on the way up
+		GameTestFixtures.waitFor(helper.startSequence(), () -> gasMb(kiln, AllFluids.SULFUR_TRIOXIDE.get().getSource()) >= 1000)
+			.thenSucceed();
+	}
+
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)
+	public static void sulfurTrioxideMakesWaterStronglyAcid(GameTestHelper helper) {
+		ReactorControllerBlockEntity be = GameTestFixtures.buildReactor5x5x5(helper);
+		be.getTank().fill(GameTestFixtures.declared(1.0, java.util.Map.of(), 1000), FluidAction.EXECUTE);
+		be.getTank().fill(new FluidStack(AllFluids.SULFUR_TRIOXIDE.get().getSource(), 200), FluidAction.EXECUTE);
+		GameTestFixtures.waitFor(helper.startSequence(),
+				() -> gasMb(be, AllFluids.SULFUR_TRIOXIDE.get().getSource()) == 0 && be.getPh() <= 1)
+			.thenSucceed();
+	}
+
+	private static int gasMb(com.yu1745.chemicaladdon.vessel.VesselBlockEntity vessel, Fluid fluid) {
+		return vessel.getTank().getFluids().stream().filter(f -> f.getFluid().isSame(fluid)).mapToInt(FluidStack::getAmount).sum();
+	}
+
+	/** 3×3×5 copper kiln at x 1..3, seething burner under the hearth, optional loaded vanadium tray in the north wall. */
+	private static FurnaceControllerBlockEntity buildKiln(GameTestHelper helper, boolean tray) {
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
+		for (int x = 1; x <= 3; x++) {
+			for (int z = 1; z <= 3; z++) {
+				helper.setBlock(new BlockPos(x, 2, z), brick);
+				helper.setBlock(new BlockPos(x, 6, z), brick);
+				for (int y = 3; y <= 5; y++) {
+					if (x != 2 || z != 2) {
+						helper.setBlock(new BlockPos(x, y, z), brick);
+					}
+				}
+			}
+		}
+		helper.setBlock(new BlockPos(2, 3, 1), AllBlocks.FURNACE_CONTROLLER.get().defaultBlockState());
+		if (tray) {
+			helper.setBlock(new BlockPos(2, 4, 1), AllBlocks.CATALYST_TRAY.get().defaultBlockState()
+				.setValue(BlockStateProperties.FACING, Direction.SOUTH));
+		}
+		BlockPos burner = new BlockPos(2, 1, 2);
+		helper.setBlock(burner, com.simibubi.create.AllBlocks.BLAZE_BURNER.get().defaultBlockState()
+			.setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SEETHING));
+		if (helper.getBlockEntity(burner) instanceof BlazeBurnerBlockEntity b) {
+			b.isCreative = true;
+		}
+		FurnaceControllerBlockEntity kiln = (FurnaceControllerBlockEntity) helper.getBlockEntity(new BlockPos(2, 3, 1));
+		helper.assertTrue(kiln.tryAssemble().ok(), "the kiln assembles");
+		if (tray) {
+			CatalystTrayBlockEntity t = (CatalystTrayBlockEntity) helper.getBlockEntity(new BlockPos(2, 4, 1));
+			t.getCatalysts().insertItem(0, new ItemStack(AllItems.VANADIUM_PENTOXIDE.get(), 1), false);
+			helper.assertTrue(kiln.hasCatalyst(), "the loaded tray is on the kiln");
+		}
+		return kiln;
+	}
+}

@@ -1,0 +1,12 @@
+{
+  "type": "chemicaladdon:calcination",
+  "ingredients": [
+    { "item": "chemicaladdon:sulfur" }
+  ],
+  "results": [
+    { "fluid": "chemicaladdon:sulfur_trioxide", "amount": 1000 }
+  ],
+  "minTempC": 450,
+  "processingTime": 80,
+  "catalyst": true
+}

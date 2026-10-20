@@ -40,9 +40,14 @@ public final class PhysicalSteps {
 
 	/** Gases with a {@code <formula>(g)} phase (sit.dat, plus NH3 below). */
 	private static final java.util.Set<String> GAS_PHASES =
-		java.util.Set.of("CO2", "NH3", "SO2", "Cl2", "H2", "O2", "H2S", "HCl");
-	/** Phases sit.dat lacks for gases the game uses (phreeqc.dat values). */
-	private static final String EXTRA_GAS_PHASES = "PHASES\nNH3(g)\n    NH3 = NH3\n    log_k 1.770\n    delta_h -34.18 kJ\n";
+		java.util.Set.of("CO2", "NH3", "SO2", "SO3", "Cl2", "H2", "O2", "H2S", "HCl");
+	/**
+	 * Phases sit.dat lacks for gases the game uses: NH3 (phreeqc.dat values) and
+	 * SO3, which hydrates to sulfuric acid (log K and ΔH from standard formation
+	 * data: ΔG° -136.3 kJ, ΔH° -227.8 kJ).
+	 */
+	private static final String EXTRA_GAS_PHASES = "PHASES\nNH3(g)\n    NH3 = NH3\n    log_k 1.770\n    delta_h -34.18 kJ\n"
+		+ "SO3(g)\n    SO3 + H2O = SO4-2 + 2 H+\n    log_k 23.9\n    delta_h -227.8 kJ\n";
 
 	/**
 	 * Gas fluid released when a dissolved gas comes out of solution. H2 and O2 are
