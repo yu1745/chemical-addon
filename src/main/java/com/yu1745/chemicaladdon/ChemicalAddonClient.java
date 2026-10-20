@@ -48,6 +48,14 @@ public class ChemicalAddonClient {
 			com.yu1745.chemicaladdon.registry.AllBlocks.TEST_PAPER_DETECTOR.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.FLOW_METER.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.SOLID_BED_GAUGE.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.THERMOMETER.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.PRESSURE_GAUGE.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.CONDUCTIVITY_GAUGE.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.PH_GAUGE.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.BAUME_GAUGE.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.TURBIDITY_GAUGE.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.LIQUID_LEVEL_GAUGE.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.ORP_GAUGE.get(),
 		};
 	}
 

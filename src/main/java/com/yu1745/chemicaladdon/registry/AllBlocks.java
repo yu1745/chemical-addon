@@ -121,9 +121,14 @@ public class AllBlocks {
 
 	/** Instrument housing: tinted vanilla iron under a brass-framed device face (textures/block/<name>.png). */
 	private static ModelFile instrumentModel(com.tterrag.registrate.providers.RegistrateBlockstateProvider prov, String name) {
+		return instrumentModel(prov, name, name);
+	}
+
+	private static ModelFile instrumentModel(com.tterrag.registrate.providers.RegistrateBlockstateProvider prov, String name,
+		String face) {
 		return prov.models().withExistingParent(name, prov.modLoc("block/instrument"))
 			.texture("base", prov.mcLoc("block/iron_block"))
-			.texture("face", prov.modLoc("block/" + name));
+			.texture("face", prov.modLoc("block/" + face));
 	}
 
 	/** Casing model: a base texture under the connected brass frame (models/block/vessel_casing.json). */
@@ -290,8 +295,7 @@ public class AllBlocks {
 		REGISTRATE.block("thermometer", ThermometerBlock::new)
 			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
 			.lang("Thermometer")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/" + ctx.getName()))))
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
 			// gaugeBlockItem: the icon is a custom-rendered itemstack (builtin/entity
 			// model + BEWLR drawing the block model with the needle at its zero position)
 			.item(GaugeBlockItem::new)
@@ -325,7 +329,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
 			.lang("Pressure Gauge")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-				prov.models().cubeAll(ctx.getName(), prov.modLoc("block/" + ctx.getName()))))
+				instrumentModel(prov, ctx.getName())))
 			.item(GaugeBlockItem::new)
 			.model((ctx, prov) -> prov.getBuilder(ctx.getName())
 	.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
@@ -355,7 +359,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
 			.lang("Conductivity Gauge")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-				prov.models().cubeAll(ctx.getName(), prov.modLoc("block/" + ctx.getName()))))
+				instrumentModel(prov, ctx.getName())))
 			.item(GaugeBlockItem::new)
 			.model((ctx, prov) -> prov.getBuilder(ctx.getName())
 	.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
@@ -384,7 +388,7 @@ public class AllBlocks {
 				.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
 				.lang("pH Gauge")
 				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-					prov.models().cubeAll(ctx.getName(), prov.modLoc("block/" + ctx.getName()))))
+					instrumentModel(prov, ctx.getName())))
 				.item(GaugeBlockItem::new)
 				.model((ctx, prov) -> prov.getBuilder(ctx.getName())
 					.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
@@ -413,7 +417,7 @@ public class AllBlocks {
 				.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
 				.lang("Baumé Gauge")
 				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-					prov.models().cubeAll(ctx.getName(), prov.modLoc("block/" + ctx.getName()))))
+					instrumentModel(prov, ctx.getName())))
 				.item(GaugeBlockItem::new)
 				.model((ctx, prov) -> prov.getBuilder(ctx.getName())
 					.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
@@ -442,7 +446,7 @@ public class AllBlocks {
 				.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
 				.lang("Turbidity Gauge")
 				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-					prov.models().cubeAll(ctx.getName(), prov.modLoc("block/" + ctx.getName()))))
+					instrumentModel(prov, ctx.getName())))
 				.item(GaugeBlockItem::new)
 				.model((ctx, prov) -> prov.getBuilder(ctx.getName())
 					.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
@@ -471,7 +475,7 @@ public class AllBlocks {
 				.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
 				.lang("Liquid Level Gauge")
 				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-					prov.models().cubeAll(ctx.getName(), prov.modLoc("block/" + ctx.getName()))))
+					instrumentModel(prov, ctx.getName())))
 				.item(GaugeBlockItem::new)
 				.model((ctx, prov) -> prov.getBuilder(ctx.getName())
 					.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
@@ -645,7 +649,7 @@ public class AllBlocks {
 		REGISTRATE.block("orp_gauge", OrpGaugeBlock::new)
 			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f,6.0f))
 			.lang("ORP / pe Gauge")
-			.blockstate((ctx,prov)->prov.simpleBlock(ctx.get(),prov.models().cubeAll(ctx.getName(),prov.modLoc("block/pressure_gauge"))))
+			.blockstate((ctx,prov)->prov.simpleBlock(ctx.get(),instrumentModel(prov,ctx.getName(),"pressure_gauge")))
 			.item(GaugeBlockItem::new).model((ctx,prov)->prov.getBuilder(ctx.getName()).parent(new ModelFile.UncheckedModelFile("builtin/entity"))).build().register();
 
 	public static final BlockEntry<ProcessSensorBlock> FLOW_METER = processSensor("flow_meter","Flow Meter");

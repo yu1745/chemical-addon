@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "chemicaladdon:block/instrument",
   "textures": {
-    "all": "chemicaladdon:block/ph_gauge"
+    "base": "minecraft:block/iron_block",
+    "face": "chemicaladdon:block/ph_gauge"
   }
 }

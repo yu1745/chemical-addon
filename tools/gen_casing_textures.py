@@ -207,6 +207,39 @@ def instrument(kind):
 	return to_image(px)
 
 
+DIAL = [(214, 206, 184), (238, 232, 214)]
+GAUGES = {
+	"thermometer": (196, 44, 44), "pressure_gauge": (72, 108, 188), "ph_gauge": (170, 60, 120),
+	"baume_gauge": (196, 124, 44), "conductivity_gauge": (62, 158, 110),
+	"turbidity_gauge": (150, 133, 78), "liquid_level_gauge": (60, 160, 190),
+}
+
+
+def dial(accent):
+	"""Gauge face overlay: brass bezel and cream dial centred on (8, 8) -- the pivot
+	VesselGaugeRenderer sweeps its needle about -- with scale ticks and a coloured
+	alarm arc on the upper right. The needle itself is rendered, not drawn here."""
+	px = grid(CLEAR)
+	frame(px, (True, True, True, True), FRAME_SHADOW)
+	import math
+	c = 7.5
+	for y in range(N):
+		for x in range(N):
+			d = math.hypot(x - c, y - c)
+			ang = math.degrees(math.atan2(x - c, c - y)) % 360   # 0 = 12 o'clock, clockwise
+			if d <= 3.9:
+				px[y][x] = DIAL[1]
+				if d > 2.9 and 20 <= ang <= 110:
+					px[y][x] = accent                                   # alarm arc
+			elif d <= 4.8:
+				px[y][x] = BRASS[3] if y + x < 15 else BRASS[1]         # lit bezel
+			elif d <= 5.3:
+				px[y][x] = BRASS[0]
+	for x, y in ((4, 9), (5, 5), (11, 9)):                              # scale ticks
+		px[y][x] = DARK
+	return to_image(px)
+
+
 INSTRUMENTS = ("plc_controller", "plc_io", "process_state_transmitter",
 			   "test_paper_detector", "flow_meter", "solid_bed_gauge")
 
@@ -254,6 +287,8 @@ if __name__ == "__main__":
 	for name, pal, seed in (("vessel_rust", RUST, 7), ("vessel_etch", ETCH, 11)):
 		for stage in (1, 2, 3):
 			stain(pal, stage, seed).save(TEX / f"{name}_{stage}.png")
+	for name, accent in GAUGES.items():
+		dial(accent).save(TEX / f"{name}.png")
 	for kind in INSTRUMENTS:
 		instrument(kind).save(TEX / f"{kind}.png")
 	ctrl = controller()
