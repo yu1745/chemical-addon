@@ -106,8 +106,9 @@ BLOCKS = [
     ("decant_port",       "分液口", "Decant Port",       0x8E8478),
     ("decant_hose",       "分液软管", "Decant Hose",       0xB87333),
     ("reactor_controller", "反应釜控制器", "Reactor Controller", 0x6E6E6E),
-    ("filter_press",      "过滤机", "Filter Press",      0x7A7A8A),
-    ("filter_press_plate", "过滤机滤板组", "Filter Press Plate Pack", 0x686874),
+    ("filter_press",      "丝杆压滤机动力头", "Screw Filter Press Drive",      0x7A7A8A),
+    ("filter_press_frame", "过滤机框架", "Filter Press Frame", 0x686874),
+    ("filter_press_screen", "过滤机滤面", "Filter Press Filter Screen", 0x8A7658),
     ("filter_press_manifold", "过滤机管汇端", "Filter Press Manifold", 0x526878),
     ("settling_basin",    "沉淀池控制器", "Settling Basin", 0x5E6E7A),
     ("furnace_controller", "煅烧炉控制器", "Furnace Controller", 0xB05828),
@@ -652,16 +653,18 @@ def make_panel_texture(rgb):
     return rows
 
 
-def make_filter_metal_texture(rgb, ribs=False):
+def make_filter_metal_texture(rgb, ribs=False, seamless=False):
     """Brushed filter-press steel; optional alternating ribs for plate edges."""
     r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
     rows = []
     for y in range(16):
         row = []
         for x in range(16):
-            edge = x in (0, 15) or y in (0, 15)
+            edge = not seamless and (x in (0, 15) or y in (0, 15))
             rib = ribs and x % 4 in (0, 1)
             grain = 10 if (x + y * 3) % 7 == 0 else (-8 if (x * 5 + y) % 11 == 0 else 0)
+            if seamless:
+                grain = (0, 2, 2, 0)[x % 4] + (0, 1, 1, 0)[y % 4]
             factor = 1.18 if edge else (0.72 if rib else 1.0)
             row += [max(0, min(255, int(r * factor) + grain)),
                     max(0, min(255, int(g * factor) + grain)),
@@ -686,6 +689,7 @@ def make_filter_port_texture(rgb, port_rgb, symbol):
         "I": ((7,5),(8,5),(7,6),(8,6),(7,7),(8,7),(7,8),(8,8),(7,9),(8,9),(7,10),(8,10)),
         "W": ((5,5),(10,5),(5,6),(10,6),(5,7),(7,7),(8,7),(10,7),(6,8),(7,8),(8,8),(9,8),(7,9),(8,9),(7,10),(8,10)),
         "V": ((5,5),(10,5),(5,6),(10,6),(6,7),(9,7),(6,8),(9,8),(7,9),(8,9),(7,10),(8,10))
+        ,"C": ((6,5),(7,5),(8,5),(9,5),(10,5),(5,6),(5,7),(5,8),(5,9),(5,10),(6,11),(7,11),(8,11),(9,11),(10,11))
     }
     for x, y in glyphs[symbol]:
         base[y][x * 4:x * 4 + 4] = [238, 242, 246, 255]
@@ -1002,7 +1006,12 @@ def gen_block_textures():
     # Filter press uses Create's copper/brass palette.  These local textures are
     # reserved for the labelled process flanges and item fallback particles.
     write_png(os.path.join(d, "filter_press.png"), make_filter_metal_texture(0xB87333))
-    write_png(os.path.join(d, "filter_press_plate.png"), make_filter_metal_texture(0xC88745, ribs=True))
+    write_png(os.path.join(d, "filter_press_frame.png"), make_filter_metal_texture(0x686874, seamless=True))
+    write_png(os.path.join(d, "filter_press_frame_end.png"), make_filter_metal_texture(0x686874))
+    write_png(os.path.join(d, "filter_press_screen.png"), make_filter_metal_texture(0x8A7658, ribs=True))
+    write_png(os.path.join(d, "filter_press_feed_marker.png"), make_filter_port_texture(0x686874, (222, 139, 42), "I"))
+    write_png(os.path.join(d, "filter_press_wash_marker.png"), make_filter_port_texture(0x686874, (54, 126, 205), "W"))
+    write_png(os.path.join(d, "filter_press_cake_marker.png"), make_filter_port_texture(0x686874, (194, 156, 66), "C"))
     write_png(os.path.join(d, "filter_press_manifold_front.png"), make_filter_port_texture(0xB87333, (222, 139, 42), "I"))
     write_png(os.path.join(d, "filter_press_manifold_top.png"), make_filter_port_texture(0xB87333, (54, 126, 205), "W"))
     write_png(os.path.join(d, "filter_press_manifold_bottom.png"), make_filter_port_texture(0xB87333, (52, 158, 92), "V"))
@@ -1081,7 +1090,13 @@ EXTRA_LANG_ZH = {
     "goggles.chemicaladdon.items": "物品：",
     "goggles.chemicaladdon.progress": "进度：%s%%（%s）",
     "goggles.chemicaladdon.status": "状态：",
-    "goggles.chemicaladdon.filter_press_incomplete": "结构不完整：主机 → 滤板组 → 管汇端",
+    "goggles.chemicaladdon.filter_press_incomplete": "结构不完整：三层框架，中央滤面 1×1 / 3×3 / 5×5；前动力头、后管汇",
+    "goggles.chemicaladdon.filter_press_size": "滤面：%s×%s，有效面积 %s",
+    "goggles.chemicaladdon.filter_press_phase_idle": "待机：等待浆料和输出空间",
+    "goggles.chemicaladdon.filter_press_phase_closing": "丝杆压紧",
+    "goggles.chemicaladdon.filter_press_phase_hold_filtering": "保持压紧，过滤 / 洗涤",
+    "goggles.chemicaladdon.filter_press_phase_opening": "丝杆退回",
+    "goggles.chemicaladdon.filter_press_phase_discharging": "卸饼",
     "goggles.chemicaladdon.filter_press_speed": "压紧转速：%s RPM",
     "goggles.chemicaladdon.filter_press_feed": "浆料：%s / %s mB",
     "goggles.chemicaladdon.filter_press_wash": "洗水：%s / %s mB",
@@ -1286,7 +1301,13 @@ EXTRA_LANG_EN = {
     "goggles.chemicaladdon.items": "Items:",
     "goggles.chemicaladdon.progress": "Progress: %s%% (%s)",
     "goggles.chemicaladdon.status": "Status:",
-    "goggles.chemicaladdon.filter_press_incomplete": "Incomplete: drive → plate pack → manifold",
+    "goggles.chemicaladdon.filter_press_incomplete": "Incomplete: three frame planes; 1x1 / 3x3 / 5x5 screen; front drive and rear manifold",
+    "goggles.chemicaladdon.filter_press_size": "Screen: %sx%s, effective area %s",
+    "goggles.chemicaladdon.filter_press_phase_idle": "Idle: waiting for slurry and output room",
+    "goggles.chemicaladdon.filter_press_phase_closing": "Closing leadscrew",
+    "goggles.chemicaladdon.filter_press_phase_hold_filtering": "Clamped: filtering / washing",
+    "goggles.chemicaladdon.filter_press_phase_opening": "Retracting leadscrew",
+    "goggles.chemicaladdon.filter_press_phase_discharging": "Discharging cake",
     "goggles.chemicaladdon.filter_press_speed": "Clamping speed: %s RPM",
     "goggles.chemicaladdon.filter_press_feed": "Slurry: %s / %s mB",
     "goggles.chemicaladdon.filter_press_wash": "Wash water: %s / %s mB",

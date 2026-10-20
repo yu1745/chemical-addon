@@ -78,7 +78,7 @@ public class AllBlockEntities {
 	public static final RegistryObject<BlockEntityType<FilterPressPartBlockEntity>> FILTER_PRESS_PART =
 		REGISTER.register("filter_press_part",
 			() -> BlockEntityType.Builder.of(FilterPressPartBlockEntity::new,
-				AllBlocks.FILTER_PRESS_PLATE.get(), AllBlocks.FILTER_PRESS_MANIFOLD.get()).build(null));
+				AllBlocks.FILTER_PRESS_FRAME.get(), AllBlocks.FILTER_PRESS_SCREEN.get(), AllBlocks.FILTER_PRESS_MANIFOLD.get()).build(null));
 
 	public static final RegistryObject<BlockEntityType<SettlingBasinBlockEntity>> SETTLING_BASIN =
 		REGISTER.register("settling_basin",

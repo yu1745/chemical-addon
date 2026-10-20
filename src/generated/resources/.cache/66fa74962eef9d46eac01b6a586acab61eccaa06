@@ -1,4 +1,4 @@
-// 1.20.1	2026-09-05T14:48:18.8446041	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-09-05T16:28:39.9922318	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 404f8d84274018255af4e6938f419a71dbabebf5 assets/chemicaladdon/blockstates/air.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 60b9015792fb318c83af85b54214b2eae520cb3d assets/chemicaladdon/blockstates/baume_gauge.json
@@ -17,8 +17,9 @@ ec518c4120ce358361867bd02bfa26e543ba714a assets/chemicaladdon/blockstates/crysta
 bed4d17271699daa73a6bf03ceb051c1792d4b2e assets/chemicaladdon/blockstates/decant_port.json
 5dbec1c42cd8ad0a306a90a9fa6cfb3f85b0326c assets/chemicaladdon/blockstates/electrolyzer.json
 40457ffd69449d4c12dc562b2beb340688034214 assets/chemicaladdon/blockstates/filter_press.json
-899446dcc1e0c2288d181a97540c0c773dfcc839 assets/chemicaladdon/blockstates/filter_press_manifold.json
-6a4b1ae36706dba6e151dbd436f920d42a4c2d0c assets/chemicaladdon/blockstates/filter_press_plate.json
+8c0e53d546878c714cab59774387f1c2ca2fd6cb assets/chemicaladdon/blockstates/filter_press_frame.json
+a8b3105293b7fba970b23b546471f95d19a7839d assets/chemicaladdon/blockstates/filter_press_manifold.json
+142ba1e4f026d07991850520a6167eeb8c04227b assets/chemicaladdon/blockstates/filter_press_screen.json
 d47ab4946d8e2455125bf1f384fa6fbd571ef987 assets/chemicaladdon/blockstates/flow_meter.json
 c2db785ed6d4b994b1f3c0af1fe77a95dedba960 assets/chemicaladdon/blockstates/furnace_controller.json
 627c70b4e076755ed7ebd4c1b560449938e34240 assets/chemicaladdon/blockstates/gas_distributor.json
@@ -53,8 +54,8 @@ cca96f8d0570837890fc1952992b68ec43577a3a assets/chemicaladdon/blockstates/therma
 a33d1c8ee8ca36ddd5c5deb034e10f9069825ad8 assets/chemicaladdon/blockstates/thermometer_panel.json
 52aa60a58573877557bc02aaf20c15b6b87136ed assets/chemicaladdon/blockstates/turbidity_gauge.json
 6ccb990219a38242195f4b3dff3359fd0e5f3abd assets/chemicaladdon/blockstates/turbidity_gauge_panel.json
-a7edda9d649e692dbff18c7423c9d162e3708caa assets/chemicaladdon/lang/en_ud.json
-38494280aa267041fc9e0108cfc021b5863d7855 assets/chemicaladdon/lang/en_us.json
+e373f55911bc4c6a3de23761d64c47fbaf169571 assets/chemicaladdon/lang/en_ud.json
+6d1277e3a16ec426a7eb279a60561129c57eed48 assets/chemicaladdon/lang/en_us.json
 736302a02c48b95eab2dc5fc031636ef7f903874 assets/chemicaladdon/models/block/air.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 9c9e5951960ccfa0ea6fbac27b287b6e0a5c284d assets/chemicaladdon/models/block/baume_gauge.json
@@ -129,8 +130,9 @@ c201a7fc06cbf9b87cdf7fc71edf9d0ecd2969b4 assets/chemicaladdon/models/item/electr
 942ca2e96d120ac3437e378c33d12f855d59bf94 assets/chemicaladdon/models/item/ferrous_ferric_paper.json
 5212a8b3043fd280e6d359c5a73fc969ce033af8 assets/chemicaladdon/models/item/filter_cake.json
 e61342bf921951f48b870fe83ada05eaac429526 assets/chemicaladdon/models/item/filter_press.json
+67d62d4c63ff9fc44e09b9d665f1f328905d3cb2 assets/chemicaladdon/models/item/filter_press_frame.json
 bd11953113b8f631f8a1c63f4789a59ef1e926cf assets/chemicaladdon/models/item/filter_press_manifold.json
-b84908dd66e70bba9a64467d9d8e3a68d02aca34 assets/chemicaladdon/models/item/filter_press_plate.json
+486f9346f3f1224d0d0f185e355cbae982482713 assets/chemicaladdon/models/item/filter_press_screen.json
 dbf266411ae06e1e8c0585fe0169d96c4f024f64 assets/chemicaladdon/models/item/flow_meter.json
 7569b5a950722718c3a6d2e9b49332f764ecdd67 assets/chemicaladdon/models/item/furnace_controller.json
 061b97cf530a35a0d48becd1464acd70e5ce8817 assets/chemicaladdon/models/item/gas_distributor.json
@@ -203,8 +205,9 @@ ef66c1ce81bfaca5663397f6e03633721a636cc7 data/chemicaladdon/loot_tables/blocks/c
 1d6ba71308648ecbae30acf40ce4084d04e4f2d7 data/chemicaladdon/loot_tables/blocks/decant_port.json
 ae245861c6a86ba6d515f4b9e3b69c0fc9e237b7 data/chemicaladdon/loot_tables/blocks/electrolyzer.json
 f0f702905e43071389cbc327b1a1fe4729e7a9b2 data/chemicaladdon/loot_tables/blocks/filter_press.json
+c514462b052733ae3128bfad25b94bb338cf2d17 data/chemicaladdon/loot_tables/blocks/filter_press_frame.json
 66c34784e0c2faa704d6dfca6f1f6a9baa966ed8 data/chemicaladdon/loot_tables/blocks/filter_press_manifold.json
-f528836e4d2c0cf8840ca56e5ecb316731bfb251 data/chemicaladdon/loot_tables/blocks/filter_press_plate.json
+d100e3aa65224c4ead9d4c4d7f845cc78835d2a7 data/chemicaladdon/loot_tables/blocks/filter_press_screen.json
 6f2ae0503551d3918bba4032c58958de13655db3 data/chemicaladdon/loot_tables/blocks/flow_meter.json
 ba503de925acde6319991885ab5e29dd6698cc6e data/chemicaladdon/loot_tables/blocks/furnace_controller.json
 68b39a1408b9912034ead43fc6096bfab028f75b data/chemicaladdon/loot_tables/blocks/gas_distributor.json

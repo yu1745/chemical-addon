@@ -751,29 +751,16 @@ public class ChemicalAddonGameTests {
 	public static void filterPressFiltersSlurry(GameTestHelper helper) {
 		// a slurry = mixture with a Suspended solid; the filter press separates it:
 		// the solid becomes a cake item, the liquid (water) passes to the output
-		helper.setBlock(new BlockPos(2, 1, 2), AllBlocks.FILTER_PRESS.get().defaultBlockState()
-			.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
-		helper.setBlock(new BlockPos(3, 1, 2), AllBlocks.FILTER_PRESS_PLATE.get().defaultBlockState()
-			.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
-		helper.setBlock(new BlockPos(4, 1, 2), AllBlocks.FILTER_PRESS_MANIFOLD.get().defaultBlockState()
-			.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
-		FilterPressBlockEntity be = (FilterPressBlockEntity) helper.getBlockEntity(new BlockPos(2, 1, 2));
-		be.pinSpeedForTest(0);
-		helper.assertTrue(be.isStructureValid(), "drive, plate pack and manifold form a fixed press");
-		IFluidHandler feed = be.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST).orElse(null);
-		helper.assertTrue(feed != null, "every drive face exposes the slurry-only input");
-		BlockEntity plate = helper.getBlockEntity(new BlockPos(3, 1, 2));
-		IFluidHandler washPort = plate.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH).orElse(null);
-		BlockEntity manifold = helper.getBlockEntity(new BlockPos(4, 1, 2));
-		IFluidHandler filtratePort = manifold.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.UP).orElse(null);
-		helper.assertTrue(washPort != null && filtratePort != null,
-			"every plate face is wash input and every manifold face is filtrate output");
-		helper.assertTrue(washPort.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.SIMULATE) == 1000,
-			"wash port accepts plain water");
-		helper.assertTrue(filtratePort.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.SIMULATE) == 0,
-			"the manifold remains drain-only on every face");
-		helper.assertTrue(plate.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).isPresent(),
-			"plate pack bottom exposes cake extraction");
+        FilterPressBlockEntity be = FilterPressGameTests.build(helper, new BlockPos(2, 2, 2), 1, Direction.EAST);
+        IFluidHandler feed = FilterPressGameTests.fluidPort(helper, new BlockPos(2, 3, 2), Direction.UP);
+        IFluidHandler washPort = FilterPressGameTests.fluidPort(helper, new BlockPos(3, 3, 2), Direction.UP);
+        IFluidHandler filtratePort = FilterPressGameTests.fluidPort(helper, new BlockPos(4, 2, 2), Direction.EAST);
+        helper.assertTrue(washPort.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.SIMULATE) == 1000,
+            "external wash port accepts water without consuming it during simulation");
+        helper.assertTrue(filtratePort.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.SIMULATE) == 0,
+            "filtrate port is drain-only");
+        helper.assertTrue(helper.getBlockEntity(new BlockPos(3, 1, 2))
+            .getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).isPresent(), "external bottom cake outlet");
 		ResourceLocation bicarbonate = new ResourceLocation(ChemicalAddon.MODID, "sodium_bicarbonate");
 		FluidStack slurry = GameTestFixtures.declaredSolid(1, Map.of(), 2000,
 			bicarbonate.toString(), 1, KernelSolutionState.SolidLocation.SUSPENDED);

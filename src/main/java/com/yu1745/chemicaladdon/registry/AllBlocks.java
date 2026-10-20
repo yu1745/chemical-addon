@@ -24,6 +24,7 @@ import com.yu1745.chemicaladdon.reactor.DecantHoseBlock;
 import com.yu1745.chemicaladdon.reactor.DecantPortBlock;
 import com.yu1745.chemicaladdon.reactor.FilterPressBlock;
 import com.yu1745.chemicaladdon.reactor.FilterPressPartBlock;
+import com.yu1745.chemicaladdon.reactor.FilterPressFrameBlock;
 import com.yu1745.chemicaladdon.reactor.GasDistributorBlock;
 import com.yu1745.chemicaladdon.reactor.PhGaugeBlock;
 import com.yu1745.chemicaladdon.reactor.PhGaugePanelBlock;
@@ -135,15 +136,34 @@ public class AllBlocks {
 			.simpleItem()
 			.register();
 
-	public static final BlockEntry<FilterPressPartBlock> FILTER_PRESS_PLATE = filterPressPart("filter_press_plate", "Filter Press Plate Pack");
+	public static final BlockEntry<FilterPressFrameBlock> FILTER_PRESS_FRAME =
+		REGISTRATE.block("filter_press_frame", FilterPressFrameBlock::new)
+			.properties(p -> p.mapColor(MapColor.METAL).strength(3, 6).noOcclusion())
+			.lang("Filter Press Frame")
+			.blockstate((ctx, prov) -> {
+				var builder = prov.getMultipartBuilder(ctx.get());
+				for (Direction face : Direction.values()) {
+					var connection = net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(face);
+					builder.part().modelFile(prov.models().getExistingFile(prov.modLoc("block/filter_press_frame/arm_" + face.getSerializedName())))
+						.addModel().condition(connection, true).end();
+					builder.part().modelFile(prov.models().getExistingFile(prov.modLoc("block/filter_press_frame/cap_" + face.getSerializedName())))
+						.addModel().condition(connection, false).end();
+				}
+				for (var role : new FilterPressPartBlock.Role[] {FilterPressPartBlock.Role.FEED, FilterPressPartBlock.Role.WASH, FilterPressPartBlock.Role.CAKE})
+					builder.part().modelFile(prov.models().getExistingFile(prov.modLoc("block/filter_press_frame/" + role.getSerializedName())))
+						.addModel().condition(FilterPressPartBlock.ROLE, role).end();
+			}).simpleItem().register();
+	public static final BlockEntry<FilterPressPartBlock> FILTER_PRESS_SCREEN = filterPressPart("filter_press_screen", "Filter Press Screen");
 	public static final BlockEntry<FilterPressPartBlock> FILTER_PRESS_MANIFOLD = filterPressPart("filter_press_manifold", "Filter Press Manifold");
 
 	private static BlockEntry<FilterPressPartBlock> filterPressPart(String id, String lang) {
 		return REGISTRATE.block(id, FilterPressPartBlock::new)
 			.properties(p -> p.mapColor(MapColor.COLOR_ORANGE).strength(3.0f, 6.0f).noOcclusion())
 			.lang(lang)
-			.blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
-				prov.models().getExistingFile(prov.modLoc("block/" + id))))
+			.blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStates(state ->
+				net.minecraftforge.client.model.generators.ConfiguredModel.builder()
+					.modelFile(prov.models().getExistingFile(prov.modLoc("block/" + id)))
+					.rotationY((int) state.getValue(FilterPressPartBlock.FACING).toYRot()).build()))
 			.simpleItem().register();
 	}
 

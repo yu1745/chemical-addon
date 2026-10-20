@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "chemicaladdon:filter_press_plate"
+          "name": "chemicaladdon:filter_press_frame"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "chemicaladdon:blocks/filter_press_plate"
+  "random_sequence": "chemicaladdon:blocks/filter_press_frame"
 }

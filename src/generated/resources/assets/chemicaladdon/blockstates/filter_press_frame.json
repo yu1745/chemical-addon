@@ -1,0 +1,124 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/arm_down"
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/cap_down"
+      },
+      "when": {
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/arm_up"
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/cap_up"
+      },
+      "when": {
+        "up": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/arm_north"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/cap_north"
+      },
+      "when": {
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/arm_south"
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/cap_south"
+      },
+      "when": {
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/arm_west"
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/cap_west"
+      },
+      "when": {
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/arm_east"
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/cap_east"
+      },
+      "when": {
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/feed"
+      },
+      "when": {
+        "role": "feed"
+      }
+    },
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/wash"
+      },
+      "when": {
+        "role": "wash"
+      }
+    },
+    {
+      "apply": {
+        "model": "chemicaladdon:block/filter_press_frame/cake"
+      },
+      "when": {
+        "role": "cake"
+      }
+    }
+  ]
+}

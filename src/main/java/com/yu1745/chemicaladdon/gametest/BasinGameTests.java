@@ -253,26 +253,21 @@ public class BasinGameTests {
 				int solids1 = Mixture.deriveSuspendedAmounts(batch1).values().stream().mapToInt(Integer::intValue).sum();
 				helper.assertTrue(batch1.getAmount() == 4000 && solids1 == 2000,
 					"the underflow is thickened sludge: 50% solids (got " + solids1 + ")");
-				helper.setBlock(new BlockPos(8, 1, 8), AllBlocks.FILTER_PRESS.get().defaultBlockState()
-					.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
-				helper.setBlock(new BlockPos(9, 1, 8), AllBlocks.FILTER_PRESS_PLATE.get().defaultBlockState()
-					.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
-				helper.setBlock(new BlockPos(10, 1, 8), AllBlocks.FILTER_PRESS_MANIFOLD.get().defaultBlockState()
-					.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
-				FilterPressBlockEntity press = (FilterPressBlockEntity) helper.getBlockEntity(new BlockPos(8, 1, 8));
+                FilterPressGameTests.build(helper, new BlockPos(8, 2, 8), 1, Direction.EAST);
+				FilterPressBlockEntity press = (FilterPressBlockEntity) helper.getBlockEntity(new BlockPos(8, 2, 8));
 				press.pinSpeedForTest(64);
 				helper.assertTrue(press.getInput().fill(batch1, FluidAction.EXECUTE) == 4000,
 					"the press intake accepts the first batch");
 			})
 			.thenWaitUntil(() -> {
-				FilterPressBlockEntity press = (FilterPressBlockEntity) helper.getBlockEntity(new BlockPos(8, 1, 8));
+				FilterPressBlockEntity press = (FilterPressBlockEntity) helper.getBlockEntity(new BlockPos(8, 2, 8));
 				if (press == null || press.getInput().getTotalAmount() != 0
 					|| press.getItems().getStackInSlot(0).isEmpty()) {
 					throw new GameTestAssertException("Waiting");
 				}
 			})
 			.thenExecute(() -> {
-				FilterPressBlockEntity press = (FilterPressBlockEntity) helper.getBlockEntity(new BlockPos(8, 1, 8));
+				FilterPressBlockEntity press = (FilterPressBlockEntity) helper.getBlockEntity(new BlockPos(8, 2, 8));
 				// A production line must remove both products between batches.  This
 				// also locks the press's no-voiding back-pressure behaviour.
 				press.getItems().extractItem(0, 64, false);
@@ -288,14 +283,14 @@ public class BasinGameTests {
 					"the emptied press accepts the complete second batch");
 			})
 			.thenWaitUntil(() -> {
-				FilterPressBlockEntity press = (FilterPressBlockEntity) helper.getBlockEntity(new BlockPos(8, 1, 8));
+				FilterPressBlockEntity press = (FilterPressBlockEntity) helper.getBlockEntity(new BlockPos(8, 2, 8));
 				if (press == null || press.getInput().getTotalAmount() != 0
 					|| press.getItems().getStackInSlot(0).isEmpty()) {
 					throw new GameTestAssertException("Waiting");
 				}
 			})
 			.thenExecute(() -> {
-				FilterPressBlockEntity press = (FilterPressBlockEntity) helper.getBlockEntity(new BlockPos(8, 1, 8));
+				FilterPressBlockEntity press = (FilterPressBlockEntity) helper.getBlockEntity(new BlockPos(8, 2, 8));
 				helper.assertTrue(!press.getItems().getStackInSlot(0).isEmpty(),
 					"the second thickened batch produces an engine-owned wet cake");
 				helper.assertTrue(MixedResidueItem.engineLiquor(press.getItems().getStackInSlot(0)) != null,

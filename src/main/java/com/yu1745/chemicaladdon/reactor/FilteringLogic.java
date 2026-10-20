@@ -7,7 +7,6 @@ import com.yu1745.chemicaladdon.recipe.AllRecipeTypes;
 import com.yu1745.chemicaladdon.recipe.FilteringRecipe;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fluids.FluidStack;
@@ -42,63 +41,85 @@ public class FilteringLogic {
 	}
 	public void setProgress(float progress) { this.progress = Math.max(0, Math.min(1, progress)); }
 
-	public void tick(Level level, ReactorTank input, ReactorTank output, ItemStackHandler items, BlockPos pos,
+	public static boolean canProcess(Level level, ReactorTank input, ReactorTank output, ReactorTank wash, ItemStackHandler items) {
+		if (hasSuspended(input)) return canFitSuspendedOutputs(input, output, wash, items);
+		FilteringRecipe recipe = findRecipe(level, input);
+		return recipe != null && canFitOutputs(recipe, output, items);
+	}
+
+	public boolean tick(Level level, ReactorTank input, ReactorTank output, ItemStackHandler items, BlockPos pos,
 		float speed) {
-		tick(level, input, output, null, items, pos, speed);
+		return tick(level, input, output, null, items, pos, speed);
 	}
 
 	/** @param washTank U16.5 optional rinse line (filter press): plain water displacement-washes each cake. */
-	public void tick(Level level, ReactorTank input, ReactorTank output, ReactorTank washTank, ItemStackHandler items,
+	public boolean tick(Level level, ReactorTank input, ReactorTank output, ReactorTank washTank, ItemStackHandler items,
 		BlockPos pos, float speed) {
 		if (level == null || level.isClientSide) {
-			return;
+			return false;
 		}
 		// Generic slurry follows a real powered press cycle; the old path separated
 		// the entire tank instantly on its first process tick.
 		if (hasSuspended(input)) {
 			if (!canFitSuspendedOutputs(input, output, washTank, items)) {
 				progress = 0;
-				return;
+				return false;
 			}
 			progress += (float) TICK_INTERVAL * speed / SLURRY_PROCESSING_TICKS;
 			if (progress >= 1.0f) {
-				filterSuspended(level, input, output, washTank, items, pos);
+				boolean completed = filterSuspendedTransactionally(level, input, output, washTank, items, pos);
 				progress = 0;
+				return completed;
 			}
-			return;
+			return false;
 		}
 		FilteringRecipe recipe = findRecipe(level, input);
 		if (recipe == null || !canFitOutputs(recipe, output, items)) {
 			progress = 0;
-			return;
+			return false;
 		}
 		progress += (float) TICK_INTERVAL * speed / recipe.getProcessingDuration();
 		if (progress >= 1.0f) {
-			complete(level, recipe, input, output, items, pos);
+			if (!completeTransactionally(level, recipe, input, output, items, pos)) return false;
 			progress = 0;
+			return true;
 		}
+		return false;
 	}
 
 	/** True when the input tank holds a mixture with suspended solids; separates them if so. */
-	private static boolean filterSuspended(Level level, ReactorTank input, ReactorTank output, ReactorTank washTank,
+	private static boolean filterSuspendedTransactionally(Level level, ReactorTank input, ReactorTank output, ReactorTank washTank,
 		ItemStackHandler items, BlockPos pos) {
 		if (!hasSuspended(input)) return false;
+		ReactorTank trialInput = copyTank(input);
+		ReactorTank trialOutput = copyTank(output);
+		ReactorTank trialWash = washTank == null ? null : copyTank(washTank);
+		ItemStackHandler trialItems = copyItems(items);
+		long suspendedBefore = trialInput.suspendedUnits();
 		// whole-lump extraction (plans/03 §12): single species + clean pore
 		// liquor = pure item, anything else = mixed salt residue; sub-item
 		// remainder stays behind. U16.5: the wet cake drags its pore mother
 		// liquor along (entrainment) unless the rinse line displacement-washes it
-		input.extractSolids(s -> {
-			ItemStack remainder = ItemHandlerHelper.insertItemStacked(items, s, false);
-			if (!remainder.isEmpty()) {
-				Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), remainder);
+		boolean[] failed = {false};
+		long extracted = trialInput.extractSolids(s -> {
+			if (!ItemHandlerHelper.insertItemStacked(trialItems, s, true).isEmpty()) {
+				failed[0] = true;
+				throw new IllegalStateException("filter cake chamber full");
 			}
-		}, false, washTank, output);
-		if (input != output) moveLiquid(input, output);
-		output.collapseIfNeeded();
+			ItemHandlerHelper.insertItemStacked(trialItems, s, false);
+		}, false, trialWash, trialOutput);
+		long itemUnits = (long) RulesEngine.MB_PER_ITEM * com.yu1745.chemicaladdon.composition.Chemistry.UNIT_PER_MB;
+		if (failed[0] || extracted <= 0 || extracted + 32 < suspendedBefore / itemUnits * itemUnits) return false;
+		if (!moveLiquid(trialInput, trialOutput)) return false;
+		trialOutput.collapseIfNeeded();
+		input.deserializeNBT(trialInput.serializeNBT());
+		output.deserializeNBT(trialOutput.serializeNBT());
+		if (washTank != null) washTank.deserializeNBT(trialWash.serializeNBT());
+		items.deserializeNBT(trialItems.serializeNBT());
 		return true;
 	}
 
-	private static boolean hasSuspended(ReactorTank input) {
+	public static boolean hasSuspended(ReactorTank input) {
 		for (FluidStack stack : input.getFluids()) {
 			if (Mixture.isMixture(stack) && !Mixture.getSuspended(stack).isEmpty()) {
 				return true;
@@ -131,14 +152,18 @@ public class FilteringLogic {
 	}
 
 	/** Drain the whole input into the output (the liquid left behind after filtering). */
-	private static void moveLiquid(ReactorTank input, ReactorTank output) {
+	private static boolean moveLiquid(ReactorTank input, ReactorTank output) {
 		while (!input.getFluids().isEmpty()) {
-			FluidStack drained = input.drain(Integer.MAX_VALUE, FluidAction.EXECUTE);
+			// Fractional cakes remain in the chamber, never in the clear filtrate.
+			FluidStack drained = input.suspendedUnits() > 0 || input.sedimentUnits() > 0
+				? input.decantClear(Integer.MAX_VALUE, FluidAction.EXECUTE)
+				: input.drain(Integer.MAX_VALUE, FluidAction.EXECUTE);
 			if (drained.isEmpty()) {
 				break;
 			}
-			output.fill(drained, FluidAction.EXECUTE);
+			if (output.fill(drained, FluidAction.EXECUTE) != drained.getAmount()) return false;
 		}
+		return true;
 	}
 
 	private static FilteringRecipe findRecipe(Level level, ReactorTank input) {
@@ -173,9 +198,10 @@ public class FilteringLogic {
 		if (fluidOut > output.getTankCapacity(0) - output.getTotalAmount()) {
 			return false;
 		}
+		ItemStackHandler trialItems = copyItems(items);
 		for (ProcessingOutput out : recipe.getRollableResults()) {
 			ItemStack stack = out.getStack();
-			if (!stack.isEmpty() && !ItemHandlerHelper.insertItemStacked(items, stack.copy(), true).isEmpty()) {
+			if (!stack.isEmpty() && !ItemHandlerHelper.insertItemStacked(trialItems, stack.copy(), false).isEmpty()) {
 				return false;
 			}
 		}
@@ -190,13 +216,17 @@ public class FilteringLogic {
 			for (int i = 0; i < input.getTanks() && remaining > 0; i++) {
 				FluidStack stack = input.getFluidInTank(i);
 				if (fluid.test(stack)) {
-					remaining -= input.drain(new FluidStack(stack.getFluid(), remaining), FluidAction.EXECUTE).getAmount();
+					FluidStack request = stack.copy(); request.setAmount(Math.min(remaining, stack.getAmount()));
+					int taken = input.drain(request, FluidAction.EXECUTE).getAmount();
+					remaining -= taken;
+					if (taken > 0) i--;
 				}
 			}
+			if (remaining != 0) throw new IllegalStateException("filter recipe input changed after preflight");
 		}
 		// fluid output
 		for (FluidStack out : recipe.getFluidResults()) {
-			output.fill(out.copy(), FluidAction.EXECUTE);
+			if (output.fill(out.copy(), FluidAction.EXECUTE) != out.getAmount()) throw new IllegalStateException("filter output rejected");
 		}
 		// cake output (chance-based)
 		for (ProcessingOutput out : recipe.getRollableResults()) {
@@ -204,10 +234,33 @@ public class FilteringLogic {
 			if (stack.isEmpty() || (out.getChance() < 1 && level.random.nextFloat() >= out.getChance())) {
 				continue;
 			}
-			ItemStack remainder = ItemHandlerHelper.insertItemStacked(items, stack.copy(), false);
-			if (!remainder.isEmpty()) {
-				Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), remainder);
-			}
+			if (!ItemHandlerHelper.insertItemStacked(items, stack.copy(), false).isEmpty())
+				throw new IllegalStateException("filter cake chamber changed after preflight");
 		}
+	}
+
+	private static boolean completeTransactionally(Level level, FilteringRecipe recipe, ReactorTank input,
+		ReactorTank output, ItemStackHandler items, BlockPos pos) {
+		ReactorTank trialInput = copyTank(input);
+		ReactorTank trialOutput = copyTank(output);
+		ItemStackHandler trialItems = copyItems(items);
+		try { complete(level, recipe, trialInput, trialOutput, trialItems, pos); }
+		catch (IllegalStateException blocked) { return false; }
+		input.deserializeNBT(trialInput.serializeNBT());
+		output.deserializeNBT(trialOutput.serializeNBT());
+		items.deserializeNBT(trialItems.serializeNBT());
+		return true;
+	}
+
+	private static ReactorTank copyTank(ReactorTank source) {
+		ReactorTank copy = new ReactorTank(source.getTankCapacity(0), () -> {});
+		copy.deserializeNBT(source.serializeNBT());
+		return copy;
+	}
+
+	private static ItemStackHandler copyItems(ItemStackHandler source) {
+		ItemStackHandler copy = new ItemStackHandler(source.getSlots());
+		copy.deserializeNBT(source.serializeNBT());
+		return copy;
 	}
 }

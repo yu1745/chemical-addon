@@ -1,24 +1,105 @@
 {
   "textures": {
-    "particle": "chemicaladdon:block/filter_press_plate",
-    "plate": "create:block/copper_underside",
-    "rod": "create:block/copper_underside"
+    "particle": "chemicaladdon:block/filter_press_frame",
+    "metal": "chemicaladdon:block/filter_press_frame",
+    "copper": "chemicaladdon:block/filter_press",
+    "cloth": "chemicaladdon:block/filter_press_screen"
   },
   "elements": [
     {
-      "from": [6, 6, 10], "to": [10, 10, 16],
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        2
+      ],
       "faces": {
-        "north": { "texture": "#rod" }, "south": { "texture": "#rod" },
-        "east": { "texture": "#rod" }, "west": { "texture": "#rod" },
-        "up": { "texture": "#rod" }, "down": { "texture": "#rod" }
+        "north": {
+          "texture": "#copper"
+        },
+        "south": {
+          "texture": "#copper"
+        },
+        "east": {
+          "texture": "#copper"
+        },
+        "west": {
+          "texture": "#copper"
+        },
+        "up": {
+          "texture": "#copper"
+        },
+        "down": {
+          "texture": "#copper"
+        }
       }
     },
     {
-      "from": [2, 2, 8], "to": [14, 14, 10],
+      "from": [
+        1,
+        7,
+        -1
+      ],
+      "to": [
+        15,
+        9,
+        0
+      ],
       "faces": {
-        "north": { "texture": "#plate" }, "south": { "texture": "#plate" },
-        "east": { "texture": "#plate" }, "west": { "texture": "#plate" },
-        "up": { "texture": "#plate" }, "down": { "texture": "#plate" }
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "down": {
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        1,
+        -1
+      ],
+      "to": [
+        9,
+        15,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "down": {
+          "texture": "#metal"
+        }
       }
     }
   ]

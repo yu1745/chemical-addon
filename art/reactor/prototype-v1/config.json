@@ -1,0 +1,14 @@
+{
+  "frame_width": 0.375,
+  "brass_edge": 0.0625,
+  "frame_depth": 0.0625,
+  "keepout_half_width": 0.40625,
+  "render_samples": 32,
+  "render_width": 1600,
+  "render_height": 1200,
+  "variants": [
+    {"name": "Small", "width": 3, "height": 3, "glass": "small"},
+    {"name": "Medium", "width": 5, "height": 5, "glass": "patch"},
+    {"name": "Large", "width": 7, "height": 7, "glass": "wide"}
+  ]
+}
