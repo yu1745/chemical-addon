@@ -25,6 +25,8 @@ public final class SolidColors {
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "bauxite"), 0xFFB85030);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "aluminium_hydroxide"), 0xFFE8E8E8);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "alumina"), 0xFFF0F0F0);
+		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "bone_ash"), 0xFFE6E0D2);
+		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "superphosphate"), 0xFFD8D4C4);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "phosphate_rock"), 0xFFC8B088);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "phosphogypsum"), 0xFFD8D0C0);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "ammonium_sulfate"), 0xFFE8E8E0);

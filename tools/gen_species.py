@@ -67,6 +67,8 @@ SOLIDS = [
     ("bauxite",                "铝土矿", "Bauxite",         0xB85030),
     ("aluminium_hydroxide",    "氢氧化铝", "Aluminium Hydroxide", 0xE8E8E8),
     ("alumina",                "氧化铝", "Alumina",         0xF0F0F0),
+    ("bone_ash",               "骨灰",   "Bone Ash",        0xE6E0D2),
+    ("superphosphate",         "过磷酸钙", "Superphosphate", 0xD8D4C4),
     ("phosphate_rock",         "磷矿",   "Phosphate Rock",  0xC8B088),
     ("phosphogypsum",          "磷石膏", "Phosphogypsum",   0xD8D0C0),
     ("ammonium_sulfate",       "硫酸铵", "Ammonium Sulfate", 0xE8E8E0),

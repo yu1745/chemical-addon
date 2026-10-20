@@ -66,6 +66,14 @@ public class AllItems {
 		REGISTRATE.item("alumina", Item::new)
 			.lang("Alumina")
 			.register();
+	public static final ItemEntry<Item> BONE_ASH =
+		REGISTRATE.item("bone_ash", Item::new)
+			.lang("Bone Ash")
+			.register();
+	public static final ItemEntry<Item> SUPERPHOSPHATE =
+		REGISTRATE.item("superphosphate", Item::new)
+			.lang("Superphosphate")
+			.register();
 	public static final ItemEntry<Item> PHOSPHATE_ROCK =
 		REGISTRATE.item("phosphate_rock", Item::new)
 			.lang("Phosphate Rock")

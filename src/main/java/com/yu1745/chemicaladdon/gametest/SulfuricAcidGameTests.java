@@ -116,6 +116,21 @@ public class SulfuricAcidGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 60)
+	public static void boneAshAcidulatesToGypsumAndSuperphosphate(GameTestHelper helper) {
+		ReactorControllerBlockEntity be = GameTestFixtures.buildReactor5x5x5(helper);
+		be.getTank().fill(GameTestFixtures.declared(1.0, java.util.Map.of("H2SO4", 1.0), 1000), FluidAction.EXECUTE);
+		be.getItems().setStackInSlot(0, new ItemStack(AllItems.BONE_ASH.get()));
+		var gypsum = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "gypsum");
+		var superphosphate = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "superphosphate");
+		GameTestFixtures.waitFor(helper.startSequence(), () -> {
+				var solids = GameTestFixtures.solids(be.getTank());
+				ChemicalAddon.LOGGER.info("[superphosphate] pH {} solids {}", be.getPh(), solids);
+				return solids.containsKey(gypsum) && solids.containsKey(superphosphate);
+			})
+			.thenSucceed();
+	}
+
 	/** Sulfur from coal and magma, pyrite from iron ore (crushing wheels), pyrite roasting back to iron. */
 	@GameTest(template = "empty_15")
 	public static void sulfurSourceRecipesLoad(GameTestHelper helper) {
