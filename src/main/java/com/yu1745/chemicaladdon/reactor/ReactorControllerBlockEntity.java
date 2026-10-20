@@ -168,7 +168,9 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		if (tickCounter % HEAT_TICK == 0) {
 			updateHeat();
 		}
-		if (tickCounter % REACTION_TICK == 0) {
+		// each vessel steps on its own phase of the 10-tick cycle, so vessels built
+		// together do not all hit the kernel on the same server tick
+		if ((tickCounter + Math.floorMod(worldPosition.hashCode(), REACTION_TICK)) % REACTION_TICK == 0) {
 			tickReaction();
 		}
 		absorbFromWorld();
@@ -405,21 +407,39 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 	/** A settled vessel still steps once per this many steps, so very slow kinetics are not frozen. */
 	private static final int MAX_SKIPPED_STEPS = 19;
 
-	private static final java.util.regex.Pattern CHARGE_BALANCE = java.util.regex.Pattern.compile("-cb\\s+\\S+");
+	private static final java.util.regex.Pattern LINE_BREAK = java.util.regex.Pattern.compile("\\\\n|\n");
 	private static final java.util.regex.Pattern NUMBER = java.util.regex.Pattern.compile("-?\\d+\\.\\d+(?:[eE][-+]?\\d+)?");
 
 	/**
-	 * Tank contents with solver noise removed: PHREEQC's charge-balance residual
-	 * drifts around 1e-10 on every continuation and the other reals in the last
-	 * digits, so a settled solution never serialises identically twice.
+	 * Material inventory of the tank with solver bookkeeping removed, so a settled
+	 * solution compares equal from step to step. Dropped: the charge-balance
+	 * residual ({@code -cb}, ~1e-10 noise), {@code -pe} and the {@code -activities}
+	 * / {@code -gammas} sections (log activities of trace redox species such as
+	 * C(-4) at 1e-74 drift with imperceptible slow kinetics). Remaining reals are
+	 * compared at seven significant digits, and traces below 1e-8 (such as
+	 * 4e-10 mol nitrate slowly forming in ammoniated brine) as zero; the forced catch-up step still
+	 * integrates whatever slow change this hides.
 	 */
-	static String settledFingerprint(CompoundTag tank) {
-		String text = CHARGE_BALANCE.matcher(tank.toString()).replaceAll("");
-		java.util.regex.Matcher m = NUMBER.matcher(text);
-		StringBuilder out = new StringBuilder(text.length());
+	public static String settledFingerprint(CompoundTag tank) {
+		StringBuilder kept = new StringBuilder();
+		boolean skipSection = false;
+		for (String line : LINE_BREAK.split(tank.toString())) {
+			String t = line.trim();
+			if (t.startsWith("-")) {
+				skipSection = t.startsWith("-activities") || t.startsWith("-gammas");
+				if (skipSection || t.startsWith("-cb") || t.startsWith("-pe")) {
+					continue;
+				}
+			} else if (skipSection) {
+				continue;
+			}
+			kept.append(line).append('\n');
+		}
+		java.util.regex.Matcher m = NUMBER.matcher(kept);
+		StringBuilder out = new StringBuilder(kept.length());
 		while (m.find()) {
 			double v = Double.parseDouble(m.group());
-			m.appendReplacement(out, String.format(java.util.Locale.ROOT, "%.9g", v));
+			m.appendReplacement(out, Math.abs(v) < 1e-8 ? "0" : String.format(java.util.Locale.ROOT, "%.7g", v));
 		}
 		m.appendTail(out);
 		return out.toString();
