@@ -106,6 +106,10 @@ repositories {
     maven { url = "https://maven.minecraftforge.net" } // ForgeGradle tooling (ForgeAutoRenamingTool etc.)
     maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
     maven { url = "https://maven.tterrag.com" } // Registrate
+    maven { // Registrate mirror: maven.tterrag.com intermittently refuses TLS
+        url = "https://modmaven.dev"
+        content { includeGroup "com.tterrag.registrate" }
+    }
     maven { url = "https://maven.blamejared.com/" } // JEI
     // CurseForge Maven: allows runtimeOnly deps like Jade by file id
     maven {
@@ -191,6 +195,7 @@ tasks.register('modTest', Test) {
     exclude 'com/yu1745/chemicaladdon/composition/parity/**'
     include 'com/yu1745/chemicaladdon/reactor/**'
     include 'com/yu1745/chemicaladdon/recipe/**'
+    include 'com/yu1745/chemicaladdon/vessel/**'
 }
 
 // Pure Java engine tests can use isolated JVM forks. PhysicsAudit changes a

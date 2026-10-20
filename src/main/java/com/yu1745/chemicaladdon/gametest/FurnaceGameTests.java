@@ -142,7 +142,7 @@ public class FurnaceGameTests {
 	/** Builds a sealed 3x3x5 furnace (floor y=1, rings y=2..4, roof y=5) with the
 	 *  controller on the north wall mid-cell. */
 	private static FurnaceControllerBlockEntity buildFurnace(GameTestHelper helper, int x0) {
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.FURNACE_CONTROLLER.get().defaultBlockState();
 		for (int x = 0; x <= 2; x++) {
 			for (int z = 0; z <= 2; z++) {

@@ -14,7 +14,8 @@ import com.yu1745.chemicaladdon.reactor.CompressorBlock;
 import com.yu1745.chemicaladdon.reactor.BaumeGaugeBlock;
 import com.yu1745.chemicaladdon.reactor.BaumeGaugePanelBlock;
 import com.yu1745.chemicaladdon.reactor.LiquidLevelGaugePanelBlock;
-import com.yu1745.chemicaladdon.reactor.ChemicalBrickBlock;
+import com.yu1745.chemicaladdon.reactor.VesselCasingBlock;
+import com.yu1745.chemicaladdon.vessel.ShellMaterial;
 import com.yu1745.chemicaladdon.reactor.ChemicalGlassBlock;
 import com.yu1745.chemicaladdon.reactor.CatalystTrayBlock;
 import com.yu1745.chemicaladdon.reactor.ConductivityGaugeBlock;
@@ -41,6 +42,7 @@ import com.yu1745.chemicaladdon.reactor.TurbidityGaugePanelBlock;
 import com.yu1745.chemicaladdon.reactor.OrpGaugeBlock;
 
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.model.generators.ModelFile;
@@ -58,17 +60,36 @@ public class AllBlocks {
 	public static final CreateRegistrate REGISTRATE = ChemicalAddon.registrate();
 
 	/**
-	 * Opaque shell block of the vessels (Tinkers "seared bricks" of the series).
-	 * The multiblock validates any block in the {@code chemicaladdon:vessel_walls}
-	 * tag, so brick is solid and {@link #CHEMICAL_GLASS} is transparent — the
-	 * player chooses where the shell is see-through.
+	 * Opaque casing blocks of the vessel shell, one per {@link ShellMaterial}
+	 * (plans/near-term.md §3). The multiblock validates any block in the
+	 * {@code chemicaladdon:vessel_walls} tag and rates the shell by its weakest
+	 * casing; {@link #CHEMICAL_GLASS} is the see-through member of the series.
+	 * Connected textures (tools/gen_casing_textures.py) keep the brass frame on
+	 * the outer edge of each flat face only.
 	 */
-	public static final BlockEntry<ChemicalBrickBlock> CHEMICAL_BRICK =
-		REGISTRATE.block("chemical_brick", ChemicalBrickBlock::new)
-			.properties(p -> p.mapColor(MapColor.STONE).strength(2.0f, 6.0f))
-			.lang("Chemical Brick")
+	public static final BlockEntry<VesselCasingBlock> VESSEL_COPPER =
+		casing("vessel_copper", ShellMaterial.COPPER, "Copper Vessel Casing", MapColor.COLOR_ORANGE, SoundType.COPPER);
+	public static final BlockEntry<VesselCasingBlock> VESSEL_ACID_BRICK =
+		casing("vessel_acid_brick", ShellMaterial.ACID_BRICK, "Acid-Proof Brick Vessel Casing", MapColor.TERRACOTTA_RED, SoundType.STONE);
+	public static final BlockEntry<VesselCasingBlock> VESSEL_STEEL =
+		casing("vessel_steel", ShellMaterial.STEEL, "Steel Vessel Casing", MapColor.METAL, SoundType.METAL);
+
+	private static BlockEntry<VesselCasingBlock> casing(String id, ShellMaterial material, String lang,
+		MapColor color, SoundType sound) {
+		return REGISTRATE.block(id, p -> new VesselCasingBlock(p, material))
+			.properties(p -> p.mapColor(color).sound(sound).strength(3.0f, 6.0f).requiresCorrectToolForDrops())
+			.lang(lang)
+			.blockstate((ctx, prov) -> {
+				// same Mantle connected loader as the glass: frame drops on connected sides
+				net.minecraftforge.client.model.generators.BlockModelBuilder model =
+					prov.models().cubeAll(ctx.getName(), prov.modLoc("block/" + id));
+				model.customLoader(ConnectedModelBuilder::new).connected("all", "cornerless_full");
+				prov.simpleBlock(ctx.get(), model);
+			})
+			.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
 			.simpleItem()
 			.register();
+	}
 
 	/** Transparent shell block ("seared glass"): same structural series, lets you watch the fluid.
 	 *  Connected textures via the vendored Mantle {@code chemicaladdon:connected} loader, on
@@ -523,7 +544,7 @@ public class AllBlocks {
 				.properties(p -> p.mapColor(MapColor.METAL).strength(2.5f, 6.0f))
 				.lang("Process State Transmitter")
 				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-					prov.models().cubeAll(ctx.getName(), prov.modLoc("block/chemical_brick"))))
+					prov.models().cubeAll(ctx.getName(), prov.modLoc("block/vessel_copper"))))
 				.simpleItem()
 				.register();
 
@@ -557,7 +578,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 			.lang("Chemical PLC")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/chemical_brick"))))
+				.cubeAll(ctx.getName(), prov.modLoc("block/vessel_copper"))))
 			.simpleItem().register();
 
 	public static final BlockEntry<PlcIoBlock> PLC_IO =
@@ -565,7 +586,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL).strength(2.5f, 6.0f))
 			.lang("PLC I/O Module")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/chemical_brick"))))
+				.cubeAll(ctx.getName(), prov.modLoc("block/vessel_copper"))))
 			.simpleItem().register();
 
 	public static final BlockEntry<TestPaperDetectorBlock> TEST_PAPER_DETECTOR =
@@ -573,7 +594,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 5.0f))
 			.lang("Test Paper Detector")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/chemical_brick"))))
+				.cubeAll(ctx.getName(), prov.modLoc("block/vessel_copper"))))
 			.simpleItem().register();
 
 	public static final BlockEntry<OrpGaugeBlock> ORP_GAUGE =
@@ -585,7 +606,7 @@ public class AllBlocks {
 
 	public static final BlockEntry<ProcessSensorBlock> FLOW_METER = processSensor("flow_meter","Flow Meter");
 	public static final BlockEntry<ProcessSensorBlock> SOLID_BED_GAUGE = processSensor("solid_bed_gauge","Solid Bed Gauge");
-	private static BlockEntry<ProcessSensorBlock> processSensor(String id,String lang){return REGISTRATE.block(id,ProcessSensorBlock::new).properties(p->p.mapColor(MapColor.METAL).strength(2,5)).lang(lang).blockstate((ctx,prov)->prov.simpleBlock(ctx.get(),prov.models().cubeAll(ctx.getName(),prov.modLoc("block/chemical_brick")))).simpleItem().register();}
+	private static BlockEntry<ProcessSensorBlock> processSensor(String id,String lang){return REGISTRATE.block(id,ProcessSensorBlock::new).properties(p->p.mapColor(MapColor.METAL).strength(2,5)).lang(lang).blockstate((ctx,prov)->prov.simpleBlock(ctx.get(),prov.models().cubeAll(ctx.getName(),prov.modLoc("block/vessel_copper")))).simpleItem().register();}
 
 	public static void register() {
 	}

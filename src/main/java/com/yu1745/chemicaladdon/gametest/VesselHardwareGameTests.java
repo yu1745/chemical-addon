@@ -552,7 +552,7 @@ public class VesselHardwareGameTests {
 
 		// Repair through the real placement path as well, proving the old removal
 		// did not leave the controller's shell bookkeeping wedged.
-		helper.setBlock(distributorPos, AllBlocks.CHEMICAL_BRICK.get().defaultBlockState());
+		helper.setBlock(distributorPos, AllBlocks.VESSEL_COPPER.get().defaultBlockState());
 		helper.assertTrue(vessel.isAssembled(), "replacing the removed cell must re-form the vessel");
 		helper.succeed();
 	}
@@ -813,7 +813,7 @@ public class VesselHardwareGameTests {
 		helper.assertTrue(!((StructureAccess) vessel).getStructureCapabilities()
 				.has(ProcessCapability.CATALYST_BED),
 			"an invalidated vessel must not retain CATALYST_BED");
-		helper.setBlock(trayPos, AllBlocks.CHEMICAL_BRICK.get().defaultBlockState());
+		helper.setBlock(trayPos, AllBlocks.VESSEL_COPPER.get().defaultBlockState());
 		helper.assertTrue(vessel.isAssembled(), "repairing the cell must re-form the vessel");
 		helper.succeed();
 	}
@@ -955,7 +955,7 @@ public class VesselHardwareGameTests {
 		// the controller may sit on ANY ring layer, so a high-mounted controller
 		// must not shift the geometry. Open-topped 3×3 shell, 5 rings (interior
 		// 1×1×5), controller on ring 2, head in the roof centre.
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		BlockState headState = AllBlocks.STIRRING_HEAD.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {

@@ -388,7 +388,7 @@ public class VesselPortGameTests {
 			})
 			.thenExecute(() -> {
 				// repair the shell: the vessel re-forms on place and the port must re-bind
-				helper.setBlock(wallBrick, AllBlocks.CHEMICAL_BRICK.get().defaultBlockState());
+				helper.setBlock(wallBrick, AllBlocks.VESSEL_COPPER.get().defaultBlockState());
 				helper.assertTrue(vessel.isAssembled(), "repairing the wall must re-assemble the vessel");
 			})
 			.thenIdle(10) // one reaction step after re-assembly

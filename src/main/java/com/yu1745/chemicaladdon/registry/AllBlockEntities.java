@@ -49,10 +49,11 @@ public class AllBlockEntities {
 	private static final DeferredRegister<BlockEntityType<?>> REGISTER =
 		DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ChemicalAddon.MODID);
 
-	public static final RegistryObject<BlockEntityType<ChemicalBrickBlockEntity>> CHEMICAL_BRICK =
-		REGISTER.register("chemical_brick",
+	public static final RegistryObject<BlockEntityType<ChemicalBrickBlockEntity>> VESSEL_CASING =
+		REGISTER.register("vessel_casing",
 			() -> BlockEntityType.Builder.of(ChemicalBrickBlockEntity::new,
-				AllBlocks.CHEMICAL_BRICK.get(), AllBlocks.CHEMICAL_GLASS.get())
+				AllBlocks.VESSEL_COPPER.get(), AllBlocks.VESSEL_ACID_BRICK.get(), AllBlocks.VESSEL_STEEL.get(),
+				AllBlocks.CHEMICAL_GLASS.get())
 				.build(null));
 
 	public static final RegistryObject<BlockEntityType<DecantHoseBlockEntity>> DECANT_HOSE =

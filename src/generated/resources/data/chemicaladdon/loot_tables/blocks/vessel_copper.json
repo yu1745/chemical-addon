@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "chemicaladdon:chemical_brick"
+          "name": "chemicaladdon:vessel_copper"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "chemicaladdon:blocks/chemical_brick"
+  "random_sequence": "chemicaladdon:blocks/vessel_copper"
 }

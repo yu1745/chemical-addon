@@ -132,7 +132,7 @@ public class VesselLifecycleGameTests {
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
 	public static void reactorAssemblesLargeCube(GameTestHelper helper) {
 		// 5x5x5 shell (n=5): interior 3x3x3, controller on the north wall middle (2,2,0)
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		for (int x = 0; x <= 4; x++) {
 			for (int z = 0; z <= 4; z++) {
@@ -167,7 +167,7 @@ public class VesselLifecycleGameTests {
 	public static void reactorAssemblesWithGlassWall(GameTestHelper helper) {
 		// Tinkers-style: the shell can be any block in the vessel_walls series —
 		// build one face out of transparent chemical_glass, still assembles
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState glass = AllBlocks.CHEMICAL_GLASS.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
@@ -201,7 +201,7 @@ public class VesselLifecycleGameTests {
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
 	public static void reactorAssemblesCuboidShell(GameTestHelper helper) {
 		// 5x5x3 cuboid (W=5, H=3): interior 3x3x1 — Tinkers smeltery style, not a cube
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		for (int x = 0; x <= 4; x++) {
 			for (int z = 0; z <= 4; z++) {
@@ -231,7 +231,7 @@ public class VesselLifecycleGameTests {
 	public static void reactorAssemblesWithControllerOnMiddleRing(GameTestHelper helper) {
 		// user-style build: solid 5x5 floor, 4 open ring layers (3x3 hollow core),
 		// no roof; the controller replaces a wall brick on the 2nd ring layer
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		for (int x = 0; x <= 4; x++) {
 			for (int z = 0; z <= 4; z++) {
 				helper.setBlock(new BlockPos(x, 0, z), brick); // solid floor
@@ -260,7 +260,7 @@ public class VesselLifecycleGameTests {
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
 	public static void reactorAssemblesOpenTopped(GameTestHelper helper) {
 		// open-topped variant: top layer left empty, interior visible from above
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
 			for (int z = 1; z <= 3; z++) {
 				helper.setBlock(new BlockPos(x, 1, z), brick); // bottom
@@ -307,7 +307,7 @@ public class VesselLifecycleGameTests {
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 30)
 	public static void openVesselAbsorbsThrownItemsAndPouredFluids(GameTestHelper helper) {
 		// open-topped vessel
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
 			for (int z = 1; z <= 3; z++) {
 				helper.setBlock(new BlockPos(x, 1, z), brick);
@@ -357,7 +357,7 @@ public class VesselLifecycleGameTests {
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 40)
 	public static void openVesselAbsorbsFluidAtEveryPourSpot(GameTestHelper helper) {
 		// open-topped vessel, height 3 (one wall layer): interior core at rel (2,2,2)
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
 			for (int z = 1; z <= 3; z++) {
 				helper.setBlock(new BlockPos(x, 1, z), brick);
@@ -481,7 +481,7 @@ public class VesselLifecycleGameTests {
 		helper.setBlock(brickPos, Blocks.AIR.defaultBlockState());
 		helper.assertFalse(be.isAssembled(), "structure should de-assemble when a brick is broken");
 		// replace the brick -> the vessel must re-form automatically (onPlace)
-		helper.setBlock(brickPos, AllBlocks.CHEMICAL_BRICK.get().defaultBlockState());
+		helper.setBlock(brickPos, AllBlocks.VESSEL_COPPER.get().defaultBlockState());
 		helper.assertTrue(be.isAssembled(), "structure should re-form automatically after repair");
 		helper.assertTrue(be.getInward() != null, "inward should be restored for item rendering");
 		helper.succeed();
@@ -511,7 +511,7 @@ public class VesselLifecycleGameTests {
 
 		// stray brick at x=0: outside the 3x3x3 shell (x=1..3) but adjacent to the wall
 		BlockPos stray = new BlockPos(0, 2, 2);
-		helper.setBlock(stray, AllBlocks.CHEMICAL_BRICK.get().defaultBlockState());
+		helper.setBlock(stray, AllBlocks.VESSEL_COPPER.get().defaultBlockState());
 		helper.assertTrue(be.isAssembled(), "placing a stray brick must not disassemble the reactor");
 		helper.assertTrue(be.getTank().getTotalAmount() == 1000, "placing a stray brick must not spill contents");
 
@@ -527,7 +527,7 @@ public class VesselLifecycleGameTests {
 	public static void reactorAutoExtendsWhenGrownTaller(GameTestHelper helper) {
 		// §A: placing vessel-wall blocks next to an ASSEMBLED vessel re-validates and
 		// grows it (strictly larger only, contents preserved). Open 3x3x3 -> sealed 3x3x5.
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
 			for (int z = 1; z <= 3; z++) {
@@ -647,7 +647,7 @@ public class VesselLifecycleGameTests {
 	public static void reactorTopRingShrinkLowersVessel(GameTestHelper helper) {
 		// removing a TOP RING brick lowers the vessel one ring: open 3x3x5 (3 rings)
 		// -> open 3x3x4 (2 rings), contents overflow down to the new capacity
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
 			for (int z = 1; z <= 3; z++) {
@@ -791,7 +791,7 @@ public class VesselLifecycleGameTests {
 		// momentarily match a shorter open shell while the ceiling is half-finished
 		// — a placement may only extend or keep the current height, never shrink it.
 		// The height must stay at 3 rings the whole way to the sealed 3x3x5.
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		// open 3x3x5: floor y=1, rings y=2..4, open top y=5
 		for (int x = 1; x <= 3; x++) {
@@ -841,7 +841,7 @@ public class VesselLifecycleGameTests {
 		helper.assertTrue(be.getTank().getTotalAmount() == 9000,
 			"9000 mB retained below the breach (got " + be.getTank().getTotalAmount() + ")");
 
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		// reshape the shell to a 3x3x3 (controller stays at (2,2,0) on the north wall):
 		// clear everything outside x=1..3, y=1..3, z=0..2 (unbound by the breach, so
 		// clearing them cannot re-trigger invalidation)
@@ -884,7 +884,7 @@ public class VesselLifecycleGameTests {
 		// interior with water, THEN swap the controller in (closing the shell last).
 		// Regression: the interior check used isAir(), so a fluid inside rejected
 		// assembly with INTERIOR_BLOCKED; the water must be absorbed into the tank.
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		// floor + ceiling
 		for (int x = 1; x <= 3; x++) {
 			for (int z = 1; z <= 3; z++) {

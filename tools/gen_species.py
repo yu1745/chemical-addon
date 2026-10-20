@@ -102,7 +102,9 @@ GRAINS = [
 
 # (id, cn, en, color)
 BLOCKS = [
-    ("chemical_brick",    "化工砖", "Chemical Brick",    0x8E8478),
+    ("vessel_copper",     "铜釜壳", "Copper Vessel Casing", 0xB87333),
+    ("vessel_acid_brick", "耐酸砖釜壳", "Acid-Proof Brick Vessel Casing", 0x8E3C2C),
+    ("vessel_steel",      "钢釜壳", "Steel Vessel Casing", 0x50555C),
     ("decant_port",       "分液口", "Decant Port",       0x8E8478),
     ("decant_hose",       "分液软管", "Decant Hose",       0xB87333),
     ("reactor_controller", "反应釜控制器", "Reactor Controller", 0x6E6E6E),
@@ -586,24 +588,6 @@ def gen_solution_bucket_models():
             _json.dump(model, f, indent=2)
             f.write("\n")
 
-def make_brick_texture(rgb):
-    """Brick pattern: 8x8 brick rows with dark mortar lines."""
-    r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
-    rows = []
-    for y in range(16):
-        row = []
-        mortar_y = (y % 8) == 7
-        for x in range(16):
-            offset = 4 if (y // 8) % 2 else 0
-            mortar = mortar_y or (x + offset) % 8 == 7
-            if mortar:
-                row += [int(r * 0.55), int(g * 0.55), int(b * 0.55), 255]
-            else:
-                row += [r, g, b, 255]
-        rows.append(row)
-    return rows
-
-
 def make_decant_port_texture(rgb):
     """Decant port: a brick wall face with a central pipe fitting — a dark
     circular bore ringed by a metallic flange (and an outer seam), so the block
@@ -999,7 +983,7 @@ def make_stir_impeller_texture():
 def gen_block_textures():
     d = os.path.join(ASSETS, "textures/block")
     os.makedirs(d, exist_ok=True)
-    write_png(os.path.join(d, "chemical_brick.png"), make_brick_texture(0x8E8478))
+    # vessel casings: tools/gen_casing_textures.py (connected texture sets)
     write_png(os.path.join(d, "decant_port.png"), make_decant_port_texture(0x8E8478))
     write_png(os.path.join(d, "reactor_controller.png"), make_panel_texture(0x6E6E6E))
     write_png(os.path.join(d, "reactor_controller_open.png"), make_open_panel_texture(0x6E6E6E))
@@ -1079,6 +1063,19 @@ EXTRA_LANG_ZH = {
     "item.chemicaladdon.temperature_debug": "温度调试棒",
     "item.chemicaladdon.mixed_residue": "混合盐渣",
     "goggles.chemicaladdon.temperature": "温度：%s°C",
+    "goggles.chemicaladdon.shell": "壳体：%s",
+    "goggles.chemicaladdon.shell.rating": "耐温 %s°C · %s",
+    "goggles.chemicaladdon.shell.pressure_rated": "可承压",
+    "goggles.chemicaladdon.shell.not_pressure_rated": "不承压",
+    "goggles.chemicaladdon.shell.weak": "怕：%s",
+    "shell.chemicaladdon.material.copper": "铜",
+    "shell.chemicaladdon.material.acid_brick": "耐酸砖",
+    "shell.chemicaladdon.material.steel": "钢",
+    "shell.chemicaladdon.hazard.acid": "酸",
+    "shell.chemicaladdon.hazard.alkali": "碱",
+    "shell.chemicaladdon.hazard.ammonia": "氨",
+    "shell.chemicaladdon.hazard.chlorine": "氯",
+    "shell.chemicaladdon.hazard.oxidizer": "氧化剂",
     "goggles.chemicaladdon.heat.none": "无热级",
     "goggles.chemicaladdon.heat.heated": "加热",
     "goggles.chemicaladdon.heat.superheated": "超级加热",
@@ -1290,6 +1287,19 @@ EXTRA_LANG_EN = {
     # call on the item already emits the en_us key; a duplicate crashes datagen.
     # The zh name lives in EXTRA_LANG_ZH (zh_cn.json is fully py-generated).
     "goggles.chemicaladdon.temperature": "Temperature: %s°C",
+    "goggles.chemicaladdon.shell": "Shell: %s",
+    "goggles.chemicaladdon.shell.rating": "Rated %s°C · %s",
+    "goggles.chemicaladdon.shell.pressure_rated": "pressure rated",
+    "goggles.chemicaladdon.shell.not_pressure_rated": "not pressure rated",
+    "goggles.chemicaladdon.shell.weak": "Vulnerable to: %s",
+    "shell.chemicaladdon.material.copper": "Copper",
+    "shell.chemicaladdon.material.acid_brick": "Acid-proof brick",
+    "shell.chemicaladdon.material.steel": "Steel",
+    "shell.chemicaladdon.hazard.acid": "acid",
+    "shell.chemicaladdon.hazard.alkali": "alkali",
+    "shell.chemicaladdon.hazard.ammonia": "ammonia",
+    "shell.chemicaladdon.hazard.chlorine": "chlorine",
+    "shell.chemicaladdon.hazard.oxidizer": "oxidizers",
     "goggles.chemicaladdon.heat.none": "No heat",
     "goggles.chemicaladdon.heat.heated": "Heated",
     "goggles.chemicaladdon.heat.superheated": "Superheated",

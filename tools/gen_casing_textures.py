@@ -101,8 +101,6 @@ MATERIALS = {
 	"vessel_acid_brick": fill_brick,
 	"vessel_steel": fill_steel,
 }
-# the currently registered shell block uses the entry material until per-material blocks land
-ALIASES = {"chemical_brick": "vessel_copper"}
 
 
 def frame(px, sides, inner):
@@ -193,7 +191,5 @@ if __name__ == "__main__":
 	sets = {name: variants(fill) for name, fill in MATERIALS.items()}
 	for name, vs in sets.items():
 		write(name, vs)
-	for alias, src in ALIASES.items():
-		write(alias, sets[src])
 	if a.preview:
 		preview(list(sets.values()), a.preview)

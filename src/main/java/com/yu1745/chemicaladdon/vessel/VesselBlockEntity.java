@@ -102,6 +102,8 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 	private final Set<ResourceLocation> boundParts = new java.util.LinkedHashSet<>();
 	/** True until the part bookkeeping has been (re-)recorded for the current assembly. */
 	private boolean shellPartsDirty = true;
+	/** Weakest-block rating of the casing materials, recorded with the shell parts. */
+	private ShellMaterial.Profile shellProfile = ShellMaterial.Profile.NONE;
 
 	protected boolean assembled = false;
 	protected boolean open = false; // open-topped (interior visible) vs sealed
@@ -645,13 +647,16 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 		}
 		shellParts.clear(); // re-adoption replaces the recorded parts wholesale
 		boundParts.clear();
+		Set<ShellMaterial> materials = EnumSet.noneOf(ShellMaterial.class);
 		forEachShellCell(side, inward, w, rings, shellCell -> {
 			bindBrick(shellCell.pos(), masterPos);
 			if (level.getBlockEntity(shellCell.pos()) instanceof IShellPartEntity part) {
 				boundParts.add(part.partId());
 			}
 			recordShellPart(shellCell);
+			recordShellMaterial(shellCell, materials);
 		});
+		shellProfile = ShellMaterial.Profile.of(materials);
 		shellPartsDirty = false;
 	}
 
@@ -739,6 +744,7 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 			assembled = false;
 			int oldSize = size;
 			shellParts.clear(); // B1/B2: parts leave with the structure
+			shellProfile = ShellMaterial.Profile.NONE;
 			boundParts.clear();
 			shellPartsDirty = true;
 			// §C: keep size/height/inward as lastGeometry — the remaining lower shell
@@ -847,7 +853,7 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 			capabilities.add(ProcessCapability.AGITATED);
 		}
 		return StructureCapabilities.of(capabilities, tank.getTankCapacity(0), size, height, ringLayer,
-			activeParts, boundParts, this::effectiveAgitation);
+			activeParts, boundParts, this::effectiveAgitation).withShell(shellProfile);
 	}
 
 	/**
@@ -881,13 +887,69 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 		Direction side = inward.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
 		shellParts.clear();
 		boundParts.clear();
+		Set<ShellMaterial> materials = EnumSet.noneOf(ShellMaterial.class);
 		forEachShellCell(side, inward, size, height, shellCell -> {
 			if (level.getBlockEntity(shellCell.pos()) instanceof IShellPartEntity part) {
 				boundParts.add(part.partId());
 			}
 			recordShellPart(shellCell);
+			recordShellMaterial(shellCell, materials);
 		});
+		shellProfile = ShellMaterial.Profile.of(materials);
 		shellPartsDirty = false;
+	}
+
+	private void recordShellMaterial(ShellCell shellCell, Set<ShellMaterial> materials) {
+		if (level != null && level.getBlockState(shellCell.pos()).getBlock() instanceof ShellMaterialSource source) {
+			materials.add(source.shellMaterial());
+		}
+	}
+
+	/**
+	 * Goggle lines for the shell rating: materials, temperature ceiling, pressure
+	 * rating and the media the weakest casing is vulnerable to.
+	 */
+	protected void addShellGoggle(List<net.minecraft.network.chat.Component> tooltip, String spacing) {
+		ShellMaterial.Profile profile = getShellProfile();
+		if (profile.isEmpty()) {
+			return;
+		}
+		net.minecraft.network.chat.MutableComponent names = net.minecraft.network.chat.Component.empty();
+		boolean first = true;
+		for (ShellMaterial m : profile.materials()) {
+			if (!first) names.append(" / ");
+			names.append(net.minecraft.network.chat.Component.translatable(m.langKey()));
+			first = false;
+		}
+		tooltip.add(net.minecraft.network.chat.Component.literal(spacing)
+			.append(net.minecraft.network.chat.Component.translatable("goggles.chemicaladdon.shell", names))
+			.withStyle(net.minecraft.ChatFormatting.GRAY));
+		tooltip.add(net.minecraft.network.chat.Component.literal(spacing + " ")
+			.append(net.minecraft.network.chat.Component.translatable("goggles.chemicaladdon.shell.rating",
+				profile.maxTemperatureC(), net.minecraft.network.chat.Component.translatable(profile.pressureRated()
+					? "goggles.chemicaladdon.shell.pressure_rated" : "goggles.chemicaladdon.shell.not_pressure_rated")))
+			.withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+		if (!profile.weaknesses().isEmpty()) {
+			net.minecraft.network.chat.MutableComponent weak = net.minecraft.network.chat.Component.empty();
+			first = true;
+			for (ShellMaterial.Hazard h : profile.weaknesses()) {
+				if (!first) weak.append("、");
+				weak.append(net.minecraft.network.chat.Component.translatable(h.langKey()));
+				first = false;
+			}
+			tooltip.add(net.minecraft.network.chat.Component.literal(spacing + " ")
+				.append(net.minecraft.network.chat.Component.translatable("goggles.chemicaladdon.shell.weak", weak))
+				.withStyle(net.minecraft.ChatFormatting.GOLD));
+		}
+	}
+
+	/** Weakest-block rating of the assembled shell's casing materials. */
+	public ShellMaterial.Profile getShellProfile() {
+		if (!assembled) {
+			return ShellMaterial.Profile.NONE;
+		}
+		ensureShellPartsScanned();
+		return shellProfile;
 	}
 
 	private void recordShellPart(ShellCell shellCell) {

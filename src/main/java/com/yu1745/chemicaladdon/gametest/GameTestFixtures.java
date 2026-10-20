@@ -55,7 +55,7 @@ final class GameTestFixtures {
 	}
 
 	static ReactorControllerBlockEntity buildSmallReactor(GameTestHelper helper) {
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) for (int z = 1; z <= 3; z++) {
 			helper.setBlock(new BlockPos(x, 1, z), brick);
@@ -150,7 +150,7 @@ final class GameTestFixtures {
 	}
 
 	static ReactorControllerBlockEntity buildReactor5x5x5WithTwoTrays(GameTestHelper helper) {
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState tray = AllBlocks.CATALYST_TRAY.get().defaultBlockState()
 			.setValue(BlockStateProperties.FACING, Direction.SOUTH);
 		for (int x = 0; x <= 4; x++) for (int y = 1; y <= 5; y++) for (int z = 0; z <= 4; z++) {
@@ -165,7 +165,7 @@ final class GameTestFixtures {
 	}
 
 	static ReactorControllerBlockEntity buildReactor3x3x5HighController(GameTestHelper helper) {
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) for (int z = 1; z <= 3; z++) helper.setBlock(new BlockPos(x, 1, z), brick);
 		for (int y = 2; y <= 4; y++) for (int x = 1; x <= 3; x++) for (int z = 1; z <= 3; z++) {
@@ -179,7 +179,7 @@ final class GameTestFixtures {
 
 	private static ReactorControllerBlockEntity build5x5x5WithPart(GameTestHelper helper, int x0, int z0,
 		int partX, int partY, int partZ, BlockState part, String message) {
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		for (int x = 0; x <= 4; x++) for (int y = 1; y <= 5; y++) for (int z = 0; z <= 4; z++) {
 			if (y != 1 && y != 5 && x != 0 && x != 4 && z != 0 && z != 4) continue;
 			if (x == 2 && y == 2 && z == 0) continue;

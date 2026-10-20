@@ -137,7 +137,7 @@ public class ChemicalAddonGameTests {
 
 	private static ReactorControllerBlockEntity buildReactorWithGauge(GameTestHelper helper,
 			net.minecraft.world.level.block.Block gauge) {
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
 			for (int z = 1; z <= 3; z++) {
@@ -435,7 +435,7 @@ public class ChemicalAddonGameTests {
 		//
 		// 【P7.2/7.3 恢复】蒸发浓缩/冷凝回收/投种析晶走 PhysicalSteps（内核主循环
 		// 之后的 mod 侧物理拍）——2026-08 切换期间曾 required=false 悬置。
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.CRYSTALLIZER_CONTROLLER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
 			for (int z = 1; z <= 3; z++) {
@@ -791,7 +791,7 @@ public class ChemicalAddonGameTests {
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
 	public static void solidInteriorBlocksUntilAllowlisted(GameTestHelper helper) {
 		// same shell as buildReactor, but with a stone block inside the interior
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
 			for (int z = 1; z <= 3; z++) {
@@ -828,7 +828,7 @@ public class ChemicalAddonGameTests {
 	public static void glassBreakDisassemblesVessel(GameTestHelper helper) {
 		// U3 regression: chemical glass previously had no onPlace/onRemove lifecycle,
 		// so breaking a glass wall block left the vessel assembled with a hole
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState glass = AllBlocks.CHEMICAL_GLASS.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
@@ -893,7 +893,7 @@ public class ChemicalAddonGameTests {
 	}
 
 	private static void buildReactor(GameTestHelper helper) {
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		// 3x3x3 shell at x=1..3, y=1..3, z=1..3; controller on north wall middle (2,2,1)
 		for (int x = 1; x <= 3; x++) {
@@ -926,7 +926,7 @@ public class ChemicalAddonGameTests {
 	 * a shell block. Relative coordinates are measured from the south-west corner. */
 	private static ReactorControllerBlockEntity buildReactor5x5x5WithGasAt(GameTestHelper helper, int x0, int z0,
 		int gx, int gy, int gz, Direction facing) {
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		BlockState distributor = AllBlocks.GAS_DISTRIBUTOR.get().defaultBlockState()
 			.setValue(BlockStateProperties.FACING, facing);
@@ -965,7 +965,7 @@ public class ChemicalAddonGameTests {
 	 *  the controller at (x0+2, 2, z0). */
 	private static ReactorControllerBlockEntity buildReactor5x5x5WithTrayAt(GameTestHelper helper, int x0, int z0,
 		int tx, int ty, int tz, Direction facing) {
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		BlockState tray = AllBlocks.CATALYST_TRAY.get().defaultBlockState()
 			.setValue(BlockStateProperties.FACING, facing);
@@ -996,7 +996,7 @@ public class ChemicalAddonGameTests {
 	/** Builds a 5×5×5 sealed reactor with two catalyst trays at (1,3,0) and
 	 *  (3,3,0), both FACING=SOUTH (into the vessel). Returns the controller. */
 	private static ReactorControllerBlockEntity buildReactor5x5x5WithTwoTrays(GameTestHelper helper) {
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		BlockState tray = AllBlocks.CATALYST_TRAY.get().defaultBlockState()
 			.setValue(BlockStateProperties.FACING, Direction.SOUTH);
@@ -1047,7 +1047,7 @@ public class ChemicalAddonGameTests {
 
 	private static ReactorControllerBlockEntity buildReactor5x5x5WithInletAt(GameTestHelper helper, int x0, int z0,
 		int ix, int iy, int iz, Direction facing) {
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		BlockState inlet = AllBlocks.METERING_INLET.get().defaultBlockState()
 			.setValue(BlockStateProperties.FACING, facing);
@@ -1077,7 +1077,7 @@ public class ChemicalAddonGameTests {
 
 	private static ReactorControllerBlockEntity buildReactor5x5x5WithHeadAt(GameTestHelper helper, int x0, int z0,
 			int hx, int hy, int hz) {
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		BlockState head = AllBlocks.STIRRING_HEAD.get().defaultBlockState();
 		for (int x = 0; x <= 4; x++) {
@@ -1106,7 +1106,7 @@ public class ChemicalAddonGameTests {
 	 *  on the MIDDLE ring (2,3,1) — ringLayer=1, so the interior floor (y=2) sits
 	 *  one block BELOW the controller. Assembles it and returns the controller. */
 	private static ReactorControllerBlockEntity buildReactor3x3x5HighController(GameTestHelper helper) {
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
 			for (int z = 1; z <= 3; z++) {

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "connection": {
+    "textures": {
+      "all": "cornerless_full"
+    }
+  },
+  "loader": "chemicaladdon:connected",
+  "textures": {
+    "all": "chemicaladdon:block/vessel_acid_brick"
+  }
+}

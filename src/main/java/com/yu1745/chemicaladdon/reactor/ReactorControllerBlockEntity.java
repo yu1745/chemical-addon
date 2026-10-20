@@ -610,6 +610,8 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 			: Component.literal(spacing).append(Component.translatable("goggles.chemicaladdon.pressure", getPressure()))
 				.withStyle(ChatFormatting.AQUA));
 
+		addShellGoggle(tooltip, spacing);
+
 		// status (why it is / is not reacting)
 		addGoggleStatus(tooltip, spacing);
 

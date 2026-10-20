@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "chemicaladdon:block/chemical_brick"
+    "all": "chemicaladdon:block/vessel_copper"
   }
 }

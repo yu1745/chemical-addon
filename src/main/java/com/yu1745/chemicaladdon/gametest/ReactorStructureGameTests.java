@@ -217,7 +217,7 @@ public class ReactorStructureGameTests {
 		// 分液口: a wall block whose FLUID_HANDLER only exposes the densest (bottom)
 		// phase. It latches onto that phase and runs dry when it is exhausted — the
 		// lighter phase above never reaches the spout (interface float valve).
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		BlockState port = AllBlocks.DECANT_PORT.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
@@ -268,7 +268,7 @@ public class ReactorStructureGameTests {
 		// 分液软管: placed above an open-topped vessel, its FLUID_HANDLER drains the
 		// lightest (top) phase and, in the default "only top" mode, latches onto it and
 		// runs dry once it is gone — the denser phase below is left untouched.
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
 			for (int z = 1; z <= 3; z++) {
@@ -314,7 +314,7 @@ public class ReactorStructureGameTests {
 	public static void decantHoseCanFillReactor(GameTestHelper helper) {
 		// 分液软管双向: a pump can also push fluid back into the vessel through the hose
 		// (reverse fill) — fill must delegate to the reactor tank, not reject.
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
 			for (int z = 1; z <= 3; z++) {
@@ -396,7 +396,7 @@ public class ReactorStructureGameTests {
 		// S02 thermometer (方块): a shell block filling a wall position — accepted by
 		// the structure (vessel_walls tag), bound to the controller, proxies fluid
 		// like a brick, and reads its own vessel's temperature.
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		BlockState thermo = AllBlocks.THERMOMETER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
@@ -441,7 +441,7 @@ public class ReactorStructureGameTests {
 		// shares the controller's s/d column. bindBricks used to skip that whole
 		// column, so a thermometer in the ceiling over the controller validated fine
 		// but never got bound. Only the controller cell itself must be skipped.
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		BlockState thermo = AllBlocks.THERMOMETER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
@@ -626,7 +626,7 @@ public class ReactorStructureGameTests {
 		// S03 pressure gauge (方块): a shell block filling a wall position — accepted
 		// by the structure (vessel_walls tag), bound to the controller, proxies
 		// fluid like a brick, and reads its own vessel's pressure.
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
 		BlockState gaugeBlock = AllBlocks.PRESSURE_GAUGE.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {

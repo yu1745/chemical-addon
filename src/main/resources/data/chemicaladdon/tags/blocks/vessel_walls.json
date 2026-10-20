@@ -1,7 +1,9 @@
 {
   "replace": false,
   "values": [
-    "chemicaladdon:chemical_brick",
+    "chemicaladdon:vessel_copper",
+    "chemicaladdon:vessel_acid_brick",
+    "chemicaladdon:vessel_steel",
     "chemicaladdon:chemical_glass",
     "chemicaladdon:decant_port",
     "chemicaladdon:stirring_head",

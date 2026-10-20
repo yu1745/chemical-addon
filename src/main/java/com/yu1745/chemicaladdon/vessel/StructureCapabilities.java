@@ -22,6 +22,7 @@ public final class StructureCapabilities {
 	private final Set<ResourceLocation> installedParts;
 	private final Set<ResourceLocation> boundParts;
 	private final DoubleSupplier agitation;
+	private ShellMaterial.Profile shell = ShellMaterial.Profile.NONE;
 
 	private StructureCapabilities(Set<ProcessCapability> capabilities, int capacityMb, int size, int height,
 		int ringLayer, int interiorVolumeBlocks, Set<ResourceLocation> installedParts,
@@ -79,6 +80,16 @@ public final class StructureCapabilities {
 		if (!Double.isFinite(value) || value <= 0d) return 0f;
 		return (float) Math.min(1d, value);
 	}
+	/** The same snapshot rated by the given shell material profile. */
+	public StructureCapabilities withShell(ShellMaterial.Profile shell) {
+		StructureCapabilities copy = new StructureCapabilities(capabilities, capacityMb, size, height, ringLayer,
+			interiorVolumeBlocks, installedParts, boundParts, agitation);
+		copy.shell = shell == null ? ShellMaterial.Profile.NONE : shell;
+		return copy;
+	}
+
+	/** Weakest-block rating of the shell's casing materials; empty for non-shell machines. */
+	public ShellMaterial.Profile shell() { return shell; }
 	public int capacityMb() { return capacityMb; }
 	public int size() { return size; }
 	public int height() { return height; }
@@ -90,6 +101,6 @@ public final class StructureCapabilities {
 		return "StructureCapabilities[capabilities=" + capabilities + ", capacityMb=" + capacityMb
 			+ ", size=" + size + ", height=" + height + ", ringLayer=" + ringLayer
 			+ ", interiorVolumeBlocks=" + interiorVolumeBlocks + ", parts=" + installedParts
-			+ ", boundParts=" + boundParts + "]";
+			+ ", boundParts=" + boundParts + ", shell=" + shell.materials() + "]";
 	}
 }

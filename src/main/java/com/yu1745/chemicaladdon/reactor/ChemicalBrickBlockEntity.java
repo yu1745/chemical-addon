@@ -35,7 +35,7 @@ public class ChemicalBrickBlockEntity extends BlockEntity implements IMasterBoun
 	}
 
 	public ChemicalBrickBlockEntity(BlockPos pos, BlockState state) {
-		this(AllBlockEntities.CHEMICAL_BRICK.get(), pos, state);
+		this(AllBlockEntities.VESSEL_CASING.get(), pos, state);
 	}
 
 	/** Called by the master controller on assembly / disassembly. */

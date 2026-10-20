@@ -320,7 +320,7 @@ public class BasinGameTests {
 	/** Builds an open w×w×rings pool: brick floor at y=1, wall rings at y=2..rings+1
 	 *  with the controller mid-way on the north wall, interior air. Assembles it. */
 	private static SettlingBasinBlockEntity buildBasin(GameTestHelper helper, int w, int rings) {
-		BlockState brick = AllBlocks.CHEMICAL_BRICK.get().defaultBlockState();
+		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		BlockState controller = AllBlocks.SETTLING_BASIN.get().defaultBlockState();
 		int half = (w - 1) / 2;
 		int cx = 1 + half;
