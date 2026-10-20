@@ -17,7 +17,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** Vessel heat balance in the world (vessel/VesselThermal): burners, boiling, shell loss. */
+/** Vessel heat and gas balance in the world (VesselThermal, PhysicalSteps): burners, boiling, degassing. */
 @GameTestHolder(ChemicalAddon.MODID)
 @PrefixGameTestTemplate(false)
 public class HeatGameTests {
@@ -48,6 +48,17 @@ public class HeatGameTests {
 				"no burner, no heating (got " + be.getTemperature() + " °C)");
 			helper.succeed();
 		});
+	}
+
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)
+	public static void acidOnBicarbonateFizzesCarbonDioxideIntoTheHeadspace(GameTestHelper helper) {
+		ReactorControllerBlockEntity be = GameTestFixtures.buildReactor5x5x5(helper);
+		be.getTank().fill(GameTestFixtures.declared(1.0, java.util.Map.of("HCl", 1.0, "NaHCO3", 0.5), 1000),
+			FluidAction.EXECUTE);
+		GameTestFixtures.waitFor(helper.startSequence(), () -> be.getTank().getFluids().stream()
+				.anyMatch(f -> f.getFluid().isSame(com.yu1745.chemicaladdon.registry.AllFluids.CARBON_DIOXIDE.get().getSource())
+					&& f.getAmount() > 0))
+			.thenSucceed();
 	}
 
 	/** Open-topped 3×3 copper pot two layers deep, controller on the north wall, floor at y=1. */

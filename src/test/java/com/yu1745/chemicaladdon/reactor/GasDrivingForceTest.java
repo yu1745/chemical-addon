@@ -19,6 +19,7 @@ class GasDrivingForceTest {
 			KernelSolutionState water = KernelSolutionState.fromDeclaredFeed(q, 1.0, Map.of(), 1000);
 			KernelSolutionState ammoniated = KernelSolutionState.fromDeclaredFeed(q, 1.0,
 				Map.of("NaCl", 2.0, "NH3", 1.0), 1000);
+			q.observeRestored(water.raw(), java.util.List.of("Na", "Cl"), "Na+");
 			int intoWater = PhysicalSteps.dissolvableMb(q, water, "CO2", 500);
 			int intoBrine = PhysicalSteps.dissolvableMb(q, ammoniated, "CO2", 500);
 			assertTrue(intoWater > 0 && intoWater < 100, "plain water takes a little CO2: " + intoWater);
@@ -32,6 +33,22 @@ class GasDrivingForceTest {
 			KernelSolutionState water = KernelSolutionState.fromDeclaredFeed(q, 1.0, Map.of(), 1000);
 			assertEquals(200, PhysicalSteps.dissolvableMb(q, water, "NH3", 200), "very soluble ammonia all dissolves");
 			assertEquals(0, PhysicalSteps.dissolvableMb(q, water, "Xe", 200), "no gas phase, no uptake");
+		}
+	}
+
+	@Test
+	void acidOnCarbonateReleasesCarbonDioxideAndPlainBrineReleasesNothing() {
+		try (IPhreeqc q = IPhreeqc.create()) {
+			KernelSolutionState fizz = KernelSolutionState.fromDeclaredFeed(q, 1.0,
+				Map.of("HCl", 1.0, "NaHCO3", 0.5), 1000);
+			KernelSolutionState brine = KernelSolutionState.fromDeclaredFeed(q, 1.0, Map.of("NaCl", 2.0), 1000);
+			// the shared game session has other selected-output definitions in it
+			q.observeRestored(brine.raw(), java.util.List.of("Na", "Cl"), "Na+");
+			var out = PhysicalSteps.supersaturatedMb(q, fizz, 10000);
+			assertTrue(out.getOrDefault("CO2", 0) > 300, "acid drives CO2 out of bicarbonate: " + out);
+			assertTrue(PhysicalSteps.supersaturatedMb(q, brine, 10000).isEmpty(), "brine holds no excess gas");
+			assertEquals(20, PhysicalSteps.supersaturatedMb(q, fizz, 20).values().stream().mapToInt(Integer::intValue).sum(),
+				"the equipment cap limits how much leaves per step");
 		}
 	}
 

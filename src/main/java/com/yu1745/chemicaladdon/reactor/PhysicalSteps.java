@@ -45,6 +45,80 @@ public final class PhysicalSteps {
 	private static final String EXTRA_GAS_PHASES = "PHASES\nNH3(g)\n    NH3 = NH3\n    log_k 1.770\n    delta_h -34.18 kJ\n";
 
 	/**
+	 * Gas fluid released when a dissolved gas comes out of solution. H2 and O2 are
+	 * left out: offering redox gas phases to every solution sends PHREEQC through
+	 * every convergence combination.
+	 */
+	private static final java.util.Map<String, java.util.function.Supplier<net.minecraft.world.level.material.Fluid>> GAS_FLUIDS =
+		java.util.Map.of(
+			"CO2", () -> com.yu1745.chemicaladdon.registry.AllFluids.CARBON_DIOXIDE.get().getSource(),
+			"NH3", () -> com.yu1745.chemicaladdon.registry.AllFluids.AMMONIA.get().getSource(),
+			"SO2", () -> com.yu1745.chemicaladdon.registry.AllFluids.SULFUR_DIOXIDE.get().getSource(),
+			"Cl2", () -> com.yu1745.chemicaladdon.registry.AllFluids.CHLORINE.get().getSource());
+
+	/**
+	 * Dissolved gas above saturation at 1 atm (after heating, or from a reaction
+	 * such as acid on carbonate) leaves the liquid as gas, at most {@code capMb}
+	 * per step; the volume is swapped one-for-one like absorption.
+	 */
+	private static void degas(ReactorTank tank, int capMb) {
+		FluidStack liquid = tank.getFluids().stream().filter(Mixture::isMixture).findFirst().orElse(null);
+		var state = liquid == null ? null : Mixture.engineSolution(liquid);
+		if (state == null || capMb <= 0) return;
+		try {
+			var q = com.yu1745.chemicaladdon.composition.parity.Kernel.get();
+			synchronized (q) {
+				var actual = state.scale(q, liquid.getAmount());
+				java.util.Map<String, Integer> out = supersaturatedMb(q, actual, capMb);
+				int total = out.values().stream().mapToInt(Integer::intValue).sum();
+				if (total <= 0 || total >= liquid.getAmount()) return;
+				java.util.Map<String, Double> removed = new java.util.LinkedHashMap<>();
+				out.forEach((formula, mb) -> removed.put(formula, mb / 1000d));
+				var next = actual.removeDeclaredFeed(q, removed);
+				next = new com.yu1745.chemicaladdon.composition.parity.KernelSolutionState(
+					next.raw(), liquid.getAmount() - total, next.solids());
+				liquid.shrink(total);
+				Mixture.setEngineSolution(liquid, next);
+				int temperature = Temperature.get(liquid);
+				out.forEach((formula, mb) -> {
+					FluidStack gas = new FluidStack(GAS_FLUIDS.get(formula).get(), mb);
+					Temperature.set(gas, temperature);
+					tank.fill(gas, net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+				});
+			}
+		} catch (RuntimeException ex) {
+			com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.warn("Native degassing rejected: {}", ex.getMessage());
+		}
+	}
+
+	/** Dissolved gas (mB, 1 mB = 1 mmol) above saturation at 1 atm, per formula, together at most {@code capMb}. */
+	static java.util.Map<String, Integer> supersaturatedMb(com.yu1745.chemengine.kernel.IPhreeqc q,
+			com.yu1745.chemicaladdon.composition.parity.KernelSolutionState actual, int capMb) {
+		StringBuilder eq = new StringBuilder("EQUILIBRIUM_PHASES 1\n");
+		java.util.List<String> formulas = new java.util.ArrayList<>(GAS_FLUIDS.keySet());
+		java.util.Collections.sort(formulas);
+		for (String f : formulas) {
+			eq.append("    ").append(f).append("(g) 0 0\n");
+		}
+		q.clearReactants();
+		q.runRestored(actual.raw(), EXTRA_GAS_PHASES + eq
+			+ com.yu1745.chemengine.kernel.IPhreeqc.runtimeKnobsInline()
+			+ "USE solution 1\nUSE equilibrium_phases 1\nSAVE equilibrium_phases 1\n");
+		java.util.Map<String, Double> moles = q.dumpEquilibriumPhaseMoles(1);
+		java.util.Map<String, Integer> out = new java.util.LinkedHashMap<>();
+		int left = capMb;
+		for (String f : formulas) {
+			int mb = (int) Math.floor(moles.getOrDefault(f + "(g)", 0d) * 1000d + 1e-9);
+			mb = Math.min(mb, left);
+			if (mb > 0) {
+				out.put(f, mb);
+				left -= mb;
+			}
+		}
+		return out;
+	}
+
+	/**
 	 * How much of {@code offeredMb} (1 mB = 1 mmol) the liquid would dissolve in
 	 * equilibrium with the pure gas at 1 atm; 0 when the database has no such gas
 	 * phase (an unsupported gas never disappears into the liquid).
@@ -55,14 +129,11 @@ public final class PhysicalSteps {
 		String phase = formula + "(g)";
 		double offered = offeredMb / 1000d;
 		q.clearReactants();
-		var r = q.runRestored(actual.raw(), EXTRA_GAS_PHASES
+		q.runRestored(actual.raw(), EXTRA_GAS_PHASES
 			+ "EQUILIBRIUM_PHASES 1\n    " + phase + " 0 " + offered + "\n"
-			+ "SELECTED_OUTPUT 1\n    -reset false\n"
-			+ "USER_PUNCH 1\n    -headings left\n    -start\n    10 PUNCH EQUI(\"" + phase + "\")\n    -end\n"
 			+ com.yu1745.chemengine.kernel.IPhreeqc.runtimeKnobsInline()
-			+ "USE solution 1\nUSE equilibrium_phases 1\n");
-		if (r.rowCount() == 0) return 0;
-		double left = r.row(r.rowCount() - 1).dOr("left", offered);
+			+ "USE solution 1\nUSE equilibrium_phases 1\nSAVE equilibrium_phases 1\n");
+		double left = q.dumpEquilibriumPhaseMoles(1).getOrDefault(phase, offered);
 		return (int) Math.floor(Math.max(0, offered - left) * 1000d + 1e-9);
 	}
 
@@ -181,6 +252,7 @@ public final class PhysicalSteps {
 					com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.warn("Native gas transfer rejected for {}: {}", id, ex.getMessage());
 				}
 			}
+			degas(tank, gasCapMb);
 			// undissolved gas in an open vessel bubbles out to the air
 			if (openVessel) {
 				for (FluidStack gas : tank.getFluids()) {

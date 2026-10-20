@@ -148,6 +148,34 @@ public final class IPhreeqc implements AutoCloseable {
         return dump;
     }
 
+    /**
+     * Moles of each phase in a saved {@code EQUILIBRIUM_PHASES n}, read from a DUMP
+     * rather than SELECTED_OUTPUT: selected-output definitions persist in the
+     * shared session, so a probe that redefines them disturbs every later reader.
+     */
+    public synchronized java.util.Map<String, Double> dumpEquilibriumPhaseMoles(int n) {
+        ensureOpen();
+        loadDatabase();
+        LIB.SetDumpStringOn(id, 1);
+        int rc = LIB.RunString(id, "DUMP\n    -equilibrium_phases " + n + "\n");
+        if (rc != 0) {
+            resetAfterNativeError();
+            throw new IPhreeqcException("DUMP 失败 (rc=" + rc + "):\n" + errorText());
+        }
+        java.util.Map<String, Double> moles = new java.util.LinkedHashMap<>();
+        String name = null;
+        for (String line : dumpText().split("\n")) {
+            String t = line.trim();
+            if (t.startsWith("-component")) {
+                name = t.substring("-component".length()).trim();
+            } else if (t.startsWith("-moles") && name != null) {
+                moles.put(name, Double.parseDouble(t.substring(6).trim()));
+                name = null;
+            }
+        }
+        return moles;
+    }
+
     /** 在当前会话上执行 DUMP（指定 solution 编号），返回 dump 文本。 */
     public synchronized String runDump(int... solutions) {
         ensureOpen();
