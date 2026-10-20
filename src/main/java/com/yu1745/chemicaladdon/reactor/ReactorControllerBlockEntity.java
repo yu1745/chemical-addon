@@ -156,6 +156,14 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 
 	@Override
 	protected void vesselTick() {
+		long started = System.nanoTime();
+		vesselTickTimed();
+		com.yu1745.chemicaladdon.vessel.VesselPerf.TICK_NANOS.addAndGet(System.nanoTime() - started);
+		com.yu1745.chemicaladdon.vessel.VesselPerf.TICKS.incrementAndGet();
+		com.yu1745.chemicaladdon.vessel.VesselPerf.TICKED.add(worldPosition.immutable());
+	}
+
+	private void vesselTickTimed() {
 		tickCounter++;
 		if (tickCounter % HEAT_TICK == 0) {
 			updateHeat();
@@ -388,12 +396,65 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 	 *
 	 * @return 本拍开口蒸发的蒸汽量（mB；密封/未沸腾 = 0——M08 冷凝罐回收为馏出水）
 	 */
+	/** Fingerprint of the tank after a step that changed nothing; while it holds the step is skipped. */
+	private String quiescentTank;
+	private int quiescentTemperature;
+	private boolean quiescentOpen;
+	/** Steps skipped since the last real one; their time is caught up by the next real step. */
+	private int skippedSteps;
+	/** A settled vessel still steps once per this many steps, so very slow kinetics are not frozen. */
+	private static final int MAX_SKIPPED_STEPS = 19;
+
+	private static final java.util.regex.Pattern CHARGE_BALANCE = java.util.regex.Pattern.compile("-cb\\s+\\S+");
+	private static final java.util.regex.Pattern NUMBER = java.util.regex.Pattern.compile("-?\\d+\\.\\d+(?:[eE][-+]?\\d+)?");
+
+	/**
+	 * Tank contents with solver noise removed: PHREEQC's charge-balance residual
+	 * drifts around 1e-10 on every continuation and the other reals in the last
+	 * digits, so a settled solution never serialises identically twice.
+	 */
+	static String settledFingerprint(CompoundTag tank) {
+		String text = CHARGE_BALANCE.matcher(tank.toString()).replaceAll("");
+		java.util.regex.Matcher m = NUMBER.matcher(text);
+		StringBuilder out = new StringBuilder(text.length());
+		while (m.find()) {
+			double v = Double.parseDouble(m.group());
+			m.appendReplacement(out, String.format(java.util.Locale.ROOT, "%.9g", v));
+		}
+		m.appendTail(out);
+		return out.toString();
+	}
+
+	private boolean noBufferedItems() {
+		for (int i = 0; i < items.getSlots(); i++) {
+			if (!items.getStackInSlot(i).isEmpty()) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	protected long stepKernelChemistry() {
 		CompoundTag before = tank.serializeNBT();
+		int temperatureNow = Math.round(getTemperature());
+		boolean openNow = isOpen();
+		if (quiescentTank != null && noBufferedItems() && quiescentTemperature == temperatureNow
+			&& quiescentOpen == openNow && skippedSteps < MAX_SKIPPED_STEPS
+			&& quiescentTank.equals(settledFingerprint(before))) {
+			skippedSteps++;
+			com.yu1745.chemicaladdon.vessel.VesselPerf.KERNEL_SKIPS.incrementAndGet();
+			return 0; // settled: same contents, temperature and lid as a step that changed nothing
+		}
+		boolean catchUp = quiescentTank != null && skippedSteps > 0;
+		double seconds = com.yu1745.chemicaladdon.composition.parity.TickDriver.SECONDS_PER_STEP
+			* (catchUp ? skippedSteps + 1 : 1);
+		quiescentTank = null;
+		skippedSteps = 0;
+		long started = System.nanoTime();
 		var step = com.yu1745.chemicaladdon.composition.parity.TickDriver.step(
-				tank.getFluids(),
-				com.yu1745.chemicaladdon.composition.parity.TickDriver.SECONDS_PER_STEP,
-				getTemperature());
+				tank.getFluids(), seconds, getTemperature());
+		com.yu1745.chemicaladdon.vessel.VesselPerf.KERNEL_NANOS.addAndGet(System.nanoTime() - started);
+		com.yu1745.chemicaladdon.vessel.VesselPerf.KERNEL_STEPS.incrementAndGet();
 		boolean committed = step.valid
 			&& com.yu1745.chemicaladdon.composition.parity.WriteBack.firstOf(tank.getFluids(), step);
 		if (committed) {
@@ -409,9 +470,16 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		// 表、投料、蒸水）；蒸汽量上报给 M08 冷凝罐
 		long[] vented = new long[1];
 		PhysicalSteps.apply(tank, isOpen(), items, stirringCoefficient(), vented, getTemperature());
-		if (!before.equals(tank.serializeNBT())) {
+		CompoundTag after = tank.serializeNBT();
+		if (!before.equals(after)) {
 			setChanged();
 			sync();
+		}
+		String settled = settledFingerprint(after);
+		if (vented[0] == 0 && settled.equals(settledFingerprint(before))) {
+			quiescentTank = settled;
+			quiescentTemperature = temperatureNow;
+			quiescentOpen = openNow;
 		}
 		return vented[0] / Chemistry.QUANTA_PER_MB;
 	}

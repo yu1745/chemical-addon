@@ -71,6 +71,10 @@ minecraft {
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'info'
             property 'forge.enabledGameTestNamespaces', 'chemicaladdon'
+            // own world, wiped before every run (see runGameTestServer below): the
+            // shared run/world kept every earlier run's vessels loaded and ticking
+            arg '--world'
+            arg 'gametestworld'
             // Create's mixins need refmap remapping in dev runs
             arg '-mixin.config=create.mixins.json'
             property "mixin.env.remapRefMap", "true"
@@ -207,6 +211,10 @@ tasks.register('engineKernelTest', Test) {
     include 'com/yu1745/chemengine/kernel/**'
     include 'com/yu1745/chemicaladdon/parity/**'
     include 'com/yu1745/chemicaladdon/composition/parity/**'
+}
+
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst { delete file('run/gametestworld') }
 }
 
 tasks.register('engineTest') {
