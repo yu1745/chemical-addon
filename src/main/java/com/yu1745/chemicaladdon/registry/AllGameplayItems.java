@@ -20,6 +20,12 @@ public class AllGameplayItems {
 			.lang("Potash Fertilizer")
 			.register();
 
+	/** L1 + L2: superphosphate + KCl; a 7×7 area brought to maturity. */
+	public static final ItemEntry<PotashFertilizerItem> COMPOUND_FERTILIZER =
+		REGISTRATE.item("compound_fertilizer", p -> new PotashFertilizerItem(p, 3, 8))
+			.lang("Compound Fertilizer")
+			.register();
+
 	public static void register() {
 	}
 }

@@ -542,6 +542,7 @@ def gen_textures():
     write_png(os.path.join(d, "fluid_vial.png"), make_vial_texture())
     # gameplay items (registered in AllGameplayItems, not species)
     write_png(os.path.join(d, "potash_fertilizer.png"), make_sack_texture(0xE8B8B0))
+    write_png(os.path.join(d, "compound_fertilizer.png"), make_sack_texture(0x9CC870))
     write_png(os.path.join(d, "fluid_vial_mask.png"), make_vial_mask_texture())
 
 def gen_atlas():
@@ -1097,6 +1098,8 @@ EXTRA_LANG_ZH = {
     "item.chemicaladdon.fluid_vial": "样品瓶",
     "item.chemicaladdon.temperature_debug": "温度调试棒",
     "item.chemicaladdon.potash_fertilizer": "钾肥",
+    "item.chemicaladdon.compound_fertilizer": "复合肥",
+    "item.chemicaladdon.compound_fertilizer.tooltip": "右键作物：周围 7×7 范围直接催熟，甘蔗、仙人掌、下界疣也有效",
     "block.chemicaladdon.salt_ore": "盐矿石",
     "item.chemicaladdon.potash_fertilizer.tooltip": "右键作物：催熟周围 5×5 范围，甘蔗、仙人掌、下界疣也有效",
     "item.chemicaladdon.mixed_residue": "混合盐渣",
@@ -1355,6 +1358,7 @@ EXTRA_LANG_EN = {
     "goggles.chemicaladdon.basin_sun.rain": "Raining: no evaporation",
     "goggles.chemicaladdon.basin_sun.covered": "Surface covered: no sunlight",
     "goggles.chemicaladdon.basin_sun.dry": "No solution to evaporate",
+    "item.chemicaladdon.compound_fertilizer.tooltip": "Use on crops: brings a 7x7 area to maturity, including sugar cane, cactus and nether wart",
     "item.chemicaladdon.potash_fertilizer.tooltip": "Use on crops: grows a 5x5 area, including sugar cane, cactus and nether wart",
     "goggles.chemicaladdon.basin_scoop_empty": "Not enough settled solid on the floor to shovel out",
     "goggles.chemicaladdon.basin_sun.spent": "Mother liquor fully concentrated: draw off the magnesium-rich bittern",

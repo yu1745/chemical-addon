@@ -31,8 +31,18 @@ public class PotashFertilizerItem extends Item {
 	/** Random ticks given to crops that only grow on random ticks (cane and cactus need 16 per block). */
 	public static final int GROWTH_TICKS = 16;
 
+	private final int radius;
+	private final int passes;
+
 	public PotashFertilizerItem(Properties properties) {
+		this(properties, RADIUS, 1);
+	}
+
+	/** @param passes growth applications per crop (compound fertilizer brings crops to maturity) */
+	public PotashFertilizerItem(Properties properties, int radius, int passes) {
 		super(properties);
+		this.radius = radius;
+		this.passes = passes;
 	}
 
 	@Override
@@ -43,8 +53,13 @@ public class PotashFertilizerItem extends Item {
 			return InteractionResult.SUCCESS;
 		}
 		int grown = 0;
-		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-RADIUS, -1, -RADIUS), center.offset(RADIUS, 1, RADIUS))) {
-			if (grow(server, pos.immutable())) {
+		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -1, -radius), center.offset(radius, 1, radius))) {
+			BlockPos p = pos.immutable();
+			boolean any = false;
+			for (int i = 0; i < passes && grow(server, p); i++) {
+				any = true;
+			}
+			if (any) {
 				grown++;
 			}
 		}
@@ -83,6 +98,6 @@ public class PotashFertilizerItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-		tooltip.add(Component.translatable("item.chemicaladdon.potash_fertilizer.tooltip").withStyle(ChatFormatting.GRAY));
+		tooltip.add(Component.translatable(getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
 	}
 }

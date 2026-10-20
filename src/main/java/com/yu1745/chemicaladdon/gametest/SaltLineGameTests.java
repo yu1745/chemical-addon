@@ -83,7 +83,7 @@ public class SaltLineGameTests {
 	@GameTest(template = "empty_15")
 	public static void saltLineProductsHaveConsumers(GameTestHelper helper) {
 		var recipes = helper.getLevel().getRecipeManager();
-		for (String id : List.of("mixing/salt_cured_leather", "mixing/gypsum_plaster", "mixing/potash_fertilizer")) {
+		for (String id : List.of("mixing/salt_cured_leather", "mixing/gypsum_plaster", "mixing/potash_fertilizer", "mixing/compound_fertilizer")) {
 			helper.assertTrue(recipes.byKey(new ResourceLocation(ChemicalAddon.MODID, id)).isPresent(), "recipe " + id + " loads");
 		}
 		helper.succeed();
