@@ -199,8 +199,7 @@ public class AllBlocks {
 		REGISTRATE.block("decant_port", DecantPortBlock::new)
 			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
 			.lang("Decant Port")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/" + ctx.getName()))))
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
 			.simpleItem()
 			.register();
 
@@ -208,8 +207,7 @@ public class AllBlocks {
 		REGISTRATE.block("reactor_controller", ReactorControllerBlock::new)
 			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 			.lang("Reactor Controller")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/" + ctx.getName()))))
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
 			.simpleItem()
 			.register();
 
@@ -267,8 +265,7 @@ public class AllBlocks {
 		REGISTRATE.block("furnace_controller", FurnaceControllerBlockEntity.FurnaceControllerBlock::new)
 			.properties(p -> p.mapColor(MapColor.COLOR_ORANGE).strength(4.0f, 8.0f))
 			.lang("Furnace Controller")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/" + ctx.getName()))))
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
 			.simpleItem()
 			.register();
 
@@ -516,8 +513,7 @@ public class AllBlocks {
 			REGISTRATE.block("crystallizer_controller", CrystallizerControllerBlock::new)
 				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 				.lang("Crystallizer Controller")
-				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-					.cubeAll(ctx.getName(), prov.modLoc("block/" + ctx.getName()))))
+				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
 				.simpleItem()
 				.register();
 

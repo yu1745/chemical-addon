@@ -1,4 +1,4 @@
-// 1.20.1	2026-10-20T16:39:10.478207972	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-10-20T16:41:17.760936527	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 404f8d84274018255af4e6938f419a71dbabebf5 assets/chemicaladdon/blockstates/air.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 60b9015792fb318c83af85b54214b2eae520cb3d assets/chemicaladdon/blockstates/baume_gauge.json
@@ -68,11 +68,11 @@ db3aa2550448a45dba2996895435de5803bb4e70 assets/chemicaladdon/models/block/catal
 fcc5a6bf85300659c3a186341530d0fd38b4e0dc assets/chemicaladdon/models/block/chlorine.json
 1c085177f814fe72fc2c4818849fd9a0d216577e assets/chemicaladdon/models/block/compressor.json
 6825bc8e48cb1e11104589033264d90e05c72ffa assets/chemicaladdon/models/block/conductivity_gauge.json
-2da5e86ac6656aeb371e57d9c9eb82ec0155de3c assets/chemicaladdon/models/block/crystallizer_controller.json
-fa28945f4dbf2edb90f23cd7ec83650a63394b77 assets/chemicaladdon/models/block/decant_port.json
+6175e40ecb8f20f65f7030127ed36e36e9c9496d assets/chemicaladdon/models/block/crystallizer_controller.json
+b82cad8bbe92c048ec0d4ef4edf0b0736a2857a9 assets/chemicaladdon/models/block/decant_port.json
 6db05f7ab2c6040c412c8d62ad65c3028b89cfd9 assets/chemicaladdon/models/block/electrolyzer.json
 0b5fbfab3f17b88a7540f081a8a5c4b3816a5300 assets/chemicaladdon/models/block/flow_meter.json
-92323a3ccf3f4a6abddcc2f3f4b106720dcca982 assets/chemicaladdon/models/block/furnace_controller.json
+a40192bf45edcbd4585e4f09f116f56c87098c3c assets/chemicaladdon/models/block/furnace_controller.json
 0df15189df4953eca5b74fcf14185294f10c00e2 assets/chemicaladdon/models/block/gas_distributor.json
 879626f415a8fe4c58cb2f2c069f10132e342327 assets/chemicaladdon/models/block/heat_exchanger.json
 1b5bbc546102e830eb0189cd91f5346e5b1c5c29 assets/chemicaladdon/models/block/hydrogen.json
@@ -90,7 +90,7 @@ da26b89efe5cbe4cc6aea4142bbb788335129a35 assets/chemicaladdon/models/block/plc_c
 f7fa1f9fea91f1d0e76e85ed1b90d23dab0f73ff assets/chemicaladdon/models/block/plc_io.json
 801c96cbb284c5beda555a9c3b7ddcb52fc1497d assets/chemicaladdon/models/block/pressure_gauge.json
 c6df2bfd1edebd29d69cca4d0ee1fd4ae8c33605 assets/chemicaladdon/models/block/process_state_transmitter.json
-3cc08f5ad95512fb1688913d1814dfe511eb8f1a assets/chemicaladdon/models/block/reactor_controller.json
+0a66b51a8114b2ae82b511a9421a9b259558a798 assets/chemicaladdon/models/block/reactor_controller.json
 07b534b0a8fb18e8caa51e5c969afeebae02529c assets/chemicaladdon/models/block/settling_basin.json
 91b29fdde75bae8a38313b0f0ba772a50a075f72 assets/chemicaladdon/models/block/solid_bed_gauge.json
 eee3596ec09eaca53f727c12ac3a565757d0f0e1 assets/chemicaladdon/models/block/sulfur_dioxide.json

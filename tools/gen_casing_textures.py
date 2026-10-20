@@ -21,7 +21,6 @@ N = 16
 
 # 5-step ramps, dark -> light
 BRASS = [(92, 56, 22), (150, 98, 36), (204, 150, 58), (236, 196, 96), (252, 232, 160)]
-STEEL = [(36, 38, 42), (56, 60, 66), (76, 81, 88), (98, 104, 112), (130, 137, 146)]
 
 
 def grid(c):
@@ -72,27 +71,28 @@ GLASS = [(20, 34, 40), (34, 62, 70), (64, 110, 118), (150, 200, 196)]
 LAMP = [(40, 70, 30), (110, 190, 70), (200, 240, 140)]
 
 
-def controller():
-	"""Reactor controller face: steel backplate in the shared brass frame, a riveted
-	porthole up top and a brass nameplate with a status lamp below."""
-	px = grid(STEEL[1])
-	for y in range(N):
-		for x in range(N):
-			if (x + 2 * y) % 17 == 0:
-				px[y][x] = STEEL[0]
-	frame(px, (True, True, True, True), STEEL)
+FIRE = [(60, 20, 8), (150, 60, 16), (230, 140, 40), (255, 220, 120)]
+CRYSTAL = [(30, 40, 60), (90, 120, 170), (170, 200, 240), (240, 250, 255)]
+
+
+def controller(glass=GLASS):
+	"""Controller face overlay: riveted porthole up top and a brass nameplate with a
+	status lamp below, laid over the tinted iron housing. The porthole glass tells
+	reactor (teal), furnace (fire) and crystallizer (crystal) apart."""
+	px = grid(CLEAR)
+	frame(px, (True, True, True, True), FRAME_SHADOW)
 	cx, cy = 7.5, 6.5                              # porthole
 	for y in range(2, 12):
 		for x in range(2, 14):
 			d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
 			if d <= 2.6:
-				px[y][x] = GLASS[1]
+				px[y][x] = glass[1]
 			elif d <= 3.6:
 				px[y][x] = BRASS[2] if (x + y) % 2 else BRASS[3]
 			elif d <= 4.3:
 				px[y][x] = BRASS[0]
-	px[5][6] = GLASS[3]; px[5][7] = GLASS[2]; px[6][6] = GLASS[2]   # glint
-	px[8][9] = GLASS[0]; px[8][8] = GLASS[0]                        # depth
+	px[5][6] = glass[3]; px[5][7] = glass[2]; px[6][6] = glass[2]   # glint
+	px[8][9] = glass[0]; px[8][8] = glass[0]                        # depth
 	for x in range(4, 12):                         # nameplate
 		px[11][x] = BRASS[3]
 		px[12][x] = BRASS[2]
@@ -350,6 +350,9 @@ if __name__ == "__main__":
 		instrument(kind).save(TEX / f"{kind}.png")
 	ctrl = controller()
 	ctrl.save(TEX / "reactor_controller.png")
+	controller(FIRE).save(TEX / "furnace_controller.png")
+	controller(CRYSTAL).save(TEX / "crystallizer_controller.png")
+	part_face("port").save(TEX / "decant_port.png")
 	if a.preview:
 		bases = [Image.open(v).convert("RGBA") for v in a.vanilla]
 		preview(bases, frames, a.preview, ctrl)

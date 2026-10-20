@@ -59,6 +59,10 @@ public class ChemicalAddonClient {
 			com.yu1745.chemicaladdon.registry.AllBlocks.GAS_DISTRIBUTOR.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.METERING_INLET.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.CATALYST_TRAY.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.DECANT_PORT.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.REACTOR_CONTROLLER.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.FURNACE_CONTROLLER.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.CRYSTALLIZER_CONTROLLER.get(),
 		};
 	}
 
