@@ -46,6 +46,7 @@ public class ChemicalAddonClient {
 			com.yu1745.chemicaladdon.registry.AllBlocks.PLC_CONTROLLER.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.PLC_IO.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.TEST_PAPER_DETECTOR.get(),
+			com.yu1745.chemicaladdon.registry.AllBlocks.SEAWATER_INTAKE.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.FLOW_METER.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.SOLID_BED_GAUGE.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.THERMOMETER.get(),

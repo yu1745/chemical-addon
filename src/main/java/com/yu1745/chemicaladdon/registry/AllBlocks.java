@@ -517,6 +517,15 @@ public class AllBlocks {
 				.simpleItem()
 				.register();
 
+	/** L1 seawater intake: endless, rate-limited seawater source in ocean/beach water. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.source.SeawaterIntakeBlock> SEAWATER_INTAKE =
+			REGISTRATE.block("seawater_intake", com.yu1745.chemicaladdon.source.SeawaterIntakeBlock::new)
+				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
+				.lang("Seawater Intake")
+				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
+				.simpleItem()
+				.register();
+
 	/** B2 gas distributor: directional shell inlet; FACING points into the vessel,
 	 * and only the opposite external face exposes the one-way gas capability. */
 	public static final BlockEntry<GasDistributorBlock> GAS_DISTRIBUTOR =

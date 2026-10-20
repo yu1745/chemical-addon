@@ -204,6 +204,12 @@ def instrument(kind):
 		box(6, 3, 9, 6, GLASS[1]); box(6, 7, 9, 9, (150, 130, 100)); box(6, 10, 9, 12, (100, 84, 64))
 		for y in (5, 8, 11):
 			px[y][11] = BRASS[4]
+	elif kind == "seawater_intake":           # intake grille over a dark throat
+		bezel(4, 4, 11, 11)
+		for y in (5, 7, 9):
+			box(5, y, 10, y, BRASS[3])
+		for y in (6, 8, 10):
+			box(5, y, 10, y, (30, 70, 110, 255))
 	return to_image(px)
 
 
@@ -293,7 +299,7 @@ PARTS = {
 }
 
 
-INSTRUMENTS = ("plc_controller", "plc_io", "process_state_transmitter",
+INSTRUMENTS = ("seawater_intake", "plc_controller", "plc_io", "process_state_transmitter",
 			   "test_paper_detector", "flow_meter", "solid_bed_gauge")
 
 

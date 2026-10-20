@@ -183,6 +183,11 @@ public class AllBlockEntities {
 				AllBlocks.CRYSTALLIZER_CONTROLLER.get())
 				.build(null));
 
+	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.source.SeawaterIntakeBlockEntity>> SEAWATER_INTAKE =
+			REGISTER.register("seawater_intake",
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.source.SeawaterIntakeBlockEntity::new,
+					AllBlocks.SEAWATER_INTAKE.get()).build(null));
+
 	public static final RegistryObject<BlockEntityType<GasDistributorBlockEntity>> GAS_DISTRIBUTOR =
 			REGISTER.register("gas_distributor",
 				() -> BlockEntityType.Builder.of(GasDistributorBlockEntity::new, AllBlocks.GAS_DISTRIBUTOR.get())
