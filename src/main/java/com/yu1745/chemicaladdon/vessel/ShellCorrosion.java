@@ -66,6 +66,11 @@ public final class ShellCorrosion {
 		return out;
 	}
 
+	/** Visible corrosion stage 0..3 (vanilla copper oxidation order). */
+	public static int stage(int corrosion) {
+		return Math.min(3, corrosion * 4 / (MAX + 1));
+	}
+
 	/** Next corrosion value after one process step. */
 	public static int advance(int corrosion, Set<Hazard> attacking) {
 		return attacking.isEmpty() ? corrosion : Math.min(MAX, corrosion + attacking.size());

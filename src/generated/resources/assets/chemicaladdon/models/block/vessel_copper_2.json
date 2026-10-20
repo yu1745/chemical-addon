@@ -1,0 +1,14 @@
+{
+  "parent": "chemicaladdon:block/vessel_casing",
+  "connection": {
+    "textures": {
+      "frame": "cornerless_full"
+    }
+  },
+  "loader": "chemicaladdon:connected",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "base": "minecraft:block/weathered_copper",
+    "frame": "chemicaladdon:block/vessel_frame"
+  }
+}

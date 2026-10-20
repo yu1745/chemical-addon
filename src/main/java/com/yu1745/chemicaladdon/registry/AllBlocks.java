@@ -15,6 +15,8 @@ import com.yu1745.chemicaladdon.reactor.BaumeGaugeBlock;
 import com.yu1745.chemicaladdon.reactor.BaumeGaugePanelBlock;
 import com.yu1745.chemicaladdon.reactor.LiquidLevelGaugePanelBlock;
 import com.yu1745.chemicaladdon.reactor.VesselCasingBlock;
+import com.yu1745.chemicaladdon.reactor.CopperVesselCasingBlock;
+import com.yu1745.chemicaladdon.reactor.ShellConversion;
 import com.yu1745.chemicaladdon.vessel.ShellMaterial;
 import com.yu1745.chemicaladdon.reactor.ChemicalGlassBlock;
 import com.yu1745.chemicaladdon.reactor.CatalystTrayBlock;
@@ -61,34 +63,55 @@ public class AllBlocks {
 
 	/**
 	 * Opaque casing blocks of the vessel shell, one per {@link ShellMaterial}
-	 * (plans/near-term.md §3). The multiblock validates any block in the
-	 * {@code chemicaladdon:vessel_walls} tag and rates the shell by its weakest
-	 * casing; {@link #CHEMICAL_GLASS} is the see-through member of the series.
-	 * Connected textures (tools/gen_casing_textures.py) keep the brass frame on
-	 * the outer edge of each flat face only.
+	 * (plans/near-term.md §3). Copper and brick casings are what vanilla copper
+	 * blocks and bricks turn into when a shell validates ({@link ShellConversion});
+	 * steel has no vanilla source. Each casing shows its base texture under a
+	 * connected brass frame that stays on the outer edge of each flat face.
 	 */
-	public static final BlockEntry<VesselCasingBlock> VESSEL_COPPER =
-		casing("vessel_copper", ShellMaterial.COPPER, "Copper Vessel Casing", MapColor.COLOR_ORANGE, SoundType.COPPER);
+	public static final BlockEntry<CopperVesselCasingBlock> VESSEL_COPPER =
+		REGISTRATE.block("vessel_copper", CopperVesselCasingBlock::new)
+			.properties(p -> p.mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(3.0f, 6.0f)
+				.requiresCorrectToolForDrops())
+			.lang("Copper Vessel Casing")
+			.blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStatesExcept(state -> {
+				int stage = state.getValue(CopperVesselCasingBlock.OXIDATION);
+				String base = new String[] { "copper_block", "exposed_copper", "weathered_copper", "oxidized_copper" }[stage];
+				return net.minecraftforge.client.model.generators.ConfiguredModel.builder()
+					.modelFile(casingModel(prov, ctx.getName() + "_" + stage, prov.mcLoc("block/" + base)))
+					.build();
+			}, CopperVesselCasingBlock.WAXED))
+			.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
+			.register(); // no item: players build with vanilla copper, assembly converts it
 	public static final BlockEntry<VesselCasingBlock> VESSEL_ACID_BRICK =
-		casing("vessel_acid_brick", ShellMaterial.ACID_BRICK, "Acid-Proof Brick Vessel Casing", MapColor.TERRACOTTA_RED, SoundType.STONE);
+		REGISTRATE.block("vessel_acid_brick", p -> new VesselCasingBlock(p, ShellMaterial.ACID_BRICK))
+			.properties(p -> p.mapColor(MapColor.TERRACOTTA_RED).sound(SoundType.STONE).strength(3.0f, 6.0f)
+				.requiresCorrectToolForDrops())
+			.lang("Acid-Proof Brick Vessel Casing")
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
+				casingModel(prov, ctx.getName(), prov.mcLoc("block/bricks"))))
+			.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
+			.register(); // no item: players build with vanilla bricks
 	public static final BlockEntry<VesselCasingBlock> VESSEL_STEEL =
-		casing("vessel_steel", ShellMaterial.STEEL, "Steel Vessel Casing", MapColor.METAL, SoundType.METAL);
-
-	private static BlockEntry<VesselCasingBlock> casing(String id, ShellMaterial material, String lang,
-		MapColor color, SoundType sound) {
-		return REGISTRATE.block(id, p -> new VesselCasingBlock(p, material))
-			.properties(p -> p.mapColor(color).sound(sound).strength(3.0f, 6.0f).requiresCorrectToolForDrops())
-			.lang(lang)
-			.blockstate((ctx, prov) -> {
-				// same Mantle connected loader as the glass: frame drops on connected sides
-				net.minecraftforge.client.model.generators.BlockModelBuilder model =
-					prov.models().cubeAll(ctx.getName(), prov.modLoc("block/" + id));
-				model.customLoader(ConnectedModelBuilder::new).connected("all", "cornerless_full");
-				prov.simpleBlock(ctx.get(), model);
-			})
+		REGISTRATE.block("vessel_steel", p -> new VesselCasingBlock(p, ShellMaterial.STEEL))
+			.properties(p -> p.mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3.0f, 6.0f)
+				.requiresCorrectToolForDrops())
+			.lang("Steel Vessel Casing")
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
+				casingModel(prov, ctx.getName(), prov.modLoc("block/vessel_steel"))))
 			.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
 			.simpleItem()
 			.register();
+
+	/** Casing model: a base texture under the connected brass frame (models/block/vessel_casing.json). */
+	private static net.minecraftforge.client.model.generators.BlockModelBuilder casingModel(
+		com.tterrag.registrate.providers.RegistrateBlockstateProvider prov, String name,
+		net.minecraft.resources.ResourceLocation base) {
+		net.minecraftforge.client.model.generators.BlockModelBuilder model = prov.models()
+			.withExistingParent(name, prov.modLoc("block/vessel_casing"))
+			.texture("base", base)
+			.texture("frame", prov.modLoc("block/vessel_frame"));
+		model.customLoader(ConnectedModelBuilder::new).connected("frame", "cornerless_full");
+		return model.renderType(prov.mcLoc("cutout"));
 	}
 
 	/** Transparent shell block ("seared glass"): same structural series, lets you watch the fluid.
@@ -544,7 +567,7 @@ public class AllBlocks {
 				.properties(p -> p.mapColor(MapColor.METAL).strength(2.5f, 6.0f))
 				.lang("Process State Transmitter")
 				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-					prov.models().cubeAll(ctx.getName(), prov.modLoc("block/vessel_copper"))))
+					prov.models().cubeAll(ctx.getName(), prov.modLoc("block/vessel_steel"))))
 				.simpleItem()
 				.register();
 
@@ -578,7 +601,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 			.lang("Chemical PLC")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/vessel_copper"))))
+				.cubeAll(ctx.getName(), prov.modLoc("block/vessel_steel"))))
 			.simpleItem().register();
 
 	public static final BlockEntry<PlcIoBlock> PLC_IO =
@@ -586,7 +609,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL).strength(2.5f, 6.0f))
 			.lang("PLC I/O Module")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/vessel_copper"))))
+				.cubeAll(ctx.getName(), prov.modLoc("block/vessel_steel"))))
 			.simpleItem().register();
 
 	public static final BlockEntry<TestPaperDetectorBlock> TEST_PAPER_DETECTOR =
@@ -594,7 +617,7 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 5.0f))
 			.lang("Test Paper Detector")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/vessel_copper"))))
+				.cubeAll(ctx.getName(), prov.modLoc("block/vessel_steel"))))
 			.simpleItem().register();
 
 	public static final BlockEntry<OrpGaugeBlock> ORP_GAUGE =
@@ -606,7 +629,7 @@ public class AllBlocks {
 
 	public static final BlockEntry<ProcessSensorBlock> FLOW_METER = processSensor("flow_meter","Flow Meter");
 	public static final BlockEntry<ProcessSensorBlock> SOLID_BED_GAUGE = processSensor("solid_bed_gauge","Solid Bed Gauge");
-	private static BlockEntry<ProcessSensorBlock> processSensor(String id,String lang){return REGISTRATE.block(id,ProcessSensorBlock::new).properties(p->p.mapColor(MapColor.METAL).strength(2,5)).lang(lang).blockstate((ctx,prov)->prov.simpleBlock(ctx.get(),prov.models().cubeAll(ctx.getName(),prov.modLoc("block/vessel_copper")))).simpleItem().register();}
+	private static BlockEntry<ProcessSensorBlock> processSensor(String id,String lang){return REGISTRATE.block(id,ProcessSensorBlock::new).properties(p->p.mapColor(MapColor.METAL).strength(2,5)).lang(lang).blockstate((ctx,prov)->prov.simpleBlock(ctx.get(),prov.models().cubeAll(ctx.getName(),prov.modLoc("block/vessel_steel")))).simpleItem().register();}
 
 	public static void register() {
 	}

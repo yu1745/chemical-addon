@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Vessel shell textures: one casing set per shell material (plans/near-term.md §3)
-plus the reactor controller face, all in one palette.
+"""Vessel shell textures (plans/near-term.md §3): the connected brass frame overlay,
+the steel plate base and the reactor controller face, all in one palette.
 
-Original pixel art drawn from code in the Create brass/metal idiom -- no Create
-texture is copied (Create assets are All Rights Reserved). Every material shares the
-same brass frame; only the fill differs. Output matches the vendored Mantle
-"cornerless_full" connected loader: <name>.png is framed on all four sides and
-<name>/<suffix>.png drops the frame on each connected side (suffix letters u/d/l/r).
+Original pixel art drawn from code in the Create brass/metal idiom -- no Create or
+vanilla texture is copied. The frame set matches the vendored Mantle
+"cornerless_full" connected loader: vessel_frame.png is framed on all four sides and
+vessel_frame/<suffix>.png drops the frame on each connected side (u/d/l/r).
 
-    python3 tools/gen_casing_textures.py [--preview out.png]
+    python3 tools/gen_casing_textures.py [--preview out.png [--vanilla a.png b.png]]
 """
 import argparse
 import itertools
@@ -22,9 +21,6 @@ N = 16
 
 # 5-step ramps, dark -> light
 BRASS = [(92, 56, 22), (150, 98, 36), (204, 150, 58), (236, 196, 96), (252, 232, 160)]
-COPPER = [(84, 40, 28), (134, 66, 42), (180, 96, 60), (214, 130, 84), (240, 172, 124)]
-BRICK = [(52, 24, 20), (96, 44, 34), (132, 62, 44), (162, 84, 58), (196, 122, 92)]
-MORTAR = [(104, 98, 90), (132, 126, 116)]
 STEEL = [(36, 38, 42), (56, 60, 66), (76, 81, 88), (98, 104, 112), (130, 137, 146)]
 
 
@@ -35,44 +31,6 @@ def grid(c):
 def rivet(px, x, y):
 	px[y][x] = BRASS[4]
 	px[y + 1][x] = BRASS[0]
-
-
-def fill_copper(px):
-	"""One riveted copper plate per block, broad diagonal sheen."""
-	for y in range(N):
-		for x in range(N):
-			d = (x + y) % 16
-			c = COPPER[3] if 5 <= d <= 7 else COPPER[2]   # sheen band
-			if x == 0 or y == 0:
-				c = COPPER[0]                     # plate lap seam
-			elif x == 1 or y == 1:
-				c = COPPER[4] if d in (5, 6, 7) else COPPER[3]
-			elif d == 8:
-				c = COPPER[1]
-			px[y][x] = c
-	for x, y in ((4, 2), (11, 2), (2, 7), (2, 12)):   # rivets along the laps
-		px[y][x] = COPPER[4]
-		px[y + 1][x] = COPPER[1]
-	return {"inner": COPPER}
-
-
-def fill_brick(px):
-	"""Glazed acid-proof brick, running bond: 4 courses of 8x4 bricks, dark mortar."""
-	for y in range(N):
-		course, row = divmod(y, 4)
-		off = 4 if course % 2 else 0
-		for x in range(N):
-			col = (x + off) % 8
-			if row == 3 or col == 7:
-				c = MORTAR[0]
-			elif row == 0 or col == 0:
-				c = BRICK[4] if (row == 0 and col == 0) else BRICK[3]   # glaze lip
-			elif row == 2 or col == 6:
-				c = BRICK[1]                      # shade toward the joint
-			else:
-				c = BRICK[2]
-			px[y][x] = c
-	return {"inner": STEEL}                   # rim backing: cast-iron angle
 
 
 def fill_steel(px):
@@ -99,11 +57,8 @@ def fill_steel(px):
 	return {"inner": STEEL}
 
 
-MATERIALS = {
-	"vessel_copper": fill_copper,
-	"vessel_acid_brick": fill_brick,
-	"vessel_steel": fill_steel,
-}
+# Copper and brick casings show the vanilla copper / bricks textures under the frame
+# (models/block/vessel_casing.json); only steel has no vanilla block to borrow.
 
 
 def frame(px, sides, inner):
@@ -175,20 +130,31 @@ def to_image(px):
 	img = Image.new("RGBA", (N, N))
 	for y in range(N):
 		for x in range(N):
-			img.putpixel((x, y), px[y][x] + (255,))
+			c = px[y][x]
+			img.putpixel((x, y), c if len(c) == 4 else c + (255,))
 	return img
 
 
-def variants(fill):
-	"""All 16 connection variants: {suffix: Image}; '' is the fully framed base."""
+CLEAR = (0, 0, 0, 0)
+FRAME_SHADOW = [(46, 30, 16), (46, 30, 16)]
+
+
+def frame_variants():
+	"""Transparent brass frame overlay, all 16 connection variants: {suffix: Image};
+	'' is framed on all four sides. Laid over the casing's base texture."""
 	out = {}
 	for u, d, l, r in itertools.product((0, 1), repeat=4):
 		suffix = ("u" if u else "") + ("d" if d else "") + ("l" if l else "") + ("r" if r else "")
-		px = grid((0, 0, 0))
-		info = fill(px)
-		frame(px, (not u, not d, not l, not r), info["inner"])
+		px = grid(CLEAR)
+		frame(px, (not u, not d, not l, not r), FRAME_SHADOW)
 		out[suffix] = to_image(px)
 	return out
+
+
+def steel_plate():
+	px = grid(STEEL[2])
+	fill_steel(px)
+	return to_image(px)
 
 
 def write(name, vs):
@@ -200,23 +166,24 @@ def write(name, vs):
 			img.save(d / f"{s}.png")
 
 
-def face(vs, w, h):
+def face(base, frames, w, h):
 	img = Image.new("RGBA", (w * N, h * N))
 	for gy in range(h):
 		for gx in range(w):
 			s = ("u" if gy > 0 else "") + ("d" if gy < h - 1 else "") \
 				+ ("l" if gx > 0 else "") + ("r" if gx < w - 1 else "")
-			img.paste(vs[s], (gx * N, gy * N))
+			img.paste(base, (gx * N, gy * N))
+			img.alpha_composite(frames[s], (gx * N, gy * N))
 	return img
 
 
-def preview(sets, path, controller_img, w=4, h=4, scale=8):
-	"""Each material as one flat w*h connected face with the controller set into it."""
+def preview(bases, frames, path, controller_img, w=4, h=4, scale=8):
+	"""Each base as one flat w*h connected face with the controller set into it."""
 	gap = 8
 	cell = w * N + gap * 3
-	sheet = Image.new("RGBA", (cell * len(sets), h * N), (120, 130, 140, 255))
-	for i, vs in enumerate(sets):
-		f = face(vs, w, h)
+	sheet = Image.new("RGBA", (cell * len(bases), h * N), (120, 130, 140, 255))
+	for i, base in enumerate(bases):
+		f = face(base, frames, w, h)
 		f.paste(controller_img, (N, (h - 2) * N))
 		sheet.paste(f, (i * cell, 0))
 	sheet.resize((sheet.width * scale, sheet.height * scale), Image.NEAREST).save(path)
@@ -224,12 +191,16 @@ def preview(sets, path, controller_img, w=4, h=4, scale=8):
 
 if __name__ == "__main__":
 	ap = argparse.ArgumentParser()
-	ap.add_argument("--preview")
+	ap.add_argument("--preview", help="output png")
+	ap.add_argument("--vanilla", nargs="*", default=[],
+		help="vanilla block pngs (e.g. extracted copper_block.png) to preview under the frame")
 	a = ap.parse_args()
-	sets = {name: variants(fill) for name, fill in MATERIALS.items()}
-	for name, vs in sets.items():
-		write(name, vs)
+	frames = frame_variants()
+	write("vessel_frame", frames)
+	steel = steel_plate()
+	steel.save(TEX / "vessel_steel.png")
 	ctrl = controller()
 	ctrl.save(TEX / "reactor_controller.png")
 	if a.preview:
-		preview(list(sets.values()), a.preview, ctrl)
+		bases = [Image.open(v).convert("RGBA") for v in a.vanilla] + [steel]
+		preview(bases, frames, a.preview, ctrl)

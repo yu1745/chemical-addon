@@ -45,4 +45,11 @@ class ShellCorrosionTest {
 		assertEquals(0, ShellCorrosion.advance(0, Set.of()));
 		assertEquals(ShellCorrosion.MAX, ShellCorrosion.advance(ShellCorrosion.MAX, Set.of(Hazard.ACID)));
 	}
+
+	@Test
+	void corrosionMapsOntoTheFourVanillaOxidationStages() {
+		assertEquals(0, ShellCorrosion.stage(0));
+		assertEquals(1, ShellCorrosion.stage(ShellCorrosion.MAX / 4 + 1));
+		assertEquals(3, ShellCorrosion.stage(ShellCorrosion.MAX));
+	}
 }

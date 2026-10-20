@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
-      "model": "chemicaladdon:block/vessel_copper"
+    "oxidation=0": {
+      "model": "chemicaladdon:block/vessel_copper_0"
+    },
+    "oxidation=1": {
+      "model": "chemicaladdon:block/vessel_copper_1"
+    },
+    "oxidation=2": {
+      "model": "chemicaladdon:block/vessel_copper_2"
+    },
+    "oxidation=3": {
+      "model": "chemicaladdon:block/vessel_copper_3"
     }
   }
 }

@@ -438,6 +438,9 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 			now = ShellCorrosion.attacking(shell, ShellCorrosion.detect(ph, getTemperature(), permilleOfWater()));
 		}
 		int next = ShellCorrosion.advance(corrosion, now);
+		if (ShellCorrosion.stage(next) > ShellCorrosion.stage(corrosion)) {
+			showCorrosionStage(ShellCorrosion.stage(next)); // copper visibly oxidizes as it corrodes
+		}
 		if (next != corrosion || !now.equals(attacking)) {
 			corrosion = next;
 			attacking = now;

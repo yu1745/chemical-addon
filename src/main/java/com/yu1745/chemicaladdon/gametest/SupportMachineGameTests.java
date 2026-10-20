@@ -113,6 +113,37 @@ public class SupportMachineGameTests {
 		});
 	}
 
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 10)
+	public static void vanillaShellConvertsToFramedCasings(GameTestHelper helper) {
+		// 3x3x3: vanilla copper everywhere, one weathered waxed block, bricks on the roof
+		net.minecraft.world.level.block.state.BlockState copper = net.minecraft.world.level.block.Blocks.COPPER_BLOCK.defaultBlockState();
+		for (int x = 1; x <= 3; x++) for (int y = 1; y <= 3; y++) for (int z = 1; z <= 3; z++) {
+			if (y == 2 && x == 2 && z == 2) continue;
+			helper.setBlock(new BlockPos(x, y, z), y == 3
+				? net.minecraft.world.level.block.Blocks.BRICKS.defaultBlockState() : copper);
+		}
+		BlockPos weathered = new BlockPos(3, 2, 2);
+		helper.setBlock(weathered, net.minecraft.world.level.block.Blocks.WAXED_WEATHERED_COPPER.defaultBlockState());
+		helper.setBlock(new BlockPos(2, 2, 2), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+		helper.setBlock(new BlockPos(2, 2, 1), AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState());
+		ReactorControllerBlockEntity be = (ReactorControllerBlockEntity) helper.getBlockEntity(new BlockPos(2, 2, 1));
+		helper.assertTrue(be.tryAssemble().ok(), "a vanilla copper + bricks shell assembles");
+		var state = helper.getBlockState(weathered);
+		helper.assertTrue(state.is(AllBlocks.VESSEL_COPPER.get())
+				&& state.getValue(com.yu1745.chemicaladdon.reactor.CopperVesselCasingBlock.OXIDATION) == 2
+				&& state.getValue(com.yu1745.chemicaladdon.reactor.CopperVesselCasingBlock.WAXED),
+			"vanilla copper converts to a casing that keeps its oxidation stage and wax");
+		helper.assertTrue(helper.getBlockState(new BlockPos(2, 3, 2)).is(AllBlocks.VESSEL_ACID_BRICK.get()),
+			"bricks convert to the acid-brick casing");
+		var drop = com.yu1745.chemicaladdon.reactor.ShellConversion.vanillaOf(state);
+		helper.assertTrue(drop != null && drop.is(net.minecraft.world.item.Items.WAXED_WEATHERED_COPPER),
+			"a converted casing returns its original vanilla block");
+		helper.assertTrue(be.getShellProfile().materials().equals(java.util.EnumSet.of(
+				com.yu1745.chemicaladdon.vessel.ShellMaterial.COPPER, com.yu1745.chemicaladdon.vessel.ShellMaterial.ACID_BRICK)),
+			"the converted shell is rated by both casing materials");
+		helper.succeed();
+	}
+
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
 	public static void fPackageCapabilitiesReviveAndEnergyLoadsAbsolutely(GameTestHelper helper) {
 		helper.setBlock(new BlockPos(2, 1, 2), AllBlocks.ELECTROLYZER.get().defaultBlockState());

@@ -649,6 +649,8 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 		boundParts.clear();
 		Set<ShellMaterial> materials = EnumSet.noneOf(ShellMaterial.class);
 		forEachShellCell(side, inward, w, rings, shellCell -> {
+			// vanilla copper / bricks become their framed casing once the shell validates
+			com.yu1745.chemicaladdon.reactor.ShellConversion.convertInPlace(level, shellCell.pos());
 			bindBrick(shellCell.pos(), masterPos);
 			if (level.getBlockEntity(shellCell.pos()) instanceof IShellPartEntity part) {
 				boundParts.add(part.partId());
@@ -941,6 +943,26 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 				.append(net.minecraft.network.chat.Component.translatable("goggles.chemicaladdon.shell.weak", weak))
 				.withStyle(net.minecraft.ChatFormatting.GOLD));
 		}
+	}
+
+	/**
+	 * Show corrosion on the shell: copper casings take at least the given vanilla
+	 * oxidation stage (0..3). Never lowers a stage; other casings are unchanged.
+	 */
+	public void showCorrosionStage(int stage) {
+		if (!assembled || inward == null || level == null || level.isClientSide) {
+			return;
+		}
+		Direction side = inward.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
+		forEachShellCell(side, inward, size, height, shellCell -> {
+			BlockState state = level.getBlockState(shellCell.pos());
+			if (state.getBlock() instanceof com.yu1745.chemicaladdon.reactor.CopperVesselCasingBlock
+				&& state.getValue(com.yu1745.chemicaladdon.reactor.CopperVesselCasingBlock.OXIDATION) < stage) {
+				level.setBlock(shellCell.pos(),
+					state.setValue(com.yu1745.chemicaladdon.reactor.CopperVesselCasingBlock.OXIDATION, stage),
+					net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+			}
+		});
 	}
 
 	/** Weakest-block rating of the assembled shell's casing materials. */

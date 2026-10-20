@@ -1,12 +1,14 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "chemicaladdon:block/vessel_casing",
   "connection": {
     "textures": {
-      "all": "cornerless_full"
+      "frame": "cornerless_full"
     }
   },
   "loader": "chemicaladdon:connected",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "chemicaladdon:block/vessel_steel"
+    "base": "chemicaladdon:block/vessel_steel",
+    "frame": "chemicaladdon:block/vessel_frame"
   }
 }

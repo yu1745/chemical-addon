@@ -43,9 +43,18 @@ public class ChemicalBrickBlock extends Block implements EntityBlock {
 		// needed after rebuilding a broken shell). For already-assembled vessels
 		// the same placement may complete a LARGER shell: re-validate and grow
 		// (strictly larger only, contents preserved — see tryExtend).
-		if (oldState.getBlock() == state.getBlock() || moved || level.isClientSide) {
+		if (oldState.getBlock() == state.getBlock() || moved || level.isClientSide
+			|| ShellConversion.isConverting()) {
 			return;
 		}
+		reformNear(level, pos);
+	}
+
+	/**
+	 * Re-form unassembled vessels near a freshly placed shell block, or grow an
+	 * assembled one. Also called for vanilla shell blocks via the placement event.
+	 */
+	public static void reformNear(Level level, BlockPos pos) {
 		for (int dx = -SEARCH_RADIUS; dx <= SEARCH_RADIUS; dx++) {
 			for (int dy = -SEARCH_RADIUS; dy <= SEARCH_RADIUS; dy++) {
 				for (int dz = -SEARCH_RADIUS; dz <= SEARCH_RADIUS; dz++) {

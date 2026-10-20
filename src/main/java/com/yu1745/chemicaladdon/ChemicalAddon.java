@@ -135,6 +135,15 @@ public class ChemicalAddon {
 			}
 		});
 
+		// Vanilla copper / bricks are vessel shell blocks too: placing one may complete a
+		// shell, which then converts them into framed casings (ShellConversion).
+		MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.level.BlockEvent.EntityPlaceEvent event) -> {
+			if (event.getLevel() instanceof net.minecraft.world.level.Level level && !level.isClientSide()
+				&& com.yu1745.chemicaladdon.reactor.ShellConversion.isConvertible(event.getPlacedBlock())) {
+				com.yu1745.chemicaladdon.reactor.ChemicalBrickBlock.reformNear(level, event.getPos());
+			}
+		});
+
 		LOGGER.info("Chemical Addon initialised");
 	}
 
