@@ -358,6 +358,18 @@ public class BasinGameTests {
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 10)
+	public static void baumeGaugeOnAPoolWallReadsTheBrine(GameTestHelper helper) {
+		SettlingBasinBlockEntity be = GameTestFixtures.buildBasin(helper, BlockPos.ZERO, 3, 1,
+			AllBlocks.BAUME_GAUGE.get().defaultBlockState());
+		var gauge = (com.yu1745.chemicaladdon.reactor.BaumeGaugeBlockEntity) helper.getBlockEntity(new BlockPos(3, 2, 1));
+		be.getTank().fill(GameTestFixtures.declared(.4, java.util.Map.of("NaCl", .144), 688), FluidAction.EXECUTE);
+		gauge.tick();
+		helper.assertTrue(gauge.isAttached() && gauge.getBaume() == 30,
+			"saturated brine in a pool reads 30°Bé (got " + gauge.getBaume() + ", attached " + gauge.isAttached() + ")");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 10)
 	public static void coveredPoolDoesNotSunEvaporate(GameTestHelper helper) {
 		clearDay(helper);
 		SettlingBasinBlockEntity be = buildBasin(helper, 3, 1);

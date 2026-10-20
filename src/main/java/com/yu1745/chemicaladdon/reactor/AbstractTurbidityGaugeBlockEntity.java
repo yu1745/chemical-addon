@@ -74,6 +74,12 @@ public abstract class AbstractTurbidityGaugeBlockEntity extends AbstractVesselGa
 		return turbidityOf(reactor.getTank());
 	}
 
+	/** Reads the controller-independent view, so pools and reactors alike can carry this gauge. */
+	@Override
+	protected int readProcessValue(com.yu1745.chemicaladdon.vessel.ProcessReadings readings) {
+		return readings.getTurbidity();
+	}
+
 	@Override
 	protected int ambientValue() {
 		return 0; // unattached reads clear

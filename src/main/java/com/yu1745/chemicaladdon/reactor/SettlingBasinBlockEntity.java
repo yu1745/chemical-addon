@@ -70,7 +70,8 @@ import net.minecraftforge.registries.ForgeRegistries;
  * splits it again). The basin deliberately does not output dry cake
  * (plans/05 §1) — the item slot is vestigial.
  */
-public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHaveGoggleInformation {
+public class SettlingBasinBlockEntity extends VesselBlockEntity
+	implements IHaveGoggleInformation, com.yu1745.chemicaladdon.vessel.ProcessReadings {
 
 	/** ticks per gravity-settling step */
 	public static final int SETTLE_INTERVAL = 10;
@@ -466,6 +467,49 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 			sync();
 		}
 		return taken;
+	}
+
+	// ---------------------------------------------------- instrument readings
+
+	@Override
+	public int getTemperature() {
+		return com.yu1745.chemicaladdon.reactor.AbstractThermometerBlockEntity.AMBIENT_TEMP;
+	}
+
+	@Override
+	public int getPressure() {
+		return 0;
+	}
+
+	@Override
+	public int getPh() {
+		return 7;
+	}
+
+	@Override
+	public int getTurbidity() {
+		return AbstractTurbidityGaugeBlockEntity.turbidityOf(tank);
+	}
+
+	/** Brine density: the salt-works cue (gypsum from ~15 °Bé, rock salt from ~25, bittern past ~30). */
+	@Override
+	public int getBaume() {
+		return AbstractBaumeGaugeBlockEntity.baumeOf(tank);
+	}
+
+	@Override
+	public int getConductivity() {
+		return 0;
+	}
+
+	@Override
+	public String getProcessStatus() {
+		return sun.name();
+	}
+
+	@Override
+	public float getProcessProgress() {
+		return 0;
 	}
 
 	public void openSkyForTest() {

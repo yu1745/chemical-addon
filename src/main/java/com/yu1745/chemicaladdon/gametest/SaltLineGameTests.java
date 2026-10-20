@@ -52,7 +52,9 @@ public class SaltLineGameTests {
 			})
 			.thenWaitUntil(() -> {
 				int salt = GameTestFixtures.solids(crystalliser.getTank()).getOrDefault(ROCK_SALT, 0);
-				helper.assertTrue(salt >= 1500, "crystallising rock salt: " + GameTestFixtures.solids(crystalliser.getTank()));
+				helper.assertTrue(salt >= 1500, "crystallising rock salt: " + GameTestFixtures.solids(crystalliser.getTank())
+					+ ", sun " + crystalliser.getSun() + ", " + crystalliser.getTank().getTotalAmount() + " mB, "
+					+ crystalliser.getBaume() + " °Bé");
 			})
 			.thenExecute(() -> {
 				helper.assertFalse(GameTestFixtures.solids(crystalliser.getTank()).containsKey(POTASH),

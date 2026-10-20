@@ -69,6 +69,14 @@ public class BaumeGaugeBlockEntity extends AbstractBaumeGaugeBlockEntity impleme
 		return master instanceof ReactorControllerBlockEntity reactor ? reactor : null;
 	}
 
+	/** Any process controller (reactor, settling pool) publishing readings. */
+	@Override
+	@Nullable
+	protected com.yu1745.chemicaladdon.vessel.ProcessReadings findProcessReadings() {
+		BlockEntity master = getValidMaster();
+		return master instanceof com.yu1745.chemicaladdon.vessel.ProcessReadings readings ? readings : null;
+	}
+
 	@Override
 	protected boolean isValueBoxSide(BlockState state, Direction side) {
 		return true; // a full cube: the dial can be scrolled from any face
