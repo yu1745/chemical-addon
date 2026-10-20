@@ -1,0 +1,48 @@
+SOLUTION_RAW                 1 Solution after simulation 3.
+  -temp                      25
+  -pressure                  1
+  -potential                 0
+  -total_h                   111.01736331567
+  -total_o                   55.508681657833
+  -cb                        -3.2328639522695e-13
+  -density                   0.9976257110777
+  -viscosity                 0.89002391814392
+  -viscos_0                  0.89002391814392
+  -totals
+    Cl(-1)                   0.010000000000008
+    Cl(1)                    2.5734066545167e-24
+    Na                       0.010000000000009
+    O(0)                     1.7140015789492e-15
+  -pH                        6.999675720004
+  -pe                        10.731146033276
+  -mu                        0.010000110530602
+  -ah2o                      0.99965104684748
+  -mass_water                0.99999999981099
+  -soln_vol                  1.0029657572892
+  -total_alkalinity          3.2350621596011e-13
+  -activities
+    Cl(-1)                   -2.0440501814731
+    Cl(0)                    -29.835824086265
+    Cl(1)                    -23.712233969793
+    Cl(7)                    -47.988081212073
+    E                        -10.731146033276
+    H(0)                     -38.541643020899
+    Na                       -2.0440501903154
+    O(0)                     -15.06701877792
+  -gammas
+    Cl-                      -0.044050181555553
+    ClO4-                    -0.04425017934502
+    H+                       -0.043150194818809
+    Na+                      -0.044050190397824
+    OCl-                     -0.044350194819036
+    OH-                      -0.04395019481896
+REACTION_RAW                 1 transaction
+  -reactant_list
+    H2O                      -55508681557.796
+  -steps
+    1 
+  -count_steps               0
+  -equal_increments          0
+  -units                     Mol
+  # REACTION workspace variables #
+  -element_list

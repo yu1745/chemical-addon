@@ -198,30 +198,6 @@ tasks.register('modTest', Test) {
     include 'com/yu1745/chemicaladdon/vessel/**'
 }
 
-// Pure Java engine tests can use isolated JVM forks. PhysicsAudit changes a
-// system property and native/parity suites have not been stress-proven for
-// concurrent IPhreeqc use, so both remain in their own serial tasks below.
-tasks.register('engineUnitTest', Test) {
-    group = 'verification'
-    description = 'Runs non-native chem-engine tests in up to two isolated JVM forks.'
-    configureJUnitTest(delegate)
-    testClassesDirs = sourceSets.test.output.classesDirs
-    classpath = sourceSets.test.runtimeClasspath
-    include 'com/yu1745/chemengine/**'
-    exclude 'com/yu1745/chemengine/kernel/**'
-    exclude 'com/yu1745/chemengine/PhysicsAuditTest.class'
-    maxParallelForks = 2
-}
-
-tasks.register('engineAuditTest', Test) {
-    group = 'verification'
-    description = 'Runs the serial chem-engine physics audit (mutates a system property).'
-    configureJUnitTest(delegate)
-    testClassesDirs = sourceSets.test.output.classesDirs
-    classpath = sourceSets.test.runtimeClasspath
-    include 'com/yu1745/chemengine/PhysicsAuditTest.class'
-}
-
 tasks.register('engineKernelTest', Test) {
     group = 'verification'
     description = 'Runs serial native IPhreeqc kernel and parity tests.'
@@ -235,8 +211,8 @@ tasks.register('engineKernelTest', Test) {
 
 tasks.register('engineTest') {
     group = 'verification'
-    description = 'Runs all engine checks: parallel-safe Java unit tests plus serial audit and native suites.'
-    dependsOn 'engineUnitTest', 'engineAuditTest', 'engineKernelTest'
+    description = 'Runs all engine checks (serial native IPhreeqc kernel and parity suites).'
+    dependsOn 'engineKernelTest'
 }
 
 // Example for how to get properties into the manifest for reading at runtime.

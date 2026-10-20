@@ -16,7 +16,7 @@
 ```bash
 ./gradlew build          # 编译 + 打包（JDK 17 已由 gradle.properties 的 org.gradle.java.home 钉定）
 ./gradlew modTest        # 方块/资源/玩法改动的快速 JUnit（composition + reactor + recipe，串行）
-./gradlew engineTest     # 引擎 JUnit：纯 Java 单元最多双 JVM fork；审计与 IPhreeqc/parity 保持串行
+./gradlew engineTest     # 引擎 JUnit：IPhreeqc 内核与 parity，串行
 ./gradlew test           # 完整、串行的 release-equivalent JUnit（兼容 Gradle 约定）
 ./gradlew runData        # 未来 datagen（配方/模型 provider 接入后使用）
 ./run-server.sh          # 冒烟测试：启动 dev 服务器、输出透传，识别到 "Done (" 后
