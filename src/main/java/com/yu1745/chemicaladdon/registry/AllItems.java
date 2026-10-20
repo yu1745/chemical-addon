@@ -114,6 +114,10 @@ public class AllItems {
 		REGISTRATE.item("magnesium_chloride", Item::new)
 			.lang("Magnesium Chloride")
 			.register();
+	public static final ItemEntry<Item> MAGNESIUM_SULFATE =
+		REGISTRATE.item("magnesium_sulfate", Item::new)
+			.lang("Epsom Salt")
+			.register();
 	public static final ItemEntry<Item> POTASSIUM_ALUM =
 		REGISTRATE.item("potassium_alum", Item::new)
 			.lang("Potassium Alum")
@@ -153,6 +157,10 @@ public class AllItems {
 	public static final ItemEntry<Item> MAGNESIUM_CHLORIDE_GRAIN =
 		REGISTRATE.item("magnesium_chloride_grain", Item::new)
 			.lang("Magnesium Chloride Grains")
+			.register();
+	public static final ItemEntry<Item> MAGNESIUM_SULFATE_GRAIN =
+		REGISTRATE.item("magnesium_sulfate_grain", Item::new)
+			.lang("Epsom Salt Grains")
 			.register();
 	public static final ItemEntry<Item> POTASSIUM_ALUM_GRAIN =
 		REGISTRATE.item("potassium_alum_grain", Item::new)

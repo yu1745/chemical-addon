@@ -92,7 +92,9 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 
 	/** Why a pond is or is not evaporating in the sun (goggles). */
 	public enum Sun {
-		SUNNY("sunny"), NIGHT("night"), RAIN("rain"), COVERED("covered"), DRY("dry");
+		SUNNY("sunny"), NIGHT("night"), RAIN("rain"), COVERED("covered"), DRY("dry"),
+		/** the mother liquor is as concentrated as the sun will make it (final bittern) */
+		SPENT("spent");
 
 		public final String key;
 
@@ -106,6 +108,8 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 	/** mB lifted by the last solar step (goggles) */
 	private int solarMbPerStep;
 	private double solarBudgetMb;
+	/** tank volume at which solar evaporation last stalled (-1 = not stalled) */
+	private int spentAtMb = -1;
 	/** GameTest arenas are underground; a test pool declares its sky open (never saved) */
 	private boolean openSkyForTest;
 	/** standing clear supernatant (mB) — the clean-withdrawal budget an overflow may skim */
@@ -400,12 +404,20 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 			: !level.isDay() ? Sun.NIGHT
 			: Sun.SUNNY;
 		int lifted = 0;
-		if (next == Sun.SUNNY) {
+		if (next == Sun.SUNNY && tank.getTotalAmount() == spentAtMb) {
+			next = Sun.SPENT; // nothing has changed since the liquor stopped giving up water
+		} else if (next == Sun.SUNNY) {
 			solarBudgetMb += sky[0] * SOLAR_MB_PER_BLOCK * warmth;
 			int want = (int) Math.floor(solarBudgetMb);
 			long suspendedBefore = tank.suspendedUnits();
 			lifted = PhysicalSteps.evaporate(tank, want);
 			solarBudgetMb = lifted > 0 ? solarBudgetMb - lifted : 0;
+			spentAtMb = -1;
+			if (want > 0 && lifted * 4 < want) {
+				// the native solve only manages a trickle: the bittern is spent until someone changes it
+				spentAtMb = tank.getTotalAmount();
+				next = Sun.SPENT;
+			}
 			if (lifted > 0) {
 				// evaporation only concentrates; the phase step is what lets saturated salts crystallise
 				var step = com.yu1745.chemicaladdon.composition.parity.TickDriver.step(tank.getFluids(),
@@ -507,7 +519,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 		}
 		tooltip.add(Component.literal(space).append(Component.translatable(sun.key,
 			Math.round(solarMbPerStep * 1200f / SOLAR_INTERVAL)))
-			.withStyle(sun == Sun.SUNNY ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
+			.withStyle(sun == Sun.SUNNY ? ChatFormatting.YELLOW : sun == Sun.SPENT ? ChatFormatting.AQUA : ChatFormatting.GRAY));
 		if (overdrawMb > 0) {
 			tooltip.add(Component.literal(space).append(Component.translatable("goggles.chemicaladdon.basin_overdraw",
 				overdrawMb)).withStyle(ChatFormatting.RED));
@@ -529,6 +541,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 		tag.putInt("sun", sun.ordinal());
 		tag.putInt("solarMb", solarMbPerStep);
 		tag.putDouble("solarBudget", solarBudgetMb);
+		tag.putInt("spentAt", spentAtMb);
 	}
 
 	@Override
@@ -541,6 +554,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity implements IHave
 		sun = Sun.values()[Math.min(Sun.values().length - 1, tag.getInt("sun"))];
 		solarMbPerStep = tag.getInt("solarMb");
 		solarBudgetMb = tag.getDouble("solarBudget");
+		spentAtMb = tag.contains("spentAt") ? tag.getInt("spentAt") : -1;
 	}
 
 	/** Controller block of the settling basin. */

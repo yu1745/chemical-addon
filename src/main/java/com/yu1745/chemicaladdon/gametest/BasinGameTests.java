@@ -339,6 +339,24 @@ public class BasinGameTests {
 			.thenSucceed();
 	}
 
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 60)
+	public static void bitternGivesPotashThenStaysAsMagnesiumLiquor(GameTestHelper helper) {
+		clearDay(helper);
+		SettlingBasinBlockEntity be = buildBasin(helper, 9, 1);
+		be.openSkyForTest();
+		// seawater ~40x concentrated after most rock salt came out: Mg, SO4 and K stay behind
+		be.getTank().fill(GameTestFixtures.declared(1.0,
+			java.util.Map.of("MgCl2", 1.5, "MgSO4", 0.6, "KCl", 0.4, "NaCl", 0.8), 1000), FluidAction.EXECUTE);
+		GameTestFixtures.waitFor(helper.startSequence(), () -> be.getSun() == SettlingBasinBlockEntity.Sun.SPENT)
+			.thenExecute(() -> {
+				var solids = solids(be);
+				com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.info("[bittern] {} mB left, solids {}", be.getTank().getTotalAmount(), solids);
+				helper.assertTrue(solids.getOrDefault(POTASH, 0) > 0, "bittern gives potassium chloride: " + solids);
+				helper.assertTrue(be.getTank().getTotalAmount() > 0, "a magnesium-rich liquor is left behind");
+			})
+			.thenSucceed();
+	}
+
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 10)
 	public static void coveredPoolDoesNotSunEvaporate(GameTestHelper helper) {
 		clearDay(helper);
@@ -354,6 +372,8 @@ public class BasinGameTests {
 
 	private static final net.minecraft.resources.ResourceLocation ROCK_SALT =
 		new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "rock_salt");
+	private static final net.minecraft.resources.ResourceLocation POTASH =
+		new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "potassium_chloride");
 	private static final net.minecraft.resources.ResourceLocation GYPSUM =
 		new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "gypsum");
 

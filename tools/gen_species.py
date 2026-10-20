@@ -79,6 +79,7 @@ SOLIDS = [
     ("potassium_chloride",     "氯化钾", "Potassium Chloride", 0xE8E8E0),
     ("ammonium_chloride",      "氯化铵", "Ammonium Chloride", 0xE8F0E8),
     ("magnesium_chloride",     "氯化镁", "Magnesium Chloride", 0xE8E8F0),
+    ("magnesium_sulfate",      "泻盐",   "Epsom Salt",      0xF0F0F4),
     ("potassium_alum",         "钾明矾", "Potassium Alum",  0xF0F0F8),
     ("filter_cake",            "滤渣",   "Filter Cake",     0x908878),
     # B3 catalyst: contact-process vanadium catalyst carrier item (catalysts item tag)
@@ -97,6 +98,7 @@ GRAINS = [
     "copper_sulfate",
     "calcium_chloride",
     "magnesium_chloride",
+    "magnesium_sulfate",
     "potassium_alum",
 ]
 
@@ -1064,6 +1066,7 @@ EXTRA_LANG_ZH = {
     "goggles.chemicaladdon.basin_sun.rain": "下雨：不蒸发",
     "goggles.chemicaladdon.basin_sun.covered": "池面被遮挡：晒不到太阳",
     "goggles.chemicaladdon.basin_sun.dry": "池中没有可晒的溶液",
+    "goggles.chemicaladdon.basin_sun.spent": "母液已晒到极限：剩下的是富镁苦卤，可抽出另作他用",
     "goggles.chemicaladdon.seawater_intake.ok": "正在取海水",
     "goggles.chemicaladdon.seawater_intake.not_sea": "不在海洋或海滩生物群系，取不到海水",
     "goggles.chemicaladdon.seawater_intake.not_submerged": "需紧贴海水水源方块",
@@ -1304,6 +1307,7 @@ EXTRA_LANG_EN = {
     "goggles.chemicaladdon.basin_sun.rain": "Raining: no evaporation",
     "goggles.chemicaladdon.basin_sun.covered": "Surface covered: no sunlight",
     "goggles.chemicaladdon.basin_sun.dry": "No solution to evaporate",
+    "goggles.chemicaladdon.basin_sun.spent": "Mother liquor fully concentrated: draw off the magnesium-rich bittern",
     "goggles.chemicaladdon.seawater_intake.ok": "Drawing seawater",
     "goggles.chemicaladdon.seawater_intake.not_sea": "Not in an ocean or beach biome: no seawater here",
     "goggles.chemicaladdon.seawater_intake.not_submerged": "Must touch a seawater source block",

@@ -1,4 +1,4 @@
-// 1.20.1	2026-10-20T19:35:47.141323841	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-10-20T20:25:39.72379378	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 404f8d84274018255af4e6938f419a71dbabebf5 assets/chemicaladdon/blockstates/air.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 60b9015792fb318c83af85b54214b2eae520cb3d assets/chemicaladdon/blockstates/baume_gauge.json
@@ -57,8 +57,8 @@ a33d1c8ee8ca36ddd5c5deb034e10f9069825ad8 assets/chemicaladdon/blockstates/thermo
 536d12200c23ce9f6efb73f7201066c80376749d assets/chemicaladdon/blockstates/vessel_acid_brick.json
 f05f3d10f49e1f574f8e45c303efbe837692574f assets/chemicaladdon/blockstates/vessel_copper.json
 7400640d102ad3914d4560f60729f8f4133cba7f assets/chemicaladdon/blockstates/vessel_steel.json
-0cf2b11e0d7cabfd1537a7ec9803d0464c56b427 assets/chemicaladdon/lang/en_ud.json
-c28279161e515baf59d647fc786cd9c989680d54 assets/chemicaladdon/lang/en_us.json
+d26b8ff6a7cb56720720c6b217db307d882aa230 assets/chemicaladdon/lang/en_ud.json
+a0e13a9b9c4e9c47e56bec52310f96fae59a0aca assets/chemicaladdon/lang/en_us.json
 736302a02c48b95eab2dc5fc031636ef7f903874 assets/chemicaladdon/models/block/air.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 9c7eb855f23d37c311128a377d653dff22953656 assets/chemicaladdon/models/block/baume_gauge.json
@@ -161,6 +161,8 @@ e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/liquid
 39cafc2c5335e99145bd2721a64dc121b575618a assets/chemicaladdon/models/item/litmus_paper.json
 cec6c8607a37d4b5ec93413538fc8ec49e5db1f7 assets/chemicaladdon/models/item/magnesium_chloride.json
 e93a394eed71af0e5ae13e0f717f9cee5c762f48 assets/chemicaladdon/models/item/magnesium_chloride_grain.json
+a533bc59838f383cd0764341f5061ab1fdb752bb assets/chemicaladdon/models/item/magnesium_sulfate.json
+623281bbeff546c9eba7283fef0eccd7309fcbc5 assets/chemicaladdon/models/item/magnesium_sulfate_grain.json
 4d8fbd3312f001a7dc2fd567633855e38439e4cb assets/chemicaladdon/models/item/manganese_dioxide.json
 c73aa84a1c4644b47f53cdb9ac7fc48f81350114 assets/chemicaladdon/models/item/metering_inlet.json
 c3ab58adc2e1a8f3a7d7c351903b5e04fb346657 assets/chemicaladdon/models/item/mixed_residue.json

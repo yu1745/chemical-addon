@@ -164,23 +164,29 @@ public final class PhysicalSteps {
 		if (stack == null) return 0;
 		var state = Mixture.engineSolution(stack);
 		if (state == null) return 0;
-		try {
-			var q = com.yu1745.chemicaladdon.composition.parity.Kernel.get();
-			synchronized (q) {
-				int ventedMb = Math.min(mb, stack.getAmount() - 1);
-				if (ventedMb <= 0) return 0;
-				var actual = state.scale(q, stack.getAmount());
-				var solved = actual.evaporateWater(q, ventedMb / 1000d);
-				var next = new com.yu1745.chemicaladdon.composition.parity.KernelSolutionState(
-					solved.raw(), stack.getAmount() - ventedMb, solved.solids());
-				stack.setAmount(stack.getAmount() - ventedMb);
-				Mixture.setEngineSolution(stack, next);
-				return ventedMb;
+		int ventedMb = Math.min(mb, stack.getAmount() - 1);
+		RuntimeException last = null;
+		// very concentrated brines (bittern) may not converge in one big step; halve until it does
+		for (; ventedMb >= 1; ventedMb /= 2) {
+			try {
+				var q = com.yu1745.chemicaladdon.composition.parity.Kernel.get();
+				synchronized (q) {
+					var actual = state.scale(q, stack.getAmount());
+					var solved = actual.evaporateWater(q, ventedMb / 1000d);
+					var next = new com.yu1745.chemicaladdon.composition.parity.KernelSolutionState(
+						solved.raw(), stack.getAmount() - ventedMb, solved.solids());
+					stack.setAmount(stack.getAmount() - ventedMb);
+					Mixture.setEngineSolution(stack, next);
+					return ventedMb;
+				}
+			} catch (RuntimeException ex) {
+				last = ex;
 			}
-		} catch (RuntimeException ex) {
-			com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.warn("Native evaporation rejected: {}", ex.getMessage());
-			return 0;
 		}
+		if (last != null) {
+			com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.warn("Native evaporation rejected: {}", last.getMessage());
+		}
+		return 0;
 	}
 
 	/** Equipment limit on gas absorbed per step (mB): surface contact, multiplied by stirring and each bubbling distributor. */
