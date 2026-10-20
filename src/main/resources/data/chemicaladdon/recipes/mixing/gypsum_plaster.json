@@ -1,0 +1,17 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    { "item": "chemicaladdon:gypsum" },
+    { "tag": "minecraft:sand" },
+    { "tag": "minecraft:sand" },
+    { "tag": "minecraft:sand" },
+    { "tag": "minecraft:sand" },
+    { "item": "minecraft:gravel" },
+    { "item": "minecraft:gravel" },
+    { "item": "minecraft:gravel" },
+    { "item": "minecraft:gravel" }
+  ],
+  "results": [
+    { "item": "minecraft:white_concrete_powder", "count": 12 }
+  ]
+}

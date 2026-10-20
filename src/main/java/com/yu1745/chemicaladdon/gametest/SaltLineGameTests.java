@@ -79,6 +79,16 @@ public class SaltLineGameTests {
 		to.getTank().fill(brine, FluidAction.EXECUTE);
 	}
 
+	/** Every L1 product has a vanilla-facing consumer (plans/near-term.md: 产物都有消费端). */
+	@GameTest(template = "empty_15")
+	public static void saltLineProductsHaveConsumers(GameTestHelper helper) {
+		var recipes = helper.getLevel().getRecipeManager();
+		for (String id : List.of("mixing/salt_cured_leather", "mixing/gypsum_plaster", "mixing/potash_fertilizer")) {
+			helper.assertTrue(recipes.byKey(new ResourceLocation(ChemicalAddon.MODID, id)).isPresent(), "recipe " + id + " loads");
+		}
+		helper.succeed();
+	}
+
 	/** Crude sea-salt brine keeps some Ca and Mg; slaked lime drops the Mg, soda ash the Ca. */
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)
 	public static void limeAndSodaAshStripCalciumAndMagnesiumFromCrudeBrine(GameTestHelper helper) {
