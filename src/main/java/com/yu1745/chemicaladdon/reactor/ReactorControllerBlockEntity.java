@@ -561,7 +561,9 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		// 表、投料、蒸水）；蒸汽量上报给 M08 冷凝罐
 		long[] vented = new long[1];
 		int boil = (int) Math.floor(boilOffMb);
-		PhysicalSteps.apply(tank, isOpen(), items, stirringCoefficient(), vented, getTemperature(), boil);
+		int distributors = getShellPartPositions(GasDistributorBlockEntity.PART_ID).size();
+		PhysicalSteps.apply(tank, isOpen(), items, stirringCoefficient(), vented, getTemperature(), boil,
+			PhysicalSteps.gasTransferCapMb(stirringCoefficient(), distributors));
 		boilOffMb -= vented[0] / (double) Chemistry.QUANTA_PER_MB;
 		if (boilOffMb < 0 || !isOpen()) {
 			boilOffMb = 0;

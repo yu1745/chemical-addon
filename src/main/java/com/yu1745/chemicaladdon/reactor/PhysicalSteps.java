@@ -38,6 +38,34 @@ public final class PhysicalSteps {
 
 	private PhysicalSteps() {}
 
+	/** Gases with a {@code <formula>(g)} phase (sit.dat, plus NH3 below). */
+	private static final java.util.Set<String> GAS_PHASES =
+		java.util.Set.of("CO2", "NH3", "SO2", "Cl2", "H2", "O2", "H2S", "HCl");
+	/** Phases sit.dat lacks for gases the game uses (phreeqc.dat values). */
+	private static final String EXTRA_GAS_PHASES = "PHASES\nNH3(g)\n    NH3 = NH3\n    log_k 1.770\n    delta_h -34.18 kJ\n";
+
+	/**
+	 * How much of {@code offeredMb} (1 mB = 1 mmol) the liquid would dissolve in
+	 * equilibrium with the pure gas at 1 atm; 0 when the database has no such gas
+	 * phase (an unsupported gas never disappears into the liquid).
+	 */
+	static int dissolvableMb(com.yu1745.chemengine.kernel.IPhreeqc q,
+			com.yu1745.chemicaladdon.composition.parity.KernelSolutionState actual, String formula, int offeredMb) {
+		if (offeredMb <= 0 || !GAS_PHASES.contains(formula)) return 0;
+		String phase = formula + "(g)";
+		double offered = offeredMb / 1000d;
+		q.clearReactants();
+		var r = q.runRestored(actual.raw(), EXTRA_GAS_PHASES
+			+ "EQUILIBRIUM_PHASES 1\n    " + phase + " 0 " + offered + "\n"
+			+ "SELECTED_OUTPUT 1\n    -reset false\n"
+			+ "USER_PUNCH 1\n    -headings left\n    -start\n    10 PUNCH EQUI(\"" + phase + "\")\n    -end\n"
+			+ com.yu1745.chemengine.kernel.IPhreeqc.runtimeKnobsInline()
+			+ "USE solution 1\nUSE equilibrium_phases 1\n");
+		if (r.rowCount() == 0) return 0;
+		double left = r.row(r.rowCount() - 1).dOr("left", offered);
+		return (int) Math.floor(Math.max(0, offered - left) * 1000d + 1e-9);
+	}
+
 	/**
 	 * 一步物理拍（内核步进与写回<b>之后</b>调用）。每项成功操作安装一个新的
 	 * 不可变 RAW state；无操作时不会改罐内容。
@@ -50,8 +78,21 @@ public final class PhysicalSteps {
 	public static void apply(ReactorTank tank, boolean openVessel, @Nullable IItemHandler items,
 			double stirring, @Nullable long[] ventedQuanta, int temperature) {
 		apply(tank, openVessel, items, stirring, ventedQuanta, temperature,
-			openVessel && temperature >= RulesEngine.WATER_BOILING_C ? RulesEngine.EVAPORATION_RATE_MB : 0);
+			openVessel && temperature >= RulesEngine.WATER_BOILING_C ? RulesEngine.EVAPORATION_RATE_MB : 0,
+			gasTransferCapMb(stirring, 0));
 	}
+
+	/** Equipment limit on gas absorbed per step (mB): surface contact, multiplied by stirring and each bubbling distributor. */
+	public static int gasTransferCapMb(double stirring, int distributors) {
+		return (int) Math.round(GAS_SURFACE_MB_PER_STEP * Math.max(1.0, stirring) * (1 + GAS_DISTRIBUTOR_FACTOR * distributors));
+	}
+
+	/** Gas absorbed per step through the liquid surface alone (mB). */
+	public static final int GAS_SURFACE_MB_PER_STEP = 5;
+	/** Each distributor bubbling gas through the liquid adds this many times the surface rate. */
+	public static final int GAS_DISTRIBUTOR_FACTOR = 4;
+	/** Share of the undissolved gas an open vessel loses to the air each step. */
+	public static final double OPEN_GAS_LOSS_PER_STEP = 0.25;
 
 	/**
 	 * @param boilOffMb water to boil off this step, decided by the vessel's heat
@@ -60,6 +101,15 @@ public final class PhysicalSteps {
 	 */
 	public static void apply(ReactorTank tank, boolean openVessel, @Nullable IItemHandler items,
 			double stirring, @Nullable long[] ventedQuanta, int temperature, int boilOffMb) {
+		apply(tank, openVessel, items, stirring, ventedQuanta, temperature, boilOffMb, gasTransferCapMb(stirring, 0));
+	}
+
+	/**
+	 * @param gasCapMb equipment limit on gas absorbed per step ({@link #gasTransferCapMb});
+	 *                 how much the liquid would take at all is the native equilibrium at 1 atm
+	 */
+	public static void apply(ReactorTank tank, boolean openVessel, @Nullable IItemHandler items,
+			double stirring, @Nullable long[] ventedQuanta, int temperature, int boilOffMb, int gasCapMb) {
 		boolean rawlessMixture = tank.getFluids().stream()
 			.anyMatch(stack -> Mixture.isMixture(stack) && Mixture.engineSolution(stack) == null);
 		if (rawlessMixture) {
@@ -110,14 +160,13 @@ public final class PhysicalSteps {
 					var q = com.yu1745.chemicaladdon.composition.parity.Kernel.get();
 					synchronized (q) {
 						// Gas leaving and dissolved volume entering are one-for-one, so a
-						// full vessel can transfer internally. The data solubility also
-						// limits a single physical step; it cannot absorb a whole headspace.
+						// full vessel can transfer internally. The driving force is the
+						// native equilibrium with the pure gas at 1 atm (so chemically
+						// enhanced uptake, such as CO2 into ammoniated brine, comes out
+						// of the database); the equipment caps the rate per step.
 						var actual = state.scale(q, liquid.getAmount());
-						double waterKg = com.yu1745.chemicaladdon.composition.parity.EngineBridge
-							.derive(q, actual, java.util.List.of(), java.util.List.of()).waterKg();
-						double retention = Double.isNaN(species.gasSolubility())
-							? Solution.GAS_SOLUBILITY_DEFAULT : species.gasSolubility();
-						int transfer = (int) Math.min(gas.getAmount(), Math.floor(retention * waterKg * 1000d / 20d));
+						int dissolvable = dissolvableMb(q, actual, species.engineFormula(), Math.min(gas.getAmount(), gasCapMb));
+						int transfer = Math.min(gas.getAmount(), Math.min(gasCapMb, dissolvable));
 						if (transfer <= 0) continue;
 						var next = actual.reactDeclared(q,
 							java.util.Map.of(species.engineFormula(), transfer / 1000d));
@@ -131,6 +180,15 @@ public final class PhysicalSteps {
 				} catch (RuntimeException ex) {
 					com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.warn("Native gas transfer rejected for {}: {}", id, ex.getMessage());
 				}
+			}
+			// undissolved gas in an open vessel bubbles out to the air
+			if (openVessel) {
+				for (FluidStack gas : tank.getFluids()) {
+					if (Miscibility.isGas(gas) && !gas.isEmpty()) {
+						gas.shrink(Math.max(1, (int) Math.round(gas.getAmount() * OPEN_GAS_LOSS_PER_STEP)));
+					}
+				}
+				tank.getFluids().removeIf(FluidStack::isEmpty);
 			}
 			// A solid item is a physical seed/feed, not a legacy ion expansion.
 			// Only solids with an authored PHREEQC phase may enter the state; the
