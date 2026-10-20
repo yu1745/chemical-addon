@@ -66,6 +66,7 @@ public class CompressorBlock extends Block implements EntityBlock {
 		return switch (status) {
 			case UNBOUND -> "未绑定";
 			case VESSEL_NOT_SEALED -> "容器未密闭";
+			case SHELL_NOT_PRESSURE_RATED -> "壳体不承压（需钢壳）";
 			case NO_POWER -> "断电";
 			case PRESSURIZING -> "保压中";
 		};

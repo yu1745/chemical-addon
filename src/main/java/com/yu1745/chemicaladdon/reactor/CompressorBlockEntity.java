@@ -52,7 +52,7 @@ public class CompressorBlockEntity extends BlockEntity
 
 	/** Why the compressor is (not) holding pressure. */
 	public enum Status {
-		UNBOUND, VESSEL_NOT_SEALED, NO_POWER, PRESSURIZING
+		UNBOUND, VESSEL_NOT_SEALED, SHELL_NOT_PRESSURE_RATED, NO_POWER, PRESSURIZING
 	}
 
 	@Nullable
@@ -89,7 +89,9 @@ public class CompressorBlockEntity extends BlockEntity
 		}
 		boolean wasEffective = isPartEffective();
 		if (masterPos != null && vessel() != null && !vessel().isOpen()) {
-			if (energy.getEnergyStored() >= FE_PER_STEP) {
+			if (!vessel().getShellProfile().pressureRated()) {
+				setStatus(Status.SHELL_NOT_PRESSURE_RATED); // copper / brick shells must not be pumped up
+			} else if (energy.getEnergyStored() >= FE_PER_STEP) {
 				energy.extractEnergy(FE_PER_STEP, false);
 				setStatus(Status.PRESSURIZING);
 			} else {
@@ -133,6 +135,7 @@ public class CompressorBlockEntity extends BlockEntity
 	public boolean isPartEffective() {
 		VesselBlockEntity vessel = vessel();
 		return vessel != null && vessel.isAssembled() && !vessel.isOpen()
+			&& vessel.getShellProfile().pressureRated()
 			&& energy.getEnergyStored() >= FE_PER_STEP;
 	}
 
@@ -259,7 +262,7 @@ public class CompressorBlockEntity extends BlockEntity
 			.withStyle(ChatFormatting.RED));
 		ChatFormatting color = switch (status) {
 			case PRESSURIZING -> ChatFormatting.GREEN;
-			case NO_POWER, VESSEL_NOT_SEALED -> ChatFormatting.GOLD;
+			case NO_POWER, VESSEL_NOT_SEALED, SHELL_NOT_PRESSURE_RATED -> ChatFormatting.GOLD;
 			case UNBOUND -> ChatFormatting.RED;
 		};
 		tooltip.add(Component.literal(spacing)

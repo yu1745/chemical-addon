@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Vessel shell casing textures, one set per shell material (plans/near-term.md §3).
+"""Vessel shell textures: one casing set per shell material (plans/near-term.md §3)
+plus the reactor controller face, all in one palette.
 
 Original pixel art drawn from code in the Create brass/metal idiom -- no Create
 texture is copied (Create assets are All Rights Reserved). Every material shares the
@@ -75,24 +76,26 @@ def fill_brick(px):
 
 
 def fill_steel(px):
-	"""Dark rolled steel: one weld seam across, staggered plate joint, sparse rivets."""
+	"""Dark rolled steel, one plate per block: weld bead along the top and left edges,
+	rivet rows beside the welds, faint vertical rolling streaks. Reads as a plate grid,
+	not as masonry."""
 	for y in range(N):
 		for x in range(N):
 			c = STEEL[2]
-			if y == 7:
-				c = STEEL[0]                      # weld groove
-			elif y == 8:
-				c = STEEL[3] if x % 2 else STEEL[4]   # weld bead
-			elif (y < 7 and x == 5) or (y > 8 and x == 12):
-				c = STEEL[0]                      # plate joints
-			elif (y < 7 and x == 6) or (y > 8 and x == 13):
-				c = STEEL[3]
-			elif (x + 2 * y) % 17 == 0:
+			if y == 0:
+				c = STEEL[3] if x % 2 else STEEL[4]   # horizontal weld bead
+			elif x == 0:
+				c = STEEL[3] if y % 2 else STEEL[4]   # vertical weld bead
+			elif y == 1 or x == 1:
+				c = STEEL[0]                      # weld shadow
+			elif x in (6, 11) and 3 <= y <= 13:
+				c = STEEL[1]                      # rolling streaks
+			elif (x + 2 * y) % 19 == 0:
 				c = STEEL[1]                      # mill scale
 			px[y][x] = c
-	for x, y in ((3, 3), (10, 3), (3, 11), (9, 11)):
-		px[y][x] = STEEL[4]
-		px[y + 1][x] = STEEL[0]
+	for i in (4, 8, 12):                          # rivet rows along both welds
+		px[3][i] = STEEL[4]; px[4][i] = STEEL[0]
+		px[i][3] = STEEL[4]; px[i + 1][3] = STEEL[0]
 	return {"inner": STEEL}
 
 
@@ -134,6 +137,40 @@ def frame(px, sides, inner):
 			rivet(px, x, y)
 
 
+GLASS = [(20, 34, 40), (34, 62, 70), (64, 110, 118), (150, 200, 196)]
+LAMP = [(40, 70, 30), (110, 190, 70), (200, 240, 140)]
+
+
+def controller():
+	"""Reactor controller face: steel backplate in the shared brass frame, a riveted
+	porthole up top and a brass nameplate with a status lamp below."""
+	px = grid(STEEL[1])
+	for y in range(N):
+		for x in range(N):
+			if (x + 2 * y) % 17 == 0:
+				px[y][x] = STEEL[0]
+	frame(px, (True, True, True, True), STEEL)
+	cx, cy = 7.5, 6.5                              # porthole
+	for y in range(2, 12):
+		for x in range(2, 14):
+			d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+			if d <= 2.6:
+				px[y][x] = GLASS[1]
+			elif d <= 3.6:
+				px[y][x] = BRASS[2] if (x + y) % 2 else BRASS[3]
+			elif d <= 4.3:
+				px[y][x] = BRASS[0]
+	px[5][6] = GLASS[3]; px[5][7] = GLASS[2]; px[6][6] = GLASS[2]   # glint
+	px[8][9] = GLASS[0]; px[8][8] = GLASS[0]                        # depth
+	for x in range(4, 12):                         # nameplate
+		px[11][x] = BRASS[3]
+		px[12][x] = BRASS[2]
+	px[12][4] = BRASS[1]; px[12][11] = BRASS[1]
+	px[11][5] = BRASS[4]; px[11][10] = BRASS[4]
+	px[12][7] = LAMP[1]; px[12][8] = LAMP[2]; px[11][7] = LAMP[0]  # status lamp
+	return to_image(px)
+
+
 def to_image(px):
 	img = Image.new("RGBA", (N, N))
 	for y in range(N):
@@ -173,14 +210,15 @@ def face(vs, w, h):
 	return img
 
 
-def preview(sets, path, w=4, h=4, scale=8):
-	"""Each material as one flat w*h connected face plus a single unconnected block."""
+def preview(sets, path, controller_img, w=4, h=4, scale=8):
+	"""Each material as one flat w*h connected face with the controller set into it."""
 	gap = 8
-	cell = w * N + gap + N + gap * 3
+	cell = w * N + gap * 3
 	sheet = Image.new("RGBA", (cell * len(sets), h * N), (120, 130, 140, 255))
 	for i, vs in enumerate(sets):
-		sheet.paste(face(vs, w, h), (i * cell, 0))
-		sheet.paste(vs[""], (i * cell + w * N + gap, 0))
+		f = face(vs, w, h)
+		f.paste(controller_img, (N, (h - 2) * N))
+		sheet.paste(f, (i * cell, 0))
 	sheet.resize((sheet.width * scale, sheet.height * scale), Image.NEAREST).save(path)
 
 
@@ -191,5 +229,7 @@ if __name__ == "__main__":
 	sets = {name: variants(fill) for name, fill in MATERIALS.items()}
 	for name, vs in sets.items():
 		write(name, vs)
+	ctrl = controller()
+	ctrl.save(TEX / "reactor_controller.png")
 	if a.preview:
-		preview(list(sets.values()), a.preview)
+		preview(list(sets.values()), a.preview, ctrl)

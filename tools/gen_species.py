@@ -680,16 +680,6 @@ def make_filter_port_texture(rgb, port_rgb, symbol):
     return base
 
 
-def make_open_panel_texture(rgb):
-    """Machine panel for the open-topped vessel variant: a bright lip along the
-    top edge marks the open rim."""
-    rows = make_panel_texture(rgb)
-    rim = [255, 214, 90, 255] * 16  # flat row: 16 px of gold rim
-    rows[0] = rim
-    rows[1] = rim
-    return rows
-
-
 def make_dial_texture(rgb, needle=(196, 44, 44), dial=(236, 238, 242)):
     """Circular gauge dial: a light face with a needle and a dark tick ring,
     on a metallic panel. The thermometer uses the red-needle default; the
@@ -985,8 +975,7 @@ def gen_block_textures():
     os.makedirs(d, exist_ok=True)
     # vessel casings: tools/gen_casing_textures.py (connected texture sets)
     write_png(os.path.join(d, "decant_port.png"), make_decant_port_texture(0x8E8478))
-    write_png(os.path.join(d, "reactor_controller.png"), make_panel_texture(0x6E6E6E))
-    write_png(os.path.join(d, "reactor_controller_open.png"), make_open_panel_texture(0x6E6E6E))
+    # reactor_controller: tools/gen_casing_textures.py
     # Filter press uses Create's copper/brass palette.  These local textures are
     # reserved for the labelled process flanges and item fallback particles.
     write_png(os.path.join(d, "filter_press.png"), make_filter_metal_texture(0xB87333))
@@ -1068,6 +1057,10 @@ EXTRA_LANG_ZH = {
     "goggles.chemicaladdon.shell.pressure_rated": "可承压",
     "goggles.chemicaladdon.shell.not_pressure_rated": "不承压",
     "goggles.chemicaladdon.shell.weak": "怕：%s",
+    "goggles.chemicaladdon.shell.overheated": "超过壳体耐温 %s°C！",
+    "goggles.chemicaladdon.shell.corroding": "壳体腐蚀中 %s%%（%s）",
+    "goggles.chemicaladdon.shell.corrosion": "壳体已腐蚀 %s%%",
+    "status.chemicaladdon.compressor_shell_not_pressure_rated": "壳体不承压（需钢壳）",
     "shell.chemicaladdon.material.copper": "铜",
     "shell.chemicaladdon.material.acid_brick": "耐酸砖",
     "shell.chemicaladdon.material.steel": "钢",
@@ -1292,6 +1285,10 @@ EXTRA_LANG_EN = {
     "goggles.chemicaladdon.shell.pressure_rated": "pressure rated",
     "goggles.chemicaladdon.shell.not_pressure_rated": "not pressure rated",
     "goggles.chemicaladdon.shell.weak": "Vulnerable to: %s",
+    "goggles.chemicaladdon.shell.overheated": "Above shell rating %s°C!",
+    "goggles.chemicaladdon.shell.corroding": "Shell corroding %s%% (%s)",
+    "goggles.chemicaladdon.shell.corrosion": "Shell corroded %s%%",
+    "status.chemicaladdon.compressor_shell_not_pressure_rated": "Shell not pressure rated (needs steel)",
     "shell.chemicaladdon.material.copper": "Copper",
     "shell.chemicaladdon.material.acid_brick": "Acid-proof brick",
     "shell.chemicaladdon.material.steel": "Steel",

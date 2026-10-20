@@ -1,6 +1,8 @@
 package com.yu1745.chemicaladdon.gametest;
 
 import static com.yu1745.chemicaladdon.gametest.GameTestFixtures.buildReactor5x5x5;
+import static com.yu1745.chemicaladdon.gametest.GameTestFixtures.buildReactor5x5x5Of;
+import static com.yu1745.chemicaladdon.gametest.GameTestFixtures.declared;
 import static com.yu1745.chemicaladdon.gametest.GameTestFixtures.hasIon;
 import static com.yu1745.chemicaladdon.gametest.GameTestFixtures.waitFor;
 
@@ -45,7 +47,7 @@ public class SupportMachineGameTests {
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 40)
 	public static void compressorGatesPressureRecipe(GameTestHelper helper) {
-		ReactorControllerBlockEntity be = buildReactor5x5x5(helper);
+		ReactorControllerBlockEntity be = buildReactor5x5x5Of(helper, AllBlocks.VESSEL_STEEL.get().defaultBlockState());
 		BlockPos compressorPos = new BlockPos(0, 2, 2);
 		helper.setBlock(compressorPos, AllBlocks.COMPRESSOR.get().defaultBlockState());
 		CompressorBlockEntity compressor = (CompressorBlockEntity) helper.getBlockEntity(compressorPos);
@@ -73,6 +75,42 @@ public class SupportMachineGameTests {
 			.thenExecute(() -> helper.assertTrue(hasFluid(be, AllFluids.AMMONIA.get().getSource(), 300),
 				"N2 + H2 synthesizes ammonia under pressure"))
 			.thenSucceed();
+	}
+
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
+	public static void compressorRefusesUnratedShell(GameTestHelper helper) {
+		ReactorControllerBlockEntity be = buildReactor5x5x5(helper); // copper shell
+		BlockPos compressorPos = new BlockPos(0, 2, 2);
+		helper.setBlock(compressorPos, AllBlocks.COMPRESSOR.get().defaultBlockState());
+		CompressorBlockEntity compressor = (CompressorBlockEntity) helper.getBlockEntity(compressorPos);
+		for (int i = 0; i < 10; i++) compressor.getEnergy().receiveEnergy(2000, false);
+		waitFor(helper.startSequence(),
+			() -> compressor.getStatus() == CompressorBlockEntity.Status.SHELL_NOT_PRESSURE_RATED)
+			.thenExecute(() -> helper.assertTrue(!be.getStructureCapabilities().has(ProcessCapability.PRESSURIZED),
+				"a copper shell is never pressurized, even with a powered compressor"))
+			.thenSucceed();
+	}
+
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 30)
+	public static void ammoniaCorrodesCopperButNotSteel(GameTestHelper helper) {
+		ReactorControllerBlockEntity copper = buildReactor5x5x5(helper);
+		copper.getTank().fill(declared(1.0, java.util.Map.of("NH3", 2.0), 1000), FluidAction.EXECUTE);
+		waitFor(helper.startSequence(), () -> copper.getCorrosion() > 0)
+			.thenExecute(() -> helper.assertTrue(copper.getAttackingHazards()
+					.contains(com.yu1745.chemicaladdon.vessel.ShellMaterial.Hazard.AMMONIA),
+				"free ammonia attacks a copper shell"))
+			.thenSucceed();
+	}
+
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 30)
+	public static void ammoniaLeavesSteelIntact(GameTestHelper helper) {
+		ReactorControllerBlockEntity steel = buildReactor5x5x5Of(helper, AllBlocks.VESSEL_STEEL.get().defaultBlockState());
+		steel.getTank().fill(declared(1.0, java.util.Map.of("NH3", 2.0), 1000), FluidAction.EXECUTE);
+		helper.runAfterDelay(TICKS * 10, () -> {
+			helper.assertTrue(steel.getCorrosion() == 0 && steel.getAttackingHazards().isEmpty(),
+				"steel is not vulnerable to ammonia");
+			helper.succeed();
+		});
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)

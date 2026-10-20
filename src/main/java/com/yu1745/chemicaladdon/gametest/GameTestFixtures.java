@@ -177,9 +177,19 @@ final class GameTestFixtures {
 		return be;
 	}
 
+	/** 5x5x5 reactor whose whole shell is the given casing. */
+	static ReactorControllerBlockEntity buildReactor5x5x5Of(GameTestHelper helper, BlockState casing) {
+		return build5x5x5WithPart(helper, 0, 0, -1, -1, -1, casing, casing, "5x5x5 reactor should assemble");
+	}
+
 	private static ReactorControllerBlockEntity build5x5x5WithPart(GameTestHelper helper, int x0, int z0,
 		int partX, int partY, int partZ, BlockState part, String message) {
-		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
+		return build5x5x5WithPart(helper, x0, z0, partX, partY, partZ, part,
+			AllBlocks.VESSEL_COPPER.get().defaultBlockState(), message);
+	}
+
+	private static ReactorControllerBlockEntity build5x5x5WithPart(GameTestHelper helper, int x0, int z0,
+		int partX, int partY, int partZ, BlockState part, BlockState brick, String message) {
 		for (int x = 0; x <= 4; x++) for (int y = 1; y <= 5; y++) for (int z = 0; z <= 4; z++) {
 			if (y != 1 && y != 5 && x != 0 && x != 4 && z != 0 && z != 4) continue;
 			if (x == 2 && y == 2 && z == 0) continue;

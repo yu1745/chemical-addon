@@ -2,7 +2,9 @@ package com.yu1745.chemicaladdon.reactor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.EnumSet;
 import java.util.Map;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
@@ -13,6 +15,8 @@ import com.yu1745.chemicaladdon.composition.Chemistry;
 import com.yu1745.chemicaladdon.composition.Solution;
 import com.yu1745.chemicaladdon.fluid.Miscibility;
 import com.yu1745.chemicaladdon.fluid.Mixture;
+import com.yu1745.chemicaladdon.vessel.ShellCorrosion;
+import com.yu1745.chemicaladdon.vessel.ShellMaterial;
 import com.yu1745.chemicaladdon.fluid.Temperature;
 import com.yu1745.chemicaladdon.recipe.ChemicalReactionRecipe;
 import com.yu1745.chemicaladdon.registry.AllBlockEntities;
@@ -25,6 +29,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -336,6 +341,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		// 化学权威 = IPhreeqc RAW state：内核步进和状态写回后，PhysicalSteps
 		// 只执行原生投料、气液传质、蒸水和固相 ledger 事务。
 		stepKernelChemistry();
+		updateShellCorrosion();
 		ChemicalReactionRecipe recipe = ReactionLogic.findRecipe(this);
 		if (recipe == null) {
 			// no fully-matching recipe: diagnose whether it is a heat problem
@@ -408,6 +414,68 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 			sync();
 		}
 		return vented[0] / Chemistry.QUANTA_PER_MB;
+	}
+
+	// ------------------------------------------------------------- shell corrosion
+
+	/** Shell corrosion steps accumulated (0..{@link ShellCorrosion#MAX}). */
+	private int corrosion;
+	/** Media currently attacking this shell (synced for the goggles). */
+	private Set<ShellMaterial.Hazard> attacking = EnumSet.noneOf(ShellMaterial.Hazard.class);
+
+	/**
+	 * Detect corrosive media from the derived display concentrations and the
+	 * pH this vessel just published, and advance corrosion where the shell is
+	 * vulnerable. Read-only towards chemistry; consequences beyond the counter
+	 * (dissolved impurity, leaks) are not implemented yet.
+	 */
+	private void updateShellCorrosion() {
+		ShellMaterial.Profile shell = getShellProfile();
+		Set<ShellMaterial.Hazard> now = EnumSet.noneOf(ShellMaterial.Hazard.class);
+		if (!shell.isEmpty()) {
+			var reading = com.yu1745.chemicaladdon.composition.parity.EngineReadings.peek(worldPosition);
+			double ph = reading.valid ? reading.ph : Double.NaN;
+			now = ShellCorrosion.attacking(shell, ShellCorrosion.detect(ph, getTemperature(), permilleOfWater()));
+		}
+		int next = ShellCorrosion.advance(corrosion, now);
+		if (next != corrosion || !now.equals(attacking)) {
+			corrosion = next;
+			attacking = now;
+			setChanged();
+			sync();
+		}
+	}
+
+	/** Derived ion and dissolved-gas amounts per 1000 water units (display cache only). */
+	private Map<String, Double> permilleOfWater() {
+		Map<String, Double> out = new java.util.HashMap<>();
+		long water = 0;
+		Map<String, Long> raw = new java.util.HashMap<>();
+		for (FluidStack stack : tank.getFluids()) {
+			if (!Mixture.isMixture(stack)) {
+				continue;
+			}
+			water += Mixture.deriveUnitAmounts(stack).getOrDefault(Solution.WATER, 0);
+			Mixture.deriveUnitIonAmounts(stack).forEach((k, v) -> raw.merge(k, (long) v, Long::sum));
+			Mixture.deriveUnitAmounts(stack).forEach((k, v) -> {
+				if (k.getPath().equals("ammonia")) raw.merge("NH3", (long) v, Long::sum);
+				if (k.getPath().equals("chlorine")) raw.merge("Cl2", (long) v, Long::sum);
+			});
+		}
+		if (water <= 0) {
+			return out;
+		}
+		final long w = water;
+		raw.forEach((k, v) -> out.put(k, v * 1000.0 / w));
+		return out;
+	}
+
+	public int getCorrosion() {
+		return corrosion;
+	}
+
+	public Set<ShellMaterial.Hazard> getAttackingHazards() {
+		return attacking;
 	}
 
 	/** 内核步进 → 化验行（有事件的相才进报告；SI 单位无、moved 单位 = 旧解算单位制）。 */
@@ -561,6 +629,12 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		// it must be in the sync tag or the client BE keeps its default NOT_ASSEMBLED forever
 		tag.putString("status", status.name());
 		tag.putInt("pinnedTemperature", pinnedTemperature);
+		tag.putInt("corrosion", corrosion);
+		int attackMask = 0;
+		for (ShellMaterial.Hazard h : attacking) {
+			attackMask |= 1 << h.ordinal();
+		}
+		tag.putInt("corrosionMedia", attackMask);
 		// P3b：内核态存档（ENGINE_READINGS 开启时，写入 DUMP 全精度文本）
 		if (!clientPacket) {
 		}
@@ -582,6 +656,14 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 			status = ReactorStatus.NOT_ASSEMBLED;
 		}
 		pinnedTemperature = tag.contains("pinnedTemperature") ? tag.getInt("pinnedTemperature") : -1;
+		corrosion = tag.getInt("corrosion");
+		int attackMask = tag.getInt("corrosionMedia");
+		attacking = EnumSet.noneOf(ShellMaterial.Hazard.class);
+		for (ShellMaterial.Hazard h : ShellMaterial.Hazard.values()) {
+			if ((attackMask & 1 << h.ordinal()) != 0) {
+				attacking.add(h);
+			}
+		}
 		// P3b：读回内核态 dump（供后续 KINETICS 步进/审计；不回写 Mixture）
 		if (!clientPacket) {
 		}
@@ -611,6 +693,25 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 				.withStyle(ChatFormatting.AQUA));
 
 		addShellGoggle(tooltip, spacing);
+		ShellMaterial.Profile shell = getShellProfile();
+		if (!shell.isEmpty() && temperature > shell.maxTemperatureC()) {
+			tooltip.add(Component.literal(spacing + " ")
+				.append(Component.translatable("goggles.chemicaladdon.shell.overheated", shell.maxTemperatureC()))
+				.withStyle(ChatFormatting.RED));
+		}
+		if (corrosion > 0 || !attacking.isEmpty()) {
+			MutableComponent media = Component.empty();
+			boolean first = true;
+			for (ShellMaterial.Hazard h : attacking) {
+				if (!first) media.append("、");
+				media.append(Component.translatable(h.langKey()));
+				first = false;
+			}
+			tooltip.add(Component.literal(spacing + " ")
+				.append(Component.translatable(attacking.isEmpty() ? "goggles.chemicaladdon.shell.corrosion"
+					: "goggles.chemicaladdon.shell.corroding", corrosion * 100 / ShellCorrosion.MAX, media))
+				.withStyle(attacking.isEmpty() ? ChatFormatting.GOLD : ChatFormatting.RED));
+		}
 
 		// status (why it is / is not reacting)
 		addGoggleStatus(tooltip, spacing);

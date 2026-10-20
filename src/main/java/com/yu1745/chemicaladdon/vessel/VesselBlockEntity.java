@@ -948,7 +948,7 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 		if (!assembled) {
 			return ShellMaterial.Profile.NONE;
 		}
-		ensureShellPartsScanned();
+		ensureShellPartsScanned(); // server only; the client keeps the synced profile
 		return shellProfile;
 	}
 
@@ -1356,6 +1356,14 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 		if (inward != null) {
 			tag.putString("inward", inward.getSerializedName());
 		}
+		if (clientPacket) {
+			// the client never scans the shell: ship the casing materials for the goggle rating
+			int mask = 0;
+			for (ShellMaterial m : getShellProfile().materials()) {
+				mask |= 1 << m.ordinal();
+			}
+			tag.putInt("shellMaterials", mask);
+		}
 	}
 
 	@Override
@@ -1363,6 +1371,16 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 		super.read(tag, clientPacket);
 		assembled = tag.getBoolean("assembled");
 		tank.deserializeNBT(tag.getCompound("tank"));
+		if (clientPacket) {
+			int mask = tag.getInt("shellMaterials");
+			Set<ShellMaterial> materials = EnumSet.noneOf(ShellMaterial.class);
+			for (ShellMaterial m : ShellMaterial.values()) {
+				if ((mask & 1 << m.ordinal()) != 0) {
+					materials.add(m);
+				}
+			}
+			shellProfile = ShellMaterial.Profile.of(materials);
+		}
 		if (tag.contains("tankCapacity")) {
 			tank.setCapacity(tag.getInt("tankCapacity"));
 		}
