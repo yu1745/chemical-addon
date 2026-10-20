@@ -61,6 +61,7 @@ SOLIDS = [
     ("soda_ash",               "纯碱",   "Soda Ash",        0xF0F0F0),
     ("gypsum",                 "石膏",   "Gypsum",          0xE0E0D0),
     ("sulfur",                 "硫磺",   "Sulfur",          0xD8D838),
+    ("pyrite",                 "黄铁矿", "Pyrite",          0xC8A848),
     ("iodine",                 "碘",     "Iodine",          0x343044),
     ("manganese_dioxide",      "二氧化锰", "Manganese Dioxide", 0x3A342E),
     ("bauxite",                "铝土矿", "Bauxite",         0xB85030),

@@ -1,0 +1,12 @@
+{
+  "type": "chemicaladdon:calcination",
+  "ingredients": [
+    { "item": "chemicaladdon:pyrite" }
+  ],
+  "results": [
+    { "item": "create:crushed_raw_iron" },
+    { "fluid": "chemicaladdon:sulfur_dioxide", "amount": 2000 }
+  ],
+  "minTempC": 600,
+  "processingTime": 120
+}

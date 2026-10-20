@@ -22,5 +22,5 @@ Inorganic chemistry expansion for Create: multiblock reaction vessels, closed-lo
     modId="create"
     mandatory=true
     versionRange="[6.0.8,7)"
-    ordering="NONE"
+    ordering="AFTER"
     side="BOTH"

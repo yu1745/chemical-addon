@@ -1,4 +1,4 @@
-// 1.20.1	2026-10-20T21:34:57.350681881	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-10-20T22:06:56.219997736	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 404f8d84274018255af4e6938f419a71dbabebf5 assets/chemicaladdon/blockstates/air.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 60b9015792fb318c83af85b54214b2eae520cb3d assets/chemicaladdon/blockstates/baume_gauge.json
@@ -58,8 +58,8 @@ a33d1c8ee8ca36ddd5c5deb034e10f9069825ad8 assets/chemicaladdon/blockstates/thermo
 536d12200c23ce9f6efb73f7201066c80376749d assets/chemicaladdon/blockstates/vessel_acid_brick.json
 f05f3d10f49e1f574f8e45c303efbe837692574f assets/chemicaladdon/blockstates/vessel_copper.json
 7400640d102ad3914d4560f60729f8f4133cba7f assets/chemicaladdon/blockstates/vessel_steel.json
-c87509b33d5c703db18753223f787e49da927e58 assets/chemicaladdon/lang/en_ud.json
-965c71d43c54cdec9d71c26c93939e66c99cad13 assets/chemicaladdon/lang/en_us.json
+7c7589ae476d1eb8a5ba37ae0bb6ce53c2b98028 assets/chemicaladdon/lang/en_ud.json
+4386741c8c05d702a1244ace663bf02daa6387b6 assets/chemicaladdon/lang/en_us.json
 736302a02c48b95eab2dc5fc031636ef7f903874 assets/chemicaladdon/models/block/air.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 9c7eb855f23d37c311128a377d653dff22953656 assets/chemicaladdon/models/block/baume_gauge.json
@@ -189,6 +189,7 @@ afcc9b21aaed248d4e31248a6de144a2a33f08c3 assets/chemicaladdon/models/item/potass
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/pressure_gauge.json
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/pressure_gauge_panel.json
 a7b7d28f35a32d2007fdeeb81f5c3afed225f2ad assets/chemicaladdon/models/item/process_state_transmitter.json
+844a55774395f88d0fb4ff35d93231519caa8e11 assets/chemicaladdon/models/item/pyrite.json
 dfe67189b552f9b699b4dcc9a127a210bad56b2e assets/chemicaladdon/models/item/quicklime.json
 70aafa49f7fd581212a9c761e45f1fcdc556dbfa assets/chemicaladdon/models/item/reactor_controller.json
 86d6aae26dd331797439ab1f076ab3f4c103bbf2 assets/chemicaladdon/models/item/rock_salt.json

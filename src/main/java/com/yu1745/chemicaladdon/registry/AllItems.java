@@ -42,6 +42,10 @@ public class AllItems {
 		REGISTRATE.item("sulfur", Item::new)
 			.lang("Sulfur")
 			.register();
+	public static final ItemEntry<Item> PYRITE =
+		REGISTRATE.item("pyrite", Item::new)
+			.lang("Pyrite")
+			.register();
 	public static final ItemEntry<Item> IODINE =
 		REGISTRATE.item("iodine", Item::new)
 			.lang("Iodine")

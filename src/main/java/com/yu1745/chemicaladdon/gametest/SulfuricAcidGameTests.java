@@ -59,6 +59,21 @@ public class SulfuricAcidGameTests {
 			.thenSucceed();
 	}
 
+	/** Sulfur from coal and magma, pyrite from iron ore (crushing wheels), pyrite roasting back to iron. */
+	@GameTest(template = "empty_15")
+	public static void sulfurSourceRecipesLoad(GameTestHelper helper) {
+		var recipes = helper.getLevel().getRecipeManager();
+		for (String id : java.util.List.of("chemicaladdon:crushing/coal_sulfur", "chemicaladdon:crushing/magma_sulfur",
+			"chemicaladdon:calcination/pyrite_roasting", "chemicaladdon:calcination/sulfur_contact")) {
+			helper.assertTrue(recipes.byKey(new net.minecraft.resources.ResourceLocation(id)).isPresent(), "recipe " + id + " loads");
+		}
+		var ironOre = recipes.byKey(new net.minecraft.resources.ResourceLocation("create:crushing/iron_ore")).orElseThrow();
+		helper.assertTrue(ironOre instanceof com.simibubi.create.content.processing.recipe.ProcessingRecipe<?> p
+			&& p.getRollableResults().stream().anyMatch(r -> r.getStack().is(AllItems.PYRITE.get())),
+			"crushing iron ore yields pyrite (our override of Create's recipe wins)");
+		helper.succeed();
+	}
+
 	private static int gasMb(com.yu1745.chemicaladdon.vessel.VesselBlockEntity vessel, Fluid fluid) {
 		return vessel.getTank().getFluids().stream().filter(f -> f.getFluid().isSame(fluid)).mapToInt(FluidStack::getAmount).sum();
 	}
