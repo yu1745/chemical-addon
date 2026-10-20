@@ -8,6 +8,7 @@
   "goggles.chemicaladdon.shell.weak": "Vulnerable to: %s",
   "goggles.chemicaladdon.shell.overheated": "Above shell rating %s°C!",
   "goggles.chemicaladdon.boiling": "Boiling: surplus heat is evaporating water",
+  "goggles.chemicaladdon.gas_escaping": "Gas escaping through the open top (seal it or stir harder to keep it)",
   "goggles.chemicaladdon.heating": "Heating: net +%s kW",
   "goggles.chemicaladdon.cooling": "Cooling: losing %s kW",
   "goggles.chemicaladdon.shell.corroding": "Shell corroding: %s casings damaged, worst %s/3 (%s)",

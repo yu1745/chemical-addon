@@ -326,12 +326,24 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 	private double boilOffMb;
 	/** Synced for the goggles and the steam particles. */
 	private boolean boiling;
+	/** An open vessel lost gas to the air this step (goggles, surface bubbles). */
+	private boolean gasEscaping;
+
+	private int gasInTankMb() {
+		int gas = 0;
+		for (FluidStack stack : tank.getFluids()) {
+			if (Miscibility.isGas(stack)) {
+				gas += stack.getAmount();
+			}
+		}
+		return gas;
+	}
 	private int netHeatW;
 
 	/** Steam rising out of an open, boiling vessel: the in-world sign that heat is going into evaporation. */
 	@Override
 	protected void clientTick() {
-		if (!boiling || !isOpen() || getInward() == null || level.random.nextInt(3) != 0) {
+		if (!(boiling || gasEscaping) || !isOpen() || getInward() == null || level.random.nextInt(3) != 0) {
 			return;
 		}
 		Direction inward = getInward();
@@ -342,7 +354,14 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		double x = worldPosition.getX() + 0.5 + side.getStepX() * s + inward.getStepX() * d;
 		double z = worldPosition.getZ() + 0.5 + side.getStepZ() * s + inward.getStepZ() * d;
 		double y = worldPosition.getY() + getRoofRelY() + 0.1;
-		level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, x, y, z, 0, 0.06, 0);
+		if (boiling) {
+			level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, x, y, z, 0, 0.06, 0);
+		}
+		if (gasEscaping) {
+			// bubbles burst at the liquid surface as undissolved gas leaves
+			double surface = worldPosition.getY() + getInteriorBottomRelY() + getRenderedLevel(1f);
+			level.addParticle(net.minecraft.core.particles.ParticleTypes.BUBBLE_POP, x, surface, z, 0, 0.02, 0);
+		}
 	}
 
 	public boolean isBoiling() {
@@ -561,9 +580,16 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		// 表、投料、蒸水）；蒸汽量上报给 M08 冷凝罐
 		long[] vented = new long[1];
 		int boil = (int) Math.floor(boilOffMb);
+		int gasBefore = gasInTankMb();
 		int distributors = getShellPartPositions(GasDistributorBlockEntity.PART_ID).size();
 		PhysicalSteps.apply(tank, isOpen(), items, stirringCoefficient(), vented, getTemperature(), boil,
 			PhysicalSteps.gasTransferCapMb(stirringCoefficient(), distributors));
+		boolean escaping = isOpen() && gasInTankMb() < gasBefore;
+		if (escaping != gasEscaping) {
+			gasEscaping = escaping;
+			setChanged();
+			sync();
+		}
 		boilOffMb -= vented[0] / (double) Chemistry.QUANTA_PER_MB;
 		if (boilOffMb < 0 || !isOpen()) {
 			boilOffMb = 0;
@@ -824,6 +850,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		tag.putInt("pinnedTemperature", pinnedTemperature);
 		tag.putInt("corrosion", corrosion);
 		tag.putBoolean("boiling", boiling);
+		tag.putBoolean("gasEscaping", gasEscaping);
 		tag.putInt("netHeatW", netHeatW);
 		tag.putDouble("boilOffMb", boilOffMb);
 		int attackMask = 0;
@@ -854,6 +881,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		pinnedTemperature = tag.contains("pinnedTemperature") ? tag.getInt("pinnedTemperature") : -1;
 		corrosion = tag.getInt("corrosion");
 		boiling = tag.getBoolean("boiling");
+		gasEscaping = tag.getBoolean("gasEscaping");
 		netHeatW = tag.getInt("netHeatW");
 		boilOffMb = tag.getDouble("boilOffMb");
 		int attackMask = tag.getInt("corrosionMedia");
@@ -883,6 +911,10 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		tooltip.add(Component.literal(spacing).append(Component.translatable("goggles.chemicaladdon.temperature", temperature))
 			.withStyle(ChatFormatting.WHITE));
 		tooltip.add(Component.literal(spacing).append(Component.translatable(heatTierKey())).withStyle(heatColor));
+		if (gasEscaping) {
+			tooltip.add(Component.literal(spacing).append(Component.translatable("goggles.chemicaladdon.gas_escaping"))
+				.withStyle(ChatFormatting.GOLD));
+		}
 		if (boiling) {
 			tooltip.add(Component.literal(spacing).append(Component.translatable("goggles.chemicaladdon.boiling"))
 				.withStyle(ChatFormatting.AQUA));

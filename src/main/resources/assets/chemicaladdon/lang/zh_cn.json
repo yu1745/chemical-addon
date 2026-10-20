@@ -11,6 +11,7 @@
   "goggles.chemicaladdon.shell.weak": "怕：%s",
   "goggles.chemicaladdon.shell.overheated": "超过壳体耐温 %s°C！",
   "goggles.chemicaladdon.boiling": "沸腾中：多余热量在蒸发水分",
+  "goggles.chemicaladdon.gas_escaping": "气体正从开口逸散（未溶解的气体会损失，可封顶或加强搅拌）",
   "goggles.chemicaladdon.heating": "升温中：净热量 +%s kW",
   "goggles.chemicaladdon.cooling": "降温中：净散热 %s kW",
   "goggles.chemicaladdon.shell.corroding": "壳体腐蚀中：%s 块受损，最重 %s/3 级（%s）",
