@@ -22,6 +22,19 @@ public class NiterGameTests {
 	private static final ResourceLocation SALTPETER = new ResourceLocation(ChemicalAddon.MODID, "potassium_nitrate");
 
 	@GameTest(template = "empty_15")
+	public static void everyVillageHousePoolOffersANiterYard(GameTestHelper helper) {
+		var pools = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.TEMPLATE_POOL);
+		for (String village : new String[] { "plains", "desert", "savanna", "snowy", "taiga" }) {
+			var pool = pools.get(new ResourceLocation("minecraft", "village/" + village + "/houses"));
+			helper.assertTrue(pool != null && com.yu1745.chemicaladdon.source.VillageNiterYards.offers(pool),
+				village + " villages can build a niter yard");
+		}
+		var template = helper.getLevel().getStructureManager().get(new ResourceLocation(ChemicalAddon.MODID, "village/niter_yard"));
+		helper.assertTrue(template.isPresent(), "the niter yard structure loads");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty_15")
 	public static void niterBedRotsFeedIntoACrustAShovelScrapesOff(GameTestHelper helper) {
 		var pos = new net.minecraft.core.BlockPos(2, 2, 2);
 		helper.setBlock(pos, com.yu1745.chemicaladdon.registry.AllBlocks.NITER_BED.get().defaultBlockState());
