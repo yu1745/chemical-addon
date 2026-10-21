@@ -131,6 +131,53 @@ public class SulfuricAcidGameTests {
 			.thenSucceed();
 	}
 
+	/**
+	 * Wet process: excess acid takes the bone ash apart and only gypsum drops; the
+	 * clear phosphoric liquor, limed in a second pool, gives superphosphate pure
+	 * enough to rake out as items.
+	 */
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 120)
+	public static void wetProcessGivesPureSuperphosphate(GameTestHelper helper) {
+		var gypsum = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "gypsum");
+		var superphosphate = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "superphosphate");
+		var ashId = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "bone_ash");
+		ReactorControllerBlockEntity be = GameTestFixtures.buildReactor5x5x5(helper);
+		be.getTank().fill(GameTestFixtures.declared(5.0, java.util.Map.of("H2SO4", 4.9), 5000), FluidAction.EXECUTE);
+		be.getItems().setStackInSlot(0, new ItemStack(AllItems.BONE_ASH.get()));
+		FluidStack[] liquor = new FluidStack[1];
+		GameTestFixtures.waitFor(helper.startSequence(), () -> {
+				var solids = GameTestFixtures.solids(be.getTank());
+				return be.getItems().getStackInSlot(0).isEmpty() && solids.containsKey(gypsum) && !solids.containsKey(ashId);
+			})
+			.thenIdle(40)
+			.thenExecute(() -> {
+				var solids = GameTestFixtures.solids(be.getTank());
+				ChemicalAddon.LOGGER.info("[wet] digest pH {} solids {}", be.getPh(), solids);
+				helper.assertFalse(solids.containsKey(superphosphate), "excess acid keeps the phosphate dissolved: " + solids);
+				// settle and decant (a settling pool or filter press in the world): the clear
+				// phosphoric liquor goes on, the gypsum stays
+				be.getTank().settleSuspended(Long.MAX_VALUE, FluidAction.EXECUTE);
+				liquor[0] = be.getTank().decantClear(Integer.MAX_VALUE, FluidAction.EXECUTE);
+				ChemicalAddon.LOGGER.info("[wet] liquor {} mB, clear available {}", liquor[0].getAmount(), be.getTank().clearLiquidAvailable());
+				be.getTank().clear();
+				be.getTank().fill(liquor[0], FluidAction.EXECUTE);
+				be.getTank().fill(GameTestFixtures.declared(0.5, java.util.Map.of("Ca(OH)2", 2.0), 500), FluidAction.EXECUTE);
+			})
+			.thenWaitUntil(() -> {
+				var solids = GameTestFixtures.solids(be.getTank());
+				helper.assertTrue(solids.getOrDefault(superphosphate, 0) > 0, "liming drops superphosphate: " + solids);
+			})
+			.thenIdle(40)
+			.thenExecute(() -> {
+				var solids = GameTestFixtures.solids(be.getTank());
+				ChemicalAddon.LOGGER.info("[wet] limed pH {} solids {}", be.getPh(), solids);
+				int total = solids.values().stream().mapToInt(Integer::intValue).sum();
+				helper.assertTrue(solids.getOrDefault(superphosphate, 0) >= 0.95 * total,
+					"near-stoichiometric acid and lime give rakeable superphosphate: " + solids);
+			})
+			.thenSucceed();
+	}
+
 	/** Sulfur from coal and magma, pyrite from iron ore (crushing wheels), pyrite roasting back to iron. */
 	@GameTest(template = "empty_15")
 	public static void sulfurSourceRecipesLoad(GameTestHelper helper) {
