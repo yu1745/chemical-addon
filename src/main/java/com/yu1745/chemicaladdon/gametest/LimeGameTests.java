@@ -55,11 +55,29 @@ public class LimeGameTests {
 	}
 
 	@GameTest(template = "empty_15")
+	public static void limeWashCoatsStoneAndWashesOff(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var stone = new net.minecraft.core.BlockPos(1, 2, 1);
+		var dirt = new net.minecraft.core.BlockPos(3, 2, 1);
+		var chest = new net.minecraft.core.BlockPos(5, 2, 1);
+		helper.setBlock(stone, net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+		helper.setBlock(dirt, net.minecraft.world.level.block.Blocks.DIRT);
+		helper.setBlock(chest, net.minecraft.world.level.block.Blocks.BARREL);
+		helper.assertTrue(com.yu1745.chemicaladdon.item.WhitewashedBlock.coat(level, helper.absolutePos(stone)), "stone bricks take the wash");
+		helper.assertTrue(!com.yu1745.chemicaladdon.item.WhitewashedBlock.coat(level, helper.absolutePos(dirt)), "dirt does not");
+		helper.assertTrue(!com.yu1745.chemicaladdon.item.WhitewashedBlock.coat(level, helper.absolutePos(chest)), "blocks with contents do not");
+		helper.assertBlockPresent(com.yu1745.chemicaladdon.registry.AllBlocks.WHITEWASHED.get(), stone);
+		helper.assertTrue(com.yu1745.chemicaladdon.item.WhitewashedBlock.wash(level, helper.absolutePos(stone)), "water washes it off");
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.STONE_BRICKS, stone);
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty_15")
 	public static void limeRecipesLoad(GameTestHelper helper) {
 		var recipes = helper.getLevel().getRecipeManager();
 		for (String id : java.util.List.of("chemicaladdon:crushing/calcite_limestone", "chemicaladdon:crushing/dripstone_limestone",
 			"chemicaladdon:crushing/create_limestone", "chemicaladdon:calcination/coal_coking",
-			"chemicaladdon:calcination/limestone", "chemicaladdon:mixing/steel_casing")) {
+			"chemicaladdon:calcination/limestone", "chemicaladdon:mixing/steel_casing", "chemicaladdon:lime_brush")) {
 			helper.assertTrue(recipes.byKey(new ResourceLocation(id)).isPresent(), "recipe " + id + " loads");
 		}
 		helper.succeed();

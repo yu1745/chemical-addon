@@ -183,6 +183,11 @@ public class AllBlockEntities {
 				AllBlocks.CRYSTALLIZER_CONTROLLER.get())
 				.build(null));
 
+	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.item.WhitewashedBlockEntity>> WHITEWASHED =
+			REGISTER.register("whitewashed",
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.item.WhitewashedBlockEntity::new,
+					AllBlocks.WHITEWASHED.get()).build(null));
+
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.source.SeawaterIntakeBlockEntity>> SEAWATER_INTAKE =
 			REGISTER.register("seawater_intake",
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.source.SeawaterIntakeBlockEntity::new,

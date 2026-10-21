@@ -466,6 +466,61 @@ def make_sack_texture(fill_rgb):
     return rows
 
 
+def make_brush_texture():
+    """16x16 lime brush: wooden handle running up-right, white-dipped bristles at the lower left."""
+    wood = [(0x6B, 0x4A, 0x2A), (0x9A, 0x6E, 0x40)]
+    lime = [(0xD8, 0xD8, 0xD0), (0xF4, 0xF4, 0xEE)]
+    shape = [
+        "...............1",
+        "..............12",
+        ".............12.",
+        "............12..",
+        "...........12...",
+        "..........12....",
+        ".........12.....",
+        "........12......",
+        ".......33.......",
+        "......3333......",
+        ".....LWLW3......",
+        "....WLWLW.......",
+        "...LWLWL........",
+        "...WLWL.........",
+        "....WL..........",
+        "................",
+    ]
+    rows = []
+    for line in shape:
+        row = []
+        for ch in line:
+            if ch in "12":
+                row += [*wood[int(ch) - 1], 255]
+            elif ch == "3":
+                row += [0x50, 0x50, 0x58, 255]
+            elif ch == "L":
+                row += [*lime[0], 255]
+            elif ch == "W":
+                row += [*lime[1], 255]
+            else:
+                row += [0, 0, 0, 0]
+        rows.append(row)
+    return rows
+
+
+def make_whitewash_texture():
+    """16x16 lime-washed surface: off-white with faint brush streaks."""
+    import random
+    rnd = random.Random(7)
+    rows = []
+    for y in range(16):
+        row = []
+        streak = rnd.randint(-4, 3)
+        for x in range(16):
+            v = 236 + streak + rnd.randint(-4, 4)
+            row += [v, v, max(0, v - 6), 255]
+        rows.append(row)
+    return rows
+
+
 def make_vial_texture():
     """16x16 glass sample-vial base: a translucent beaker outline (rim + walls +
     floor), transparent interior where the fluid tint shows through. Paired with
@@ -547,6 +602,8 @@ def gen_textures():
     # gameplay items (registered in AllGameplayItems, not species)
     write_png(os.path.join(d, "potash_fertilizer.png"), make_sack_texture(0xE8B8B0))
     write_png(os.path.join(d, "compound_fertilizer.png"), make_sack_texture(0x9CC870))
+    write_png(os.path.join(d, "lime_brush.png"), make_brush_texture())
+    write_png(os.path.join(d, "..", "block", "whitewash.png"), make_whitewash_texture())
     write_png(os.path.join(d, "fluid_vial_mask.png"), make_vial_mask_texture())
 
 def gen_atlas():
@@ -1103,6 +1160,9 @@ EXTRA_LANG_ZH = {
     "item.chemicaladdon.temperature_debug": "温度调试棒",
     "item.chemicaladdon.potash_fertilizer": "钾肥",
     "item.chemicaladdon.compound_fertilizer": "复合肥",
+    "item.chemicaladdon.lime_brush": "石灰刷",
+    "item.chemicaladdon.lime_brush.tooltip": "右键石质或木质方块把它刷白；用水瓶右键可洗掉",
+    "block.chemicaladdon.whitewashed": "石灰粉刷面",
     "item.chemicaladdon.compound_fertilizer.tooltip": "右键作物：周围 7×7 范围直接催熟，甘蔗、仙人掌、下界疣也有效",
     "block.chemicaladdon.salt_ore": "盐矿石",
     "block.chemicaladdon.niter_bed": "硝石床",
@@ -1365,6 +1425,7 @@ EXTRA_LANG_EN = {
     "goggles.chemicaladdon.basin_sun.covered": "Surface covered: no sunlight",
     "goggles.chemicaladdon.basin_sun.dry": "No solution to evaporate",
     "block.chemicaladdon.niter_bed.not_ready": "The niter crust is not ready (%s/%s): keep feeding rotten flesh, seeds and other organic waste",
+    "item.chemicaladdon.lime_brush.tooltip": "Use on stone or wooden blocks to whitewash them; a water bottle washes it off",
     "item.chemicaladdon.compound_fertilizer.tooltip": "Use on crops: brings a 7x7 area to maturity, including sugar cane, cactus and nether wart",
     "item.chemicaladdon.potash_fertilizer.tooltip": "Use on crops: grows a 5x5 area, including sugar cane, cactus and nether wart",
     "goggles.chemicaladdon.basin_scoop_empty": "Not enough settled solid on the floor to shovel out",

@@ -539,6 +539,15 @@ public class AllBlocks {
 				.register();
 
 	/** L1 salt ore: rock salt veins in stone (worldgen: data/chemicaladdon/worldgen, more under arid land and beaches). */
+	public static final BlockEntry<com.yu1745.chemicaladdon.item.WhitewashedBlock> WHITEWASHED =
+			REGISTRATE.block("whitewashed", com.yu1745.chemicaladdon.item.WhitewashedBlock::new)
+				.initialProperties(() -> net.minecraft.world.level.block.Blocks.CALCITE)
+				.lang("Whitewash")
+				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeAll(ctx.getName(), prov.modLoc("block/whitewash"))))
+				.loot((lt, b) -> lt.add(b, net.minecraft.world.level.storage.loot.LootTable.lootTable()))
+				.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE, net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE)
+				.register();
+
 	public static final BlockEntry<net.minecraft.world.level.block.Block> SALT_ORE =
 			REGISTRATE.block("salt_ore", net.minecraft.world.level.block.Block::new)
 				.initialProperties(() -> net.minecraft.world.level.block.Blocks.STONE)

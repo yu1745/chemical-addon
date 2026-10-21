@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:stick" },
+    { "tag": "minecraft:wool" },
+    { "item": "chemicaladdon:slaked_lime" }
+  ],
+  "result": { "item": "chemicaladdon:lime_brush" }
+}

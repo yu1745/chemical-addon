@@ -26,6 +26,12 @@ public class AllGameplayItems {
 			.lang("Compound Fertilizer")
 			.register();
 
+	/** L3: slaked lime on a brush; whitewashes stone and wood. */
+	public static final ItemEntry<com.yu1745.chemicaladdon.item.LimeBrushItem> LIME_BRUSH =
+		REGISTRATE.item("lime_brush", com.yu1745.chemicaladdon.item.LimeBrushItem::new)
+			.lang("Lime Brush")
+			.register();
+
 	public static void register() {
 	}
 }
