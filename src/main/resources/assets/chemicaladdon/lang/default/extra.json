@@ -14,6 +14,8 @@
   "goggles.chemicaladdon.basin_sun.covered": "Surface covered: no sunlight",
   "goggles.chemicaladdon.basin_sun.dry": "No solution to evaporate",
   "block.chemicaladdon.niter_bed.not_ready": "The niter crust is not ready (%s/%s): keep feeding rotten flesh, seeds and other organic waste",
+  "goggles.chemicaladdon.tower_stage": "Stage %s: %s/%s mB, %s°C, pH %s",
+  "goggles.chemicaladdon.tower_flooding": "Flooding: more gas than the trays can pass; widen the tower or cut the gas feed",
   "item.chemicaladdon.lime_brush.tooltip": "Use on stone or wooden blocks to whitewash them; a water bottle washes it off",
   "item.chemicaladdon.compound_fertilizer.tooltip": "Use on crops: brings a 7x7 area to maturity, including sugar cane, cactus and nether wart",
   "item.chemicaladdon.potash_fertilizer.tooltip": "Use on crops: grows a 5x5 area, including sugar cane, cactus and nether wart",

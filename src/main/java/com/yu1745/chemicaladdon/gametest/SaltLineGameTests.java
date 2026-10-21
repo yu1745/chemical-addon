@@ -41,8 +41,8 @@ public class SaltLineGameTests {
 		helper.getLevel().setWeatherParameters(6000, 0, false, false);
 		SettlingBasinBlockEntity concentrator = GameTestFixtures.buildBasin(helper, BlockPos.ZERO, 7, 1);
 		SettlingBasinBlockEntity crystalliser = GameTestFixtures.buildBasin(helper, new BlockPos(7, 0, 0), 7, 1);
-		concentrator.openSkyForTest();
-		crystalliser.openSkyForTest();
+		concentrator.openSkyForTest(4);
+		crystalliser.openSkyForTest(4);
 		concentrator.getTank().fill(SeawaterIntakeBlockEntity.seawater(6000), FluidAction.EXECUTE);
 		GameTestFixtures.waitFor(helper.startSequence(), () -> concentrator.getTank().getTotalAmount() <= 1200)
 			.thenExecute(() -> {

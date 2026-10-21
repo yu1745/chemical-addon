@@ -1,4 +1,4 @@
-// 1.20.1	2026-10-21T05:56:46.329743486	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-10-21T06:07:17.152052425	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 404f8d84274018255af4e6938f419a71dbabebf5 assets/chemicaladdon/blockstates/air.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 60b9015792fb318c83af85b54214b2eae520cb3d assets/chemicaladdon/blockstates/baume_gauge.json
@@ -55,14 +55,17 @@ db7eccd58a39a8f11c3f800d4c61d2a5914ffcc6 assets/chemicaladdon/blockstates/test_p
 cca96f8d0570837890fc1952992b68ec43577a3a assets/chemicaladdon/blockstates/thermal_oil.json
 913d42324e1ffd07052e05af28d2aa40c335d45a assets/chemicaladdon/blockstates/thermometer.json
 a33d1c8ee8ca36ddd5c5deb034e10f9069825ad8 assets/chemicaladdon/blockstates/thermometer_panel.json
+38b9ad6623c9ee79fe7667bbcc0209f076bf9370 assets/chemicaladdon/blockstates/tower_controller.json
+c2bafae79a151b0d590422a7bd2996ec29ebb20b assets/chemicaladdon/blockstates/tower_jacket.json
+a4ce623ae131b105827266c1e57e8cf09b79972f assets/chemicaladdon/blockstates/tower_tray.json
 52aa60a58573877557bc02aaf20c15b6b87136ed assets/chemicaladdon/blockstates/turbidity_gauge.json
 6ccb990219a38242195f4b3dff3359fd0e5f3abd assets/chemicaladdon/blockstates/turbidity_gauge_panel.json
 536d12200c23ce9f6efb73f7201066c80376749d assets/chemicaladdon/blockstates/vessel_acid_brick.json
 f05f3d10f49e1f574f8e45c303efbe837692574f assets/chemicaladdon/blockstates/vessel_copper.json
 7400640d102ad3914d4560f60729f8f4133cba7f assets/chemicaladdon/blockstates/vessel_steel.json
 1b228576b0fa1fb722a53315d7f27496f4566112 assets/chemicaladdon/blockstates/whitewashed.json
-baee8986baf7135b3c112d8e49d8c07f6824ceda assets/chemicaladdon/lang/en_ud.json
-299f1bcc042dadb2dc9cbe56e5ad958833baeb4f assets/chemicaladdon/lang/en_us.json
+1de1e0b5f35c715bb462353d411a6c468c243d92 assets/chemicaladdon/lang/en_ud.json
+b4fec8f29e84b0157f7481661cec7eb410a01236 assets/chemicaladdon/lang/en_us.json
 736302a02c48b95eab2dc5fc031636ef7f903874 assets/chemicaladdon/models/block/air.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 9c7eb855f23d37c311128a377d653dff22953656 assets/chemicaladdon/models/block/baume_gauge.json
@@ -111,6 +114,12 @@ eee3596ec09eaca53f727c12ac3a565757d0f0e1 assets/chemicaladdon/models/block/sulfu
 826badff5f160b9ab842bca4632fe72027f28a80 assets/chemicaladdon/models/block/test_paper_detector.json
 086f7a4f04bfcc7252e706981303e2b7e41052b3 assets/chemicaladdon/models/block/thermal_oil.json
 f247a219c2606492b15523326faca701e50e9629 assets/chemicaladdon/models/block/thermometer.json
+0a66b51a8114b2ae82b511a9421a9b259558a798 assets/chemicaladdon/models/block/tower_controller.json
+5c46a9dcbb41ec5642fee47161a65294e12d0a0e assets/chemicaladdon/models/block/tower_jacket_0.json
+141330491e7f2fd16294e0a35092089072102e2e assets/chemicaladdon/models/block/tower_jacket_1.json
+828c675f9e44b340e6c5ebd1f4319b1821cc63fd assets/chemicaladdon/models/block/tower_jacket_2.json
+fed6ff9127c56053ce2a462ebcb1f9b804b33a9c assets/chemicaladdon/models/block/tower_jacket_3.json
+f59e192674506b11f1ce9cb095d1d17533e62b25 assets/chemicaladdon/models/block/tower_tray.json
 96a8af1c5e62fa993dd0bed012aff5abe96820d3 assets/chemicaladdon/models/block/turbidity_gauge.json
 8a884f0ea96b98a2e88978bc3188ddc8863e42ee assets/chemicaladdon/models/block/vessel_acid_brick_0.json
 ef4c42c84021b145d4793e9405320200aa313519 assets/chemicaladdon/models/block/vessel_acid_brick_1.json
@@ -230,6 +239,9 @@ e874960bbe181d5a3d9a35b0df13a28c07d065a5 assets/chemicaladdon/models/item/sulfur
 9c2dd19458ffd6659ceb24b9f7cdf8247ec0b1f4 assets/chemicaladdon/models/item/test_paper_detector.json
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/thermometer.json
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/thermometer_panel.json
+25c46275caa46b789a9621cdd6e93e4fa42d05e5 assets/chemicaladdon/models/item/tower_controller.json
+4644bfeec3e62c7721ec19a0271f5347e26fed00 assets/chemicaladdon/models/item/tower_jacket.json
+5e1dcfd914cbc5fa2186c7b5844b9f9b23ceec8a assets/chemicaladdon/models/item/tower_tray.json
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/turbidity_gauge.json
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/turbidity_gauge_panel.json
 f4f6711b590a33d96b93571fae2671a9886f0618 assets/chemicaladdon/models/item/urea.json
@@ -277,6 +289,9 @@ ef21f19492d19c4802cd82cb1eb16c8e43a52b65 data/chemicaladdon/loot_tables/blocks/s
 ad00d4e26ffe52fe5426e1767ac0d55415adc57f data/chemicaladdon/loot_tables/blocks/test_paper_detector.json
 496e020d92980f6ebb5a77cc7c1d07d4f368fe90 data/chemicaladdon/loot_tables/blocks/thermometer.json
 4758307c17a4174654b795973e798f87518b7027 data/chemicaladdon/loot_tables/blocks/thermometer_panel.json
+41484726fdf7e22e94c27a9c6cbafb947bfada9a data/chemicaladdon/loot_tables/blocks/tower_controller.json
+153c41e80bb249f99723772d35c174982a5a02d4 data/chemicaladdon/loot_tables/blocks/tower_jacket.json
+61c0aaf43a4f3b3208cf51ee282dcc7ad5bf100d data/chemicaladdon/loot_tables/blocks/tower_tray.json
 1164ded61861ddf8f011612a382ea815e73105e7 data/chemicaladdon/loot_tables/blocks/turbidity_gauge.json
 3bbc5512975025f005e49d97e5156b10ca9654d8 data/chemicaladdon/loot_tables/blocks/turbidity_gauge_panel.json
 5e6072a2d927cce926bf1591264f2f9726019e92 data/chemicaladdon/loot_tables/blocks/vessel_acid_brick.json
@@ -284,6 +299,6 @@ ad00d4e26ffe52fe5426e1767ac0d55415adc57f data/chemicaladdon/loot_tables/blocks/t
 216556aa8c203b24023e715d79900e154dda3d04 data/chemicaladdon/loot_tables/blocks/vessel_steel.json
 7e8e24297ff253f258c7d1d14988df160a4423b6 data/chemicaladdon/loot_tables/blocks/whitewashed.json
 e4f5f46883477d9712632fe88c59807ba82b0fb1 data/minecraft/tags/blocks/mineable/axe.json
-825310b503f3d0b23c488f58f5a8539e80914777 data/minecraft/tags/blocks/mineable/pickaxe.json
+762220a5218c14a01a8a95fa6f42ccccf17ec99e data/minecraft/tags/blocks/mineable/pickaxe.json
 94ffcec0acd1bc7f160b2f135758dcf54c87a694 data/minecraft/tags/blocks/mineable/shovel.json
 64584daeeb021a949f274f25e4c96f2f5fd75f09 data/minecraft/tags/blocks/needs_stone_tool.json

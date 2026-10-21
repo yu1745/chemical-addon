@@ -194,6 +194,39 @@ def niter_crust(stage):
 	return to_image(px)
 
 
+STEEL = [(60, 64, 72), (96, 102, 112), (140, 146, 156), (180, 186, 194)]
+
+
+def tower_tray():
+	"""Sieve tray: steel plate with a rim and a 3x3 lattice of holes (cutout), so stages show through."""
+	px = grid(STEEL[1])
+	for i in range(16):
+		px[0][i] = px[i][0] = STEEL[3]
+		px[15][i] = px[i][15] = STEEL[0]
+	for cy in (3, 7, 11):
+		for cx in (3, 7, 11):
+			for y in range(cy, cy + 2):
+				for x in range(cx, cx + 2):
+					px[y][x] = CLEAR
+			px[cy + 2][cx] = px[cy + 2][cx + 1] = STEEL[2]
+	return to_image(px)
+
+
+def tower_jacket():
+	"""Cooling jacket overlay: copper coolant coil wound round the steel casing (three horizontal runs)."""
+	copper = [(110, 54, 30), (190, 104, 64), (232, 150, 104)]
+	px = grid(CLEAR)
+	for y0 in (3, 8, 13):
+		for x in range(1, 15):
+			px[y0 - 1][x] = copper[2]
+			px[y0][x] = copper[1]
+			px[y0 + 1][x] = copper[0] if y0 + 1 < 16 else copper[0]
+	for y in range(3, 14):
+		px[y][14] = copper[1] if y % 5 else copper[2]
+		px[y][1] = copper[1]
+	return to_image(px)
+
+
 def instrument(kind):
 	"""Instrument face overlay (transparent): full brass frame plus a device glyph.
 	Laid over the tinted vanilla iron block like the steel casing."""
@@ -396,6 +429,8 @@ if __name__ == "__main__":
 	controller(CRYSTAL).save(TEX / "crystallizer_controller.png")
 	part_face("port").save(TEX / "decant_port.png")
 	salt_ore().save(TEX / "salt_ore.png")
+	tower_tray().save(TEX / "tower_tray.png")
+	tower_jacket().save(TEX / "tower_jacket.png")
 	for stage in range(5):
 		niter_crust(stage).save(TEX / f"niter_crust_{stage}.png")
 	if a.preview:

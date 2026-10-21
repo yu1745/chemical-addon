@@ -73,6 +73,7 @@ minecraft {
             property 'forge.enabledGameTestNamespaces', 'chemicaladdon'
             // own world, wiped before every run (see runGameTestServer below): the
             // shared run/world kept every earlier run's vessels loaded and ticking
+            if (project.hasProperty('perf')) property 'chemicaladdon.perf', 'true'
             arg '--world'
             arg 'gametestworld'
             // Create's mixins need refmap remapping in dev runs

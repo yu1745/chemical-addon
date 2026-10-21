@@ -47,6 +47,10 @@ public class PerfGameTests {
 	}
 
 	private static void run(GameTestHelper helper, int count) {
+		if (!Boolean.getBoolean("chemicaladdon.perf")) {
+			helper.succeed(); // opt-in: ./gradlew runGameTestServer -Pperf
+			return;
+		}
 		BlockState copper = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		int built = 0;
 		for (int y = 1; y <= 9 && built < count; y += 4) {

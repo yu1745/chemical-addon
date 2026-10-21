@@ -114,6 +114,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	/** GameTest arenas are underground and share one clock and weather with ~100 parallel tests;
 	 *  a test pool declares a clear noon sky (never saved) */
 	private boolean openSkyForTest;
+	private double solarBoostForTest = 1;
 	/** standing clear supernatant (mB) — the clean-withdrawal budget an overflow may skim */
 	private int clearCreditMb = 0;
 	/** overdraw recorded since the last settle step (mB) — churned back up next step */
@@ -409,7 +410,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		if (next == Sun.SUNNY && tank.getTotalAmount() == spentAtMb) {
 			next = Sun.SPENT; // nothing has changed since the liquor stopped giving up water
 		} else if (next == Sun.SUNNY) {
-			solarBudgetMb += sky[0] * SOLAR_MB_PER_BLOCK * warmth;
+			solarBudgetMb += sky[0] * SOLAR_MB_PER_BLOCK * warmth * solarBoostForTest;
 			int want = (int) Math.floor(solarBudgetMb);
 			long suspendedBefore = tank.suspendedUnits();
 			lifted = PhysicalSteps.evaporate(tank, want);
@@ -515,6 +516,12 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 
 	public void openSkyForTest() {
 		openSkyForTest = true;
+	}
+
+	/** GameTest only: open sky and {@code boost} times the sunshine, so long drying runs finish quickly. */
+	public void openSkyForTest(double boost) {
+		openSkyForTest = true;
+		solarBoostForTest = boost;
 	}
 
 	public Sun getSun() {

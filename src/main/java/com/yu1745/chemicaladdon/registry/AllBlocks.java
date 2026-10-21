@@ -517,6 +517,43 @@ public class AllBlocks {
 				.simpleItem()
 				.register();
 
+	/** L4 segmented tower: controller, tray layers that divide it into stages, cooling jacket casing. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.TowerControllerBlock> TOWER_CONTROLLER =
+			REGISTRATE.block("tower_controller", com.yu1745.chemicaladdon.reactor.TowerControllerBlock::new)
+				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
+				.lang("Tower Controller")
+				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName(), "reactor_controller")))
+				.simpleItem()
+				.register();
+
+	public static final BlockEntry<net.minecraft.world.level.block.Block> TOWER_TRAY =
+			REGISTRATE.block("tower_tray", net.minecraft.world.level.block.Block::new)
+				.properties(p -> p.mapColor(MapColor.METAL).sound(SoundType.METAL).strength(2.0f, 6.0f).noOcclusion())
+				.lang("Tower Tray")
+				.addLayer(() -> net.minecraft.client.renderer.RenderType::cutoutMipped)
+				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeAll(ctx.getName(), prov.modLoc("block/tower_tray"))))
+				.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
+				.simpleItem()
+				.register();
+
+	public static final BlockEntry<VesselCasingBlock> TOWER_JACKET =
+		REGISTRATE.block("tower_jacket", p -> new VesselCasingBlock(p, ShellMaterial.STEEL))
+			.properties(p -> p.mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3.0f, 6.0f)
+				.requiresCorrectToolForDrops())
+			.lang("Cooling Jacket Casing")
+			.blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStates(state -> {
+				int stage = state.getValue(VesselCasingBlock.CORROSION);
+				var model = casingModel(prov, ctx.getName() + "_" + stage, "block/vessel_casing_tinted_stained",
+					prov.mcLoc("block/iron_block"))
+					.texture("stain", prov.modLoc(stage == 0 ? "block/tower_jacket" : "block/vessel_rust_" + stage));
+				return net.minecraftforge.client.model.generators.ConfiguredModel.builder().modelFile(model).build();
+			}))
+			.item()
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/" + ctx.getName() + "_0")))
+			.build()
+			.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
+			.register();
+
 	/** Saltpeter source: feed organic waste, scrape crude niter off the crust with a shovel. */
 	public static final BlockEntry<com.yu1745.chemicaladdon.source.NiterBedBlock> NITER_BED =
 			REGISTRATE.block("niter_bed", com.yu1745.chemicaladdon.source.NiterBedBlock::new)

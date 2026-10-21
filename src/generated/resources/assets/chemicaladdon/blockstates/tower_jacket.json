@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "corrosion=0": {
+      "model": "chemicaladdon:block/tower_jacket_0"
+    },
+    "corrosion=1": {
+      "model": "chemicaladdon:block/tower_jacket_1"
+    },
+    "corrosion=2": {
+      "model": "chemicaladdon:block/tower_jacket_2"
+    },
+    "corrosion=3": {
+      "model": "chemicaladdon:block/tower_jacket_3"
+    }
+  }
+}

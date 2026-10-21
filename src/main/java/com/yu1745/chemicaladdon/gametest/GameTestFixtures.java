@@ -245,9 +245,36 @@ final class GameTestFixtures {
 	}
 
 	static GameTestSequence waitFor(GameTestSequence sequence, BooleanSupplier condition) {
+		timeTest(sequence);
 		return sequence.thenWaitUntil(() -> {
 			if (!condition.getAsBoolean()) throw new GameTestAssertException("Waiting");
 		});
+	}
+
+	/** Log how long a waiting test ran ({@code [gt-time]} lines), so slow tests can be found and trimmed. */
+	private static void timeTest(GameTestSequence sequence) {
+		try {
+			java.lang.reflect.Field parent = GameTestSequence.class.getDeclaredField("parent");
+			parent.setAccessible(true);
+			var info = (net.minecraft.gametest.framework.GameTestInfo) parent.get(sequence);
+			info.addListener(new net.minecraft.gametest.framework.GameTestListener() {
+				@Override
+				public void testStructureLoaded(net.minecraft.gametest.framework.GameTestInfo i) {
+				}
+
+				@Override
+				public void testPassed(net.minecraft.gametest.framework.GameTestInfo i) {
+					ChemicalAddon.LOGGER.info("[gt-time] {} {} ms", i.getTestName(), i.getRunTime());
+				}
+
+				@Override
+				public void testFailed(net.minecraft.gametest.framework.GameTestInfo i) {
+					ChemicalAddon.LOGGER.info("[gt-time] {} {} ms (failed)", i.getTestName(), i.getRunTime());
+				}
+			});
+		} catch (ReflectiveOperationException | RuntimeException ignored) {
+			// timing is diagnostic only
+		}
 	}
 
 	static boolean hasFluid(ReactorControllerBlockEntity reactor, Fluid fluid, int minAmount) {

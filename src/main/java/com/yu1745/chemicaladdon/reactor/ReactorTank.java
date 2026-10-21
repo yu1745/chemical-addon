@@ -881,8 +881,23 @@ public class ReactorTank implements IFluidHandler {
 		return waterKg > 0 ? nativeFormulaMol(species) * species.ionCount() / waterKg : 0;
 	}
 
+	private int failedViewKey = 0;
+
+	private int viewKey() {
+		int h = 17;
+		for (FluidStack stack : fluids) {
+			h = 31 * h + stack.getAmount();
+			h = 31 * h + (stack.getTag() == null ? 0 : stack.getTag().hashCode());
+		}
+		return h == 0 ? 1 : h;
+	}
+
 	/** Native inventory view for recipe matching; never consults display NBT. */
 	private double nativeFormulaMol(Species species) {
+		int key = viewKey();
+		if (key == failedViewKey) {
+			return 0; // these exact contents already failed to materialise
+		}
 		try {
 			IPhreeqc q = Kernel.get();
 			synchronized (q) {
@@ -896,6 +911,7 @@ public class ReactorTank implements IFluidHandler {
 			}
 		} catch (RuntimeException ex) {
 			ChemicalAddon.LOGGER.warn("Native solution view failed for {}: {}", species.solute(), ex.getMessage());
+			failedViewKey = key;
 			return 0;
 		}
 	}

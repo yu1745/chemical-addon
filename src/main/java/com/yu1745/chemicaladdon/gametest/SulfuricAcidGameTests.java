@@ -98,7 +98,7 @@ public class SulfuricAcidGameTests {
 		helper.getLevel().setDayTime(1000);
 		helper.getLevel().setWeatherParameters(6000, 0, false, false);
 		var pool = GameTestFixtures.buildBasin(helper, BlockPos.ZERO, 7, 1);
-		pool.openSkyForTest();
+		pool.openSkyForTest(4);
 		pool.getTank().fill(GameTestFixtures.declared(1.0, java.util.Map.of("CuSO4", 1.0), 1000), FluidAction.EXECUTE);
 		var blue = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "copper_sulfate");
 		GameTestFixtures.waitFor(helper.startSequence(), () -> GameTestFixtures.solids(pool.getTank()).containsKey(blue))

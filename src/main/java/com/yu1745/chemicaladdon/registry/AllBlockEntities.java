@@ -183,6 +183,11 @@ public class AllBlockEntities {
 				AllBlocks.CRYSTALLIZER_CONTROLLER.get())
 				.build(null));
 
+	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.TowerControllerBlockEntity>> TOWER_CONTROLLER =
+			REGISTER.register("tower_controller",
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.TowerControllerBlockEntity::new,
+					AllBlocks.TOWER_CONTROLLER.get()).build(null));
+
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.item.WhitewashedBlockEntity>> WHITEWASHED =
 			REGISTER.register("whitewashed",
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.item.WhitewashedBlockEntity::new,

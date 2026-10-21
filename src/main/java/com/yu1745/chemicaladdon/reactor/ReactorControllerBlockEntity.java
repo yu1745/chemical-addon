@@ -300,9 +300,9 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		double[] burners = burnerHeat(); // {watts, hottest flame}
 		boolean burnersOn = heatTarget() > AMBIENT_TEMP; // the crystalliser gates its burners off at the endpoint
 		ShellMaterial.Profile shell = getShellProfile();
-		double lossWPerK = com.yu1745.chemicaladdon.vessel.VesselThermal.shellFaces(getSize(), getHeight())
+		double lossWPerK = com.yu1745.chemicaladdon.vessel.VesselThermal.shellFaces(getSize(), heatRings())
 			* com.yu1745.chemicaladdon.vessel.VesselThermal.LOSS_W_PER_FACE_K
-			* (shell.isEmpty() ? 1.0 : shell.heatTransfer());
+			* (shell.isEmpty() ? 1.0 : shell.heatTransfer()) * heatLossFactor();
 		var result = com.yu1745.chemicaladdon.vessel.VesselThermal.step(
 			new com.yu1745.chemicaladdon.vessel.VesselThermal.Input(liquidMb, thermalC,
 				burnersOn ? burners[0] : 0, burners[1], lossWPerK, AMBIENT_TEMP, isOpen()),
@@ -324,6 +324,16 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 			setChanged();
 			sync();
 		}
+	}
+
+	/** Ring layers whose shell exchanges heat with the contents (a tower: only its bottom stage). */
+	protected int heatRings() {
+		return getHeight();
+	}
+
+	/** Extra multiplier on shell heat loss (a cooling jacket). */
+	protected double heatLossFactor() {
+		return 1.0;
 	}
 
 	/** Lumped temperature carried between heat steps (°C, fractional); NaN until first read. */
@@ -500,6 +510,20 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 	private String quiescentTank;
 	private int quiescentTemperature;
 	private boolean quiescentOpen;
+	/** Fingerprint of contents whose solve failed; retried only on change or every few steps. */
+	private String failedTank;
+	private int failedTemperature;
+	private int failedRetries;
+	private int failedItems;
+
+	private int itemsKey() {
+		int h = 1;
+		for (int i = 0; i < items.getSlots(); i++) {
+			ItemStack stack = items.getStackInSlot(i);
+			h = 31 * h + (stack.isEmpty() ? 0 : stack.getItem().hashCode() * 37 + stack.getCount());
+		}
+		return h;
+	}
 	/** Steps skipped since the last real one; their time is caught up by the next real step. */
 	private int skippedSteps;
 	/** A settled vessel still steps once per this many steps, so very slow kinetics are not frozen. */
@@ -563,6 +587,13 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 			com.yu1745.chemicaladdon.vessel.VesselPerf.KERNEL_SKIPS.incrementAndGet();
 			return 0; // settled: same contents, temperature and lid as a step that changed nothing
 		}
+		if (failedTank != null && failedItems == itemsKey() && failedTemperature == temperatureNow && failedRetries < MAX_SKIPPED_STEPS
+			&& failedTank.equals(settledFingerprint(before))) {
+			failedRetries++;
+			return 0; // the same contents failed to converge last step: a solve would fail again
+		}
+		failedTank = null;
+		failedRetries = 0;
 		boolean catchUp = quiescentTank != null && skippedSteps > 0;
 		double seconds = com.yu1745.chemicaladdon.composition.parity.TickDriver.SECONDS_PER_STEP
 			* (catchUp ? skippedSteps + 1 : 1);
@@ -580,6 +611,11 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 			recordSpeciation(speciationOf(step)); // P7.4：内核 SI/相增量 → 护目镜化验行
 		} else {
 			com.yu1745.chemicaladdon.composition.parity.EngineReadings.invalidate();
+			if (!step.valid) {
+				failedTank = settledFingerprint(before);
+				failedTemperature = temperatureNow;
+				failedItems = itemsKey();
+			}
 			if (step.valid) {
 				return 0; // valid solve but failed write-back: reject the whole chemistry transaction
 			}

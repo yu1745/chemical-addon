@@ -1,0 +1,15 @@
+{
+  "parent": "chemicaladdon:block/vessel_casing_tinted_stained",
+  "connection": {
+    "textures": {
+      "frame": "cornerless_full"
+    }
+  },
+  "loader": "chemicaladdon:connected",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "base": "minecraft:block/iron_block",
+    "frame": "chemicaladdon:block/vessel_frame",
+    "stain": "chemicaladdon:block/vessel_rust_1"
+  }
+}

@@ -1138,6 +1138,27 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 		}
 	}
 
+	/**
+	 * Every cell of one ring layer ({@code ring} counted up from the floor, 0 = lowest
+	 * interior layer): the hollow interior cells, or the wall cells around them.
+	 */
+	public void forEachRingCell(int ring, boolean interior, Consumer<BlockPos> action) {
+		if (!assembled || inward == null) {
+			return;
+		}
+		Direction side = inward.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
+		int half = (size - 1) / 2;
+		int y = getInteriorBottomRelY() + ring;
+		for (int s = -half; s <= -half + size - 1; s++) {
+			for (int d = 0; d < size; d++) {
+				boolean wall = s == -half || s == -half + size - 1 || d == 0 || d == size - 1;
+				if (wall != interior) {
+					action.accept(cell(s, d, y, side, inward));
+				}
+			}
+		}
+	}
+
 	/** Y of the floor layer relative to the controller (negative; floor is ringLayer+1 below). */
 	public int getFloorRelY() {
 		return -ringLayer - 1;
@@ -1363,7 +1384,7 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 		return true;
 	}
 
-	private IFluidHandler externalFluidHandler() {
+	protected IFluidHandler externalFluidHandler() {
 		return new IFluidHandler() {
 			@Override
 			public int getTanks() {
