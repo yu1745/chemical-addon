@@ -83,7 +83,7 @@ public final class Showcase {
 		Showcase s = new Showcase(level, origin);
 		List<String> report = new ArrayList<>();
 		// clear the strip first: vessel interiors must be air
-		for (BlockPos p : BlockPos.betweenClosed(origin.offset(-1, 0, -3), origin.offset(86, 12, 8))) {
+		for (BlockPos p : BlockPos.betweenClosed(origin.offset(-1, 0, -3), origin.offset(96, 12, 8))) {
 			if (!level.getBlockState(p).isAir()) {
 				level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
 			}
@@ -111,6 +111,8 @@ public final class Showcase {
 		report.add(s.station(x, "Machines", "cell, exchanger, compressor", () -> s.machines(67)));
 		x += 9;
 		report.add(s.station(x, "Sources & products", "niter, salt, lime", () -> s.sources(76)));
+		x += 9;
+		report.add(s.station(x, "L5/L6", "burner, outfall, panes, gypsum board", () -> s.chlorAlkaliAndWaste(85)));
 		for (VesselBlockEntity v : s.vessels) {
 			var r = v.tryAssemble();
 			report.add(v.getBlockState().getBlock().getName().getString() + " @" + v.getBlockPos().toShortString()
@@ -296,6 +298,33 @@ public final class Showcase {
 		set(x0 + 2, 0, 2, AllBlocks.HEAT_EXCHANGER.get().defaultBlockState());
 		set(x0 + 4, 0, 2, AllBlocks.COMPRESSOR.get().defaultBlockState());
 		set(x0 + 6, 0, 2, AllBlocks.SEAWATER_INTAKE.get().defaultBlockState());
+	}
+
+	/** Lit hydrogen burner under a basin, 8-plate electrolyzer, outfall, glass panes, a gypsum-boarded wall. */
+	private void chlorAlkaliAndWaste(int x0) {
+		set(x0, 0, 1, AllBlocks.HYDROGEN_BURNER.get().defaultBlockState());
+		set(x0, 1, 1, com.simibubi.create.AllBlocks.BASIN.getDefaultState());
+		set(x0 + 2, 0, 1, AllBlocks.ELECTROLYZER.get().defaultBlockState());
+		set(x0 + 4, 0, 1, AllBlocks.EFFLUENT_OUTFALL.get().defaultBlockState());
+		fillPending.add(() -> {
+			if (level.getBlockEntity(origin.offset(x0, 0, 1)) instanceof com.yu1745.chemicaladdon.source.HydrogenBurnerBlockEntity b) {
+				b.getTank().fill(new net.minecraftforge.fluids.FluidStack(AllFluids.HYDROGEN.get().getSource(), 1000),
+					net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+			}
+			if (level.getBlockEntity(origin.offset(x0 + 2, 0, 1)) instanceof com.yu1745.chemicaladdon.reactor.ElectrolyzerBlockEntity cell) {
+				while (cell.addPlate()) { }
+			}
+		});
+		for (int y = 0; y <= 2; y++) {
+			for (int c = 0; c < 4; c++) {
+				set(x0 + c, y, 3, AllBlocks.CHEMICAL_GLASS_PANE.get().defaultBlockState()
+					.setValue(net.minecraft.world.level.block.IronBarsBlock.EAST, c < 3)
+					.setValue(net.minecraft.world.level.block.IronBarsBlock.WEST, c > 0));
+				set(x0 + c, y, 6, Blocks.STONE_BRICKS.defaultBlockState());
+				set(x0 + c, y, 5, AllBlocks.GYPSUM_BOARD.get().defaultBlockState()
+					.setValue(com.yu1745.chemicaladdon.item.GypsumBoardBlock.FACING, net.minecraft.core.Direction.NORTH));
+			}
+		}
 	}
 
 	/** Niter bed at every crust stage, salt ore, whitewash and lime plaster samples. */

@@ -47,10 +47,22 @@ public class SolvayGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(template = "empty_15", timeoutTicks = 400)
+	public static void saltedPatchStaysIceFree(GameTestHelper helper) {
+		BlockPos centre = new BlockPos(4, 1, 4);
+		var salted = com.yu1745.chemicaladdon.item.DeIcingSalt.Salted.of(helper.getLevel());
+		salted.add(helper.absolutePos(centre), helper.getLevel().getGameTime() + 1000);
+		helper.setBlock(new BlockPos(5, 1, 4), Blocks.ICE);
+		GameTestFixtures.waitFor(helper.startSequence(), () -> helper.getBlockState(new BlockPos(5, 1, 4)).is(Blocks.WATER))
+			.thenSucceed();
+	}
+
 	@GameTest(template = "empty_15")
 	public static void sodaGlassRecipeLoads(GameTestHelper helper) {
 		helper.assertTrue(helper.getLevel().getRecipeManager()
 			.byKey(new ResourceLocation(ChemicalAddon.MODID, "mixing/soda_glass")).isPresent(), "soda glass recipe loads");
+		helper.assertTrue(helper.getLevel().getRecipeManager()
+			.byKey(new ResourceLocation(ChemicalAddon.MODID, "crafting/chemical_glass_pane")).isPresent(), "glass pane recipe loads");
 		helper.succeed();
 	}
 

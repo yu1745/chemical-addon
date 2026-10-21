@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["GGG", "GGG"],
+  "key": { "G": { "item": "chemicaladdon:chemical_glass" } },
+  "result": { "item": "chemicaladdon:chemical_glass_pane", "count": 16 }
+}

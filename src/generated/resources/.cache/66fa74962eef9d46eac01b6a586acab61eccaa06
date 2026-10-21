@@ -1,4 +1,4 @@
-// 1.20.1	2026-10-21T09:20:56.369783976	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-10-21T09:44:37.854834476	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 404f8d84274018255af4e6938f419a71dbabebf5 assets/chemicaladdon/blockstates/air.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 60b9015792fb318c83af85b54214b2eae520cb3d assets/chemicaladdon/blockstates/baume_gauge.json
@@ -7,6 +7,7 @@ d066bf91e072da1c0a7362b4f35e0d927f98f5e9 assets/chemicaladdon/blockstates/carbon
 8f57aa7538c29274ce2cadab07e57429bafc24b9 assets/chemicaladdon/blockstates/carbon_monoxide.json
 34507320216b9cf193ab0f3f761aa4bc30d028da assets/chemicaladdon/blockstates/catalyst_tray.json
 c9da9aac697ef1e50353a50393904d6e6d921111 assets/chemicaladdon/blockstates/chemical_glass.json
+56660ad6c4a7346b84fb5bbea96d6466ad15267f assets/chemicaladdon/blockstates/chemical_glass_pane.json
 c78087a08dcfeed3baa7368d0d18877df3420b2a assets/chemicaladdon/blockstates/chlorine.json
 e09cc97445f43e43aa92cb5ca728cdd5c56b6fcf assets/chemicaladdon/blockstates/compressor.json
 1b72dddc670060a64dadabba242bf4422df16826 assets/chemicaladdon/blockstates/conductivity_gauge.json
@@ -67,8 +68,8 @@ a4ce623ae131b105827266c1e57e8cf09b79972f assets/chemicaladdon/blockstates/tower_
 e34a9ed57a9da8729174288fe1879b30c728aac9 assets/chemicaladdon/blockstates/vessel_copper.json
 68141cb183e111a3fe3db8e4855511594e4b3f30 assets/chemicaladdon/blockstates/vessel_steel.json
 1b228576b0fa1fb722a53315d7f27496f4566112 assets/chemicaladdon/blockstates/whitewashed.json
-fa0853fe62e93b60ad6365ab4dce83e867bdc508 assets/chemicaladdon/lang/en_ud.json
-384d6baa3270faee14cf553b1e33dec63535df29 assets/chemicaladdon/lang/en_us.json
+0e43654d9ad08c7ee16057b5e2ea5cb34ad339fe assets/chemicaladdon/lang/en_ud.json
+5f9198eec3657a68990b5c88aa9273e3411fce28 assets/chemicaladdon/lang/en_us.json
 736302a02c48b95eab2dc5fc031636ef7f903874 assets/chemicaladdon/models/block/air.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 9c7eb855f23d37c311128a377d653dff22953656 assets/chemicaladdon/models/block/baume_gauge.json
@@ -76,6 +77,11 @@ fa0853fe62e93b60ad6365ab4dce83e867bdc508 assets/chemicaladdon/lang/en_ud.json
 560b919ca6fcb543e64569250d2092856af21d0f assets/chemicaladdon/models/block/carbon_monoxide.json
 db3aa2550448a45dba2996895435de5803bb4e70 assets/chemicaladdon/models/block/catalyst_tray.json
 3807d754f320450ad3fc50f8d4d86c20f441c5fd assets/chemicaladdon/models/block/chemical_glass.json
+2a1e85a3acfedcba74076088540b8e2d6e8154bb assets/chemicaladdon/models/block/chemical_glass_pane_noside.json
+e6a40d5b4eca019884e09538291e52ae8403af95 assets/chemicaladdon/models/block/chemical_glass_pane_noside_alt.json
+34e64d5ea25249e038bb556f06bdb6ff38f98a91 assets/chemicaladdon/models/block/chemical_glass_pane_post.json
+46845c6cdbcdee245bfd76206e68b35f05f1140e assets/chemicaladdon/models/block/chemical_glass_pane_side.json
+16388c13170457ca6f68710dad76e8e6a36c4c04 assets/chemicaladdon/models/block/chemical_glass_pane_side_alt.json
 fcc5a6bf85300659c3a186341530d0fd38b4e0dc assets/chemicaladdon/models/block/chlorine.json
 1c085177f814fe72fc2c4818849fd9a0d216577e assets/chemicaladdon/models/block/compressor.json
 6825bc8e48cb1e11104589033264d90e05c72ffa assets/chemicaladdon/models/block/conductivity_gauge.json
@@ -166,6 +172,7 @@ e0f565b1528c4eb8e1a9a9636c50a8c0c9e62b42 assets/chemicaladdon/models/item/calciu
 c2012b2b8163c6e1ec2320715eeebf54f28bac03 assets/chemicaladdon/models/item/calcium_sulfite.json
 6536752a16a6d09b6045abd7e6de29a4f2cc79a0 assets/chemicaladdon/models/item/catalyst_tray.json
 601c3e4ea59cb38487d82a067c39be665f4427cd assets/chemicaladdon/models/item/chemical_glass.json
+421e756e66330c3754629611ef202029450931ff assets/chemicaladdon/models/item/chemical_glass_pane.json
 f4f6c201d74011e38d078787d59e4312b1fc0a94 assets/chemicaladdon/models/item/chlorine_gas_paper.json
 a9986ce0a8b446366d5b79720016281f11b35171 assets/chemicaladdon/models/item/cobalt_glass.json
 c81cbdca34e60f90cb2c2f12def6bb35807bff2d assets/chemicaladdon/models/item/coke.json
@@ -269,6 +276,7 @@ caf17aa92ff818aedb9ec27506d8109e9ed5773c data/chemicaladdon/loot_tables/blocks/b
 9256bb04a150f8d9f05ae191cdbd5ba17dcabd2a data/chemicaladdon/loot_tables/blocks/baume_gauge_panel.json
 ea827f51f509c20dd84193a9311ab372f1e713f5 data/chemicaladdon/loot_tables/blocks/catalyst_tray.json
 f017b989816241d3f43f121e96a00b6d8b80fb72 data/chemicaladdon/loot_tables/blocks/chemical_glass.json
+80f266788eb80b172ae507b55187f60f0850aef8 data/chemicaladdon/loot_tables/blocks/chemical_glass_pane.json
 244613bff62fc20cac96075884246de7002b77b8 data/chemicaladdon/loot_tables/blocks/compressor.json
 06e1377c9477d05099bc9f9d65248dbf63924f94 data/chemicaladdon/loot_tables/blocks/conductivity_gauge.json
 ef66c1ce81bfaca5663397f6e03633721a636cc7 data/chemicaladdon/loot_tables/blocks/conductivity_gauge_panel.json

@@ -41,6 +41,7 @@ Tony Appelo，美国地质调查局，美国政府公有领域软件，可自由
   逐字节复制自 Tinkers Construct 1.20.1 资源包的
   `assets/tconstruct/textures/block/clear_glass.png` 与
   `assets/tconstruct/textures/block/clear_glass/`。
+  `clear_glass_pane.png` 由 `clear_glass.png` 派生（外圈 1 像素用内圈像素替换，去掉边框）。
 - **方块行为参照**：`ClearStainedGlassBlock` / `ClearGlassPaneBlock`
   （Tinkers Construct）——`connected_*` 方块状态属性镜像模型加载器的邻居扫描，
   相邻同类玻璃之间不剔除面，使连接纹理可见。

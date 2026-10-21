@@ -1166,6 +1166,7 @@ EXTRA_LANG_ZH = {
     "item.chemicaladdon.lime_brush.tooltip": "右键石质或木质方块把它刷白；用水瓶右键可洗掉",
     "block.chemicaladdon.whitewashed": "石灰粉刷面",
     "block.chemicaladdon.lime_plaster": "石灰抹灰板",
+    "block.chemicaladdon.chemical_glass_pane": "化学玻璃板",
     "block.chemicaladdon.gypsum_board": "石膏板",
     "block.chemicaladdon.tower_controller": "分段塔控制器",
     "block.chemicaladdon.tower_tray": "塔板",

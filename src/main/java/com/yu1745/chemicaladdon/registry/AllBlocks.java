@@ -200,6 +200,17 @@ public class AllBlocks {
 			.simpleItem()
 			.register();
 
+	/** Frameless glass pane from soda glass (L4 consumer). */
+	public static final BlockEntry<net.minecraft.world.level.block.IronBarsBlock> CHEMICAL_GLASS_PANE =
+		REGISTRATE.block("chemical_glass_pane", net.minecraft.world.level.block.IronBarsBlock::new)
+			.initialProperties(() -> net.minecraft.world.level.block.Blocks.GLASS_PANE)
+			.lang("Chemical Glass Pane")
+			.blockstate((ctx, prov) -> prov.paneBlockWithRenderType(ctx.get(), prov.modLoc("block/clear_glass_pane"),
+				prov.modLoc("block/clear_glass_pane_top"), prov.mcLoc("cutout")))
+			.addLayer(() -> RenderType::cutoutMipped)
+			.item().model((c, p) -> p.generated(c, p.modLoc("block/clear_glass_pane"))).build()
+			.register();
+
 	/** Decant hose (分液软管): a transient conversion of Create's Hose Pulley that drains the lightest phase. */
 	public static final BlockEntry<DecantHoseBlock> DECANT_HOSE =
 		REGISTRATE.block("decant_hose", DecantHoseBlock::new)
