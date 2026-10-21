@@ -1,0 +1,7 @@
+{
+  "formula": "Ca(NO3)2",
+  "enginePhase": "EngineNitrocalcite",
+  "phase": "SOLID",
+  "meltingPointC": 561,
+  "boilingPointC": 600
+}

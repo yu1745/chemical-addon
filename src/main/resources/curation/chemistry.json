@@ -142,6 +142,19 @@
       "equation": "Szero = 0.125 Szero8",
       "logK": -0.9651558,
       "note": "S8(s) = 0.125 S8(aq)：298 K 水中 S8 溶解度 1.9e-8 mol/kg（Boulegue 1978）；相量按 S 原子 mol 记账。"
+    },
+    {
+      "name": "EngineNiter",
+      "equation": "KNitra = K+ + Nitra-",
+      "logK": 0.03,
+      "deltaH": "34.9",
+      "note": "KNO3(s) 硝石：25 °C 溶解度约 3.7 mol/kg，溶解吸热 34.9 kJ/mol（溶解度随温度陡增，冷却结晶的依据）。logK 为游戏标定值。"
+    },
+    {
+      "name": "EngineNitrocalcite",
+      "equation": "CaNitra2 = Ca+2 + 2 Nitra-",
+      "logK": 5.89,
+      "note": "Ca(NO3)2(s) 粗硝（硝石床产物），极易溶；数值取 sit.dat Ca(NO3)2(s)（96FAL/REA），换成硝酸根伪池。"
     }
   ],
   "reactions": [

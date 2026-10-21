@@ -1,4 +1,4 @@
-// 1.20.1	2026-10-20T22:53:20.300878101	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-10-21T04:49:13.372277854	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 404f8d84274018255af4e6938f419a71dbabebf5 assets/chemicaladdon/blockstates/air.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 60b9015792fb318c83af85b54214b2eae520cb3d assets/chemicaladdon/blockstates/baume_gauge.json
@@ -29,6 +29,7 @@ c2db785ed6d4b994b1f3c0af1fe77a95dedba960 assets/chemicaladdon/blockstates/furnac
 569681f73dace616f45c821d7624909f4b6366d9 assets/chemicaladdon/blockstates/liquid_level_gauge_panel.json
 21874bbff4c8407e89181fe591ee1aa55633be0d assets/chemicaladdon/blockstates/metering_inlet.json
 c1d2710de0789f30bc2938210f8cb32904024e79 assets/chemicaladdon/blockstates/mixture.json
+e52f5129f624618fb1de4113b1a622644d16565f assets/chemicaladdon/blockstates/niter_bed.json
 f9ac09b513a87b886d40d8d6db9888f7f4cdcdff assets/chemicaladdon/blockstates/nitric_oxide.json
 3e245078787265c5e27b56c8e5770a1097ede8f2 assets/chemicaladdon/blockstates/nitrogen.json
 2baeffb618bde84ec131d8742f0f5ea7598e8b4b assets/chemicaladdon/blockstates/nitrogen_dioxide.json
@@ -58,8 +59,8 @@ a33d1c8ee8ca36ddd5c5deb034e10f9069825ad8 assets/chemicaladdon/blockstates/thermo
 536d12200c23ce9f6efb73f7201066c80376749d assets/chemicaladdon/blockstates/vessel_acid_brick.json
 f05f3d10f49e1f574f8e45c303efbe837692574f assets/chemicaladdon/blockstates/vessel_copper.json
 7400640d102ad3914d4560f60729f8f4133cba7f assets/chemicaladdon/blockstates/vessel_steel.json
-7be427f50e92b7f01e0f08bfe6bcc4c83936ba7a assets/chemicaladdon/lang/en_ud.json
-f8d93def6ccb3cafeb6d1e9f925475dc12d4ac95 assets/chemicaladdon/lang/en_us.json
+3561754f3a8aee3ed5cd9e83d8a59beb57ab85b8 assets/chemicaladdon/lang/en_ud.json
+168e47e1d2cdfcf3860cafa89d46d1e10d094bc4 assets/chemicaladdon/lang/en_us.json
 736302a02c48b95eab2dc5fc031636ef7f903874 assets/chemicaladdon/models/block/air.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 9c7eb855f23d37c311128a377d653dff22953656 assets/chemicaladdon/models/block/baume_gauge.json
@@ -82,6 +83,11 @@ a40192bf45edcbd4585e4f09f116f56c87098c3c assets/chemicaladdon/models/block/furna
 bc3a180250f8257f6d4a717561f1e8f3b0591a1e assets/chemicaladdon/models/block/liquid_level_gauge.json
 7ff8f0e695b30bc02b28296cabd276700076c752 assets/chemicaladdon/models/block/metering_inlet.json
 b8cae35c776679c89f3bc84968e8016636664840 assets/chemicaladdon/models/block/mixture.json
+70192341cf99126305c25adf3bcf339db29ee0e3 assets/chemicaladdon/models/block/niter_bed_0.json
+c158276f378c0f1938af5d85d4e8e78d615f10cd assets/chemicaladdon/models/block/niter_bed_1.json
+c18d9358aca0cd47b707ae2e5dde92018b15b9e1 assets/chemicaladdon/models/block/niter_bed_2.json
+aea286c2b81ca58cf6eb4da74ea4f2ad0cbcc7f3 assets/chemicaladdon/models/block/niter_bed_3.json
+f1aa51cf39cb05b2cd8031da6d78bb8999b3921c assets/chemicaladdon/models/block/niter_bed_4.json
 9656896ce16f7442be3561e514a9a2e9f3e3c19c assets/chemicaladdon/models/block/nitric_oxide.json
 c7b5a750e2e3184983fe72bc5528bbe03bf463fc assets/chemicaladdon/models/block/nitrogen.json
 acbb7f170575d9671caadec4e5df1451cf940ea3 assets/chemicaladdon/models/block/nitrogen_dioxide.json
@@ -143,6 +149,7 @@ d37cf737e062b023b11eeb47b448086bb39dff18 assets/chemicaladdon/models/item/copper
 71f599116e80d2daa2274b4d253cc034ebad4005 assets/chemicaladdon/models/item/copper_oxide.json
 a8dad51e7ec6c2711799efcce26af79b3216e11a assets/chemicaladdon/models/item/copper_sulfate.json
 bf67834846b5f1fd13cc3178c8ebf2ab8884b85b assets/chemicaladdon/models/item/copper_sulfate_grain.json
+76d0331692d79c1c8fbbef9a82b11b41b3d6b496 assets/chemicaladdon/models/item/crude_niter.json
 36e41594df1242d6c8ce01a948956f9d5ac8d2d3 assets/chemicaladdon/models/item/crystallizer_controller.json
 391878232626f993cd51429896258213cf8de991 assets/chemicaladdon/models/item/decant_port.json
 c201a7fc06cbf9b87cdf7fc71edf9d0ecd2969b4 assets/chemicaladdon/models/item/electrolyzer.json
@@ -171,6 +178,7 @@ a533bc59838f383cd0764341f5061ab1fdb752bb assets/chemicaladdon/models/item/magnes
 4d8fbd3312f001a7dc2fd567633855e38439e4cb assets/chemicaladdon/models/item/manganese_dioxide.json
 c73aa84a1c4644b47f53cdb9ac7fc48f81350114 assets/chemicaladdon/models/item/metering_inlet.json
 c3ab58adc2e1a8f3a7d7c351903b5e04fb346657 assets/chemicaladdon/models/item/mixed_residue.json
+166383fa55e226b8a73c08ea8c2612011b0debdc assets/chemicaladdon/models/item/niter_bed.json
 77e4b2e5c241c857499c4ad501fa0338fe0d9a20 assets/chemicaladdon/models/item/nitrate_nitrite_paper.json
 1198a087d47f455ca15d9db9b5e72c5853395b84 assets/chemicaladdon/models/item/nox_gas_paper.json
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/orp_gauge.json
@@ -241,6 +249,7 @@ e5fe609be984d247bd042f776cbe633da024527c data/chemicaladdon/loot_tables/blocks/h
 19f63278b622037250e43cc99f356cbb465c5e52 data/chemicaladdon/loot_tables/blocks/liquid_level_gauge.json
 c140c6290c312c6cea5c27200649bf2abf22e9fb data/chemicaladdon/loot_tables/blocks/liquid_level_gauge_panel.json
 42604649cc180d252cf37a06d844c5df6e4d0b9b data/chemicaladdon/loot_tables/blocks/metering_inlet.json
+5a31d879ed235720bf2585af4b0e607e5230a643 data/chemicaladdon/loot_tables/blocks/niter_bed.json
 ff85c20af28ff72a7f185e656efadacdd51ca191 data/chemicaladdon/loot_tables/blocks/orp_gauge.json
 39a26e79029f161293dc2d5572741510575620b7 data/chemicaladdon/loot_tables/blocks/ph_gauge.json
 12d6c4d96d49b9919ea6c0b1a953eeb33e9043fa data/chemicaladdon/loot_tables/blocks/ph_gauge_panel.json
@@ -264,4 +273,5 @@ ad00d4e26ffe52fe5426e1767ac0d55415adc57f data/chemicaladdon/loot_tables/blocks/t
 319f22cc0c723fb9e7ad04a11e88ea26bf4e59d3 data/chemicaladdon/loot_tables/blocks/vessel_copper.json
 216556aa8c203b24023e715d79900e154dda3d04 data/chemicaladdon/loot_tables/blocks/vessel_steel.json
 521c915920fc82ca94f81286a52a63c69c73b1e2 data/minecraft/tags/blocks/mineable/pickaxe.json
+94ffcec0acd1bc7f160b2f135758dcf54c87a694 data/minecraft/tags/blocks/mineable/shovel.json
 64584daeeb021a949f274f25e4c96f2f5fd75f09 data/minecraft/tags/blocks/needs_stone_tool.json

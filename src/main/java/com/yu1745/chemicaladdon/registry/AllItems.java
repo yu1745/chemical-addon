@@ -114,6 +114,10 @@ public class AllItems {
 		REGISTRATE.item("copper_oxide", Item::new)
 			.lang("Copper Oxide")
 			.register();
+	public static final ItemEntry<Item> CRUDE_NITER =
+		REGISTRATE.item("crude_niter", Item::new)
+			.lang("Crude Niter")
+			.register();
 	public static final ItemEntry<Item> POTASSIUM_NITRATE =
 		REGISTRATE.item("potassium_nitrate", Item::new)
 			.lang("Potassium Nitrate")

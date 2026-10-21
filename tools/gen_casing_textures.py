@@ -182,6 +182,18 @@ def salt_ore():
 	return to_image(px)
 
 
+def niter_crust(stage):
+	"""Niter bed overlay: white efflorescence spreading over coarse dirt as the crust grows (0 = bare)."""
+	import random
+	px = grid(CLEAR)
+	rnd = random.Random(23)
+	cells = [(x, y) for y in range(16) for x in range(16)]
+	rnd.shuffle(cells)
+	for x, y in cells[:stage * 34]:
+		px[y][x] = SALT[3] if rnd.random() < 0.35 else SALT[2] if rnd.random() < 0.6 else SALT[1]
+	return to_image(px)
+
+
 def instrument(kind):
 	"""Instrument face overlay (transparent): full brass frame plus a device glyph.
 	Laid over the tinted vanilla iron block like the steel casing."""
@@ -384,6 +396,8 @@ if __name__ == "__main__":
 	controller(CRYSTAL).save(TEX / "crystallizer_controller.png")
 	part_face("port").save(TEX / "decant_port.png")
 	salt_ore().save(TEX / "salt_ore.png")
+	for stage in range(5):
+		niter_crust(stage).save(TEX / f"niter_crust_{stage}.png")
 	if a.preview:
 		bases = [Image.open(v).convert("RGBA") for v in a.vanilla]
 		preview(bases, frames, a.preview, ctrl)

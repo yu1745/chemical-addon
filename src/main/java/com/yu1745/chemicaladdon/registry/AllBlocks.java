@@ -517,6 +517,27 @@ public class AllBlocks {
 				.simpleItem()
 				.register();
 
+	/** Saltpeter source: feed organic waste, scrape crude niter off the crust with a shovel. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.source.NiterBedBlock> NITER_BED =
+			REGISTRATE.block("niter_bed", com.yu1745.chemicaladdon.source.NiterBedBlock::new)
+				.initialProperties(() -> net.minecraft.world.level.block.Blocks.COARSE_DIRT)
+				.properties(p -> p.randomTicks())
+				.lang("Niter Bed")
+				.addLayer(() -> net.minecraft.client.renderer.RenderType::cutoutMipped)
+				.blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStates(state -> {
+					int crust = state.getValue(com.yu1745.chemicaladdon.source.NiterBedBlock.CRUST);
+					return net.minecraftforge.client.model.generators.ConfiguredModel.builder()
+						.modelFile(prov.models().withExistingParent(ctx.getName() + "_" + crust, prov.modLoc("block/ore_overlay"))
+							.texture("base", prov.mcLoc("block/coarse_dirt"))
+							.texture("ore", prov.modLoc("block/niter_crust_" + crust)))
+						.build();
+				}))
+				.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_SHOVEL)
+				.item()
+				.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/niter_bed_0")))
+				.build()
+				.register();
+
 	/** L1 salt ore: rock salt veins in stone (worldgen: data/chemicaladdon/worldgen, more under arid land and beaches). */
 	public static final BlockEntry<net.minecraft.world.level.block.Block> SALT_ORE =
 			REGISTRATE.block("salt_ore", net.minecraft.world.level.block.Block::new)
