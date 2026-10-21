@@ -37,6 +37,7 @@
   "goggles.chemicaladdon.basin_scoop_empty": "池底沉淀不足一份，铲不出来",
   "goggles.chemicaladdon.basin_sun.spent": "母液已晒到极限：剩下的是富镁苦卤，可抽出另作他用",
   "goggles.chemicaladdon.seawater_intake.ok": "正在取海水",
+  "goggles.chemicaladdon.electrolyzer.plates": "电极板 %s / %s（铁板右键加装，每块多跑一批）",
   "block.chemicaladdon.hydrogen_burner": "氢燃烧器",
   "goggles.chemicaladdon.hydrogen_burner.lit": "燃烧中：超高热",
   "goggles.chemicaladdon.hydrogen_burner.out": "熄灭：需持续通入氢气",

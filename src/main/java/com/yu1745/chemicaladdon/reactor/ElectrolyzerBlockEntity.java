@@ -65,8 +65,10 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 	implements IHaveGoggleInformation, ProcessReadings, StructureAccess {
 
 	public static final int TANK_CAPACITY = 4000;
-	public static final int ENERGY_CAPACITY = 20000;
-	public static final int ENERGY_TRANSFER = 2000;
+	public static final int ENERGY_CAPACITY = 40000;
+	public static final int ENERGY_TRANSFER = 4000;
+	/** Electrode plates: each one runs one more batch per cycle (L5 capacity). */
+	public static final int MAX_PLATES = 8;
 	private static final int CELL_TICK = 10;
 
 	/** Why the cell is (not) running. */
@@ -81,6 +83,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 	private LazyOptional<net.minecraftforge.energy.IEnergyStorage> energyCap = LazyOptional.of(() -> energy);
 
 	private int tickCounter = 0;
+	private int plates = 1;
 	private float progress = 0;
 	private CellStatus status = CellStatus.IDLE;
 	@Nullable
@@ -149,8 +152,13 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 		activeRecipe = recipe.getId();
 		progress += (float) CELL_TICK / recipe.getProcessingDuration();
 		if (progress >= 1.0f) {
-			energy.extractEnergy(recipe.getEnergyFe(), false);
-			tank.deserializeNBT(completed.serializeNBT());
+			// each plate runs one batch; stop early when feed, outlet room or FE run out
+			for (int batch = 0; batch < plates && completed != null
+				&& energy.getEnergyStored() >= recipe.getEnergyFe(); batch++) {
+				energy.extractEnergy(recipe.getEnergyFe(), false);
+				tank.deserializeNBT(completed.serializeNBT());
+				completed = batch + 1 < plates && matchesRecipe(recipe) ? completedTank(recipe) : null;
+			}
 			progress = 0;
 		}
 		onChanged();
@@ -312,6 +320,18 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 
 	public ReactorTank getTank() {
 		return tank;
+	}
+
+	public int getPlates() {
+		return plates;
+	}
+
+	/** Add one electrode plate; false when the cell already holds {@link #MAX_PLATES}. */
+	public boolean addPlate() {
+		if (plates >= MAX_PLATES) return false;
+		plates++;
+		onChanged();
+		return true;
 	}
 
 	public DirtyEnergyStorage getEnergy() {
@@ -483,6 +503,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 		tag.put("tank", tank.serializeNBT());
 		tag.putInt("energy", energy.getEnergyStored());
 		tag.putFloat("progress", progress);
+		tag.putInt("plates", plates);
 		tag.putString("status", status.name());
 	}
 
@@ -494,6 +515,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 			energy.setEnergyStored(tag.getInt("energy"));
 		}
 		progress = tag.getFloat("progress");
+		plates = Math.max(1, Math.min(MAX_PLATES, tag.getInt("plates")));
 		if (tag.contains("status")) {
 			try {
 				status = CellStatus.valueOf(tag.getString("status"));
@@ -514,6 +536,9 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 			.append(Component.translatable("goggles.chemicaladdon.energy", energy.getEnergyStored(),
 				ENERGY_CAPACITY))
 			.withStyle(ChatFormatting.RED));
+		tooltip.add(Component.literal(spacing)
+			.append(Component.translatable("goggles.chemicaladdon.electrolyzer.plates", plates, MAX_PLATES))
+			.withStyle(ChatFormatting.GOLD));
 
 		ChatFormatting statusColor = switch (status) {
 			case RUNNING -> ChatFormatting.GREEN;
@@ -579,6 +604,13 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 				return InteractionResult.SUCCESS;
 			}
 			if (level.getBlockEntity(pos) instanceof ElectrolyzerBlockEntity cell) {
+				net.minecraft.world.item.ItemStack held = player.getItemInHand(hand);
+				if (held.is(com.simibubi.create.AllItems.IRON_SHEET.get())) {
+					if (cell.addPlate() && !player.isCreative()) held.shrink(1);
+					player.displayClientMessage(Component.translatable("goggles.chemicaladdon.electrolyzer.plates",
+						cell.getPlates(), MAX_PLATES), true);
+					return InteractionResult.CONSUME;
+				}
 				player.displayClientMessage(Component.literal(String.format(
 					"§7电解槽（%s，FE %d/%d，内容 %d mB）",
 					cell.getStatus(), cell.getEnergy().getEnergyStored(), ENERGY_CAPACITY,

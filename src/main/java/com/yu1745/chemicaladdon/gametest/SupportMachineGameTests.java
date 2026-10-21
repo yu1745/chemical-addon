@@ -365,6 +365,24 @@ public class SupportMachineGameTests {
 			.thenSucceed();
 	}
 
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
+	public static void electrodePlatesRunParallelBatches(GameTestHelper helper) {
+		helper.setBlock(new BlockPos(4, 1, 4), AllBlocks.ELECTROLYZER.get().defaultBlockState());
+		ElectrolyzerBlockEntity cell = (ElectrolyzerBlockEntity) helper.getBlockEntity(new BlockPos(4, 1, 4));
+		for (int i = 0; i < 3; i++) cell.addPlate();
+		cell.getTank().fill(new FluidStack(Fluids.WATER, 1500), FluidAction.EXECUTE);
+		cell.getEnergy().setEnergyStored(ElectrolyzerBlockEntity.ENERGY_CAPACITY);
+		int before = cell.getEnergy().getEnergyStored();
+		waitFor(helper.startSequence(), () -> hasFluidIn(cell.getTank(), AllFluids.HYDROGEN.get().getSource(), 1))
+			.thenExecute(() -> {
+				int paid = before - cell.getEnergy().getEnergyStored();
+				int perBatch = helper.getLevel().getRecipeManager().byKey(new ResourceLocation(ChemicalAddon.MODID,
+					"chemical_reaction/water_electrolysis")).map(r -> ((ChemicalReactionRecipe) r).getEnergyFe()).orElseThrow();
+				helper.assertTrue(cell.getPlates() == 4 && paid == 4 * perBatch,
+					"four plates run four batches in one cycle; paid " + paid + " FE, one batch costs " + perBatch);
+			}).thenSucceed();
+	}
+
 	/** Diagnose the cell's private complete-input gate without broadening its runtime API. */
 	private static boolean matchesCellRecipe(ElectrolyzerBlockEntity cell, ChemicalReactionRecipe recipe) {
 		try {

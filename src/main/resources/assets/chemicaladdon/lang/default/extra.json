@@ -23,6 +23,7 @@
   "goggles.chemicaladdon.basin_scoop_empty": "Not enough settled solid on the floor to shovel out",
   "goggles.chemicaladdon.basin_sun.spent": "Mother liquor fully concentrated: draw off the magnesium-rich bittern",
   "goggles.chemicaladdon.seawater_intake.ok": "Drawing seawater",
+  "goggles.chemicaladdon.electrolyzer.plates": "Electrode plates %s / %s (right-click an iron sheet to add; one more batch each)",
   "goggles.chemicaladdon.hydrogen_burner.lit": "Burning: superheated",
   "goggles.chemicaladdon.hydrogen_burner.out": "Out: pipe in hydrogen to keep it lit",
   "goggles.chemicaladdon.hydrogen_burner.fuel": "Hydrogen %s / %s mB",
