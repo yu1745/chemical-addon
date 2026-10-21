@@ -291,27 +291,40 @@ GAUGES = {
 
 
 def dial(accent):
-	"""Gauge face overlay: brass bezel and cream dial centred on (8, 8) -- the pivot
-	VesselGaugeRenderer sweeps its needle about -- with scale ticks and a coloured
-	alarm arc on the upper right. The needle itself is rendered, not drawn here."""
-	px = grid(CLEAR)
-	frame(px, (True, True, True, True), FRAME_SHADOW)
+	"""Gauge face overlay over the tinted iron housing: a full-face brass-bezelled dial
+	centred on the needle pivot (block centre), 7 scale ticks over the 270 deg sweep
+	(12 o'clock clockwise to 9 o'clock), the top of the range banded in the gauge's
+	colour, a type plate in the unused upper-left quadrant and corner bolts.
+	The needle itself is rendered by VesselGaugeRenderer, not drawn here."""
 	import math
+	px = grid(CLEAR)
 	c = 7.5
+	face_hi, face_lo = (244, 238, 222), (222, 214, 194)
+	ar, ag, ab = accent
+	dark_accent = (ar * 3 // 5, ag * 3 // 5, ab * 3 // 5)
 	for y in range(N):
 		for x in range(N):
 			d = math.hypot(x - c, y - c)
 			ang = math.degrees(math.atan2(x - c, c - y)) % 360   # 0 = 12 o'clock, clockwise
-			if d <= 3.9:
-				px[y][x] = DIAL[1]
-				if d > 2.9 and 20 <= ang <= 110:
-					px[y][x] = accent                                   # alarm arc
-			elif d <= 4.8:
-				px[y][x] = BRASS[3] if y + x < 15 else BRASS[1]         # lit bezel
-			elif d <= 5.3:
+			if d <= 5.2:
+				px[y][x] = face_hi if x + y < 16 else face_lo
+				if d > 4.1 and 200 <= ang <= 270:
+					px[y][x] = accent if d < 4.7 else dark_accent
+			elif d <= 6.3:
+				shade = (x - c) + (y - c)                           # lit from the top left
+				px[y][x] = BRASS[4] if shade < -4 else BRASS[3] if shade < 0 else BRASS[2] if shade < 4 else BRASS[1]
+			elif d <= 7.0:
 				px[y][x] = BRASS[0]
-	for x, y in ((4, 9), (5, 5), (11, 9)):                              # scale ticks
+	for a in range(0, 271, 45):                                       # scale ticks
+		r = math.radians(a)
+		x = round(c + 4.4 * math.sin(r)); y = round(c - 4.4 * math.cos(r))
 		px[y][x] = DARK
+	px[5][5] = px[5][6] = px[6][5] = accent                          # type mark in the unused upper-left quadrant
+	for x in (7, 8):
+		for y in (7, 8):
+			px[y][x] = BRASS[3] if (x, y) == (7, 7) else BRASS[1]       # hub
+	for x, y in ((0, 0), (15, 0), (0, 15), (15, 15)):
+		px[y][x] = BRASS[2]
 	return to_image(px)
 
 

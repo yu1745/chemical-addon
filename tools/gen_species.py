@@ -1091,7 +1091,6 @@ def gen_block_textures():
     d = os.path.join(ASSETS, "textures/block")
     os.makedirs(d, exist_ok=True)
     # vessel casings: tools/gen_casing_textures.py (connected texture sets)
-    write_png(os.path.join(d, "decant_port.png"), make_decant_port_texture(0x8E8478))
     # reactor_controller: tools/gen_casing_textures.py
     # Filter press uses Create's copper/brass palette.  These local textures are
     # reserved for the labelled process flanges and item fallback particles.
@@ -1107,28 +1106,19 @@ def gen_block_textures():
     write_png(os.path.join(d, "filter_press_manifold_bottom.png"), make_filter_port_texture(0xB87333, (52, 158, 92), "V"))
     write_png(os.path.join(d, "filter_press_manifold_side.png"), make_filter_metal_texture(0xB87333))
     write_png(os.path.join(d, "settling_basin.png"), make_panel_texture(0x5E6E7A))
-    write_png(os.path.join(d, "furnace_controller.png"), make_panel_texture(0xB05828))
     write_png(os.path.join(d, "electrolyzer.png"), make_panel_texture(0x5E7A8A))
     write_png(os.path.join(d, "heat_exchanger.png"), make_panel_texture(0x7A7A8A))
     write_png(os.path.join(d, "compressor.png"), make_panel_texture(0x9A9AA8))
-    write_png(os.path.join(d, "thermometer.png"), make_dial_texture(0x5A5A62))
     write_png(os.path.join(d, "thermometer_panel.png"), make_dial_texture(0x6A6A72))
-    write_png(os.path.join(d, "pressure_gauge.png"), make_dial_texture(0x5A6272, needle=(72, 108, 188), dial=(226, 232, 244)))
     write_png(os.path.join(d, "pressure_gauge_panel.png"), make_dial_texture(0x6A7282, needle=(72, 108, 188), dial=(226, 232, 244)))
-    write_png(os.path.join(d, "conductivity_gauge.png"), make_dial_texture(0x5A7262, needle=(62, 158, 110), dial=(228, 240, 232)))
     write_png(os.path.join(d, "conductivity_gauge_panel.png"), make_dial_texture(0x6A8272, needle=(62, 158, 110), dial=(228, 240, 232)))
     # U17 gauge trio: pH (magenta needle, center-zero scale), Baumé (amber),
     # turbidity (olive, 4 bins) + the M08 crystalliser's panel block
-    write_png(os.path.join(d, "ph_gauge.png"), make_dial_texture(0x5A5A72, needle=(170, 60, 120), dial=(240, 234, 240)))
     write_png(os.path.join(d, "ph_gauge_panel.png"), make_dial_texture(0x6A6A82, needle=(170, 60, 120), dial=(240, 234, 240)))
-    write_png(os.path.join(d, "baume_gauge.png"), make_dial_texture(0x6E6252, needle=(196, 124, 44), dial=(242, 234, 222)))
     write_png(os.path.join(d, "baume_gauge_panel.png"), make_dial_texture(0x7E7262, needle=(196, 124, 44), dial=(242, 234, 222)))
-    write_png(os.path.join(d, "turbidity_gauge.png"), make_dial_texture(0x62685A, needle=(150, 133, 78), dial=(236, 238, 228)))
     write_png(os.path.join(d, "turbidity_gauge_panel.png"), make_dial_texture(0x72786A, needle=(150, 133, 78), dial=(236, 238, 228)))
     # S11 liquid-level gauge (cyan needle): liquid-only fill percent
-    write_png(os.path.join(d, "liquid_level_gauge.png"), make_dial_texture(0x5A6E7E, needle=(60, 160, 190), dial=(224, 238, 244)))
     write_png(os.path.join(d, "liquid_level_gauge_panel.png"), make_dial_texture(0x6A7E8E, needle=(60, 160, 190), dial=(224, 238, 244)))
-    write_png(os.path.join(d, "crystallizer_controller.png"), make_panel_texture(0x6E7A6E))
     # decant_hose was missing from here since D18.5 — runData's blockstate
     # provider for it failed on the absent texture (U1 fix)
     write_png(os.path.join(d, "decant_hose.png"), make_coil_texture(0xB87333))
@@ -1144,21 +1134,12 @@ def gen_block_textures():
     # diffuser, the opposite face is the sole external pipe inlet, and the
     # other four faces are ordinary metal casing.
     gas_front, gas_back, gas_side = make_gas_distributor_textures(0x68747A)
-    write_png(os.path.join(d, "gas_distributor_front.png"), gas_front)
-    write_png(os.path.join(d, "gas_distributor_back.png"), gas_back)
-    write_png(os.path.join(d, "gas_distributor_side.png"), gas_side)
     # B3 catalyst tray: FACING points into the vessel. The inward face is a
     # perforated tray bed speckled with catalyst grains, the outward face is a
     # flanged access plate (the sole item endpoint), the other four are casing.
     tray_front, tray_back = make_catalyst_tray_textures(0x6E5A46)
-    write_png(os.path.join(d, "catalyst_tray_front.png"), tray_front)
-    write_png(os.path.join(d, "catalyst_tray_back.png"), tray_back)
-    write_png(os.path.join(d, "catalyst_tray_side.png"), make_panel_texture(0x6E5A46))
     # B status port: shell casing with status window + step indicator
     inlet_front, inlet_back = make_metering_inlet_textures(0x5E6E8A)
-    write_png(os.path.join(d, "metering_inlet_front.png"), inlet_front)
-    write_png(os.path.join(d, "metering_inlet_back.png"), inlet_back)
-    write_png(os.path.join(d, "metering_inlet_side.png"), make_panel_texture(0x5E6E8A))
 
 
 # Extra lang keys added by hand (GUIs, goggles, diagnostics, assemble messages).
