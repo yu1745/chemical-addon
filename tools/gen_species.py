@@ -521,12 +521,20 @@ def make_whitewash_texture():
     return rows
 
 
-def make_plaster_texture():
-    """16x16 troweled lime plaster: flat warm white, no edges so walls read as one surface."""
+def make_plaster_texture(base=0xF0F0EC, jitter=2):
+    """16x16 seamless wall finish: flat light colour, no edges so walls read as one surface
+    (default = troweled lime plaster; gypsum board is cooler and smoother)."""
     import random
     rnd = random.Random(11)
-    return [sum(([v, v, v - 4, 255] for v in (240 + rnd.randint(-2, 2) for _ in range(16))), [])
-            for _ in range(16)]
+    r, g, b = base >> 16, (base >> 8) & 0xFF, base & 0xFF
+    rows = []
+    for _ in range(16):
+        row = []
+        for _ in range(16):
+            j = rnd.randint(-jitter, jitter)
+            row += [r + j, g + j, b + j, 255]
+        rows.append(row)
+    return rows
 
 
 def make_vial_texture():
@@ -614,6 +622,7 @@ def gen_textures():
     write_png(os.path.join(d, "bleaching_powder.png"), make_sack_texture(0xF2F6E4))
     write_png(os.path.join(d, "..", "block", "whitewash.png"), make_whitewash_texture())
     write_png(os.path.join(d, "..", "block", "lime_plaster.png"), make_plaster_texture())
+    write_png(os.path.join(d, "..", "block", "gypsum_board.png"), make_plaster_texture(0xF4F4F0, 1))
     write_png(os.path.join(d, "fluid_vial_mask.png"), make_vial_mask_texture())
 
 def gen_atlas():
@@ -1157,6 +1166,7 @@ EXTRA_LANG_ZH = {
     "item.chemicaladdon.lime_brush.tooltip": "右键石质或木质方块把它刷白；用水瓶右键可洗掉",
     "block.chemicaladdon.whitewashed": "石灰粉刷面",
     "block.chemicaladdon.lime_plaster": "石灰抹灰板",
+    "block.chemicaladdon.gypsum_board": "石膏板",
     "block.chemicaladdon.tower_controller": "分段塔控制器",
     "block.chemicaladdon.tower_tray": "塔板",
     "block.chemicaladdon.tower_jacket": "夹套冷却壳",
@@ -1184,6 +1194,15 @@ EXTRA_LANG_ZH = {
     "goggles.chemicaladdon.basin_scoop_empty": "池底沉淀不足一份，铲不出来",
     "goggles.chemicaladdon.basin_sun.spent": "母液已晒到极限：剩下的是富镁苦卤，可抽出另作他用",
     "goggles.chemicaladdon.seawater_intake.ok": "正在取海水",
+    "block.chemicaladdon.effluent_outfall": "排污口",
+    "goggles.chemicaladdon.effluent_outfall.idle": "等待排放（只收 pH 6～9、无固体的清液）",
+    "goggles.chemicaladdon.effluent_outfall.ok": "正在排放",
+    "goggles.chemicaladdon.effluent_outfall.acidic": "拒收：酸性（pH < 6），先用石灰中和",
+    "goggles.chemicaladdon.effluent_outfall.alkaline": "拒收：碱性（pH > 9），先中和",
+    "goggles.chemicaladdon.effluent_outfall.solids": "拒收：含固体，先沉降或压滤",
+    "goggles.chemicaladdon.effluent_outfall.gas": "拒收：气体不能排入",
+    "goggles.chemicaladdon.effluent_outfall.not_aqueous": "拒收：不是水相液体",
+    "goggles.chemicaladdon.effluent_outfall.disposed": "累计排放 %s mB",
     "goggles.chemicaladdon.electrolyzer.plates": "电极板 %s / %s（铁板右键加装，每块多跑一批）",
     "block.chemicaladdon.hydrogen_burner": "氢燃烧器",
     "goggles.chemicaladdon.hydrogen_burner.lit": "燃烧中：超高热",
@@ -1438,6 +1457,14 @@ EXTRA_LANG_EN = {
     "goggles.chemicaladdon.basin_scoop_empty": "Not enough settled solid on the floor to shovel out",
     "goggles.chemicaladdon.basin_sun.spent": "Mother liquor fully concentrated: draw off the magnesium-rich bittern",
     "goggles.chemicaladdon.seawater_intake.ok": "Drawing seawater",
+    "goggles.chemicaladdon.effluent_outfall.idle": "Waiting (takes clear liquor at pH 6-9 only)",
+    "goggles.chemicaladdon.effluent_outfall.ok": "Discharging",
+    "goggles.chemicaladdon.effluent_outfall.acidic": "Refused: acidic (pH < 6) - neutralise with lime first",
+    "goggles.chemicaladdon.effluent_outfall.alkaline": "Refused: alkaline (pH > 9) - neutralise first",
+    "goggles.chemicaladdon.effluent_outfall.solids": "Refused: carries solids - settle or filter first",
+    "goggles.chemicaladdon.effluent_outfall.gas": "Refused: gases cannot be discharged",
+    "goggles.chemicaladdon.effluent_outfall.not_aqueous": "Refused: not an aqueous liquid",
+    "goggles.chemicaladdon.effluent_outfall.disposed": "Discharged %s mB",
     "goggles.chemicaladdon.electrolyzer.plates": "Electrode plates %s / %s (right-click an iron sheet to add; one more batch each)",
     "goggles.chemicaladdon.hydrogen_burner.lit": "Burning: superheated",
     "goggles.chemicaladdon.hydrogen_burner.out": "Out: pipe in hydrogen to keep it lit",

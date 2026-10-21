@@ -617,6 +617,18 @@ public class AllBlocks {
 				.simpleItem()
 				.register();
 
+	/** L6 gypsum board: thin panel on whatever face it is placed against. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.item.GypsumBoardBlock> GYPSUM_BOARD =
+			REGISTRATE.block("gypsum_board", com.yu1745.chemicaladdon.item.GypsumBoardBlock::new)
+				.initialProperties(() -> net.minecraft.world.level.block.Blocks.CALCITE)
+				.properties(p -> p.strength(0.6f).noOcclusion())
+				.lang("Gypsum Board")
+				.blockstate((ctx, prov) -> prov.directionalBlock(ctx.get(),
+					prov.models().getExistingFile(prov.modLoc("block/gypsum_board"))))
+				.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
+				.item().model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/gypsum_board"))).build()
+				.register();
+
 	public static final BlockEntry<net.minecraft.world.level.block.Block> SALT_ORE =
 			REGISTRATE.block("salt_ore", net.minecraft.world.level.block.Block::new)
 				.initialProperties(() -> net.minecraft.world.level.block.Blocks.STONE)
@@ -642,6 +654,15 @@ public class AllBlocks {
 			REGISTRATE.block("seawater_intake", com.yu1745.chemicaladdon.source.SeawaterIntakeBlock::new)
 				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 				.lang("Seawater Intake")
+				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
+				.simpleItem()
+				.register();
+
+	/** L6 effluent outfall: voids clear, near-neutral liquor; refuses the rest with a reason. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.source.EffluentOutfallBlock> EFFLUENT_OUTFALL =
+			REGISTRATE.block("effluent_outfall", com.yu1745.chemicaladdon.source.EffluentOutfallBlock::new)
+				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
+				.lang("Effluent Outfall")
 				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
 				.simpleItem()
 				.register();

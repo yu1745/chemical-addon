@@ -9,6 +9,7 @@ vessel_frame/<suffix>.png drops the frame on each connected side (u/d/l/r).
 
     python3 tools/gen_casing_textures.py [--preview out.png [--vanilla a.png b.png]]
 """
+import math
 import argparse
 import itertools
 import pathlib
@@ -279,6 +280,12 @@ def instrument(kind):
 			box(5, y, 10, y, BRASS[3])
 		for y in (6, 8, 10):
 			box(5, y, 10, y, (30, 70, 110, 255))
+	elif kind == "effluent_outfall":          # open pipe mouth with a drip
+		bezel(4, 4, 11, 11)
+		for y in range(4, 12):
+			for x in range(4, 12):
+				d = math.hypot(x - 7.5, y - 7.5)
+				px[y][x] = BRASS[3] if d > 3.2 else (40, 60, 70) if d > 1.5 else (90, 140, 160)
 	elif kind.startswith("hydrogen_burner"):  # burner throat; lit = pale blue hydrogen flame
 		bezel(4, 4, 11, 11)
 		lit = kind.endswith("_lit")
@@ -392,7 +399,7 @@ PARTS = {
 
 
 INSTRUMENTS = ("seawater_intake", "plc_controller", "plc_io", "process_state_transmitter",
-			   "test_paper_detector", "flow_meter", "solid_bed_gauge", "hydrogen_burner", "hydrogen_burner_lit")
+			   "test_paper_detector", "flow_meter", "solid_bed_gauge", "hydrogen_burner", "hydrogen_burner_lit", "effluent_outfall")
 
 
 def write(name, vs):

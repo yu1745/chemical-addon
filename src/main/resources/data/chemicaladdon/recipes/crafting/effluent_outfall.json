@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["B", "P", "B"],
+  "key": {
+    "B": { "item": "minecraft:bricks" },
+    "P": { "item": "create:fluid_pipe" }
+  },
+  "result": { "item": "chemicaladdon:effluent_outfall" }
+}

@@ -198,6 +198,11 @@ public class AllBlockEntities {
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.source.SeawaterIntakeBlockEntity::new,
 					AllBlocks.SEAWATER_INTAKE.get()).build(null));
 
+	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.source.EffluentOutfallBlockEntity>> EFFLUENT_OUTFALL =
+			REGISTER.register("effluent_outfall",
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.source.EffluentOutfallBlockEntity::new,
+					AllBlocks.EFFLUENT_OUTFALL.get()).build(null));
+
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.source.HydrogenBurnerBlockEntity>> HYDROGEN_BURNER =
 			REGISTER.register("hydrogen_burner",
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.source.HydrogenBurnerBlockEntity::new,
