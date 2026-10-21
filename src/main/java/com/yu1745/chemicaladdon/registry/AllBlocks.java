@@ -646,6 +646,22 @@ public class AllBlocks {
 				.simpleItem()
 				.register();
 
+	/** L5 hydrogen burner: reads as a SEETHING blaze burner while fed hydrogen. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.source.HydrogenBurnerBlock> HYDROGEN_BURNER =
+			REGISTRATE.block("hydrogen_burner", com.yu1745.chemicaladdon.source.HydrogenBurnerBlock::new)
+				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f)
+					.lightLevel(s -> s.getValue(com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HEAT_LEVEL)
+						== com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.NONE ? 0 : 13))
+				.lang("Hydrogen Burner")
+				.blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStates(st ->
+					net.minecraftforge.client.model.generators.ConfiguredModel.builder().modelFile(
+						st.getValue(com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HEAT_LEVEL)
+							== com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.NONE
+							? instrumentModel(prov, "hydrogen_burner")
+							: instrumentModel(prov, "hydrogen_burner_lit")).build()))
+				.simpleItem()
+				.register();
+
 	/** B2 gas distributor: directional shell inlet; FACING points into the vessel,
 	 * and only the opposite external face exposes the one-way gas capability. */
 	public static final BlockEntry<GasDistributorBlock> GAS_DISTRIBUTOR =

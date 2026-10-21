@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "blaze=fading": {
+      "model": "chemicaladdon:block/hydrogen_burner_lit"
+    },
+    "blaze=kindled": {
+      "model": "chemicaladdon:block/hydrogen_burner_lit"
+    },
+    "blaze=none": {
+      "model": "chemicaladdon:block/hydrogen_burner"
+    },
+    "blaze=seething": {
+      "model": "chemicaladdon:block/hydrogen_burner_lit"
+    },
+    "blaze=smouldering": {
+      "model": "chemicaladdon:block/hydrogen_burner_lit"
+    }
+  }
+}

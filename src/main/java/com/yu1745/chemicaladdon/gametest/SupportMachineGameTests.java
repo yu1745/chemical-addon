@@ -340,6 +340,31 @@ public class SupportMachineGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 10)
+	public static void hydrogenBurnerSuperheatsWhileFed(GameTestHelper helper) {
+		BlockPos at = new BlockPos(4, 1, 4);
+		helper.setBlock(at, AllBlocks.HYDROGEN_BURNER.get().defaultBlockState());
+		var burner = (com.yu1745.chemicaladdon.source.HydrogenBurnerBlockEntity) helper.getBlockEntity(at);
+		IFluidHandler in = burner.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH).orElseThrow(AssertionError::new);
+		helper.assertTrue(in.fill(new FluidStack(Fluids.WATER, 100), FluidAction.EXECUTE) == 0, "only hydrogen goes in");
+		helper.assertTrue(in.fill(new FluidStack(AllFluids.HYDROGEN.get().getSource(), 30), FluidAction.EXECUTE) == 30,
+			"hydrogen goes in");
+		var heat = com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HEAT_LEVEL;
+		var none = com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.NONE;
+		var seething = com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.SEETHING;
+		waitFor(helper.startSequence(), () -> helper.getBlockState(at).getValue(heat) == seething)
+			.thenExecute(() -> {
+				BlockPos abs = helper.absolutePos(at);
+				helper.assertTrue(com.simibubi.create.api.boiler.BoilerHeater.findHeat(helper.getLevel(), abs,
+					helper.getLevel().getBlockState(abs)) == 2, "boilers read it as a seething burner");
+				helper.assertTrue(com.simibubi.create.content.processing.basin.BasinBlockEntity
+					.getHeatLevelOf(helper.getLevel().getBlockState(abs)) == seething, "basins read superheat");
+			})
+			.thenWaitUntil(() -> helper.assertTrue(helper.getBlockState(at).getValue(heat) == none,
+				"it goes out once the hydrogen is spent"))
+			.thenSucceed();
+	}
+
 	/** Diagnose the cell's private complete-input gate without broadening its runtime API. */
 	private static boolean matchesCellRecipe(ElectrolyzerBlockEntity cell, ChemicalReactionRecipe recipe) {
 		try {

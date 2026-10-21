@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PFP",
+    "ICI",
+    "PIP"
+  ],
+  "key": {
+    "P": { "item": "create:copper_sheet" },
+    "F": { "item": "minecraft:flint_and_steel" },
+    "I": { "tag": "forge:ingots/iron" },
+    "C": { "item": "create:fluid_pipe" }
+  },
+  "result": { "item": "chemicaladdon:hydrogen_burner" }
+}

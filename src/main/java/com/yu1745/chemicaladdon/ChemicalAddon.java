@@ -84,6 +84,9 @@ public class ChemicalAddon {
 		modBus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, ChemicalDataGen::gatherData);
 
 		// client: block entity renderers (runs after registries are populated)
+		modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(() ->
+			com.simibubi.create.api.boiler.BoilerHeater.REGISTRY.register(AllBlocks.HYDROGEN_BURNER.get(),
+				com.simibubi.create.api.boiler.BoilerHeater.BLAZE_BURNER)));
 		modBus.addListener((FMLClientSetupEvent event) -> ChemicalAddonClient.init());
 		// client: connected-texture model loader for the chemical glass (Mantle-style, vendored);
 		// guarded because ModelEvent is client-only and would classload on a dedicated server

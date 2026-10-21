@@ -1,4 +1,4 @@
-// 1.20.1	2026-10-21T08:50:10.164461846	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-10-21T08:55:27.363761967	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 404f8d84274018255af4e6938f419a71dbabebf5 assets/chemicaladdon/blockstates/air.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 60b9015792fb318c83af85b54214b2eae520cb3d assets/chemicaladdon/blockstates/baume_gauge.json
@@ -24,6 +24,7 @@ c2db785ed6d4b994b1f3c0af1fe77a95dedba960 assets/chemicaladdon/blockstates/furnac
 627c70b4e076755ed7ebd4c1b560449938e34240 assets/chemicaladdon/blockstates/gas_distributor.json
 7ea0de374247ddf393f37016f349eb9c96005352 assets/chemicaladdon/blockstates/heat_exchanger.json
 1c78f44cce2bcd9fa1b6d962dd1edf66a846cbbb assets/chemicaladdon/blockstates/hydrogen.json
+395586458a74a44634e68b8cd0fef7214cc74f13 assets/chemicaladdon/blockstates/hydrogen_burner.json
 94a7314daed727fd249b4b8b39b2db300ea2803f assets/chemicaladdon/blockstates/hydrogen_chloride.json
 baa0c67c176b8987d420cb891923375c6423891e assets/chemicaladdon/blockstates/lime_plaster.json
 4b882b5bcacfb97cb631dfd1d7ddd16f425f81f3 assets/chemicaladdon/blockstates/liquid_level_gauge.json
@@ -64,8 +65,8 @@ a4ce623ae131b105827266c1e57e8cf09b79972f assets/chemicaladdon/blockstates/tower_
 e34a9ed57a9da8729174288fe1879b30c728aac9 assets/chemicaladdon/blockstates/vessel_copper.json
 68141cb183e111a3fe3db8e4855511594e4b3f30 assets/chemicaladdon/blockstates/vessel_steel.json
 1b228576b0fa1fb722a53315d7f27496f4566112 assets/chemicaladdon/blockstates/whitewashed.json
-c60789a3faa5f7a613abcb3a573448cc55ffe5a3 assets/chemicaladdon/lang/en_ud.json
-d2e59a031dc2f8074218dbd8a277dcf8a2b159d2 assets/chemicaladdon/lang/en_us.json
+7e7cb0b9c9bbaf77520f2f343e5814ce792a682b assets/chemicaladdon/lang/en_ud.json
+eff4ebd71fea7e67f6c5997f553798d6cdde7f26 assets/chemicaladdon/lang/en_us.json
 736302a02c48b95eab2dc5fc031636ef7f903874 assets/chemicaladdon/models/block/air.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 9c7eb855f23d37c311128a377d653dff22953656 assets/chemicaladdon/models/block/baume_gauge.json
@@ -84,6 +85,8 @@ a40192bf45edcbd4585e4f09f116f56c87098c3c assets/chemicaladdon/models/block/furna
 0df15189df4953eca5b74fcf14185294f10c00e2 assets/chemicaladdon/models/block/gas_distributor.json
 879626f415a8fe4c58cb2f2c069f10132e342327 assets/chemicaladdon/models/block/heat_exchanger.json
 1b5bbc546102e830eb0189cd91f5346e5b1c5c29 assets/chemicaladdon/models/block/hydrogen.json
+a746b014ccfe8830b4fee8bcb310f922585f68f4 assets/chemicaladdon/models/block/hydrogen_burner.json
+316d1aa9feb00029a7f72034398e3908c9eae568 assets/chemicaladdon/models/block/hydrogen_burner_lit.json
 58ceaa565c0ab479b89a7521437da7a19cd27f76 assets/chemicaladdon/models/block/hydrogen_chloride.json
 fe8f86e1c4804aaa2210b9059222f82aaefedbb8 assets/chemicaladdon/models/block/lime_plaster.json
 bc3a180250f8257f6d4a717561f1e8f3b0591a1e assets/chemicaladdon/models/block/liquid_level_gauge.json
@@ -187,6 +190,7 @@ dbf266411ae06e1e8c0585fe0169d96c4f024f64 assets/chemicaladdon/models/item/flow_m
 df3c5446f9104828ecc3c5639aaca1c8f5244a5a assets/chemicaladdon/models/item/gypsum.json
 01fb292d03924a5fa516e9b340aee8bf719986bb assets/chemicaladdon/models/item/hardness_paper.json
 f373ceff11ef02ba6a6c2a8a752e56d84862f6d6 assets/chemicaladdon/models/item/heat_exchanger.json
+6dea2e280c89b5d34a579afbf6b2d7e9b52091a8 assets/chemicaladdon/models/item/hydrogen_burner.json
 7ecc834b35e91396dd28314676025ddc9d3a8c8b assets/chemicaladdon/models/item/hypochlorite_paper.json
 24c87cf80e07a6c372a3fc20e491f1e93d2ab066 assets/chemicaladdon/models/item/iodine.json
 274ed5e5c6142145c1ce4360d40c2a6dbd0a814f assets/chemicaladdon/models/item/lime_brush.json
@@ -275,6 +279,7 @@ d100e3aa65224c4ead9d4c4d7f845cc78835d2a7 data/chemicaladdon/loot_tables/blocks/f
 ba503de925acde6319991885ab5e29dd6698cc6e data/chemicaladdon/loot_tables/blocks/furnace_controller.json
 68b39a1408b9912034ead43fc6096bfab028f75b data/chemicaladdon/loot_tables/blocks/gas_distributor.json
 e5fe609be984d247bd042f776cbe633da024527c data/chemicaladdon/loot_tables/blocks/heat_exchanger.json
+0cdf1f7fe4611866358d674199a49dfd028647da data/chemicaladdon/loot_tables/blocks/hydrogen_burner.json
 953f268af0f4984a085a236a6f9ca94e4cd8bc93 data/chemicaladdon/loot_tables/blocks/lime_plaster.json
 19f63278b622037250e43cc99f356cbb465c5e52 data/chemicaladdon/loot_tables/blocks/liquid_level_gauge.json
 c140c6290c312c6cea5c27200649bf2abf22e9fb data/chemicaladdon/loot_tables/blocks/liquid_level_gauge_panel.json

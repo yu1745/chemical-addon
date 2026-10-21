@@ -279,6 +279,16 @@ def instrument(kind):
 			box(5, y, 10, y, BRASS[3])
 		for y in (6, 8, 10):
 			box(5, y, 10, y, (30, 70, 110, 255))
+	elif kind.startswith("hydrogen_burner"):  # burner throat; lit = pale blue hydrogen flame
+		bezel(4, 4, 11, 11)
+		lit = kind.endswith("_lit")
+		for y in range(4, 12):
+			for x in range(4, 12):
+				d = abs(x - 7.5) + abs(y - 7.5)
+				if lit:
+					px[y][x] = (235, 245, 255) if d < 2 else (150, 200, 255) if d < 4 else (60, 110, 200) if d < 6 else DARK
+				elif (x + y) % 3 == 0:
+					px[y][x] = (70, 74, 80)
 	return to_image(px)
 
 
@@ -382,7 +392,7 @@ PARTS = {
 
 
 INSTRUMENTS = ("seawater_intake", "plc_controller", "plc_io", "process_state_transmitter",
-			   "test_paper_detector", "flow_meter", "solid_bed_gauge")
+			   "test_paper_detector", "flow_meter", "solid_bed_gauge", "hydrogen_burner", "hydrogen_burner_lit")
 
 
 def write(name, vs):
