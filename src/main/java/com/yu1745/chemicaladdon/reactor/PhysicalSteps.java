@@ -66,7 +66,7 @@ public final class PhysicalSteps {
 	 * such as acid on carbonate) leaves the liquid as gas, at most {@code capMb}
 	 * per step; the volume is swapped one-for-one like absorption.
 	 */
-	private static void degas(ReactorTank tank, int capMb) {
+	private static void degas(ReactorTank tank, int capMb, int temperatureC) {
 		FluidStack liquid = tank.getFluids().stream().filter(Mixture::isMixture).findFirst().orElse(null);
 		var state = liquid == null ? null : Mixture.engineSolution(liquid);
 		if (state == null || capMb <= 0) return;
@@ -74,7 +74,7 @@ public final class PhysicalSteps {
 			var q = com.yu1745.chemicaladdon.composition.parity.Kernel.get();
 			synchronized (q) {
 				var actual = state.scale(q, liquid.getAmount());
-				java.util.Map<String, Integer> out = supersaturatedMb(q, actual, capMb);
+				java.util.Map<String, Integer> out = supersaturatedMb(q, actual, capMb, temperatureC);
 				int total = out.values().stream().mapToInt(Integer::intValue).sum();
 				if (total <= 0 || total >= liquid.getAmount()) return;
 				java.util.Map<String, Double> removed = new java.util.LinkedHashMap<>();
@@ -96,14 +96,32 @@ public final class PhysicalSteps {
 		}
 	}
 
-	/** Dissolved gas (mB, 1 mB = 1 mmol) above saturation at 1 atm, per formula, together at most {@code capMb}. */
 	static java.util.Map<String, Integer> supersaturatedMb(com.yu1745.chemengine.kernel.IPhreeqc q,
 			com.yu1745.chemicaladdon.composition.parity.KernelSolutionState actual, int capMb) {
+		return supersaturatedMb(q, actual, capMb, 25);
+	}
+
+	/** Water vapour pressure (atm, Antoine, 1–100 °C). */
+	static double waterVapourAtm(double tempC) {
+		double t = Math.max(1, Math.min(100, tempC));
+		return Math.pow(10, 8.07131 - 1730.63 / (233.426 + t)) / 760.0;
+	}
+
+	/**
+	 * Dissolved gas (mB, 1 mB = 1 mmol) above saturation, per formula, together at most
+	 * {@code capMb}. The head space is at 1 atm, of which water vapour takes its share,
+	 * so a gas leaves once its partial pressure exceeds 1 atm minus the vapour pressure:
+	 * near the boil a hot liquor gives up its ammonia (the ammonia still).
+	 */
+	static java.util.Map<String, Integer> supersaturatedMb(com.yu1745.chemengine.kernel.IPhreeqc q,
+			com.yu1745.chemicaladdon.composition.parity.KernelSolutionState actual, int capMb, int temperatureC) {
+		double partialAtm = Math.max(0.02, 1.0 - waterVapourAtm(temperatureC));
+		String si = String.format(java.util.Locale.ROOT, "%.4f", Math.log10(partialAtm));
 		StringBuilder eq = new StringBuilder("EQUILIBRIUM_PHASES 1\n");
 		java.util.List<String> formulas = new java.util.ArrayList<>(GAS_FLUIDS.keySet());
 		java.util.Collections.sort(formulas);
 		for (String f : formulas) {
-			eq.append("    ").append(f).append("(g) 0 0\n");
+			eq.append("    ").append(f).append("(g) ").append(si).append(" 0\n");
 		}
 		q.clearReactants();
 		q.runRestored(actual.raw(), EXTRA_GAS_PHASES + eq
@@ -130,12 +148,21 @@ public final class PhysicalSteps {
 	 */
 	static int dissolvableMb(com.yu1745.chemengine.kernel.IPhreeqc q,
 			com.yu1745.chemicaladdon.composition.parity.KernelSolutionState actual, String formula, int offeredMb) {
+		return dissolvableMb(q, actual, formula, offeredMb, 25);
+	}
+
+	/** As above, against the gas's share of the 1 atm head space at {@code temperatureC} (see {@link #supersaturatedMb}). */
+	static int dissolvableMb(com.yu1745.chemengine.kernel.IPhreeqc q,
+			com.yu1745.chemicaladdon.composition.parity.KernelSolutionState actual, String formula, int offeredMb,
+			int temperatureC) {
 		if (offeredMb <= 0 || !GAS_PHASES.contains(formula)) return 0;
 		String phase = formula + "(g)";
 		double offered = offeredMb / 1000d;
+		String si = String.format(java.util.Locale.ROOT, "%.4f",
+			Math.log10(Math.max(0.02, 1.0 - waterVapourAtm(temperatureC))));
 		q.clearReactants();
 		q.runRestored(actual.raw(), EXTRA_GAS_PHASES
-			+ "EQUILIBRIUM_PHASES 1\n    " + phase + " 0 " + offered + "\n"
+			+ "EQUILIBRIUM_PHASES 1\n    " + phase + " " + si + " " + offered + "\n"
 			+ com.yu1745.chemengine.kernel.IPhreeqc.runtimeKnobsInline()
 			+ "USE solution 1\nUSE equilibrium_phases 1\nSAVE equilibrium_phases 1\n");
 		double left = q.dumpEquilibriumPhaseMoles(1).getOrDefault(phase, offered);
@@ -279,7 +306,7 @@ public final class PhysicalSteps {
 						// enhanced uptake, such as CO2 into ammoniated brine, comes out
 						// of the database); the equipment caps the rate per step.
 						var actual = state.scale(q, liquid.getAmount());
-						int dissolvable = dissolvableMb(q, actual, species.engineFormula(), Math.min(gas.getAmount(), gasCapMb));
+						int dissolvable = dissolvableMb(q, actual, species.engineFormula(), Math.min(gas.getAmount(), gasCapMb), temperature);
 						int transfer = Math.min(gas.getAmount(), Math.min(gasCapMb, dissolvable));
 						if (transfer <= 0) continue;
 						var next = actual.reactDeclared(q,
@@ -298,7 +325,7 @@ public final class PhysicalSteps {
 					com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.warn("Native gas transfer rejected for {}: {}", id, ex.getMessage());
 				}
 			}
-			degas(tank, gasCapMb);
+			degas(tank, gasCapMb, temperature);
 			// undissolved gas in an open vessel bubbles out to the air
 			if (openVessel) {
 				for (FluidStack gas : tank.getFluids()) {

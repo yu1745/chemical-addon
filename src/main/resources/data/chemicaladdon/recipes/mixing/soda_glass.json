@@ -1,0 +1,11 @@
+{
+  "type": "create:mixing",
+  "heatRequirement": "heated",
+  "ingredients": [
+    { "tag": "forge:sand" },
+    { "item": "chemicaladdon:soda_ash" }
+  ],
+  "results": [
+    { "item": "chemicaladdon:chemical_glass", "count": 4 }
+  ]
+}
