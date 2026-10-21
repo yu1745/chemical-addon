@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smoking",
+  "category": "misc",
+  "ingredient": [ { "tag": "minecraft:leaves" }, { "tag": "minecraft:saplings" } ],
+  "result": "chemicaladdon:plant_ash_grain",
+  "experience": 0.05,
+  "cookingtime": 100
+}

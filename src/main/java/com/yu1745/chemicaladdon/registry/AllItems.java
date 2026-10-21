@@ -114,6 +114,10 @@ public class AllItems {
 		REGISTRATE.item("copper_oxide", Item::new)
 			.lang("Copper Oxide")
 			.register();
+	public static final ItemEntry<Item> PLANT_ASH =
+		REGISTRATE.item("plant_ash", Item::new)
+			.lang("Plant Ash")
+			.register();
 	public static final ItemEntry<Item> CRUDE_NITER =
 		REGISTRATE.item("crude_niter", Item::new)
 			.lang("Crude Niter")
@@ -181,6 +185,10 @@ public class AllItems {
 	public static final ItemEntry<Item> MAGNESIUM_SULFATE_GRAIN =
 		REGISTRATE.item("magnesium_sulfate_grain", Item::new)
 			.lang("Epsom Salt Grains")
+			.register();
+	public static final ItemEntry<Item> PLANT_ASH_GRAIN =
+		REGISTRATE.item("plant_ash_grain", Item::new)
+			.lang("Plant Ash Grains")
 			.register();
 	public static final ItemEntry<Item> POTASSIUM_ALUM_GRAIN =
 		REGISTRATE.item("potassium_alum_grain", Item::new)

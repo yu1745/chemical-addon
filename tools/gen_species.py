@@ -79,6 +79,7 @@ SOLIDS = [
     ("copper_sulfate",         "硫酸铜", "Copper Sulfate",  0x2285D6),
     ("copper_carbonate",       "碱式碳酸铜", "Basic Copper Carbonate", 0x2FA896),
     ("copper_oxide",           "氧化铜", "Copper Oxide",    0x2E2622),
+    ("plant_ash",              "草木灰", "Plant Ash",       0x9C968C),
     ("crude_niter",            "粗硝",   "Crude Niter",     0xD8D0B8),
     ("potassium_nitrate",      "硝酸钾", "Potassium Nitrate", 0xE8E8E8),
     ("potassium_chloride",     "氯化钾", "Potassium Chloride", 0xE8E8E0),
@@ -104,6 +105,7 @@ GRAINS = [
     "calcium_chloride",
     "magnesium_chloride",
     "magnesium_sulfate",
+    "plant_ash",
     "potassium_alum",
 ]
 

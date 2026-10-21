@@ -60,6 +60,35 @@ public class NiterGameTests {
 		helper.succeed();
 	}
 
+	/** The old saltpeter works: crude niter + plant ash → chalk drops, saltpeter stays in the hot liquor. */
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 90)
+	public static void plantAshConvertsCrudeNiterAndChalkDrops(GameTestHelper helper) {
+		for (String id : new String[] { "smoking/plant_ash_from_leaves", "smoking/plant_ash_from_kelp" }) {
+			helper.assertTrue(helper.getLevel().getRecipeManager().byKey(new ResourceLocation(ChemicalAddon.MODID, id)).isPresent(),
+				"recipe " + id + " loads");
+		}
+		ReactorControllerBlockEntity be = GameTestFixtures.buildReactor5x5x5(helper);
+		be.setPinnedTemperature(80);
+		be.getTank().fill(GameTestFixtures.declared(1.0, Map.of(), 1000), FluidAction.EXECUTE);
+		be.getItems().setStackInSlot(0, new ItemStack(AllItems.CRUDE_NITER.get(), 1));
+		be.getItems().setStackInSlot(1, new ItemStack(AllItems.PLANT_ASH.get(), 1));
+		var chalk = new ResourceLocation(ChemicalAddon.MODID, "limestone");
+		GameTestFixtures.waitFor(helper.startSequence(), () -> be.getItems().getStackInSlot(0).isEmpty()
+				&& be.getItems().getStackInSlot(1).isEmpty() && GameTestFixtures.solids(be.getTank()).containsKey(chalk))
+			.thenIdle(40)
+			.thenExecute(() -> {
+				be.setPinnedTemperature(20);
+				ChemicalAddon.LOGGER.info("[niter] ash conversion {}", GameTestFixtures.solids(be.getTank()));
+			})
+			.thenIdle(100)
+			.thenExecute(() -> {
+				var solids = GameTestFixtures.solids(be.getTank());
+				ChemicalAddon.LOGGER.info("[niter] ash conversion cold {}", solids);
+				helper.assertTrue(solids.getOrDefault(SALTPETER, 0) > 0, "cooling the converted liquor gives saltpeter: " + solids);
+			})
+			.thenSucceed();
+	}
+
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 90)
 	public static void hotConversionLiquorGrowsSaltpeterOnCooling(GameTestHelper helper) {
 		ReactorControllerBlockEntity be = GameTestFixtures.buildReactor5x5x5(helper);

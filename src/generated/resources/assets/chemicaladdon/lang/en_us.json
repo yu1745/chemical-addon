@@ -294,6 +294,8 @@
   "item.chemicaladdon.phenolphthalein_paper": "Phenolphthalein Paper",
   "item.chemicaladdon.phosphate_rock": "Phosphate Rock",
   "item.chemicaladdon.phosphogypsum": "Phosphogypsum",
+  "item.chemicaladdon.plant_ash": "Plant Ash",
+  "item.chemicaladdon.plant_ash_grain": "Plant Ash Grains",
   "item.chemicaladdon.potash_fertilizer": "Potash Fertilizer",
   "item.chemicaladdon.potash_fertilizer.tooltip": "Use on crops: grows a 5x5 area, including sugar cane, cactus and nether wart",
   "item.chemicaladdon.potassium_alum": "Potassium Alum",
