@@ -115,6 +115,12 @@ public class ChemicalAddon {
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.source.SaltTrades::onVillagerTrades);
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.item.CopperPatina::onRightClickBlock);
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.source.VillageNiterYards::onServerAboutToStart);
+		// coke burns three times as long as coal (furnaces, Blaze Burners)
+		MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent event) -> {
+			if (event.getItemStack().is(com.yu1745.chemicaladdon.registry.AllItems.COKE.get())) {
+				event.setBurnTime(4800);
+			}
+		});
 
 		// re-sync the assay state when a player joins
 		MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {

@@ -1,0 +1,11 @@
+{
+  "type": "chemicaladdon:calcination",
+  "ingredients": [ { "item": "minecraft:coal" } ],
+  "results": [
+    { "item": "chemicaladdon:coke" },
+    { "fluid": "chemicaladdon:ammonia", "amount": 100 },
+    { "fluid": "chemicaladdon:hydrogen", "amount": 250 }
+  ],
+  "minTempC": 900,
+  "processingTime": 160
+}

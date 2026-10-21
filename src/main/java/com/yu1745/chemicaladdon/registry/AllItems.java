@@ -22,6 +22,10 @@ public class AllItems {
 		REGISTRATE.item("quicklime", Item::new)
 			.lang("Quicklime")
 			.register();
+	public static final ItemEntry<Item> COKE =
+		REGISTRATE.item("coke", Item::new)
+			.lang("Coke")
+			.register();
 	public static final ItemEntry<Item> SLAKED_LIME =
 		REGISTRATE.item("slaked_lime", Item::new)
 			.lang("Slaked Lime")

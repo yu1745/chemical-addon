@@ -1,0 +1,12 @@
+{
+  "type": "create:mixing",
+  "heatRequirement": "superheated",
+  "ingredients": [
+    { "item": "minecraft:iron_block" },
+    { "item": "chemicaladdon:coke" },
+    { "item": "chemicaladdon:coke" }
+  ],
+  "results": [
+    { "item": "chemicaladdon:vessel_steel" }
+  ]
+}

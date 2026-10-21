@@ -1,4 +1,4 @@
-// 1.20.1	2026-10-21T05:16:50.637943308	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-10-21T05:30:35.255380191	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 404f8d84274018255af4e6938f419a71dbabebf5 assets/chemicaladdon/blockstates/air.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 60b9015792fb318c83af85b54214b2eae520cb3d assets/chemicaladdon/blockstates/baume_gauge.json
@@ -59,8 +59,8 @@ a33d1c8ee8ca36ddd5c5deb034e10f9069825ad8 assets/chemicaladdon/blockstates/thermo
 536d12200c23ce9f6efb73f7201066c80376749d assets/chemicaladdon/blockstates/vessel_acid_brick.json
 f05f3d10f49e1f574f8e45c303efbe837692574f assets/chemicaladdon/blockstates/vessel_copper.json
 7400640d102ad3914d4560f60729f8f4133cba7f assets/chemicaladdon/blockstates/vessel_steel.json
-2264f88626a36b066df983f0debee0a70fb3d529 assets/chemicaladdon/lang/en_ud.json
-00a8dba3a1d061a15b8924369e41b03c3001e1fb assets/chemicaladdon/lang/en_us.json
+4d484c977a09bc2673d0a75283cc91732ef29bc3 assets/chemicaladdon/lang/en_ud.json
+b87d4fdc7087b52ad3c276cd482e0e854d8a64d3 assets/chemicaladdon/lang/en_us.json
 736302a02c48b95eab2dc5fc031636ef7f903874 assets/chemicaladdon/models/block/air.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 9c7eb855f23d37c311128a377d653dff22953656 assets/chemicaladdon/models/block/baume_gauge.json
@@ -141,6 +141,7 @@ c2012b2b8163c6e1ec2320715eeebf54f28bac03 assets/chemicaladdon/models/item/calciu
 601c3e4ea59cb38487d82a067c39be665f4427cd assets/chemicaladdon/models/item/chemical_glass.json
 f4f6c201d74011e38d078787d59e4312b1fc0a94 assets/chemicaladdon/models/item/chlorine_gas_paper.json
 a9986ce0a8b446366d5b79720016281f11b35171 assets/chemicaladdon/models/item/cobalt_glass.json
+c81cbdca34e60f90cb2c2f12def6bb35807bff2d assets/chemicaladdon/models/item/coke.json
 fb9fd04b1c19db595801637701018eeb7db33b33 assets/chemicaladdon/models/item/compound_fertilizer.json
 8566c564ec9ea60c4c1dfffbf3de008a0cdbf3ff assets/chemicaladdon/models/item/compressor.json
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/conductivity_gauge.json

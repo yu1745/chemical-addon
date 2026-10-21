@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [ { "item": "minecraft:dripstone_block" } ],
+  "processingTime": 150,
+  "results": [
+    { "item": "chemicaladdon:limestone" },
+    { "chance": 0.5, "item": "chemicaladdon:limestone" },
+    { "chance": 0.25, "item": "minecraft:clay_ball" }
+  ]
+}

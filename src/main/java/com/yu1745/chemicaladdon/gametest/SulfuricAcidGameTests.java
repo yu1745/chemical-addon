@@ -194,12 +194,12 @@ public class SulfuricAcidGameTests {
 		helper.succeed();
 	}
 
-	private static int gasMb(com.yu1745.chemicaladdon.vessel.VesselBlockEntity vessel, Fluid fluid) {
+	static int gasMb(com.yu1745.chemicaladdon.vessel.VesselBlockEntity vessel, Fluid fluid) {
 		return vessel.getTank().getFluids().stream().filter(f -> f.getFluid().isSame(fluid)).mapToInt(FluidStack::getAmount).sum();
 	}
 
 	/** 3×3×5 copper kiln at x 1..3, seething burner under the hearth, optional loaded vanadium tray in the north wall. */
-	private static FurnaceControllerBlockEntity buildKiln(GameTestHelper helper, boolean tray) {
+	static FurnaceControllerBlockEntity buildKiln(GameTestHelper helper, boolean tray) {
 		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		for (int x = 1; x <= 3; x++) {
 			for (int z = 1; z <= 3; z++) {

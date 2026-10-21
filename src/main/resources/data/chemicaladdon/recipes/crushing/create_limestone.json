@@ -1,0 +1,9 @@
+{
+  "type": "create:crushing",
+  "ingredients": [ { "item": "create:limestone" } ],
+  "processingTime": 150,
+  "results": [
+    { "item": "chemicaladdon:limestone" },
+    { "chance": 0.5, "item": "chemicaladdon:limestone" }
+  ]
+}

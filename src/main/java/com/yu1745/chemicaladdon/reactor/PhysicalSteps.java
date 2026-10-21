@@ -233,6 +233,10 @@ public final class PhysicalSteps {
 	public static final java.util.Map<String, Double> ABSORPTION_HEAT_J_PER_MOL = java.util.Map.of(
 		"SO3", 227_800.0, "NH3", 34_180.0, "SO2", 26_000.0, "CO2", 19_400.0, "Cl2", 23_000.0, "HCl", 74_800.0);
 
+	/** Heat released when a fed solid reacts with the water (J per mol): slaking quicklime is the classic one. */
+	public static final java.util.Map<String, Double> SOLID_FEED_HEAT_J_PER_MOL = java.util.Map.of(
+		"chemicaladdon:quicklime", 65_200.0);
+
 	/** @param heatJ receives the heat of gas absorption this step (J); null = caller ignores it */
 	public static void apply(ReactorTank tank, boolean openVessel, @Nullable IItemHandler items,
 			double stirring, @Nullable long[] ventedQuanta, int temperature, int boilOffMb, int gasCapMb,
@@ -355,6 +359,10 @@ public final class PhysicalSteps {
 								com.yu1745.chemicaladdon.composition.parity.KernelSolutionState.SolidLocation.SEDIMENT));
 							Mixture.setEngineSolution(liquid, actual.withSolids(nextSolids));
 							items.extractItem(slot, 1, false);
+							if (heatJ != null) {
+								heatJ[0] += (item.getItem() == grain ? 1d / RulesEngine.GRAINS_PER_ITEM : 1d)
+									* SOLID_FEED_HEAT_J_PER_MOL.getOrDefault(solid.toString(), 0d);
+							}
 						}
 					} catch (RuntimeException ex) {
 						com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.warn("Native solid feed rejected for {}: {}", solid, ex.getMessage());

@@ -56,6 +56,7 @@ SOLIDS = [
     ("rock_salt",              "岩盐",   "Rock Salt",       0xE8E0D0),
     ("limestone",              "石灰石", "Limestone",       0xD0D0C0),
     ("quicklime",              "生石灰", "Quicklime",       0xE0E0E0),
+    ("coke",                   "焦炭",   "Coke",            0x4A4A50),
     ("slaked_lime",            "熟石灰", "Slaked Lime",     0xE8E8E0),
     ("sodium_bicarbonate",     "重碱",   "Sodium Bicarbonate", 0xE0E8E0),
     ("soda_ash",               "纯碱",   "Soda Ash",        0xF0F0F0),

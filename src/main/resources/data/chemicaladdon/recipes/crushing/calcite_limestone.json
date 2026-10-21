@@ -1,0 +1,9 @@
+{
+  "type": "create:crushing",
+  "ingredients": [ { "item": "minecraft:calcite" } ],
+  "processingTime": 150,
+  "results": [
+    { "item": "chemicaladdon:limestone", "count": 2 },
+    { "chance": 0.25, "item": "minecraft:bone_meal" }
+  ]
+}
