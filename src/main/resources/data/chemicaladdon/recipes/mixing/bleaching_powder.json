@@ -1,0 +1,10 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    { "item": "chemicaladdon:slaked_lime" },
+    { "fluid": "chemicaladdon:chlorine", "amount": 250 }
+  ],
+  "results": [
+    { "item": "chemicaladdon:bleaching_powder", "count": 8 }
+  ]
+}

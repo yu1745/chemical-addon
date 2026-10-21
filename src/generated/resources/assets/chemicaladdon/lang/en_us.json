@@ -249,6 +249,8 @@
   "item.chemicaladdon.ammonium_sulfate_solution_bucket": "Ammonium Sulfate Solution Bucket",
   "item.chemicaladdon.barium_chloride_paper": "Barium Chloride Paper",
   "item.chemicaladdon.bauxite": "Bauxite",
+  "item.chemicaladdon.bleaching_powder": "Bleaching Powder",
+  "item.chemicaladdon.bleaching_powder.tooltip": "Use on dyed wool, carpet, beds, concrete, terracotta, glass or candles to strip the dye",
   "item.chemicaladdon.bone_ash": "Bone Ash",
   "item.chemicaladdon.brine_bucket": "Saturated Brine Bucket",
   "item.chemicaladdon.calcium_chloride": "Calcium Chloride",

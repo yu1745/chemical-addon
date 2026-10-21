@@ -1,4 +1,4 @@
-// 1.20.1	2026-10-21T08:06:36.045026559	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-10-21T08:50:10.164461846	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 404f8d84274018255af4e6938f419a71dbabebf5 assets/chemicaladdon/blockstates/air.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 60b9015792fb318c83af85b54214b2eae520cb3d assets/chemicaladdon/blockstates/baume_gauge.json
@@ -64,8 +64,8 @@ a4ce623ae131b105827266c1e57e8cf09b79972f assets/chemicaladdon/blockstates/tower_
 e34a9ed57a9da8729174288fe1879b30c728aac9 assets/chemicaladdon/blockstates/vessel_copper.json
 68141cb183e111a3fe3db8e4855511594e4b3f30 assets/chemicaladdon/blockstates/vessel_steel.json
 1b228576b0fa1fb722a53315d7f27496f4566112 assets/chemicaladdon/blockstates/whitewashed.json
-1de1e0b5f35c715bb462353d411a6c468c243d92 assets/chemicaladdon/lang/en_ud.json
-b4fec8f29e84b0157f7481661cec7eb410a01236 assets/chemicaladdon/lang/en_us.json
+c60789a3faa5f7a613abcb3a573448cc55ffe5a3 assets/chemicaladdon/lang/en_ud.json
+d2e59a031dc2f8074218dbd8a277dcf8a2b159d2 assets/chemicaladdon/lang/en_us.json
 736302a02c48b95eab2dc5fc031636ef7f903874 assets/chemicaladdon/models/block/air.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 9c7eb855f23d37c311128a377d653dff22953656 assets/chemicaladdon/models/block/baume_gauge.json
@@ -153,6 +153,7 @@ be33963b6879dd9b723d403d10d9c11a54133fc1 assets/chemicaladdon/models/item/ammoni
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/baume_gauge.json
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/baume_gauge_panel.json
 c21b47b9f484802381743f7f7e46f6ffa92737ad assets/chemicaladdon/models/item/bauxite.json
+7fa20b64461490542d26fdd57c2fe933d298609c assets/chemicaladdon/models/item/bleaching_powder.json
 1295d0bf57c73f0e0f88636b05bbf5020b7cda57 assets/chemicaladdon/models/item/bone_ash.json
 d5dc07fad156af0b149da3569ab9536d05b00ab8 assets/chemicaladdon/models/item/calcium_chloride.json
 e0f565b1528c4eb8e1a9a9636c50a8c0c9e62b42 assets/chemicaladdon/models/item/calcium_chloride_grain.json

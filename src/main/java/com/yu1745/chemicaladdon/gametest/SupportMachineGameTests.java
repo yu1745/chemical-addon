@@ -306,6 +306,40 @@ public class SupportMachineGameTests {
 			}).thenSucceed();
 	}
 
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 5)
+	public static void electrolyzerSplitsItsThreeOutlets(GameTestHelper helper) {
+		helper.setBlock(new BlockPos(4, 1, 4), AllBlocks.ELECTROLYZER.get().defaultBlockState());
+		ElectrolyzerBlockEntity cell = (ElectrolyzerBlockEntity) helper.getBlockEntity(new BlockPos(4, 1, 4));
+		cell.getTank().fill(new FluidStack(AllFluids.HYDROGEN.get().getSource(), 100), FluidAction.EXECUTE);
+		cell.getTank().fill(new FluidStack(AllFluids.CHLORINE.get().getSource(), 100), FluidAction.EXECUTE);
+		cell.getTank().fill(new FluidStack(Fluids.WATER, 500), FluidAction.EXECUTE);
+		IFluidHandler top = cell.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.UP).orElseThrow(AssertionError::new);
+		IFluidHandler bottom = cell.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.DOWN).orElseThrow(AssertionError::new);
+		IFluidHandler side = cell.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH).orElseThrow(AssertionError::new);
+		helper.assertTrue(top.drain(1000, FluidAction.SIMULATE).getFluid() == AllFluids.HYDROGEN.get().getSource(),
+			"the top outlet gives hydrogen");
+		helper.assertTrue(side.drain(1000, FluidAction.SIMULATE).getFluid() == AllFluids.CHLORINE.get().getSource(),
+			"the side outlet gives chlorine");
+		FluidStack liquor = bottom.drain(1000, FluidAction.SIMULATE);
+		helper.assertTrue(!liquor.isEmpty() && !liquor.getFluid().getFluidType().isLighterThanAir(),
+			"the bottom outlet gives the liquor; got " + liquor.getFluid());
+		helper.assertTrue(top.fill(new FluidStack(Fluids.WATER, 100), FluidAction.SIMULATE) == 0
+			&& side.fill(new FluidStack(Fluids.WATER, 100), FluidAction.SIMULATE) > 0, "only the side takes feed");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty_15")
+	public static void bleachingPowderWhitensDyedBlocks(GameTestHelper helper) {
+		helper.setBlock(new BlockPos(2, 1, 2), net.minecraft.world.level.block.Blocks.RED_WOOL);
+		helper.setBlock(new BlockPos(3, 1, 2), net.minecraft.world.level.block.Blocks.BLUE_STAINED_GLASS);
+		helper.setBlock(new BlockPos(4, 1, 2), net.minecraft.world.level.block.Blocks.GREEN_TERRACOTTA);
+		for (int x = 2; x <= 4; x++) com.yu1745.chemicaladdon.item.BleachItem.bleach(helper.getLevel(), helper.absolutePos(new BlockPos(x, 1, 2)));
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.WHITE_WOOL, new BlockPos(2, 1, 2));
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.GLASS, new BlockPos(3, 1, 2));
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.TERRACOTTA, new BlockPos(4, 1, 2));
+		helper.succeed();
+	}
+
 	/** Diagnose the cell's private complete-input gate without broadening its runtime API. */
 	private static boolean matchesCellRecipe(ElectrolyzerBlockEntity cell, ChemicalReactionRecipe recipe) {
 		try {

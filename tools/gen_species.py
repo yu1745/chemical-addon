@@ -611,6 +611,7 @@ def gen_textures():
     write_png(os.path.join(d, "potash_fertilizer.png"), make_sack_texture(0xE8B8B0))
     write_png(os.path.join(d, "compound_fertilizer.png"), make_sack_texture(0x9CC870))
     write_png(os.path.join(d, "lime_brush.png"), make_brush_texture())
+    write_png(os.path.join(d, "bleaching_powder.png"), make_sack_texture(0xF2F6E4))
     write_png(os.path.join(d, "..", "block", "whitewash.png"), make_whitewash_texture())
     write_png(os.path.join(d, "..", "block", "lime_plaster.png"), make_plaster_texture())
     write_png(os.path.join(d, "fluid_vial_mask.png"), make_vial_mask_texture())
@@ -1151,6 +1152,8 @@ EXTRA_LANG_ZH = {
     "item.chemicaladdon.potash_fertilizer": "钾肥",
     "item.chemicaladdon.compound_fertilizer": "复合肥",
     "item.chemicaladdon.lime_brush": "石灰刷",
+    "item.chemicaladdon.bleaching_powder": "漂白粉",
+    "item.chemicaladdon.bleaching_powder.tooltip": "右键已染色的羊毛、地毯、床、混凝土、陶瓦、玻璃、蜡烛：褪回原色",
     "item.chemicaladdon.lime_brush.tooltip": "右键石质或木质方块把它刷白；用水瓶右键可洗掉",
     "block.chemicaladdon.whitewashed": "石灰粉刷面",
     "block.chemicaladdon.lime_plaster": "石灰抹灰板",
@@ -1423,6 +1426,7 @@ EXTRA_LANG_EN = {
     "block.chemicaladdon.niter_bed.not_ready": "The niter crust is not ready (%s/%s): keep feeding rotten flesh, seeds and other organic waste",
     "goggles.chemicaladdon.tower_stage": "Stage %s: %s/%s mB, %s°C, pH %s",
     "goggles.chemicaladdon.tower_flooding": "Flooding: more gas than the trays can pass; widen the tower or cut the gas feed",
+    "item.chemicaladdon.bleaching_powder.tooltip": "Use on dyed wool, carpet, beds, concrete, terracotta, glass or candles to strip the dye",
     "item.chemicaladdon.lime_brush.tooltip": "Use on stone or wooden blocks to whitewash them; a water bottle washes it off",
     "item.chemicaladdon.compound_fertilizer.tooltip": "Use on crops: brings a 7x7 area to maturity, including sugar cane, cactus and nether wart",
     "item.chemicaladdon.potash_fertilizer.tooltip": "Use on crops: grows a 5x5 area, including sugar cane, cactus and nether wart",

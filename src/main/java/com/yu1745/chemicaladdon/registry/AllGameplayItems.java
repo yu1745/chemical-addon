@@ -32,6 +32,12 @@ public class AllGameplayItems {
 			.lang("Lime Brush")
 			.register();
 
+	/** L5: slaked lime + chlorine; strips the dye from wool, concrete, glass, terracotta, beds, candles. */
+	public static final ItemEntry<com.yu1745.chemicaladdon.item.BleachItem> BLEACHING_POWDER =
+		REGISTRATE.item("bleaching_powder", com.yu1745.chemicaladdon.item.BleachItem::new)
+			.lang("Bleaching Powder")
+			.register();
+
 	public static void register() {
 	}
 }

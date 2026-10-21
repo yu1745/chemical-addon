@@ -377,10 +377,83 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 
 	// ------------------------------------------------------------- capability
 
+	/**
+	 * The three product outlets (plans/near-term.md L5, 三产物出口): hydrogen, the lightest,
+	 * leaves through the top; the cell liquor (caustic soda with unconverted brine) through
+	 * the bottom; the sides take the brine feed and give up the chlorine. A null side is
+	 * the whole tank (internal access).
+	 */
+	private final LazyOptional<IFluidHandler> topPort = LazyOptional.of(() -> new Port(
+		s -> s.getFluid().isSame(com.yu1745.chemicaladdon.registry.AllFluids.HYDROGEN.get().getSource()), false));
+	private final LazyOptional<IFluidHandler> bottomPort = LazyOptional.of(() -> new Port(
+		s -> !com.yu1745.chemicaladdon.fluid.Miscibility.isGas(s), false));
+	private final LazyOptional<IFluidHandler> sidePort = LazyOptional.of(() -> new Port(
+		s -> s.getFluid().isSame(com.yu1745.chemicaladdon.registry.AllFluids.CHLORINE.get().getSource()), true));
+
+	/** A filtered view of the cell tank: drains only matching stacks, fills only where {@code feed}. */
+	private final class Port implements IFluidHandler {
+		private final java.util.function.Predicate<FluidStack> drains;
+		private final boolean feed;
+
+		Port(java.util.function.Predicate<FluidStack> drains, boolean feed) {
+			this.drains = drains;
+			this.feed = feed;
+		}
+
+		private List<FluidStack> visible() {
+			return tank.getFluids().stream().filter(drains).toList();
+		}
+
+		@Override
+		public int getTanks() {
+			return Math.max(1, visible().size());
+		}
+
+		@Override
+		public FluidStack getFluidInTank(int index) {
+			List<FluidStack> v = visible();
+			return index < v.size() ? v.get(index).copy() : FluidStack.EMPTY;
+		}
+
+		@Override
+		public int getTankCapacity(int index) {
+			return TANK_CAPACITY;
+		}
+
+		@Override
+		public boolean isFluidValid(int index, FluidStack stack) {
+			return feed && tank.isFluidValid(index, stack);
+		}
+
+		@Override
+		public int fill(FluidStack resource, FluidAction action) {
+			return feed ? tank.fill(resource, action) : 0;
+		}
+
+		@Override
+		public FluidStack drain(FluidStack resource, FluidAction action) {
+			return drains.test(resource) ? tank.drain(resource, action) : FluidStack.EMPTY;
+		}
+
+		@Override
+		public FluidStack drain(int maxDrain, FluidAction action) {
+			List<FluidStack> v = visible();
+			if (v.isEmpty()) {
+				return FluidStack.EMPTY;
+			}
+			FluidStack request = v.get(0).copy();
+			request.setAmount(Math.min(maxDrain, request.getAmount()));
+			return tank.drain(request, action);
+		}
+	}
+
 	@Override
 	public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
 		if (cap == ForgeCapabilities.FLUID_HANDLER) {
-			return fluidCap.cast();
+			if (side == null) {
+				return fluidCap.cast();
+			}
+			return (side == Direction.UP ? topPort : side == Direction.DOWN ? bottomPort : sidePort).cast();
 		}
 		if (cap == ForgeCapabilities.ENERGY) {
 			return energyCap.cast();
