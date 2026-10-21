@@ -229,7 +229,7 @@ public class VesselHardwareGameTests {
 		JsonObject agitation = new JsonObject();
 		agitation.addProperty("min", 0.5);
 		agitationOnly.add("agitation", agitation);
-		json.add("conditions", agitationOnly);
+		json.add("processConditions", agitationOnly);
 		ChemicalReactionRecipe needsStirring = recipeFromA3Json(json);
 		helper.assertTrue(needsStirring.getConditions().hasAgitation()
 				&& !needsStirring.matchesStructureRequirements((StructureAccess) be, (ProcessReadings) be),
@@ -249,7 +249,7 @@ public class VesselHardwareGameTests {
 		JsonObject temperature = new JsonObject();
 		temperature.addProperty("min", 300);
 		conditions.add("temperature", temperature);
-		json.add("conditions", conditions);
+		json.add("processConditions", conditions);
 		ChemicalReactionRecipe recipe = recipeFromA3Json(json);
 		helper.assertTrue(!recipe.matchesStructureRequirements((StructureAccess) be, (ProcessReadings) be),
 			"a sealed recipe above the current temperature must be rejected");
@@ -268,7 +268,7 @@ public class VesselHardwareGameTests {
 		conditions.add("temperature", range(303, 333));
 		conditions.add("pressureKpa", range(-5, 300));
 		conditions.add("agitation", range(0.25, 0.75));
-		json.add("conditions", conditions);
+		json.add("processConditions", conditions);
 		ChemicalReactionRecipe original = recipeFromA3Json(json);
 		FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
 		try {

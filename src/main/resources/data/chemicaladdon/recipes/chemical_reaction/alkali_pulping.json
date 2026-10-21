@@ -1,0 +1,16 @@
+{
+  "type": "chemicaladdon:chemical_reaction",
+  "ingredients": [
+    { "tag": "minecraft:logs" }
+  ],
+  "results": [
+    { "item": "minecraft:paper", "count": 6 }
+  ],
+  "solutions": [
+    { "species": "chemicaladdon:caustic_soda_solution", "amount": 50 }
+  ],
+  "processConditions": {
+    "temperature": { "min": 80 }
+  },
+  "processingTime": 200
+}

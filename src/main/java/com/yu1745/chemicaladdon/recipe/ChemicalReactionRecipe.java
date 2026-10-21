@@ -213,9 +213,9 @@ public class ChemicalReactionRecipe extends ProcessingRecipe<Container> {
 				requiredParts.add(parseResourceLocation(element.getAsString(), "requiredParts"));
 			}
 		}
-		if (GsonHelper.isValidNode(json, "conditions")) {
+		if (GsonHelper.isValidNode(json, "processConditions")) {
 			conditionsSpecified = true;
-			conditions = ReactionConditions.fromJson(GsonHelper.getAsJsonObject(json, "conditions"));
+			conditions = ReactionConditions.fromJson(GsonHelper.getAsJsonObject(json, "processConditions"));
 		}
 	}
 
@@ -249,7 +249,7 @@ public class ChemicalReactionRecipe extends ProcessingRecipe<Container> {
 			json.add("requiredParts", array);
 		}
 		if (conditionsSpecified || conditions.hasTemperature() || conditions.hasPressureKpa() || conditions.hasAgitation()) {
-			json.add("conditions", conditions.toJson());
+			json.add("processConditions", conditions.toJson());
 		}
 	}
 

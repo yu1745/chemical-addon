@@ -54,6 +54,21 @@ public class SolvayGameTests {
 		helper.succeed();
 	}
 
+	/** L5 alkali pulping: logs cooked in hot caustic liquor come out as paper. */
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 60)
+	public static void hotCausticPulpsLogsIntoPaper(GameTestHelper helper) {
+		ReactorControllerBlockEntity digester = GameTestFixtures.buildReactor5x5x5Of(helper, AllBlocks.VESSEL_STEEL.get().defaultBlockState());
+		digester.getTank().fill(GameTestFixtures.declared(1.0, Map.of("NaOH", 1.0), 1000), FluidAction.EXECUTE);
+		digester.getItems().setStackInSlot(0, new ItemStack(Blocks.OAK_LOG, 2));
+		digester.setPinnedTemperature(90);
+		GameTestFixtures.waitFor(helper.startSequence(), () -> {
+			for (int i = 0; i < digester.getItems().getSlots(); i++) {
+				if (digester.getItems().getStackInSlot(i).is(net.minecraft.world.item.Items.PAPER)) return true;
+			}
+			return false;
+		}).thenSucceed();
+	}
+
 	private static int gasMb(ReactorControllerBlockEntity be) {
 		return be.getTank().getFluids().stream().filter(f -> f.getFluid().isSame(AllFluids.AMMONIA.get().getSource()))
 			.mapToInt(FluidStack::getAmount).sum();
