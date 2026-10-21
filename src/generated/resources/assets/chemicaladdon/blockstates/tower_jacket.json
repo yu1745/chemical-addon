@@ -1,16 +1,76 @@
 {
   "variants": {
-    "corrosion=0": {
+    "chamfer=0,corrosion=0": {
       "model": "chemicaladdon:block/tower_jacket_0"
     },
-    "corrosion=1": {
+    "chamfer=0,corrosion=1": {
       "model": "chemicaladdon:block/tower_jacket_1"
     },
-    "corrosion=2": {
+    "chamfer=0,corrosion=2": {
       "model": "chemicaladdon:block/tower_jacket_2"
     },
-    "corrosion=3": {
+    "chamfer=0,corrosion=3": {
       "model": "chemicaladdon:block/tower_jacket_3"
+    },
+    "chamfer=1,corrosion=0": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer"
+    },
+    "chamfer=1,corrosion=1": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer"
+    },
+    "chamfer=1,corrosion=2": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer"
+    },
+    "chamfer=1,corrosion=3": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer"
+    },
+    "chamfer=2,corrosion=0": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer",
+      "y": 90
+    },
+    "chamfer=2,corrosion=1": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer",
+      "y": 90
+    },
+    "chamfer=2,corrosion=2": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer",
+      "y": 90
+    },
+    "chamfer=2,corrosion=3": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer",
+      "y": 90
+    },
+    "chamfer=3,corrosion=0": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer",
+      "y": 180
+    },
+    "chamfer=3,corrosion=1": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer",
+      "y": 180
+    },
+    "chamfer=3,corrosion=2": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer",
+      "y": 180
+    },
+    "chamfer=3,corrosion=3": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer",
+      "y": 180
+    },
+    "chamfer=4,corrosion=0": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer",
+      "y": 270
+    },
+    "chamfer=4,corrosion=1": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer",
+      "y": 270
+    },
+    "chamfer=4,corrosion=2": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer",
+      "y": 270
+    },
+    "chamfer=4,corrosion=3": {
+      "model": "chemicaladdon:block/tower_jacket_chamfer",
+      "y": 270
     }
   }
 }

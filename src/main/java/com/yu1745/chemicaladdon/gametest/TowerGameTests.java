@@ -95,6 +95,23 @@ public class TowerGameTests {
 			.thenSucceed();
 	}
 
+	/** Assembled shells round their four vertical corner columns off; a breach squares them again. */
+	@GameTest(template = "empty_15")
+	public static void cornersChamferWhileAssembled(GameTestHelper helper) {
+		TowerControllerBlockEntity tower = buildTower(helper, 4, Set.of(), Set.of());
+		var chamfer = com.yu1745.chemicaladdon.reactor.VesselCasingBlock.CHAMFER;
+		helper.assertTrue(helper.getBlockState(new BlockPos(4, 3, 4)).getValue(chamfer) == 1, "south-east corner");
+		helper.assertTrue(helper.getBlockState(new BlockPos(0, 3, 0)).getValue(chamfer) == 3, "north-west corner");
+		helper.assertTrue(helper.getBlockState(new BlockPos(0, 1, 4)).getValue(chamfer) == 2, "floor corners too");
+		helper.assertTrue(helper.getBlockState(new BlockPos(2, 3, 4)).getValue(chamfer) == 0, "wall middle stays square");
+		helper.setBlock(new BlockPos(2, 3, 4), net.minecraft.world.level.block.Blocks.AIR);
+		helper.runAfterDelay(2, () -> {
+			helper.assertTrue(!tower.isAssembled(), "a hole in the wall breaks the tower");
+			helper.assertTrue(helper.getBlockState(new BlockPos(4, 3, 4)).getValue(chamfer) == 0, "corners square up again");
+			helper.succeed();
+		});
+	}
+
 	@GameTest(template = "empty_15")
 	public static void towerRecipesLoad(GameTestHelper helper) {
 		for (String id : java.util.List.of("crafting/tower_controller", "crafting/tower_tray", "crafting/tower_jacket")) {

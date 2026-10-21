@@ -1,0 +1,6 @@
+{
+  "parent": "chemicaladdon:block/vessel_chamfer",
+  "textures": {
+    "base": "minecraft:block/weathered_copper"
+  }
+}

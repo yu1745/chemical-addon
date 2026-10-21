@@ -619,6 +619,7 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 				for (int dz = -radius; dz <= radius; dz++) {
 					if (level.getBlockEntity(worldPosition.offset(dx, dy, dz)) instanceof IMasterBound bound) {
 						bound.setMaster(null);
+						setChamfer(worldPosition.offset(dx, dy, dz), 0);
 					}
 				}
 			}
@@ -656,6 +657,7 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 		forEachShellCell(side, inward, w, rings, shellCell -> {
 			// vanilla copper / bricks become their framed casing once the shell validates
 			com.yu1745.chemicaladdon.reactor.ShellConversion.convertInPlace(level, shellCell.pos());
+			setChamfer(shellCell.pos(), shellCell.corner());
 			bindBrick(shellCell.pos(), masterPos);
 			if (level.getBlockEntity(shellCell.pos()) instanceof IShellPartEntity part) {
 				boundParts.add(part.partId());
@@ -668,7 +670,22 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 	}
 
 	/** A structural shell cell offered to binding / part bookkeeping. */
-	private record ShellCell(BlockPos pos, boolean roofPlane) {
+	private record ShellCell(BlockPos pos, boolean roofPlane, int corner) {
+	}
+
+	/** Round off (or square back) a casing on a vertical corner column; other shell blocks are left alone. */
+	private void setChamfer(BlockPos pos, int corner) {
+		BlockState state = level.getBlockState(pos);
+		if (state.getBlock() instanceof com.yu1745.chemicaladdon.reactor.VesselCasingBlock
+			&& state.getValue(com.yu1745.chemicaladdon.reactor.VesselCasingBlock.CHAMFER) != corner) {
+			level.setBlock(pos, state.setValue(com.yu1745.chemicaladdon.reactor.VesselCasingBlock.CHAMFER, corner),
+				Block.UPDATE_CLIENTS);
+		}
+	}
+
+	/** Chamfer index (see {@code VesselCasingBlock.CHAMFER}) of the outer corner a world step points at. */
+	private static int cornerOf(int dx, int dz) {
+		return dx > 0 ? (dz > 0 ? 1 : 4) : (dz > 0 ? 2 : 3);
 	}
 
 	/**
@@ -692,7 +709,13 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 					if (s == 0 && d == 0 && y == 0) {
 						continue;
 					}
-					action.accept(new ShellCell(cell(s, d, y, side, inward), y == roofRelY));
+					int corner = 0;
+					if ((s == sStart || s == sEnd) && (d == 0 || d == w - 1)) {
+						int ss = s == sEnd ? 1 : -1;
+						int dd = d == w - 1 ? 1 : -1;
+						corner = cornerOf(ss * side.getStepX() + dd * inward.getStepX(), ss * side.getStepZ() + dd * inward.getStepZ());
+					}
+					action.accept(new ShellCell(cell(s, d, y, side, inward), y == roofRelY, corner));
 				}
 			}
 		}
@@ -750,6 +773,10 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 			boolean wasSealed = !open;
 			assembled = false;
 			int oldSize = size;
+			if (inward != null) {
+				Direction side0 = inward.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
+				forEachShellCell(side0, inward, size, height, c -> setChamfer(c.pos(), 0)); // corners square up again
+			}
 			shellParts.clear(); // B1/B2: parts leave with the structure
 			shellProfile = ShellMaterial.Profile.NONE;
 			boundParts.clear();

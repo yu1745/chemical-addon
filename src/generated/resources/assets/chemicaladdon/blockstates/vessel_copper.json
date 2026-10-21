@@ -1,16 +1,76 @@
 {
   "variants": {
-    "oxidation=0": {
+    "chamfer=0,oxidation=0": {
       "model": "chemicaladdon:block/vessel_copper_0"
     },
-    "oxidation=1": {
+    "chamfer=0,oxidation=1": {
       "model": "chemicaladdon:block/vessel_copper_1"
     },
-    "oxidation=2": {
+    "chamfer=0,oxidation=2": {
       "model": "chemicaladdon:block/vessel_copper_2"
     },
-    "oxidation=3": {
+    "chamfer=0,oxidation=3": {
       "model": "chemicaladdon:block/vessel_copper_3"
+    },
+    "chamfer=1,oxidation=0": {
+      "model": "chemicaladdon:block/vessel_copper_0_chamfer"
+    },
+    "chamfer=1,oxidation=1": {
+      "model": "chemicaladdon:block/vessel_copper_1_chamfer"
+    },
+    "chamfer=1,oxidation=2": {
+      "model": "chemicaladdon:block/vessel_copper_2_chamfer"
+    },
+    "chamfer=1,oxidation=3": {
+      "model": "chemicaladdon:block/vessel_copper_3_chamfer"
+    },
+    "chamfer=2,oxidation=0": {
+      "model": "chemicaladdon:block/vessel_copper_0_chamfer",
+      "y": 90
+    },
+    "chamfer=2,oxidation=1": {
+      "model": "chemicaladdon:block/vessel_copper_1_chamfer",
+      "y": 90
+    },
+    "chamfer=2,oxidation=2": {
+      "model": "chemicaladdon:block/vessel_copper_2_chamfer",
+      "y": 90
+    },
+    "chamfer=2,oxidation=3": {
+      "model": "chemicaladdon:block/vessel_copper_3_chamfer",
+      "y": 90
+    },
+    "chamfer=3,oxidation=0": {
+      "model": "chemicaladdon:block/vessel_copper_0_chamfer",
+      "y": 180
+    },
+    "chamfer=3,oxidation=1": {
+      "model": "chemicaladdon:block/vessel_copper_1_chamfer",
+      "y": 180
+    },
+    "chamfer=3,oxidation=2": {
+      "model": "chemicaladdon:block/vessel_copper_2_chamfer",
+      "y": 180
+    },
+    "chamfer=3,oxidation=3": {
+      "model": "chemicaladdon:block/vessel_copper_3_chamfer",
+      "y": 180
+    },
+    "chamfer=4,oxidation=0": {
+      "model": "chemicaladdon:block/vessel_copper_0_chamfer",
+      "y": 270
+    },
+    "chamfer=4,oxidation=1": {
+      "model": "chemicaladdon:block/vessel_copper_1_chamfer",
+      "y": 270
+    },
+    "chamfer=4,oxidation=2": {
+      "model": "chemicaladdon:block/vessel_copper_2_chamfer",
+      "y": 270
+    },
+    "chamfer=4,oxidation=3": {
+      "model": "chemicaladdon:block/vessel_copper_3_chamfer",
+      "y": 270
     }
   }
 }

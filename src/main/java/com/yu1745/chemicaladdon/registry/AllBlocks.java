@@ -76,6 +76,10 @@ public class AllBlocks {
 			.blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStatesExcept(state -> {
 				int stage = state.getValue(CopperVesselCasingBlock.OXIDATION);
 				String base = new String[] { "copper_block", "exposed_copper", "weathered_copper", "oxidized_copper" }[stage];
+				int chamfer = state.getValue(VesselCasingBlock.CHAMFER);
+				if (chamfer > 0) {
+					return chamfered(prov, ctx.getName() + "_" + stage, prov.mcLoc("block/" + base), chamfer);
+				}
 				return net.minecraftforge.client.model.generators.ConfiguredModel.builder()
 					.modelFile(casingModel(prov, ctx.getName() + "_" + stage, "block/vessel_casing", prov.mcLoc("block/" + base)))
 					.build();
@@ -106,12 +110,26 @@ public class AllBlocks {
 			.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
 			.register();
 
+	/** A corner-column casing of an assembled shell: the 45 deg chamfer model, turned to its corner (1 = south-east). */
+	private static net.minecraftforge.client.model.generators.ConfiguredModel[] chamfered(
+		com.tterrag.registrate.providers.RegistrateBlockstateProvider prov, String name,
+		net.minecraft.resources.ResourceLocation base, int chamfer) {
+		var model = prov.models().withExistingParent(name + "_chamfer", prov.modLoc("block/vessel_chamfer"))
+			.texture("base", base);
+		return net.minecraftforge.client.model.generators.ConfiguredModel.builder()
+			.modelFile(model).rotationY((chamfer - 1) * 90).build();
+	}
+
 	/** Casing with a corrosion overlay ({@code <stain>_1..3}) per {@link VesselCasingBlock#CORROSION} stage. */
 	private static void corrodingCasing(com.tterrag.registrate.providers.RegistrateBlockstateProvider prov,
 		net.minecraft.world.level.block.Block block, String name, String parent,
 		net.minecraft.resources.ResourceLocation base, String stain) {
 		prov.getVariantBuilder(block).forAllStates(state -> {
 			int stage = state.getValue(VesselCasingBlock.CORROSION);
+			int chamfer = state.getValue(VesselCasingBlock.CHAMFER);
+			if (chamfer > 0) {
+				return chamfered(prov, name, base, chamfer);
+			}
 			var model = stage == 0 ? casingModel(prov, name + "_0", parent, base)
 				: casingModel(prov, name + "_" + stage, parent + "_stained", base)
 					.texture("stain", prov.modLoc("block/" + stain + "_" + stage));
@@ -543,6 +561,10 @@ public class AllBlocks {
 			.lang("Cooling Jacket Casing")
 			.blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStates(state -> {
 				int stage = state.getValue(VesselCasingBlock.CORROSION);
+				int chamfer = state.getValue(VesselCasingBlock.CHAMFER);
+				if (chamfer > 0) {
+					return chamfered(prov, ctx.getName(), prov.mcLoc("block/iron_block"), chamfer);
+				}
 				var model = casingModel(prov, ctx.getName() + "_" + stage, "block/vessel_casing_tinted_stained",
 					prov.mcLoc("block/iron_block"))
 					.texture("stain", prov.modLoc(stage == 0 ? "block/tower_jacket" : "block/vessel_rust_" + stage));
