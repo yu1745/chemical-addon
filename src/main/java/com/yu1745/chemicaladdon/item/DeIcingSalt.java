@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Calcium chloride as de-icing salt (L4/L6 product, plans/near-term.md 产品的独有优势):
+ * Calcium chloride (and bittern magnesium chloride) as de-icing salt (L4/L6 product, plans/near-term.md 产品的独有优势):
  * scattering one on a block melts snow layers, snow and ice in a 7×7 patch around it
  * (three blocks deep), instead of digging them out one by one.
  */
@@ -43,7 +43,7 @@ public final class DeIcingSalt {
 	}
 
 	public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-		if (!event.getItemStack().is(AllItems.CALCIUM_CHLORIDE.get())) {
+		if (!event.getItemStack().is(AllItems.CALCIUM_CHLORIDE.get()) && !event.getItemStack().is(AllItems.MAGNESIUM_CHLORIDE.get())) {
 			return;
 		}
 		Level level = event.getLevel();
