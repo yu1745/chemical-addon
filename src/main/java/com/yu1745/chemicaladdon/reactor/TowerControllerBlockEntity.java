@@ -133,6 +133,15 @@ public class TowerControllerBlockEntity extends ReactorControllerBlockEntity {
 		return flooding;
 	}
 
+	/** The bottom stage's surface: its fill over its own height, not the whole tower's. */
+	@Override
+	protected float targetRenderedLevel() {
+		if (stages.isEmpty() || tank.getTankCapacity(0) <= 0) {
+			return super.targetRenderedLevel();
+		}
+		return Math.min(1f, tank.getTotalAmount() / (float) tank.getTankCapacity(0)) * stages.get(0).rings;
+	}
+
 	@Override
 	protected int heatRings() {
 		return stages.isEmpty() ? getHeight() : stages.get(0).rings;

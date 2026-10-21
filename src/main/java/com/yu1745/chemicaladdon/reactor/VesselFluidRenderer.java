@@ -22,8 +22,14 @@ public final class VesselFluidRenderer {
 	/** @return top of the non-gas region, relative to the interior floor. */
 	public static float render(VesselBlockEntity vessel, float x1, float z1, float x2, float z2,
 			float levelHeight, PoseStack ms, MultiBufferSource buffer, int light) {
-		var fluids = vessel.getTank().getFluids();
-		int total = vessel.getTank().getTotalAmount();
+		return render(vessel.getTank(), x1, z1, x2, z2, levelHeight, ms, buffer, light);
+	}
+
+	/** One tank's contents (a tower stage) in the given interior box, from its floor up to {@code levelHeight}. */
+	public static float render(ReactorTank tank, float x1, float z1, float x2, float z2,
+			float levelHeight, PoseStack ms, MultiBufferSource buffer, int light) {
+		var fluids = tank.getFluids();
+		int total = tank.getTotalAmount();
 		if (fluids.isEmpty() || total <= 0) return 0;
 
 		float ix1 = x1 + 1 / 32f, ix2 = x2 - 1 / 32f;

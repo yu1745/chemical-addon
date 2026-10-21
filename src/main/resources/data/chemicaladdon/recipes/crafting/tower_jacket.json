@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "chemicaladdon:vessel_steel" },
+    { "item": "create:fluid_pipe" },
+    { "item": "create:copper_sheet" }
+  ],
+  "result": { "item": "chemicaladdon:tower_jacket" }
+}

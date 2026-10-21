@@ -1333,7 +1333,7 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 	 * amount unchanged produces the SAME target — the rendered surface stays put
 	 * instead of dipping/spiking while the LerpedFloat re-converges.
 	 */
-	private float targetRenderedLevel() {
+	protected float targetRenderedLevel() {
 		return getFillState() * getHeight();
 	}
 

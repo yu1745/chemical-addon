@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["SSS", "BBB"],
+  "key": {
+    "S": { "item": "create:iron_sheet" },
+    "B": { "item": "minecraft:iron_bars" }
+  },
+  "result": { "item": "chemicaladdon:tower_tray", "count": 4 }
+}

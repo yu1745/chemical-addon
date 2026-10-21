@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "chemicaladdon:vessel_steel" },
+    { "item": "create:fluid_tank" },
+    { "item": "create:electron_tube" }
+  ],
+  "result": { "item": "chemicaladdon:tower_controller" }
+}

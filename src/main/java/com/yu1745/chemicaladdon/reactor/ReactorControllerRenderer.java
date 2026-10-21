@@ -267,6 +267,22 @@ public class ReactorControllerRenderer extends SmartBlockEntityRenderer<ReactorC
 		if (levelHeight > 1 / 1024f) {
 			VesselFluidRenderer.render(reactor, x1, z1, x2, z2, levelHeight, ms, buffer, light);
 		}
+		if (reactor instanceof TowerControllerBlockEntity tower) {
+			// upper stages: each its own contents, from the tray below it up
+			var stages = tower.getStages();
+			for (int i = 1; i < stages.size(); i++) {
+				var stage = stages.get(i);
+				int capacity = stage.tank.getTankCapacity(0);
+				if (capacity <= 0 || stage.tank.getTotalAmount() <= 0) {
+					continue;
+				}
+				ms.pushPose();
+				ms.translate(0, stage.bottomRing, 0);
+				VesselFluidRenderer.render(stage.tank, x1, z1, x2, z2,
+					stage.rings * Math.min(1f, stage.tank.getTotalAmount() / (float) capacity), ms, buffer, light);
+				ms.popPose();
+			}
+		}
 		ms.popPose();
 	}
 

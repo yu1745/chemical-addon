@@ -95,6 +95,15 @@ public class TowerGameTests {
 			.thenSucceed();
 	}
 
+	@GameTest(template = "empty_15")
+	public static void towerRecipesLoad(GameTestHelper helper) {
+		for (String id : java.util.List.of("crafting/tower_controller", "crafting/tower_tray", "crafting/tower_jacket")) {
+			helper.assertTrue(helper.getLevel().getRecipeManager()
+				.byKey(new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, id)).isPresent(), "recipe " + id + " loads");
+		}
+		helper.succeed();
+	}
+
 	private static int gas(com.yu1745.chemicaladdon.reactor.ReactorTank tank) {
 		return tank.getFluids().stream().filter(com.yu1745.chemicaladdon.fluid.Miscibility::isGas)
 			.mapToInt(FluidStack::getAmount).sum();
