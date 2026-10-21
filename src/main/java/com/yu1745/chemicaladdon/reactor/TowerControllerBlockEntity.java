@@ -37,8 +37,8 @@ public class TowerControllerBlockEntity extends ReactorControllerBlockEntity {
 
 	public static final int MAX_RINGS = 24;
 	public static final int MAX_STAGES = 6;
-	/** An upper stage keeps this fraction of its volume as liquid; the rest overflows down. */
-	public static final double HOLDUP = 0.5;
+	/** An upper stage keeps this fraction of its volume as liquid (a shallow pool on the tray); the rest overflows down. */
+	public static final double HOLDUP = 0.05;
 	/** Gas that can rise through one interior cell of a tray per reaction step (mB). */
 	public static final int FLOOD_MB_PER_CELL = 100;
 	/** Heat-loss multiplier of a stage with a cooling jacket. */

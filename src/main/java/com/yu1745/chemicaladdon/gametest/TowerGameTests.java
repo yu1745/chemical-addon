@@ -44,9 +44,9 @@ public class TowerGameTests {
 		int filled = port.fill(GameTestFixtures.declared(12.0, Map.of(), 12000), FluidAction.EXECUTE);
 		helper.assertTrue(filled == 12000, "the top stage takes the feed");
 		helper.assertTrue(tower.getTank().getTotalAmount() == 0, "nothing goes straight to the bottom");
-		GameTestFixtures.waitFor(helper.startSequence(), () -> tower.getStages().get(1).tank.getTotalAmount() == 3000)
-			.thenExecute(() -> helper.assertTrue(tower.getStages().get(2).tank.getTotalAmount() <= 9000,
-				"the top stage keeps only its holdup"))
+		GameTestFixtures.waitFor(helper.startSequence(), () -> tower.getTank().getTotalAmount() >= 12000 - 2 * 900)
+			.thenExecute(() -> helper.assertTrue(tower.getStages().get(2).tank.getTotalAmount() <= 900
+				&& tower.getStages().get(1).tank.getTotalAmount() <= 900, "upper stages keep only a shallow holdup"))
 			.thenSucceed();
 	}
 
