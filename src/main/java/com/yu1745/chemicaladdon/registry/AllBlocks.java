@@ -548,6 +548,16 @@ public class AllBlocks {
 				.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE, net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE)
 				.register();
 
+	/** L3: seamless smooth lime plaster for large flat walls. */
+	public static final BlockEntry<net.minecraft.world.level.block.Block> LIME_PLASTER =
+			REGISTRATE.block("lime_plaster", net.minecraft.world.level.block.Block::new)
+				.initialProperties(() -> net.minecraft.world.level.block.Blocks.CALCITE)
+				.lang("Lime Plaster")
+				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeAll(ctx.getName(), prov.modLoc("block/lime_plaster"))))
+				.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
+				.simpleItem()
+				.register();
+
 	public static final BlockEntry<net.minecraft.world.level.block.Block> SALT_ORE =
 			REGISTRATE.block("salt_ore", net.minecraft.world.level.block.Block::new)
 				.initialProperties(() -> net.minecraft.world.level.block.Blocks.STONE)

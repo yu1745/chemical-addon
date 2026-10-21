@@ -77,7 +77,7 @@ public class LimeGameTests {
 		var recipes = helper.getLevel().getRecipeManager();
 		for (String id : java.util.List.of("chemicaladdon:crushing/calcite_limestone", "chemicaladdon:crushing/dripstone_limestone",
 			"chemicaladdon:crushing/create_limestone", "chemicaladdon:calcination/coal_coking",
-			"chemicaladdon:calcination/limestone", "chemicaladdon:mixing/steel_casing", "chemicaladdon:lime_brush")) {
+			"chemicaladdon:calcination/limestone", "chemicaladdon:mixing/steel_casing", "chemicaladdon:lime_brush", "chemicaladdon:lime_plaster")) {
 			helper.assertTrue(recipes.byKey(new ResourceLocation(id)).isPresent(), "recipe " + id + " loads");
 		}
 		helper.succeed();

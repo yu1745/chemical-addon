@@ -521,6 +521,14 @@ def make_whitewash_texture():
     return rows
 
 
+def make_plaster_texture():
+    """16x16 troweled lime plaster: flat warm white, no edges so walls read as one surface."""
+    import random
+    rnd = random.Random(11)
+    return [sum(([v, v, v - 4, 255] for v in (240 + rnd.randint(-2, 2) for _ in range(16))), [])
+            for _ in range(16)]
+
+
 def make_vial_texture():
     """16x16 glass sample-vial base: a translucent beaker outline (rim + walls +
     floor), transparent interior where the fluid tint shows through. Paired with
@@ -604,6 +612,7 @@ def gen_textures():
     write_png(os.path.join(d, "compound_fertilizer.png"), make_sack_texture(0x9CC870))
     write_png(os.path.join(d, "lime_brush.png"), make_brush_texture())
     write_png(os.path.join(d, "..", "block", "whitewash.png"), make_whitewash_texture())
+    write_png(os.path.join(d, "..", "block", "lime_plaster.png"), make_plaster_texture())
     write_png(os.path.join(d, "fluid_vial_mask.png"), make_vial_mask_texture())
 
 def gen_atlas():
@@ -1163,6 +1172,7 @@ EXTRA_LANG_ZH = {
     "item.chemicaladdon.lime_brush": "石灰刷",
     "item.chemicaladdon.lime_brush.tooltip": "右键石质或木质方块把它刷白；用水瓶右键可洗掉",
     "block.chemicaladdon.whitewashed": "石灰粉刷面",
+    "block.chemicaladdon.lime_plaster": "石灰抹灰板",
     "item.chemicaladdon.compound_fertilizer.tooltip": "右键作物：周围 7×7 范围直接催熟，甘蔗、仙人掌、下界疣也有效",
     "block.chemicaladdon.salt_ore": "盐矿石",
     "block.chemicaladdon.niter_bed": "硝石床",
