@@ -1,0 +1,5 @@
+newmtl base
+map_Kd #base
+forge_TintIndex 0
+newmtl stain
+map_Kd #stain

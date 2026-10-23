@@ -1,0 +1,11 @@
+{
+  "emissive_ambient": false,
+  "flip_v": false,
+  "loader": "forge:obj",
+  "model": "chemicaladdon:models/block/vessel_chamfer.obj",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "base": "minecraft:block/bricks",
+    "particle": "minecraft:block/bricks"
+  }
+}

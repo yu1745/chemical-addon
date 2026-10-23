@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
-"""Vessel shell textures (plans/near-term.md, 壳体材质): the connected brass frame overlay
-and the reactor controller face. Casing bases are vanilla textures.
+"""Vessel shell textures (plans/near-term.md, 壳体材质): corrosion overlays, gauge dials,
+shell-part and instrument faces. Casing bases are plain vanilla textures (no frame).
 
 Original pixel art drawn from code in the Create brass/metal idiom -- no Create or
-vanilla texture is copied. The frame set matches the vendored Mantle
-"cornerless_full" connected loader: vessel_frame.png is framed on all four sides and
-vessel_frame/<suffix>.png drops the frame on each connected side (u/d/l/r).
+vanilla texture is copied.
 
-    python3 tools/gen_casing_textures.py [--preview out.png [--vanilla a.png b.png]]
+    python3 tools/gen_casing_textures.py
 """
 import math
-import argparse
-import itertools
 import pathlib
 
 from PIL import Image
@@ -114,18 +110,6 @@ def to_image(px):
 
 CLEAR = (0, 0, 0, 0)
 FRAME_SHADOW = [(46, 30, 16), (46, 30, 16)]
-
-
-def frame_variants():
-	"""Transparent brass frame overlay, all 16 connection variants: {suffix: Image};
-	'' is framed on all four sides. Laid over the casing's base texture."""
-	out = {}
-	for u, d, l, r in itertools.product((0, 1), repeat=4):
-		suffix = ("u" if u else "") + ("d" if d else "") + ("l" if l else "") + ("r" if r else "")
-		px = grid(CLEAR)
-		frame(px, (not u, not d, not l, not r), FRAME_SHADOW)
-		out[suffix] = to_image(px)
-	return out
 
 
 RUST = [(74, 34, 16, 255), (128, 62, 24, 255), (176, 96, 38, 230), (206, 132, 60, 200)]
@@ -402,46 +386,7 @@ INSTRUMENTS = ("seawater_intake", "plc_controller", "plc_io", "process_state_tra
 			   "test_paper_detector", "flow_meter", "solid_bed_gauge", "hydrogen_burner", "hydrogen_burner_lit", "effluent_outfall")
 
 
-def write(name, vs):
-	vs[""].save(TEX / f"{name}.png")
-	d = TEX / name
-	d.mkdir(exist_ok=True)
-	for s, img in vs.items():
-		if s:
-			img.save(d / f"{s}.png")
-
-
-def face(base, frames, w, h):
-	img = Image.new("RGBA", (w * N, h * N))
-	for gy in range(h):
-		for gx in range(w):
-			s = ("u" if gy > 0 else "") + ("d" if gy < h - 1 else "") \
-				+ ("l" if gx > 0 else "") + ("r" if gx < w - 1 else "")
-			img.paste(base, (gx * N, gy * N))
-			img.alpha_composite(frames[s], (gx * N, gy * N))
-	return img
-
-
-def preview(bases, frames, path, controller_img, w=4, h=4, scale=8):
-	"""Each base as one flat w*h connected face with the controller set into it."""
-	gap = 8
-	cell = w * N + gap * 3
-	sheet = Image.new("RGBA", (cell * len(bases), h * N), (120, 130, 140, 255))
-	for i, base in enumerate(bases):
-		f = face(base, frames, w, h)
-		f.paste(controller_img, (N, (h - 2) * N))
-		sheet.paste(f, (i * cell, 0))
-	sheet.resize((sheet.width * scale, sheet.height * scale), Image.NEAREST).save(path)
-
-
 if __name__ == "__main__":
-	ap = argparse.ArgumentParser()
-	ap.add_argument("--preview", help="output png")
-	ap.add_argument("--vanilla", nargs="*", default=[],
-		help="vanilla block pngs (e.g. extracted copper_block.png) to preview under the frame")
-	a = ap.parse_args()
-	frames = frame_variants()
-	write("vessel_frame", frames)
 	for name, pal, seed in (("vessel_rust", RUST, 7), ("vessel_etch", ETCH, 11)):
 		for stage in (1, 2, 3):
 			stain(pal, stage, seed).save(TEX / f"{name}_{stage}.png")
@@ -453,8 +398,7 @@ if __name__ == "__main__":
 		part_face(front).save(TEX / f"{name}_front.png")
 	for kind in INSTRUMENTS:
 		instrument(kind).save(TEX / f"{kind}.png")
-	ctrl = controller()
-	ctrl.save(TEX / "reactor_controller.png")
+	controller().save(TEX / "reactor_controller.png")
 	controller(FIRE).save(TEX / "furnace_controller.png")
 	controller(CRYSTAL).save(TEX / "crystallizer_controller.png")
 	part_face("port").save(TEX / "decant_port.png")
@@ -463,6 +407,3 @@ if __name__ == "__main__":
 	tower_jacket().save(TEX / "tower_jacket.png")
 	for stage in range(5):
 		niter_crust(stage).save(TEX / f"niter_crust_{stage}.png")
-	if a.preview:
-		bases = [Image.open(v).convert("RGBA") for v in a.vanilla]
-		preview(bases, frames, a.preview, ctrl)

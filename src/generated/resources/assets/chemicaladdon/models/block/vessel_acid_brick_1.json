@@ -1,15 +1,8 @@
 {
   "parent": "chemicaladdon:block/vessel_casing_stained",
-  "connection": {
-    "textures": {
-      "frame": "cornerless_full"
-    }
-  },
-  "loader": "chemicaladdon:connected",
   "render_type": "minecraft:cutout",
   "textures": {
     "base": "minecraft:block/bricks",
-    "frame": "chemicaladdon:block/vessel_frame",
     "stain": "chemicaladdon:block/vessel_etch_1"
   }
 }

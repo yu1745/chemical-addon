@@ -44,10 +44,15 @@ public class VesselCasingBlock extends ChemicalBrickBlock implements ShellMateri
 	 */
 	public static final IntegerProperty CHAMFER = IntegerProperty.create("chamfer", 0, 4);
 
-	/** Chamfered shape for an outer corner at south-east (+X +Z), in 1/16 block units. */
-	private static final double[][] CHAMFER_BOXES = {
-		{ 0, 0, 0, 16, 16, 10 }, { 0, 0, 10, 10, 16, 16 }, { 10, 0, 10, 13, 16, 13 },
-		{ 10, 0, 10, 15, 16, 11 }, { 10, 0, 10, 11, 16, 15 } };
+	/** Chamfered shape for an outer corner at south-east (+X +Z), in 1/16 block units: the
+	 *  triangle x + z <= 16 of the OBJ prism (tools/gen_chamfer_obj.py) in 1 px steps. */
+	private static final double[][] CHAMFER_BOXES = new double[16][];
+
+	static {
+		for (int i = 0; i < 16; i++) {
+			CHAMFER_BOXES[i] = new double[] { 0, 0, i, 16 - i, 16, i + 1 };
+		}
+	}
 	private static final net.minecraft.world.phys.shapes.VoxelShape[] CHAMFER_SHAPES = new net.minecraft.world.phys.shapes.VoxelShape[5];
 
 	static {

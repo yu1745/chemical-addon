@@ -65,8 +65,8 @@ public class AllBlocks {
 	 * Opaque casing blocks of the vessel shell, one per {@link ShellMaterial}
 	 * (plans/near-term.md, 壳体材质). Copper and brick casings are what vanilla copper
 	 * blocks and bricks turn into when a shell validates ({@link ShellConversion});
-	 * steel has no vanilla source. Each casing shows its base texture under a
-	 * connected brass frame that stays on the outer edge of each flat face.
+	 * steel has no vanilla source. Each casing shows its plain base texture (no frame,
+	 * so the shell reads as one continuous surface).
 	 */
 	public static final BlockEntry<CopperVesselCasingBlock> VESSEL_COPPER =
 		REGISTRATE.block("vessel_copper", CopperVesselCasingBlock::new)
@@ -78,7 +78,7 @@ public class AllBlocks {
 				String base = new String[] { "copper_block", "exposed_copper", "weathered_copper", "oxidized_copper" }[stage];
 				int chamfer = state.getValue(VesselCasingBlock.CHAMFER);
 				if (chamfer > 0) {
-					return chamfered(prov, ctx.getName() + "_" + stage, prov.mcLoc("block/" + base), chamfer);
+					return chamfered(prov, ctx.getName() + "_" + stage, prov.mcLoc("block/" + base), chamfer, null);
 				}
 				return net.minecraftforge.client.model.generators.ConfiguredModel.builder()
 					.modelFile(casingModel(prov, ctx.getName() + "_" + stage, "block/vessel_casing", prov.mcLoc("block/" + base)))
@@ -110,12 +110,19 @@ public class AllBlocks {
 			.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
 			.register();
 
-	/** A corner-column casing of an assembled shell: the 45 deg chamfer model, turned to its corner (1 = south-east). */
+	/** A corner-column casing of an assembled shell: the OBJ chamfer prism (tools/gen_chamfer_obj.py),
+	 *  turned to its corner (1 = south-east); {@code stain} adds the corrosion overlay when non-null. */
 	private static net.minecraftforge.client.model.generators.ConfiguredModel[] chamfered(
 		com.tterrag.registrate.providers.RegistrateBlockstateProvider prov, String name,
-		net.minecraft.resources.ResourceLocation base, int chamfer) {
-		var model = prov.models().withExistingParent(name + "_chamfer", prov.modLoc("block/vessel_chamfer"))
-			.texture("base", base);
+		net.minecraft.resources.ResourceLocation base, int chamfer,
+		@javax.annotation.Nullable net.minecraft.resources.ResourceLocation stain) {
+		var model = prov.models().getBuilder(name + "_chamfer")
+			.customLoader(net.minecraftforge.client.model.generators.loaders.ObjModelBuilder::begin)
+			.modelLocation(prov.modLoc("models/block/" + (stain == null ? "vessel_chamfer" : "vessel_chamfer_stained") + ".obj"))
+			.flipV(false).emissiveAmbient(false).end()
+			.texture("particle", base).texture("base", base)
+			.renderType(prov.mcLoc("cutout"));
+		if (stain != null) model.texture("stain", stain);
 		return net.minecraftforge.client.model.generators.ConfiguredModel.builder()
 			.modelFile(model).rotationY((chamfer - 1) * 90).build();
 	}
@@ -128,7 +135,8 @@ public class AllBlocks {
 			int stage = state.getValue(VesselCasingBlock.CORROSION);
 			int chamfer = state.getValue(VesselCasingBlock.CHAMFER);
 			if (chamfer > 0) {
-				return chamfered(prov, name, base, chamfer);
+				return chamfered(prov, name + "_" + stage, base, chamfer,
+					stage == 0 ? null : prov.modLoc("block/" + stain + "_" + stage));
 			}
 			var model = stage == 0 ? casingModel(prov, name + "_0", parent, base)
 				: casingModel(prov, name + "_" + stage, parent + "_stained", base)
@@ -162,16 +170,13 @@ public class AllBlocks {
 		return b;
 	}
 
-	/** Casing model: a base texture under the connected brass frame (models/block/vessel_casing.json). */
+	/** Casing model: the plain base texture (models/block/vessel_casing.json). */
 	private static net.minecraftforge.client.model.generators.BlockModelBuilder casingModel(
 		com.tterrag.registrate.providers.RegistrateBlockstateProvider prov, String name, String parent,
 		net.minecraft.resources.ResourceLocation base) {
-		net.minecraftforge.client.model.generators.BlockModelBuilder model = prov.models()
-			.withExistingParent(name, prov.modLoc(parent))
+		return prov.models().withExistingParent(name, prov.modLoc(parent))
 			.texture("base", base)
-			.texture("frame", prov.modLoc("block/vessel_frame"));
-		model.customLoader(ConnectedModelBuilder::new).connected("frame", "cornerless_full");
-		return model.renderType(prov.mcLoc("cutout"));
+			.renderType(prov.mcLoc("cutout"));
 	}
 
 	/** Transparent shell block ("seared glass"): same structural series, lets you watch the fluid.
@@ -574,7 +579,8 @@ public class AllBlocks {
 				int stage = state.getValue(VesselCasingBlock.CORROSION);
 				int chamfer = state.getValue(VesselCasingBlock.CHAMFER);
 				if (chamfer > 0) {
-					return chamfered(prov, ctx.getName(), prov.mcLoc("block/iron_block"), chamfer);
+					return chamfered(prov, ctx.getName() + "_" + stage, prov.mcLoc("block/iron_block"), chamfer,
+						prov.modLoc(stage == 0 ? "block/tower_jacket" : "block/vessel_rust_" + stage));
 				}
 				var model = casingModel(prov, ctx.getName() + "_" + stage, "block/vessel_casing_tinted_stained",
 					prov.mcLoc("block/iron_block"))

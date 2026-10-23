@@ -1,0 +1,12 @@
+{
+  "emissive_ambient": false,
+  "flip_v": false,
+  "loader": "forge:obj",
+  "model": "chemicaladdon:models/block/vessel_chamfer_stained.obj",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "base": "minecraft:block/iron_block",
+    "particle": "minecraft:block/iron_block",
+    "stain": "chemicaladdon:block/tower_jacket"
+  }
+}

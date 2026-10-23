@@ -1,6 +1,11 @@
 {
-  "parent": "chemicaladdon:block/vessel_chamfer",
+  "emissive_ambient": false,
+  "flip_v": false,
+  "loader": "forge:obj",
+  "model": "chemicaladdon:models/block/vessel_chamfer.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "base": "minecraft:block/oxidized_copper"
+    "base": "minecraft:block/oxidized_copper",
+    "particle": "minecraft:block/oxidized_copper"
   }
 }
