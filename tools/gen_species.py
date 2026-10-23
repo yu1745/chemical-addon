@@ -127,20 +127,13 @@ BLOCKS = [
     ("electrolyzer",      "电解槽", "Electrolyzer",     0x5E7A8A),
     ("heat_exchanger",    "换热器", "Heat Exchanger",   0x7A7A8A),
     ("compressor",        "压缩机", "Compressor",       0x9A9AA8),
-    ("thermometer",       "温度计", "Thermometer",      0x5A5A62),
-    ("thermometer_panel",  "温度计面板", "Thermometer Panel", 0x6A6A72),
-    ("pressure_gauge",     "压力表", "Pressure Gauge",      0x5A6272),
-    ("pressure_gauge_panel", "压力表面板", "Pressure Gauge Panel", 0x6A7282),
-    ("conductivity_gauge",     "电导率计", "Conductivity Gauge",      0x5A7262),
-    ("conductivity_gauge_panel", "电导率计面板", "Conductivity Gauge Panel", 0x6A8272),
-    ("ph_gauge",               "pH 计",   "pH Gauge",           0x5A5A72),
-    ("ph_gauge_panel",         "pH 计面板", "pH Gauge Panel",   0x6A6A82),
-    ("baume_gauge",            "波美计",  "Baumé Gauge",        0x6E6252),
-    ("baume_gauge_panel",      "波美计面板", "Baumé Gauge Panel", 0x7E7262),
-    ("turbidity_gauge",        "浊度计",  "Turbidity Gauge",    0x62685A),
-    ("turbidity_gauge_panel",  "浊度计面板", "Turbidity Gauge Panel", 0x72786A),
-    ("liquid_level_gauge",      "液位计",  "Liquid Level Gauge",      0x5A6E7E),
-    ("liquid_level_gauge_panel", "液位计面板", "Liquid Level Gauge Panel", 0x6A7E8E),
+    ("thermometer_panel",  "温度计", "Thermometer", 0x6A6A72),
+    ("pressure_gauge_panel", "压力表", "Pressure Gauge", 0x6A7282),
+    ("conductivity_gauge_panel", "电导率计", "Conductivity Gauge", 0x6A8272),
+    ("ph_gauge_panel",         "pH 计", "pH Gauge",   0x6A6A82),
+    ("baume_gauge_panel",      "波美计", "Baumé Gauge", 0x7E7262),
+    ("turbidity_gauge_panel",  "浊度计", "Turbidity Gauge", 0x72786A),
+    ("liquid_level_gauge_panel", "液位计", "Liquid Level Gauge", 0x6A7E8E),
     ("crystallizer_controller", "终点结晶器", "Crystallizer Controller", 0x6E7A6E),
     ("stirring_head",      "搅拌头", "Stirring Head",      0x707880),
     ("gas_distributor",    "气体分布器", "Gas Distributor",  0x68747A),
@@ -807,30 +800,6 @@ def make_filter_port_texture(rgb, port_rgb, symbol):
     return base
 
 
-def make_dial_texture(rgb, needle=(196, 44, 44), dial=(236, 238, 242)):
-    """Circular gauge dial: a light face with a needle and a dark tick ring,
-    on a metallic panel. The thermometer uses the red-needle default; the
-    pressure gauge passes a steel-blue needle."""
-    r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
-    rows = []
-    for y in range(16):
-        row = []
-        for x in range(16):
-            dx = x - 7.5
-            dy = y - 7.5
-            d2 = dx * dx + dy * dy
-            if abs(dx) <= 0.6 and -5.0 <= dy <= 0.5:
-                row += list(needle) + [255]        # needle (centre, pointing up)
-            elif d2 <= 6.5 * 6.5:
-                if d2 >= 4.5 * 4.5:
-                    row += [40, 42, 48, 255]       # tick ring (rim)
-                else:
-                    row += list(dial) + [255]      # dial face
-            else:
-                row += [int(r * 0.75), int(g * 0.75), int(b * 0.75), 255]  # panel
-        rows.append(row)
-    return rows
-
 
 def make_status_port_texture(rgb):
     """B status port: metal shell face with a dark status window and a four-step
@@ -1119,16 +1088,7 @@ def gen_block_textures():
     write_png(os.path.join(d, "electrolyzer.png"), make_panel_texture(0x5E7A8A))
     write_png(os.path.join(d, "heat_exchanger.png"), make_panel_texture(0x7A7A8A))
     write_png(os.path.join(d, "compressor.png"), make_panel_texture(0x9A9AA8))
-    write_png(os.path.join(d, "thermometer_panel.png"), make_dial_texture(0x6A6A72))
-    write_png(os.path.join(d, "pressure_gauge_panel.png"), make_dial_texture(0x6A7282, needle=(72, 108, 188), dial=(226, 232, 244)))
-    write_png(os.path.join(d, "conductivity_gauge_panel.png"), make_dial_texture(0x6A8272, needle=(62, 158, 110), dial=(228, 240, 232)))
-    # U17 gauge trio: pH (magenta needle, center-zero scale), Baumé (amber),
-    # turbidity (olive, 4 bins) + the M08 crystalliser's panel block
-    write_png(os.path.join(d, "ph_gauge_panel.png"), make_dial_texture(0x6A6A82, needle=(170, 60, 120), dial=(240, 234, 240)))
-    write_png(os.path.join(d, "baume_gauge_panel.png"), make_dial_texture(0x7E7262, needle=(196, 124, 44), dial=(242, 234, 222)))
-    write_png(os.path.join(d, "turbidity_gauge_panel.png"), make_dial_texture(0x72786A, needle=(150, 133, 78), dial=(236, 238, 228)))
-    # S11 liquid-level gauge (cyan needle): liquid-only fill percent
-    write_png(os.path.join(d, "liquid_level_gauge_panel.png"), make_dial_texture(0x6A7E8E, needle=(60, 160, 190), dial=(224, 238, 244)))
+
     # decant_hose was missing from here since D18.5 — runData's blockstate
     # provider for it failed on the absent texture (U1 fix)
     write_png(os.path.join(d, "decant_hose.png"), make_coil_texture(0xB87333))

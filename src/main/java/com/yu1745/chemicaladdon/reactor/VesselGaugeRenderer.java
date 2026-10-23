@@ -10,7 +10,6 @@ import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -24,9 +23,7 @@ import org.joml.Vector3f;
 /**
  * The S02/S03 gauge needle (表盘指针): a thin needle drawn on the dial face,
  * chasing the client-synced reading (see {@link AbstractVesselGaugeBlockEntity#needleAngle}).
- * One renderer serves all four gauge forms — the full-cube wall blocks (the dial
- * texture is baked onto every face) and the thin wall-mounted panels (dial on the
- * FACING face only).
+ * One renderer serves every face-mounted gauge panel (dial on the FACING face only).
  *
  * <p>Pattern: Create's GaugeRenderer / TFMG's VoltMeterRenderer (partial model +
  * per-face pivot rotation). The per-face frame is derived from the plate's
@@ -34,8 +31,8 @@ import org.joml.Vector3f;
  * see {@code BlockModelRotation}), so the needle's 12 o'clock stays glued to the
  * baked dial art on every face:
  * <ul>
- *   <li>dial plane — panel: block centre − 3/8·facing (the plate hangs 2px inside
- *       the cell, per the VoxelShapes); cube: centre + 1/2·facing (flush with the face)</li>
+ *   <li>dial plane — block centre − 3/8·facing (the plate hangs 2px inside the
+ *       cell, per the VoxelShapes)</li>
  *   <li>12 o'clock — +Y on horizontal faces, south on UP, north on DOWN</li>
  *   <li>sweep — ∓angle about the face normal (sign per axis) = clockwise viewed
  *       from the dial: the viewer above/below a ceiling/floor dial faces the
@@ -73,27 +70,11 @@ public class VesselGaugeRenderer extends SmartBlockEntityRenderer<AbstractVessel
 	protected void renderSafe(AbstractVesselGaugeBlockEntity gauge, float partialTicks, PoseStack ms,
 		MultiBufferSource buffer, int light, int overlay) {
 		BlockState state = gauge.getBlockState();
-		// panels: dial on the FACING face only (the plate's back face sits against the wall);
-		// full-cube wall gauges: the dial texture is baked onto all six faces
-		boolean panel = state.hasProperty(BlockStateProperties.FACING);
-		Direction[] faces = panel
-			? new Direction[] { state.getValue(BlockStateProperties.FACING) }
-			: Direction.values();
-		// the plate model hangs 2px inside the block cell, so its dial plane sits 3/8
-		// back from the centre; a cube's dial is flush with the block face (1/2)
-		float dialOffset = gauge.dialOffset();
-		float angle = gauge.getNeedleAngle(partialTicks);
+		// the dial sits on the FACING face only (the plate's back lies against the vessel),
+		// 3/8 back from the centre because the plate hangs 2px inside the block cell
+		Direction facing = state.getValue(BlockStateProperties.FACING);
 		int tint = gauge.isAlarm() ? ALARM_TINT : gauge.needleTint();
-
-		for (Direction facing : faces) {
-			// The full-cube wall gauge draws a dial on all six faces, each lit by the
-			// neighbour it faces (top bright, bottom dark); the panel's single face
-			// just uses the block-entity light.
-			int faceLight = panel
-				? light
-				: LevelRenderer.getLightColor(gauge.getLevel(), gauge.getBlockPos().relative(facing));
-			renderNeedle(ms, buffer, state, facing, dialOffset, angle, tint, faceLight);
-		}
+		renderNeedle(ms, buffer, state, facing, gauge.dialOffset(), gauge.getNeedleAngle(partialTicks), tint, light);
 	}
 
 	/**

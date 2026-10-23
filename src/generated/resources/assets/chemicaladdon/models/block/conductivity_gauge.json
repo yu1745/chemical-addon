@@ -1,7 +1,0 @@
-{
-  "parent": "chemicaladdon:block/instrument",
-  "textures": {
-    "base": "minecraft:block/iron_block",
-    "face": "chemicaladdon:block/conductivity_gauge"
-  }
-}

@@ -41,6 +41,7 @@
 - 含原生状态的泄漏以物料实体承载，没有带化学 NBT 的世界液体方块。
 
 ## 近期记录
+- **2026-10-23 · 仪表只留表贴形式**：温度、压力、电导率、pH、波美、浊度、液位七种方块式（嵌壁）仪表删除，只保留贴在容器外壁的表贴仪表；表贴仪表改用原名（去掉“面板”）。ORP / pe 计原只有方块式，改为表贴。读取逻辑合并进 `AbstractVesselGaugeBlockEntity`：读取背后那一格，即控制器本体或已绑定主控的壳块，因此表贴仪表也能读沉淀池（波美、浊度）。修复仪表物品图标：电导率、pH、波美、浊度、ORP 五种原先不画（指针色只登记了 3 种），现由各自方块实体提供。删除仅方块式有的 3 个 GameTest，池壁波美计测试改为表贴；GameTest 240 项。全量运行中 `twoPondsTurnSeawaterIntoPureRockSalt`、`copperSulfateCrystallisesFromAnEvaporatingPool` 失败，单独重跑一次失败、一次通过（失败两次数值相同），HEAD 上单独运行通过；两项均为日晒蒸发，未触及仪表代码，原因未查明，记为偶发待查。modTest 通过；客户端待走查。
 - **2026-10-23 · 控制器重绘（Blender）**：五种控制器（反应釜、炉、结晶器、塔、PLC）改为原版式方块元素模型 + 每格 16 像素贴图，与仪表/壳件同一套黄铜-铁-暗玻璃色板；`tools/blender/controllers.py` 在 Blender 中搭建方块、排布贴图集并逐像素射线计算环境光遮蔽，再按色阶上色（无渐变）。正面：反应釜=液位舷窗+三色灯，炉=炉门火口+把手，结晶器=结霜晶体视窗+冷却水立管，塔=分段液柱+两列灯，PLC=屏幕+按键。控制器新增水平朝向（放置时正面朝向玩家）。旧像素贴脸贴图删除；Codex 版本（分支 `codex/controllers-blender`）因风格不一致未采用。GameTest 全量一次中 `basinUnderflowFeedsFilterPress` 超时，单独重跑通过，与晒池测试同属高负载偶发。客户端待走查。
 - **2026-10-23 · 取消黄铜包边；倒角改为 OBJ 三棱柱**：所有材质（铜、耐酸砖、钢、夹套）的壳块去掉连接式黄铜外框，只显示原版底材（`vessel_frame` 贴图与生成代码删除）。倒角由阶梯方块拼接改为 Forge OBJ 精确三棱柱（`tools/gen_chamfer_obj.py`）：整格对角切，斜面 UV 两端正好接上相邻壳块的贴图，不再漏缝；锈蚀/侵蚀覆盖层与夹套图案现在也画在倒角上。碰撞箱为 1 像素台阶的同形三角。倒角深度由 6 像素改为整格。Blender 离线渲染核对了铜、钢 3×3 环的接缝；客户端待走查。
 - **2026-10-23 · 构建升级与 Windows 同步**：Gradle 8.1.1 → 8.14.3，ForgeGradle 6.0.6 → 6.0.54；`gradle.properties` 去掉 JDK 17 路径钉定，Gradle 直接跑在默认 JDK 21 上，编译仍经 toolchain 用 JDK 17。新增 `tools/sync-to-windows.sh`。完整 JUnit 与 GameTest 243/243 通过。

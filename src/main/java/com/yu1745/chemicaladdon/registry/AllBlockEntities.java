@@ -1,7 +1,6 @@
 package com.yu1745.chemicaladdon.registry;
 
 import com.yu1745.chemicaladdon.ChemicalAddon;
-import com.yu1745.chemicaladdon.reactor.BaumeGaugeBlockEntity;
 import com.yu1745.chemicaladdon.reactor.BaumeGaugePanelBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ChemicalBrickBlockEntity;
 import com.yu1745.chemicaladdon.reactor.FurnaceControllerBlockEntity;
@@ -9,7 +8,6 @@ import com.yu1745.chemicaladdon.reactor.ElectrolyzerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.HeatExchangerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.CompressorBlockEntity;
 import com.yu1745.chemicaladdon.reactor.CatalystTrayBlockEntity;
-import com.yu1745.chemicaladdon.reactor.ConductivityGaugeBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ConductivityGaugePanelBlockEntity;
 import com.yu1745.chemicaladdon.reactor.CrystallizerControllerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.DecantHoseBlockEntity;
@@ -17,20 +15,15 @@ import com.yu1745.chemicaladdon.reactor.DecantPortBlockEntity;
 import com.yu1745.chemicaladdon.reactor.FilterPressBlockEntity;
 import com.yu1745.chemicaladdon.reactor.FilterPressPartBlockEntity;
 import com.yu1745.chemicaladdon.reactor.GasDistributorBlockEntity;
-import com.yu1745.chemicaladdon.reactor.PhGaugeBlockEntity;
 import com.yu1745.chemicaladdon.reactor.PhGaugePanelBlockEntity;
-import com.yu1745.chemicaladdon.reactor.PressureGaugeBlockEntity;
 import com.yu1745.chemicaladdon.reactor.PressureGaugePanelBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.SettlingBasinBlockEntity;
 import com.yu1745.chemicaladdon.reactor.StirringHeadBlockEntity;
 import com.yu1745.chemicaladdon.reactor.StatusPortBlockEntity;
-import com.yu1745.chemicaladdon.reactor.ThermometerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ThermometerPanelBlockEntity;
-import com.yu1745.chemicaladdon.reactor.LiquidLevelGaugeBlockEntity;
 import com.yu1745.chemicaladdon.reactor.MeteringInletBlockEntity;
 import com.yu1745.chemicaladdon.reactor.LiquidLevelGaugePanelBlockEntity;
-import com.yu1745.chemicaladdon.reactor.TurbidityGaugeBlockEntity;
 import com.yu1745.chemicaladdon.reactor.TurbidityGaugePanelBlockEntity;
 import com.yu1745.chemicaladdon.control.PlcControllerBlockEntity;
 import com.yu1745.chemicaladdon.control.PlcIoBlockEntity;
@@ -106,30 +99,18 @@ public class AllBlockEntities {
 			() -> BlockEntityType.Builder.of(CompressorBlockEntity::new, AllBlocks.COMPRESSOR.get())
 				.build(null));
 
-	public static final RegistryObject<BlockEntityType<ThermometerBlockEntity>> THERMOMETER =
-		REGISTER.register("thermometer",
-			() -> BlockEntityType.Builder.of(ThermometerBlockEntity::new, AllBlocks.THERMOMETER.get())
-				.build(null));
 
 	public static final RegistryObject<BlockEntityType<ThermometerPanelBlockEntity>> THERMOMETER_PANEL =
 		REGISTER.register("thermometer_panel",
 			() -> BlockEntityType.Builder.of(ThermometerPanelBlockEntity::new, AllBlocks.THERMOMETER_PANEL.get())
 				.build(null));
 
-	public static final RegistryObject<BlockEntityType<PressureGaugeBlockEntity>> PRESSURE_GAUGE =
-		REGISTER.register("pressure_gauge",
-			() -> BlockEntityType.Builder.of(PressureGaugeBlockEntity::new, AllBlocks.PRESSURE_GAUGE.get())
-				.build(null));
 
 	public static final RegistryObject<BlockEntityType<PressureGaugePanelBlockEntity>> PRESSURE_GAUGE_PANEL =
 		REGISTER.register("pressure_gauge_panel",
 			() -> BlockEntityType.Builder.of(PressureGaugePanelBlockEntity::new, AllBlocks.PRESSURE_GAUGE_PANEL.get())
 				.build(null));
 
-	public static final RegistryObject<BlockEntityType<ConductivityGaugeBlockEntity>> CONDUCTIVITY_GAUGE =
-		REGISTER.register("conductivity_gauge",
-			() -> BlockEntityType.Builder.of(ConductivityGaugeBlockEntity::new, AllBlocks.CONDUCTIVITY_GAUGE.get())
-				.build(null));
 
 	public static final RegistryObject<BlockEntityType<ConductivityGaugePanelBlockEntity>> CONDUCTIVITY_GAUGE_PANEL =
 		REGISTER.register("conductivity_gauge_panel",
@@ -137,40 +118,24 @@ public class AllBlockEntities {
 				AllBlocks.CONDUCTIVITY_GAUGE_PANEL.get())
 				.build(null));
 
-	public static final RegistryObject<BlockEntityType<PhGaugeBlockEntity>> PH_GAUGE =
-		REGISTER.register("ph_gauge",
-			() -> BlockEntityType.Builder.of(PhGaugeBlockEntity::new, AllBlocks.PH_GAUGE.get())
-				.build(null));
 
 	public static final RegistryObject<BlockEntityType<PhGaugePanelBlockEntity>> PH_GAUGE_PANEL =
 		REGISTER.register("ph_gauge_panel",
 			() -> BlockEntityType.Builder.of(PhGaugePanelBlockEntity::new, AllBlocks.PH_GAUGE_PANEL.get())
 				.build(null));
 
-	public static final RegistryObject<BlockEntityType<BaumeGaugeBlockEntity>> BAUME_GAUGE =
-		REGISTER.register("baume_gauge",
-			() -> BlockEntityType.Builder.of(BaumeGaugeBlockEntity::new, AllBlocks.BAUME_GAUGE.get())
-				.build(null));
 
 	public static final RegistryObject<BlockEntityType<BaumeGaugePanelBlockEntity>> BAUME_GAUGE_PANEL =
 		REGISTER.register("baume_gauge_panel",
 			() -> BlockEntityType.Builder.of(BaumeGaugePanelBlockEntity::new, AllBlocks.BAUME_GAUGE_PANEL.get())
 				.build(null));
 
-	public static final RegistryObject<BlockEntityType<TurbidityGaugeBlockEntity>> TURBIDITY_GAUGE =
-		REGISTER.register("turbidity_gauge",
-			() -> BlockEntityType.Builder.of(TurbidityGaugeBlockEntity::new, AllBlocks.TURBIDITY_GAUGE.get())
-				.build(null));
 
 	public static final RegistryObject<BlockEntityType<TurbidityGaugePanelBlockEntity>> TURBIDITY_GAUGE_PANEL =
 		REGISTER.register("turbidity_gauge_panel",
 			() -> BlockEntityType.Builder.of(TurbidityGaugePanelBlockEntity::new, AllBlocks.TURBIDITY_GAUGE_PANEL.get())
 				.build(null));
 
-	public static final RegistryObject<BlockEntityType<LiquidLevelGaugeBlockEntity>> LIQUID_LEVEL_GAUGE =
-		REGISTER.register("liquid_level_gauge",
-			() -> BlockEntityType.Builder.of(LiquidLevelGaugeBlockEntity::new, AllBlocks.LIQUID_LEVEL_GAUGE.get())
-				.build(null));
 
 	public static final RegistryObject<BlockEntityType<LiquidLevelGaugePanelBlockEntity>> LIQUID_LEVEL_GAUGE_PANEL =
 		REGISTER.register("liquid_level_gauge_panel",

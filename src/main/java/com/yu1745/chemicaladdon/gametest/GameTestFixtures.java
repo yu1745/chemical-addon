@@ -34,12 +34,6 @@ final class GameTestFixtures {
 	/** W×W copper pool {@code rings} deep with its floor at y=1, offset by {@code o}; controller mid north wall. */
 	static com.yu1745.chemicaladdon.reactor.SettlingBasinBlockEntity buildBasin(net.minecraft.gametest.framework.GameTestHelper helper,
 		net.minecraft.core.BlockPos o, int w, int rings) {
-		return buildBasin(helper, o, w, rings, null);
-	}
-
-	/** As above, with {@code wallBlock} (an instrument) in the wall cell east of the controller. */
-	static com.yu1745.chemicaladdon.reactor.SettlingBasinBlockEntity buildBasin(net.minecraft.gametest.framework.GameTestHelper helper,
-		net.minecraft.core.BlockPos o, int w, int rings, @javax.annotation.Nullable net.minecraft.world.level.block.state.BlockState wallBlock) {
 		var brick = com.yu1745.chemicaladdon.registry.AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		var controller = com.yu1745.chemicaladdon.registry.AllBlocks.SETTLING_BASIN.get().defaultBlockState();
 		int cx = 1 + (w - 1) / 2;
@@ -52,8 +46,7 @@ final class GameTestFixtures {
 			for (int x = 1; x <= w; x++) {
 				for (int z = 1; z <= w; z++) {
 					if (x == 1 || x == w || z == 1 || z == w) {
-						boolean instrument = wallBlock != null && x == cx + 1 && z == 1 && y == 2;
-						helper.setBlock(o.offset(x, y, z), x == cx && z == 1 && y == 2 ? controller : instrument ? wallBlock : brick);
+						helper.setBlock(o.offset(x, y, z), x == cx && z == 1 && y == 2 ? controller : brick);
 					}
 				}
 			}

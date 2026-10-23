@@ -49,13 +49,6 @@ public class ChemicalAddonClient {
 			com.yu1745.chemicaladdon.registry.AllBlocks.SEAWATER_INTAKE.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.FLOW_METER.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.SOLID_BED_GAUGE.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.THERMOMETER.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.PRESSURE_GAUGE.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.CONDUCTIVITY_GAUGE.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.PH_GAUGE.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.BAUME_GAUGE.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.TURBIDITY_GAUGE.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.LIQUID_LEVEL_GAUGE.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.ORP_GAUGE.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.GAS_DISTRIBUTOR.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.METERING_INLET.get(),
@@ -105,20 +98,13 @@ public class ChemicalAddonClient {
 		// (must run before ModelEvent.RegisterAdditional so the gauge_needle partial
 		// model gets registered & baked; a bare method reference stays lazy)
 		VesselGaugeRenderer.init();
-		BlockEntityRenderers.register(AllBlockEntities.THERMOMETER.get(), VesselGaugeRenderer::new);
 		BlockEntityRenderers.register(AllBlockEntities.THERMOMETER_PANEL.get(), VesselGaugeRenderer::new);
-		BlockEntityRenderers.register(AllBlockEntities.PRESSURE_GAUGE.get(), VesselGaugeRenderer::new);
 		BlockEntityRenderers.register(AllBlockEntities.PRESSURE_GAUGE_PANEL.get(), VesselGaugeRenderer::new);
-		BlockEntityRenderers.register(AllBlockEntities.CONDUCTIVITY_GAUGE.get(), VesselGaugeRenderer::new);
 		BlockEntityRenderers.register(AllBlockEntities.CONDUCTIVITY_GAUGE_PANEL.get(), VesselGaugeRenderer::new);
 		// U17 gauge trio: pH (S16, fixed center-zero dial), Baumé (S04), turbidity (S17, 4-bin)
-		BlockEntityRenderers.register(AllBlockEntities.PH_GAUGE.get(), VesselGaugeRenderer::new);
 		BlockEntityRenderers.register(AllBlockEntities.PH_GAUGE_PANEL.get(), VesselGaugeRenderer::new);
-		BlockEntityRenderers.register(AllBlockEntities.BAUME_GAUGE.get(), VesselGaugeRenderer::new);
 		BlockEntityRenderers.register(AllBlockEntities.BAUME_GAUGE_PANEL.get(), VesselGaugeRenderer::new);
-		BlockEntityRenderers.register(AllBlockEntities.TURBIDITY_GAUGE.get(), VesselGaugeRenderer::new);
 		BlockEntityRenderers.register(AllBlockEntities.TURBIDITY_GAUGE_PANEL.get(), VesselGaugeRenderer::new);
-		BlockEntityRenderers.register(AllBlockEntities.LIQUID_LEVEL_GAUGE.get(), VesselGaugeRenderer::new);
 		BlockEntityRenderers.register(AllBlockEntities.LIQUID_LEVEL_GAUGE_PANEL.get(), VesselGaugeRenderer::new);
 		// B4 metering inlet: plain SmartBlockEntityRenderer — renders the
 		// world-scroll dose value box on the outward face (no other visuals)

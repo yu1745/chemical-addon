@@ -12,6 +12,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBox
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.yu1745.chemicaladdon.vessel.IMasterBound;
 import com.yu1745.chemicaladdon.vessel.ProcessReadings;
 import com.yu1745.chemicaladdon.control.ControlSignal;
 
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -98,17 +100,31 @@ public abstract class AbstractVesselGaugeBlockEntity extends SmartBlockEntity im
 	/** Default threshold, in steps. */
 	protected abstract int defaultThresholdSteps();
 
-	/** The reactor this gauge reads, or null when not attached to one (server-side). */
-	@Nullable
-	protected abstract ReactorControllerBlockEntity findReactor();
-
 	/**
-	 * Narrow reading view used by migrated instruments. The default adapter keeps
-	 * existing gauges on their legacy lookup until each consumer moves over.
+	 * The vessel this panel reads: the block directly behind its mounting face,
+	 * either the controller itself or a shell block bound to an assembled master
+	 * ({@link IMasterBound}). Null when mounted on anything else.
 	 */
 	@Nullable
+	protected BlockEntity masterBehind() {
+		if (level == null) {
+			return null;
+		}
+		Direction facing = getBlockState().getValue(DirectionalBlock.FACING);
+		BlockEntity be = level.getBlockEntity(worldPosition.relative(facing.getOpposite()));
+		return be instanceof IMasterBound bound ? bound.getValidMaster() : be;
+	}
+
+	/** The reactor this gauge reads, or null when not attached to one (server-side). */
+	@Nullable
+	protected ReactorControllerBlockEntity findReactor() {
+		return masterBehind() instanceof ReactorControllerBlockEntity reactor ? reactor : null;
+	}
+
+	/** Any process controller (reactor, settling pool) publishing readings. */
+	@Nullable
 	protected ProcessReadings findProcessReadings() {
-		return findReactor();
+		return masterBehind() instanceof ProcessReadings readings ? readings : null;
 	}
 
 	/** Legacy value hook retained for unmigrated gauges during A1. */
@@ -150,11 +166,12 @@ public abstract class AbstractVesselGaugeBlockEntity extends SmartBlockEntity im
 	/** The needle's resting tint (ARGB) — the dial art's needle colour for this gauge type. */
 	protected abstract int needleTint();
 
-	/** The dial face's offset from the block centre along the FACING/face normal:
-	 *  a full-cube wall gauge draws on the block surface ({@code +0.5}), a thin
-	 *  panel hangs 2px inside the cell ({@code -3/8}). Shared by the needle renderer
+	/** The dial face's offset from the block centre along the face normal: the
+	 *  thin panel's dial hangs 2px inside the cell. Shared by the needle renderer
 	 *  and the value-box placement so the two stay on the same plane. */
-	protected abstract float dialOffset();
+	protected float dialOffset() {
+		return -3f / 8f;
+	}
 
 	// ---------------------------------------------------------------- behaviour
 
@@ -208,8 +225,10 @@ public abstract class AbstractVesselGaugeBlockEntity extends SmartBlockEntity im
 		behaviours.add(threshold);
 	}
 
-	/** On which face(s) the scroll value box appears (form-specific). */
-	protected abstract boolean isValueBoxSide(BlockState state, Direction side);
+	/** The scroll value box sits on the dial face. */
+	protected boolean isValueBoxSide(BlockState state, Direction side) {
+		return side == state.getValue(DirectionalBlock.FACING);
+	}
 
 	// -------------------------------------------------------------------- state
 

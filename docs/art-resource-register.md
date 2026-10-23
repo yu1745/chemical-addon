@@ -30,20 +30,14 @@
 | 电解槽 `electrolyzer` | `textures/block/electrolyzer.png` | 临时站位 |
 | 换热器 `heat_exchanger` | `textures/block/heat_exchanger.png` | 临时站位 |
 | 压缩机 `compressor` | `textures/block/compressor.png` | 临时站位 |
-| 温度计 `thermometer` | `textures/block/thermometer.png` | 临时站位 |
-| 温度计面板 `thermometer_panel` | `textures/block/thermometer_panel.png` | 临时站位 |
-| 压力表 `pressure_gauge` | `textures/block/pressure_gauge.png` | 临时站位 |
-| 压力表面板 `pressure_gauge_panel` | `textures/block/pressure_gauge_panel.png` | 临时站位 |
-| 电导率计 `conductivity_gauge` | `textures/block/conductivity_gauge.png` | 临时站位 |
-| 电导率计面板 `conductivity_gauge_panel` | `textures/block/conductivity_gauge_panel.png` | 临时站位 |
-| pH 计 `ph_gauge` | `textures/block/ph_gauge.png` | 临时站位 |
-| pH 计面板 `ph_gauge_panel` | `textures/block/ph_gauge_panel.png` | 临时站位 |
-| 波美计 `baume_gauge` | `textures/block/baume_gauge.png` | 临时站位 |
-| 波美计面板 `baume_gauge_panel` | `textures/block/baume_gauge_panel.png` | 临时站位 |
-| 浊度计 `turbidity_gauge` | `textures/block/turbidity_gauge.png` | 临时站位 |
-| 浊度计面板 `turbidity_gauge_panel` | `textures/block/turbidity_gauge_panel.png` | 临时站位 |
-| 液位计 `liquid_level_gauge` | `textures/block/liquid_level_gauge.png` | 临时站位 |
-| 液位计面板 `liquid_level_gauge_panel` | `textures/block/liquid_level_gauge_panel.png` | 临时站位 |
+| 温度计（表贴） `thermometer_panel` | `textures/block/thermometer.png` | 临时站位 |
+| 压力表（表贴） `pressure_gauge_panel` | `textures/block/pressure_gauge.png` | 临时站位 |
+| 电导率计（表贴） `conductivity_gauge_panel` | `textures/block/conductivity_gauge.png` | 临时站位 |
+| pH 计（表贴） `ph_gauge_panel` | `textures/block/ph_gauge.png` | 临时站位 |
+| 波美计（表贴） `baume_gauge_panel` | `textures/block/baume_gauge.png` | 临时站位 |
+| 浊度计（表贴） `turbidity_gauge_panel` | `textures/block/turbidity_gauge.png` | 临时站位 |
+| 液位计（表贴） `liquid_level_gauge_panel` | `textures/block/liquid_level_gauge.png` | 临时站位 |
+| ORP / pe 计（表贴） `orp_gauge` | `textures/block/orp_gauge.png` | 临时站位 |
 | 终点结晶器 `crystallizer_controller` | `textures/block/crystallizer_controller.png` | 临时站位 |
 | 搅拌头 `stirring_head` | `textures/block/stirring_head_bottom.png`、`textures/block/stirring_head_side.png`、`textures/block/stirring_head_top.png` | 临时站位 |
 | 气体分布器 `gas_distributor` | `textures/block/gas_distributor.png`、`textures/block/gas_distributor_back.png`、`textures/block/gas_distributor_front.png`、`textures/block/gas_distributor_side.png` | 临时站位 |

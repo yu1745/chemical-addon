@@ -255,7 +255,7 @@ DIAL = [(214, 206, 184), (238, 232, 214)]
 GAUGES = {
 	"thermometer": (196, 44, 44), "pressure_gauge": (72, 108, 188), "ph_gauge": (170, 60, 120),
 	"baume_gauge": (196, 124, 44), "conductivity_gauge": (62, 158, 110),
-	"turbidity_gauge": (150, 133, 78), "liquid_level_gauge": (60, 160, 190),
+	"turbidity_gauge": (150, 133, 78), "liquid_level_gauge": (60, 160, 190), "orp_gauge": (160, 80, 192),
 }
 
 

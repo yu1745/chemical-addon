@@ -5,13 +5,11 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 import com.yu1745.chemicaladdon.ChemicalAddon;
 import com.yu1745.chemicaladdon.client.connected.ConnectedModelBuilder;
 import com.yu1745.chemicaladdon.item.GaugeBlockItem;
-import com.yu1745.chemicaladdon.reactor.LiquidLevelGaugeBlock;
 import com.yu1745.chemicaladdon.reactor.MeteringInletBlock;
 import com.yu1745.chemicaladdon.reactor.FurnaceControllerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ElectrolyzerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.HeatExchangerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.CompressorBlock;
-import com.yu1745.chemicaladdon.reactor.BaumeGaugeBlock;
 import com.yu1745.chemicaladdon.reactor.BaumeGaugePanelBlock;
 import com.yu1745.chemicaladdon.reactor.LiquidLevelGaugePanelBlock;
 import com.yu1745.chemicaladdon.reactor.VesselCasingBlock;
@@ -20,7 +18,6 @@ import com.yu1745.chemicaladdon.reactor.ShellConversion;
 import com.yu1745.chemicaladdon.vessel.ShellMaterial;
 import com.yu1745.chemicaladdon.reactor.ChemicalGlassBlock;
 import com.yu1745.chemicaladdon.reactor.CatalystTrayBlock;
-import com.yu1745.chemicaladdon.reactor.ConductivityGaugeBlock;
 import com.yu1745.chemicaladdon.reactor.ConductivityGaugePanelBlock;
 import com.yu1745.chemicaladdon.reactor.CrystallizerControllerBlock;
 import com.yu1745.chemicaladdon.reactor.DecantHoseBlock;
@@ -29,17 +26,13 @@ import com.yu1745.chemicaladdon.reactor.FilterPressBlock;
 import com.yu1745.chemicaladdon.reactor.FilterPressPartBlock;
 import com.yu1745.chemicaladdon.reactor.FilterPressFrameBlock;
 import com.yu1745.chemicaladdon.reactor.GasDistributorBlock;
-import com.yu1745.chemicaladdon.reactor.PhGaugeBlock;
 import com.yu1745.chemicaladdon.reactor.PhGaugePanelBlock;
-import com.yu1745.chemicaladdon.reactor.PressureGaugeBlock;
 import com.yu1745.chemicaladdon.reactor.PressureGaugePanelBlock;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlock;
 import com.yu1745.chemicaladdon.reactor.SettlingBasinBlockEntity.SettlingBasinBlock;
 import com.yu1745.chemicaladdon.reactor.StirringHeadBlock;
 import com.yu1745.chemicaladdon.reactor.StatusPortBlock;
-import com.yu1745.chemicaladdon.reactor.ThermometerBlock;
 import com.yu1745.chemicaladdon.reactor.ThermometerPanelBlock;
-import com.yu1745.chemicaladdon.reactor.TurbidityGaugeBlock;
 import com.yu1745.chemicaladdon.reactor.TurbidityGaugePanelBlock;
 import com.yu1745.chemicaladdon.reactor.OrpGaugeBlock;
 
@@ -339,22 +332,7 @@ public class AllBlocks {
 			.simpleItem()
 			.register();
 
-	/** S02 thermometer (温度计, 方块形式): a full-cube shell block that doubles as a temperature gauge.
-	 *  In the {@code vessel_walls} tag, so it can fill a wall position of the reactor and reads its own vessel. */
-	public static final BlockEntry<ThermometerBlock> THERMOMETER =
-		REGISTRATE.block("thermometer", ThermometerBlock::new)
-			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
-			.lang("Thermometer")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
-			// gaugeBlockItem: the icon is a custom-rendered itemstack (builtin/entity
-			// model + BEWLR drawing the block model with the needle at its zero position)
-			.item(GaugeBlockItem::new)
-			.model((ctx, prov) -> prov.getBuilder(ctx.getName())
-	.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
-			.build()
-			.register();
-
-	/** S02 thermometer (温度计, 薄板形式): a thin face-mounted plate reading the reactor behind it. */
+	/** S02 thermometer (温度计): a thin face-mounted plate reading the reactor behind it. */
 	public static final BlockEntry<ThermometerPanelBlock> THERMOMETER_PANEL =
 		REGISTRATE.block("thermometer_panel", ThermometerPanelBlock::new)
 			.properties(p -> p.mapColor(MapColor.METAL).strength(1.5f, 4.0f)
@@ -362,7 +340,7 @@ public class AllBlocks {
 				.isRedstoneConductor((a, b, c) -> false)
 				.isSuffocating((a, b, c) -> false)
 				.isViewBlocking((a, b, c) -> false))
-			.lang("Thermometer Panel")
+			.lang("Thermometer")
 			// FACING-aware variants; the 2px plate model itself is hand-written in
 			// main resources (custom elements — datagen only links to it)
 			.blockstate((ctx, prov) -> plateVariants(prov, ctx.get(), ctx.getName()))
@@ -372,21 +350,7 @@ public class AllBlocks {
 			.build()
 			.register();
 
-	/** S03 pressure gauge (压力表, 方块形式): a full-cube shell block that doubles as a pressure gauge.
-	 *  In the {@code vessel_walls} tag, so it can fill a wall position of the reactor and reads its own vessel. */
-	public static final BlockEntry<PressureGaugeBlock> PRESSURE_GAUGE =
-		REGISTRATE.block("pressure_gauge", PressureGaugeBlock::new)
-			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
-			.lang("Pressure Gauge")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-				instrumentModel(prov, ctx.getName())))
-			.item(GaugeBlockItem::new)
-			.model((ctx, prov) -> prov.getBuilder(ctx.getName())
-	.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
-			.build()
-			.register();
-
-	/** S03 pressure gauge (压力表, 薄板形式): a thin face-mounted plate reading the reactor behind it. */
+	/** S03 pressure gauge (压力表): a thin face-mounted plate reading the reactor behind it. */
 	public static final BlockEntry<PressureGaugePanelBlock> PRESSURE_GAUGE_PANEL =
 		REGISTRATE.block("pressure_gauge_panel", PressureGaugePanelBlock::new)
 			.properties(p -> p.mapColor(MapColor.METAL).strength(1.5f, 4.0f)
@@ -394,7 +358,7 @@ public class AllBlocks {
 				.isRedstoneConductor((a, b, c) -> false)
 				.isSuffocating((a, b, c) -> false)
 				.isViewBlocking((a, b, c) -> false))
-			.lang("Pressure Gauge Panel")
+			.lang("Pressure Gauge")
 			// same dual-form pattern as the thermometer panel (S02)
 			.blockstate((ctx, prov) -> plateVariants(prov, ctx.get(), ctx.getName()))
 			.item(GaugeBlockItem::new)
@@ -403,20 +367,7 @@ public class AllBlocks {
 			.build()
 			.register();
 
-	/** S18 conductivity gauge (电导率计, 方块形式, U16.5): vessel shell block reading ionic strength. */
-	public static final BlockEntry<ConductivityGaugeBlock> CONDUCTIVITY_GAUGE =
-		REGISTRATE.block("conductivity_gauge", ConductivityGaugeBlock::new)
-			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
-			.lang("Conductivity Gauge")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-				instrumentModel(prov, ctx.getName())))
-			.item(GaugeBlockItem::new)
-			.model((ctx, prov) -> prov.getBuilder(ctx.getName())
-	.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
-			.build()
-			.register();
-
-	/** S18 conductivity gauge (电导率计, 薄板形式, U16.5): thin face-mounted plate reading ionic strength. */
+	/** S18 conductivity gauge (电导率计, U16.5): thin face-mounted plate reading ionic strength. */
 	public static final BlockEntry<ConductivityGaugePanelBlock> CONDUCTIVITY_GAUGE_PANEL =
 			REGISTRATE.block("conductivity_gauge_panel", ConductivityGaugePanelBlock::new)
 				.properties(p -> p.mapColor(MapColor.METAL).strength(1.5f, 4.0f)
@@ -424,7 +375,7 @@ public class AllBlocks {
 					.isRedstoneConductor((a, b, c) -> false)
 					.isSuffocating((a, b, c) -> false)
 					.isViewBlocking((a, b, c) -> false))
-				.lang("Conductivity Gauge Panel")
+				.lang("Conductivity Gauge")
 				.blockstate((ctx, prov) -> plateVariants(prov, ctx.get(), ctx.getName()))
 				.item(GaugeBlockItem::new)
 				.model((ctx, prov) -> prov.getBuilder(ctx.getName())
@@ -432,20 +383,7 @@ public class AllBlocks {
 				.build()
 				.register();
 
-	/** S16 pH gauge (pH 计, 方块形式, U17): vessel shell block reading H⁺ activity (Kw on the alkaline side). */
-	public static final BlockEntry<PhGaugeBlock> PH_GAUGE =
-			REGISTRATE.block("ph_gauge", PhGaugeBlock::new)
-				.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
-				.lang("pH Gauge")
-				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-					instrumentModel(prov, ctx.getName())))
-				.item(GaugeBlockItem::new)
-				.model((ctx, prov) -> prov.getBuilder(ctx.getName())
-					.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
-				.build()
-				.register();
-
-	/** S16 pH gauge (pH 计, 薄板形式, U17): thin face-mounted plate reading H⁺ activity. */
+	/** S16 pH gauge (pH 计, U17): thin face-mounted plate reading H⁺ activity. */
 	public static final BlockEntry<PhGaugePanelBlock> PH_GAUGE_PANEL =
 			REGISTRATE.block("ph_gauge_panel", PhGaugePanelBlock::new)
 				.properties(p -> p.mapColor(MapColor.METAL).strength(1.5f, 4.0f)
@@ -453,7 +391,7 @@ public class AllBlocks {
 					.isRedstoneConductor((a, b, c) -> false)
 					.isSuffocating((a, b, c) -> false)
 					.isViewBlocking((a, b, c) -> false))
-				.lang("pH Gauge Panel")
+				.lang("pH Gauge")
 				.blockstate((ctx, prov) -> plateVariants(prov, ctx.get(), ctx.getName()))
 				.item(GaugeBlockItem::new)
 				.model((ctx, prov) -> prov.getBuilder(ctx.getName())
@@ -461,20 +399,7 @@ public class AllBlocks {
 				.build()
 				.register();
 
-	/** S04 Baumé gauge (波美计, 方块形式, U17): vessel shell block reading dissolved-solids density. */
-	public static final BlockEntry<BaumeGaugeBlock> BAUME_GAUGE =
-			REGISTRATE.block("baume_gauge", BaumeGaugeBlock::new)
-				.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
-				.lang("Baumé Gauge")
-				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-					instrumentModel(prov, ctx.getName())))
-				.item(GaugeBlockItem::new)
-				.model((ctx, prov) -> prov.getBuilder(ctx.getName())
-					.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
-				.build()
-				.register();
-
-	/** S04 Baumé gauge (波美计, 薄板形式, U17): thin face-mounted plate reading dissolved-solids density. */
+	/** S04 Baumé gauge (波美计, U17): thin face-mounted plate reading dissolved-solids density. */
 	public static final BlockEntry<BaumeGaugePanelBlock> BAUME_GAUGE_PANEL =
 			REGISTRATE.block("baume_gauge_panel", BaumeGaugePanelBlock::new)
 				.properties(p -> p.mapColor(MapColor.METAL).strength(1.5f, 4.0f)
@@ -482,7 +407,7 @@ public class AllBlocks {
 					.isRedstoneConductor((a, b, c) -> false)
 					.isSuffocating((a, b, c) -> false)
 					.isViewBlocking((a, b, c) -> false))
-				.lang("Baumé Gauge Panel")
+				.lang("Baumé Gauge")
 				.blockstate((ctx, prov) -> plateVariants(prov, ctx.get(), ctx.getName()))
 				.item(GaugeBlockItem::new)
 				.model((ctx, prov) -> prov.getBuilder(ctx.getName())
@@ -490,20 +415,7 @@ public class AllBlocks {
 				.build()
 				.register();
 
-	/** S17 turbidity gauge (浊度计, 方块形式, U17): vessel shell block reading suspended solids in 4 bins. */
-	public static final BlockEntry<TurbidityGaugeBlock> TURBIDITY_GAUGE =
-			REGISTRATE.block("turbidity_gauge", TurbidityGaugeBlock::new)
-				.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
-				.lang("Turbidity Gauge")
-				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-					instrumentModel(prov, ctx.getName())))
-				.item(GaugeBlockItem::new)
-				.model((ctx, prov) -> prov.getBuilder(ctx.getName())
-					.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
-				.build()
-				.register();
-
-	/** S17 turbidity gauge (浊度计, 薄板形式, U17): thin face-mounted plate reading suspended solids in 4 bins. */
+	/** S17 turbidity gauge (浊度计, U17): thin face-mounted plate reading suspended solids in 4 bins. */
 	public static final BlockEntry<TurbidityGaugePanelBlock> TURBIDITY_GAUGE_PANEL =
 			REGISTRATE.block("turbidity_gauge_panel", TurbidityGaugePanelBlock::new)
 				.properties(p -> p.mapColor(MapColor.METAL).strength(1.5f, 4.0f)
@@ -511,7 +423,7 @@ public class AllBlocks {
 					.isRedstoneConductor((a, b, c) -> false)
 					.isSuffocating((a, b, c) -> false)
 					.isViewBlocking((a, b, c) -> false))
-				.lang("Turbidity Gauge Panel")
+				.lang("Turbidity Gauge")
 				.blockstate((ctx, prov) -> plateVariants(prov, ctx.get(), ctx.getName()))
 				.item(GaugeBlockItem::new)
 				.model((ctx, prov) -> prov.getBuilder(ctx.getName())
@@ -519,20 +431,7 @@ public class AllBlocks {
 				.build()
 				.register();
 
-	/** S11 liquid-level gauge (液位计, 方块形式): vessel shell block reading the liquid fill percent. */
-	public static final BlockEntry<LiquidLevelGaugeBlock> LIQUID_LEVEL_GAUGE =
-			REGISTRATE.block("liquid_level_gauge", LiquidLevelGaugeBlock::new)
-				.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f))
-				.lang("Liquid Level Gauge")
-				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-					instrumentModel(prov, ctx.getName())))
-				.item(GaugeBlockItem::new)
-				.model((ctx, prov) -> prov.getBuilder(ctx.getName())
-					.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
-				.build()
-				.register();
-
-	/** S11 liquid-level gauge (液位计, 薄板形式): thin face-mounted plate reading the liquid fill percent. */
+	/** S11 liquid-level gauge (液位计): thin face-mounted plate reading the liquid fill percent. */
 	public static final BlockEntry<LiquidLevelGaugePanelBlock> LIQUID_LEVEL_GAUGE_PANEL =
 			REGISTRATE.block("liquid_level_gauge_panel", LiquidLevelGaugePanelBlock::new)
 				.properties(p -> p.mapColor(MapColor.METAL).strength(1.5f, 4.0f)
@@ -540,7 +439,7 @@ public class AllBlocks {
 					.isRedstoneConductor((a, b, c) -> false)
 					.isSuffocating((a, b, c) -> false)
 					.isViewBlocking((a, b, c) -> false))
-				.lang("Liquid Level Gauge Panel")
+				.lang("Liquid Level Gauge")
 				.blockstate((ctx, prov) -> plateVariants(prov, ctx.get(), ctx.getName()))
 				.item(GaugeBlockItem::new)
 				.model((ctx, prov) -> prov.getBuilder(ctx.getName())
@@ -822,12 +721,21 @@ public class AllBlocks {
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
 			.simpleItem().register();
 
+	/** ORP / pe gauge: a face-mounted panel like the others. */
 	public static final BlockEntry<OrpGaugeBlock> ORP_GAUGE =
 		REGISTRATE.block("orp_gauge", OrpGaugeBlock::new)
-			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f,6.0f))
+			.properties(p -> p.mapColor(MapColor.METAL).strength(1.5f, 4.0f)
+				.noOcclusion()
+				.isRedstoneConductor((a, b, c) -> false)
+				.isSuffocating((a, b, c) -> false)
+				.isViewBlocking((a, b, c) -> false))
 			.lang("ORP / pe Gauge")
-			.blockstate((ctx,prov)->prov.simpleBlock(ctx.get(),instrumentModel(prov,ctx.getName(),"pressure_gauge")))
-			.item(GaugeBlockItem::new).model((ctx,prov)->prov.getBuilder(ctx.getName()).parent(new ModelFile.UncheckedModelFile("builtin/entity"))).build().register();
+			.blockstate((ctx, prov) -> plateVariants(prov, ctx.get(), ctx.getName()))
+			.item(GaugeBlockItem::new)
+			.model((ctx, prov) -> prov.getBuilder(ctx.getName())
+				.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
+			.build()
+			.register();
 
 	public static final BlockEntry<ProcessSensorBlock> FLOW_METER = processSensor("flow_meter","Flow Meter");
 	public static final BlockEntry<ProcessSensorBlock> SOLID_BED_GAUGE = processSensor("solid_bed_gauge","Solid Bed Gauge");

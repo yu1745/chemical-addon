@@ -138,6 +138,11 @@ public final class Showcase {
 		level.setBlock(origin.offset(x, y, z), state, 3);
 	}
 
+	/** A gauge panel on the outside of the north wall (z = 0), dial facing north. */
+	private void panel(int x, int y, net.minecraft.world.level.block.Block gauge) {
+		set(x, y, -1, gauge.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.NORTH));
+	}
+
 	private <T> T be(int x, int y, int z, Class<T> type) {
 		return type.cast(level.getBlockEntity(origin.offset(x, y, z)));
 	}
@@ -164,15 +169,15 @@ public final class Showcase {
 			}
 		}
 		if (!sealed) {
-			// gauges on the open brick pot: thermometer, pH, Baumé beside the controller, a gas distributor in the floor
-			set(x0 + 1, 1, 0, AllBlocks.THERMOMETER.get().defaultBlockState());
-			set(x0 + 3, 1, 0, AllBlocks.PH_GAUGE.get().defaultBlockState());
-			set(x0 + 1, 2, 0, AllBlocks.BAUME_GAUGE.get().defaultBlockState());
+			// panels on the open brick pot: thermometer, pH, Baumé beside the controller, a gas distributor in the floor
+			panel(x0 + 1, 1, AllBlocks.THERMOMETER_PANEL.get());
+			panel(x0 + 3, 1, AllBlocks.PH_GAUGE_PANEL.get());
+			panel(x0 + 1, 2, AllBlocks.BAUME_GAUGE_PANEL.get());
 			set(x0 + 2, 0, 2, AllBlocks.GAS_DISTRIBUTOR.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
 		} else if (wall.is(AllBlocks.VESSEL_STEEL.get())) {
 			set(x0, 2, 2, AllBlocks.COMPRESSOR.get().defaultBlockState());
 			set(x0 + 2, 4, 2, AllBlocks.STIRRING_HEAD.get().defaultBlockState());
-			set(x0 + 3, 1, 0, AllBlocks.PRESSURE_GAUGE.get().defaultBlockState());
+			panel(x0 + 3, 1, AllBlocks.PRESSURE_GAUGE_PANEL.get());
 		}
 		set(x0 + 2, 1, 0, AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState());
 		VesselBlockEntity v = be(x0 + 2, 1, 0, VesselBlockEntity.class);
@@ -230,7 +235,7 @@ public final class Showcase {
 		fillLater(v, water(3000, Map.of("NaCl", 15.0)));
 	}
 
-	/** 7x7 one-ring copper settling basin with seawater, Baumé and turbidity gauges in the wall. */
+	/** 7x7 one-ring copper settling basin with seawater, Baumé and turbidity panels on the north wall. */
 	private void basin(int x0) {
 		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
 		for (int x = 0; x < 7; x++) for (int z = 0; z < 7; z++) {
@@ -240,8 +245,8 @@ public final class Showcase {
 			}
 		}
 		set(x0 + 3, 1, 0, AllBlocks.SETTLING_BASIN.get().defaultBlockState());
-		set(x0 + 4, 1, 0, AllBlocks.BAUME_GAUGE.get().defaultBlockState());
-		set(x0 + 2, 1, 0, AllBlocks.TURBIDITY_GAUGE.get().defaultBlockState());
+		panel(x0 + 4, 1, AllBlocks.BAUME_GAUGE_PANEL.get());
+		panel(x0 + 2, 1, AllBlocks.TURBIDITY_GAUGE_PANEL.get());
 		VesselBlockEntity v = be(x0 + 3, 1, 0, VesselBlockEntity.class);
 		vessels.add(v);
 		fillLater(v, com.yu1745.chemicaladdon.source.SeawaterIntakeBlockEntity.seawater(20000));

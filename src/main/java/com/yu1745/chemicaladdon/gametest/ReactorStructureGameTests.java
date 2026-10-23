@@ -18,7 +18,6 @@ import com.yu1745.chemicaladdon.fluid.Temperature;
 import com.yu1745.chemicaladdon.item.MixedResidueItem;
 import com.yu1745.chemicaladdon.item.TestPaperItem;
 import com.yu1745.chemicaladdon.reactor.AbstractBaumeGaugeBlockEntity;
-import com.yu1745.chemicaladdon.reactor.BaumeGaugeBlockEntity;
 import com.yu1745.chemicaladdon.reactor.CatalystTrayBlock;
 import com.yu1745.chemicaladdon.reactor.CatalystTrayBlockEntity;
 import com.yu1745.chemicaladdon.reactor.CatalystUsage;
@@ -31,8 +30,6 @@ import com.yu1745.chemicaladdon.reactor.DecantHoseBlockEntity;
 import com.yu1745.chemicaladdon.reactor.FilterPressBlockEntity;
 import com.yu1745.chemicaladdon.reactor.GasDistributorBlock;
 import com.yu1745.chemicaladdon.reactor.GasDistributorBlockEntity;
-import com.yu1745.chemicaladdon.reactor.PhGaugeBlockEntity;
-import com.yu1745.chemicaladdon.reactor.PressureGaugeBlockEntity;
 import com.yu1745.chemicaladdon.reactor.PressureGaugePanelBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlock;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlockEntity;
@@ -42,11 +39,8 @@ import com.yu1745.chemicaladdon.reactor.SpillLogic;
 import com.yu1745.chemicaladdon.reactor.StirShaftMath;
 import com.yu1745.chemicaladdon.reactor.StirringHeadBlockEntity;
 import com.yu1745.chemicaladdon.reactor.StatusPortBlockEntity;
-import com.yu1745.chemicaladdon.reactor.ThermometerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ThermometerPanelBlockEntity;
-import com.yu1745.chemicaladdon.reactor.LiquidLevelGaugeBlockEntity;
 import com.yu1745.chemicaladdon.reactor.LiquidLevelGaugePanelBlockEntity;
-import com.yu1745.chemicaladdon.reactor.TurbidityGaugeBlockEntity;
 import com.yu1745.chemicaladdon.recipe.AllRecipeTypes;
 import com.yu1745.chemicaladdon.recipe.ChemicalReactionRecipe;
 import com.yu1745.chemicaladdon.registry.AllBlocks;
@@ -391,84 +385,7 @@ public class ReactorStructureGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
-	public static void wallThermometerReadsOwnReactor(GameTestHelper helper) {
-		// S02 thermometer (方块): a shell block filling a wall position — accepted by
-		// the structure (vessel_walls tag), bound to the controller, proxies fluid
-		// like a brick, and reads its own vessel's temperature.
-		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
-		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
-		BlockState thermo = AllBlocks.THERMOMETER.get().defaultBlockState();
-		for (int x = 1; x <= 3; x++) {
-			for (int z = 1; z <= 3; z++) {
-				helper.setBlock(new BlockPos(x, 1, z), brick); // floor
-				helper.setBlock(new BlockPos(x, 3, z), brick); // roof
-			}
-		}
-		for (int x = 1; x <= 3; x++) {
-			for (int z = 1; z <= 3; z++) {
-				if (x == 2 && z == 2) {
-					continue; // interior
-				}
-				BlockPos p = new BlockPos(x, 2, z);
-				BlockState st = (x == 2 && z == 1) ? controller : (x == 3 && z == 1) ? thermo : brick;
-				helper.setBlock(p, st);
-			}
-		}
-		helper.setBlock(new BlockPos(2, 2, 2), Blocks.AIR.defaultBlockState());
-		ReactorControllerBlockEntity reactor = (ReactorControllerBlockEntity) helper.getBlockEntity(new BlockPos(2, 2, 1));
-		helper.assertTrue(reactor.tryAssemble().ok(), "reactor with a thermometer wall should assemble");
 
-		reactor.getTank().fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
-		reactor.getTank().collapseIfNeeded();
-		Temperature.set(reactor.getTank().getFluids().get(0), 500);
-
-		ThermometerBlockEntity be = (ThermometerBlockEntity) helper.getBlockEntity(new BlockPos(3, 2, 1));
-		helper.assertTrue(be != null, "wall thermometer should have a block entity");
-		be.tick();
-		helper.assertTrue(be.getMasterPos() != null, "wall thermometer must be bound to the controller");
-		helper.assertTrue(be.getTemperature() == 500,
-			"wall thermometer must read its own reactor (got " + be.getTemperature() + ")");
-		helper.assertTrue(be.isAlarm(), "500°C must trip the alarm");
-		helper.assertTrue(be.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.EAST).isPresent(),
-			"wall thermometer must proxy FLUID_HANDLER to the reactor");
-		helper.succeed();
-	}
-
-	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
-	public static void wallThermometerAboveControllerBinds(GameTestHelper helper) {
-		// Regression: a shell block sitting directly ABOVE (or below) the controller
-		// shares the controller's s/d column. bindBricks used to skip that whole
-		// column, so a thermometer in the ceiling over the controller validated fine
-		// but never got bound. Only the controller cell itself must be skipped.
-		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
-		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
-		BlockState thermo = AllBlocks.THERMOMETER.get().defaultBlockState();
-		for (int x = 1; x <= 3; x++) {
-			for (int z = 1; z <= 3; z++) {
-				helper.setBlock(new BlockPos(x, 1, z), brick); // floor
-				helper.setBlock(new BlockPos(x, 3, z), (x == 2 && z == 1) ? thermo : brick); // ceiling, gauge above controller
-			}
-		}
-		for (int x = 1; x <= 3; x++) {
-			for (int z = 1; z <= 3; z++) {
-				if (x == 2 && z == 2) {
-					continue; // interior
-				}
-				BlockPos p = new BlockPos(x, 2, z);
-				helper.setBlock(p, x == 2 && z == 1 ? controller : brick);
-			}
-		}
-		helper.setBlock(new BlockPos(2, 2, 2), Blocks.AIR.defaultBlockState());
-		ReactorControllerBlockEntity reactor = (ReactorControllerBlockEntity) helper.getBlockEntity(new BlockPos(2, 2, 1));
-		helper.assertTrue(reactor.tryAssemble().ok(),
-			"sealed reactor with a ceiling thermometer above the controller should assemble");
-		ThermometerBlockEntity be = (ThermometerBlockEntity) helper.getBlockEntity(new BlockPos(2, 3, 1));
-		helper.assertTrue(be != null, "ceiling thermometer should have a block entity");
-		helper.assertTrue(be.getMasterPos() != null,
-			"ceiling thermometer above the controller must be bound (got " + be.getMasterPos() + ")");
-		helper.succeed();
-	}
 
 	// ------------------------------------------------------- U1 vessel state layer
 
@@ -622,50 +539,6 @@ public class ReactorStructureGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
-	public static void wallPressureGaugeReadsOwnReactor(GameTestHelper helper) {
-		// S03 pressure gauge (方块): a shell block filling a wall position — accepted
-		// by the structure (vessel_walls tag), bound to the controller, proxies
-		// fluid like a brick, and reads its own vessel's pressure.
-		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
-		BlockState controller = AllBlocks.REACTOR_CONTROLLER.get().defaultBlockState();
-		BlockState gaugeBlock = AllBlocks.PRESSURE_GAUGE.get().defaultBlockState();
-		for (int x = 1; x <= 3; x++) {
-			for (int z = 1; z <= 3; z++) {
-				helper.setBlock(new BlockPos(x, 1, z), brick); // floor
-				helper.setBlock(new BlockPos(x, 3, z), brick); // roof (sealed)
-			}
-		}
-		for (int x = 1; x <= 3; x++) {
-			for (int z = 1; z <= 3; z++) {
-				if (x == 2 && z == 2) {
-					continue; // interior
-				}
-				BlockPos p = new BlockPos(x, 2, z);
-				BlockState st = (x == 2 && z == 1) ? controller : (x == 3 && z == 1) ? gaugeBlock : brick;
-				helper.setBlock(p, st);
-			}
-		}
-		helper.setBlock(new BlockPos(2, 2, 2), Blocks.AIR.defaultBlockState());
-		ReactorControllerBlockEntity reactor = (ReactorControllerBlockEntity) helper.getBlockEntity(new BlockPos(2, 2, 1));
-		helper.assertTrue(reactor.tryAssemble().ok(), "reactor with a pressure gauge wall should assemble");
-
-		reactor.getTank().fill(new FluidStack(AllFluids.OXYGEN.get().getSource(), 1000), FluidAction.EXECUTE);
-		reactor.setPinnedTemperature(900);
-		int expected = reactor.getPressure();
-		helper.assertTrue(expected > 0, "the sealed hot gas charge must be under pressure");
-
-		PressureGaugeBlockEntity be = (PressureGaugeBlockEntity) helper.getBlockEntity(new BlockPos(3, 2, 1));
-		helper.assertTrue(be != null, "wall pressure gauge should have a block entity");
-		be.tick();
-		helper.assertTrue(be.getMasterPos() != null, "wall pressure gauge must be bound to the controller");
-		helper.assertTrue(be.getPressure() == expected,
-			"wall pressure gauge must read its own reactor (got " + be.getPressure() + " kPa)");
-		helper.assertTrue(be.isAlarm(), "the hot charge must trip the alarm");
-		helper.assertTrue(be.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.EAST).isPresent(),
-			"wall pressure gauge must proxy FLUID_HANDLER to the reactor");
-		helper.succeed();
-	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
 	public static void collapseDropsCorruptMixtures(GameTestHelper helper) {

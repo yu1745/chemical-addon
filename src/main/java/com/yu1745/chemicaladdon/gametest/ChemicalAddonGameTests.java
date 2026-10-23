@@ -23,7 +23,6 @@ import com.yu1745.chemicaladdon.fluid.Temperature;
 import com.yu1745.chemicaladdon.item.MixedResidueItem;
 import com.yu1745.chemicaladdon.item.TestPaperItem;
 import com.yu1745.chemicaladdon.reactor.AbstractBaumeGaugeBlockEntity;
-import com.yu1745.chemicaladdon.reactor.BaumeGaugeBlockEntity;
 import com.yu1745.chemicaladdon.reactor.CatalystTrayBlock;
 import com.yu1745.chemicaladdon.reactor.CatalystTrayBlockEntity;
 import com.yu1745.chemicaladdon.reactor.CatalystUsage;
@@ -36,8 +35,6 @@ import com.yu1745.chemicaladdon.reactor.DecantHoseBlockEntity;
 import com.yu1745.chemicaladdon.reactor.FilterPressBlockEntity;
 import com.yu1745.chemicaladdon.reactor.GasDistributorBlock;
 import com.yu1745.chemicaladdon.reactor.GasDistributorBlockEntity;
-import com.yu1745.chemicaladdon.reactor.PhGaugeBlockEntity;
-import com.yu1745.chemicaladdon.reactor.PressureGaugeBlockEntity;
 import com.yu1745.chemicaladdon.reactor.PressureGaugePanelBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlock;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlockEntity;
@@ -47,11 +44,8 @@ import com.yu1745.chemicaladdon.reactor.SpillLogic;
 import com.yu1745.chemicaladdon.reactor.StirShaftMath;
 import com.yu1745.chemicaladdon.reactor.StirringHeadBlockEntity;
 import com.yu1745.chemicaladdon.reactor.StatusPortBlockEntity;
-import com.yu1745.chemicaladdon.reactor.ThermometerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ThermometerPanelBlockEntity;
-import com.yu1745.chemicaladdon.reactor.LiquidLevelGaugeBlockEntity;
 import com.yu1745.chemicaladdon.reactor.LiquidLevelGaugePanelBlockEntity;
-import com.yu1745.chemicaladdon.reactor.TurbidityGaugeBlockEntity;
 import com.yu1745.chemicaladdon.recipe.AllRecipeTypes;
 import com.yu1745.chemicaladdon.recipe.ChemicalReactionRecipe;
 import com.yu1745.chemicaladdon.registry.AllBlocks;
@@ -135,6 +129,8 @@ public class ChemicalAddonGameTests {
 
 	// ------------------------------------------------------------------ reactor
 
+	private static final BlockPos GAUGE_AT = new BlockPos(3, 2, 0);
+
 	private static ReactorControllerBlockEntity buildReactorWithGauge(GameTestHelper helper,
 			net.minecraft.world.level.block.Block gauge) {
 		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
@@ -151,11 +147,14 @@ public class ChemicalAddonGameTests {
 					continue;
 				}
 				BlockPos p = new BlockPos(x, 2, z);
-				helper.setBlock(p, (x == 2 && z == 1) ? controller : (x == 3 && z == 1) ? gauge.defaultBlockState() : brick);
+				helper.setBlock(p, (x == 2 && z == 1) ? controller : brick);
 			}
 		}
 		ReactorControllerBlockEntity reactor = (ReactorControllerBlockEntity) helper.getBlockEntity(new BlockPos(2, 2, 1));
-		helper.assertTrue(reactor.tryAssemble().ok(), "reactor with a gauge wall should assemble");
+		helper.assertTrue(reactor.tryAssemble().ok(), "reactor should assemble");
+		// the gauge panel is mounted on the outside of the wall cell at (3, 2, 1), facing away from it
+		helper.setBlock(GAUGE_AT, gauge.defaultBlockState()
+			.setValue(net.minecraft.world.level.block.DirectionalBlock.FACING, Direction.NORTH));
 		return reactor;
 	}
 
@@ -166,13 +165,13 @@ public class ChemicalAddonGameTests {
 	// per-vessel snapshot lifecycle is made deterministic.
 	// @GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
 	public static void phGaugeReadsTitrationEndpoint(GameTestHelper helper) {
-		// S16 (U17): pH = −log[H⁺] (alkaline side via Kw). The wall gauge reads
+		// S16 (U17): pH = −log[H⁺] (alkaline side via Kw). The gauge panel reads
 		// the vessel live; the default below-trigger setpoint (pH 8) fires when a
 		// caustic feed is neutralised past it — the titration/carbonisation
 		// endpoint as a redstone event. Empty-hand right-click flips direction.
-		ReactorControllerBlockEntity reactor = buildReactorWithGauge(helper, AllBlocks.PH_GAUGE.get());
-		PhGaugeBlockEntity gauge = (PhGaugeBlockEntity) helper.getBlockEntity(new BlockPos(3, 2, 1));
-		helper.assertTrue(gauge != null && gauge.getMasterPos() != null, "the pH wall gauge must be bound");
+		ReactorControllerBlockEntity reactor = buildReactorWithGauge(helper, AllBlocks.PH_GAUGE_PANEL.get());
+		com.yu1745.chemicaladdon.reactor.AbstractPhGaugeBlockEntity gauge = (com.yu1745.chemicaladdon.reactor.AbstractPhGaugeBlockEntity) helper.getBlockEntity(GAUGE_AT);
+		helper.assertTrue(gauge != null, "the pH gauge panel must exist");
 
 		// caustic feed: [OH⁻]=0.1 → pH 13 (legacy fallback; engine snapshot after
 		// the first reactor tick reads ~14 — both are "strongly caustic")
@@ -209,8 +208,8 @@ public class ChemicalAddonGameTests {
 		// S04 (U17, redefined as the Baumé hydrometer): °Bé = declared linear
 		// function of total dissolved units / water units — species-blind. The
 		// curve-saturated brine (2 × 0.36 f.u./water) anchors 30 °Bé.
-		ReactorControllerBlockEntity reactor = buildReactorWithGauge(helper, AllBlocks.BAUME_GAUGE.get());
-		BaumeGaugeBlockEntity gauge = (BaumeGaugeBlockEntity) helper.getBlockEntity(new BlockPos(3, 2, 1));
+		ReactorControllerBlockEntity reactor = buildReactorWithGauge(helper, AllBlocks.BAUME_GAUGE_PANEL.get());
+		com.yu1745.chemicaladdon.reactor.AbstractBaumeGaugeBlockEntity gauge = (com.yu1745.chemicaladdon.reactor.AbstractBaumeGaugeBlockEntity) helper.getBlockEntity(GAUGE_AT);
 
 		// exactly saturated NaCl brine: (144 + 144)/400 = 0.72 → 30 °Bé
 		reactor.getTank().fill(GameTestFixtures.declared(.4, Map.of("NaCl", .144), 688),
@@ -234,8 +233,8 @@ public class ChemicalAddonGameTests {
 		// S17 (U17): 4 bins over the suspended fraction (清/微浑/浑/浆), the
 		// settled bed excluded — clear liquor over a crystal bed reads clear.
 		// Default threshold 微浑 = the first-clouding cut-the-feed alarm.
-		ReactorControllerBlockEntity reactor = buildReactorWithGauge(helper, AllBlocks.TURBIDITY_GAUGE.get());
-		TurbidityGaugeBlockEntity gauge = (TurbidityGaugeBlockEntity) helper.getBlockEntity(new BlockPos(3, 2, 1));
+		ReactorControllerBlockEntity reactor = buildReactorWithGauge(helper, AllBlocks.TURBIDITY_GAUGE_PANEL.get());
+		com.yu1745.chemicaladdon.reactor.AbstractTurbidityGaugeBlockEntity gauge = (com.yu1745.chemicaladdon.reactor.AbstractTurbidityGaugeBlockEntity) helper.getBlockEntity(GAUGE_AT);
 
 		// a clear solution: bin 0, no alarm
 		reactor.getTank().fill(GameTestFixtures.declared(.4, Map.of("NaCl", .05), 500),
@@ -262,8 +261,8 @@ public class ChemicalAddonGameTests {
 		// S11: liquid-only fill percent — a gas headspace never raises the level.
 		// Default threshold 80 %; the alarm fires at/above it; the comparator maps
 		// 0..threshold onto 0..15 (the dynamic dial range).
-		ReactorControllerBlockEntity reactor = buildReactorWithGauge(helper, AllBlocks.LIQUID_LEVEL_GAUGE.get());
-		LiquidLevelGaugeBlockEntity gauge = (LiquidLevelGaugeBlockEntity) helper.getBlockEntity(new BlockPos(3, 2, 1));
+		ReactorControllerBlockEntity reactor = buildReactorWithGauge(helper, AllBlocks.LIQUID_LEVEL_GAUGE_PANEL.get());
+		com.yu1745.chemicaladdon.reactor.AbstractLiquidLevelGaugeBlockEntity gauge = (com.yu1745.chemicaladdon.reactor.AbstractLiquidLevelGaugeBlockEntity) helper.getBlockEntity(GAUGE_AT);
 
 		// 500 mB of water in the 1000 mB interior: 50 %, below the 80 % threshold
 		reactor.getTank().fill(GameTestFixtures.declared(.5, Map.of(), 500), FluidAction.EXECUTE);
@@ -288,8 +287,8 @@ public class ChemicalAddonGameTests {
 		helper.assertTrue(gauge.getLiquidPercent() == 80,
 			"800 mB liquid reads 80% even with a gas phase present (got " + gauge.getLiquidPercent() + "%)");
 		helper.assertTrue(gauge.isAlarm(), "80% at/above the 80% threshold raises the alarm");
-		BlockPos abs = helper.absolutePos(new BlockPos(3, 2, 1));
-		BlockState state = helper.getBlockState(new BlockPos(3, 2, 1));
+		BlockPos abs = helper.absolutePos(GAUGE_AT);
+		BlockState state = helper.getBlockState(GAUGE_AT);
 		helper.assertTrue(state.getSignal(helper.getLevel(), abs, Direction.EAST) == 15,
 			"the alarm must emit a strong redstone signal");
 		helper.assertTrue(state.getAnalogOutputSignal(helper.getLevel(), abs) == 15,

@@ -358,10 +358,12 @@ public class BasinGameTests {
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 10)
-	public static void baumeGaugeOnAPoolWallReadsTheBrine(GameTestHelper helper) {
-		SettlingBasinBlockEntity be = GameTestFixtures.buildBasin(helper, BlockPos.ZERO, 3, 1,
-			AllBlocks.BAUME_GAUGE.get().defaultBlockState());
-		var gauge = (com.yu1745.chemicaladdon.reactor.BaumeGaugeBlockEntity) helper.getBlockEntity(new BlockPos(3, 2, 1));
+	public static void baumePanelOnAPoolWallReadsTheBrine(GameTestHelper helper) {
+		SettlingBasinBlockEntity be = GameTestFixtures.buildBasin(helper, BlockPos.ZERO, 3, 1);
+		BlockPos at = new BlockPos(3, 2, 0); // outside the north wall, beside the controller
+		helper.setBlock(at, AllBlocks.BAUME_GAUGE_PANEL.get().defaultBlockState()
+			.setValue(net.minecraft.world.level.block.DirectionalBlock.FACING, net.minecraft.core.Direction.NORTH));
+		var gauge = (com.yu1745.chemicaladdon.reactor.AbstractBaumeGaugeBlockEntity) helper.getBlockEntity(at);
 		be.getTank().fill(GameTestFixtures.declared(.4, java.util.Map.of("NaCl", .144), 688), FluidAction.EXECUTE);
 		gauge.tick();
 		helper.assertTrue(gauge.isAttached() && gauge.getBaume() == 30,
