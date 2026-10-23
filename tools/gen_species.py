@@ -21,8 +21,12 @@ src/generated/resources. This file no longer writes those.
 Re-run: python3 tools/gen_species.py   (regenerates everything deterministically)
 """
 import os
+import sys
 import struct
 import zlib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import item_art  # noqa: E402  (pixel-art solids, grains, test papers)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/chemicaladdon")
@@ -325,61 +329,10 @@ def tint_fluid(base, rgb, gas):
         out.append(new)
     return out
 
-def make_grain_texture(rgb):
-    """Grain item: a cluster of three small crystals (diamonds) with darker
-    facets on a transparent background — visually the '1/16 shard' of the solid
-    item above, tinted the same colour (baked; grains have no runtime tint)."""
-    r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
-    dark = (int(r * 0.7), int(g * 0.7), int(b * 0.7))
-    rows = [[0, 0, 0, 0] * 16 for _ in range(16)]
-
-    def crystal(cx, cy, s):
-        for y in range(16):
-            for x in range(16):
-                d = abs(x - cx) + abs(y - cy)
-                if d <= s:
-                    lit = (x - cx) + (y - cy) <= 0  # upper-left facet brighter
-                    rows[y][x * 4:x * 4 + 4] = [r, g, b, 255] if lit else list(dark) + [255]
-
-    crystal(6, 6, 3)
-    crystal(10, 9, 2)
-    crystal(4, 10, 2)
-    return rows
 
 
-def make_paper_texture(rgb):
-    """Test paper item (U17): a pale paper strip with a coloured indicator pad
-    across its middle — the pad is the dipped reagent zone."""
-    r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
-    rows = [[0, 0, 0, 0] * 16 for _ in range(16)]
-    for y in range(16):
-        for x in range(16):
-            # strip: diagonal-ish band from (3,2)..(12,13)
-            if 3 <= x <= 12 and 2 <= y <= 13:
-                edge = x in (3, 12) or y in (2, 13)
-                rows[y][x * 4:x * 4 + 4] = (
-                    [214, 210, 198, 255] if edge else [238, 234, 222, 255])
-    for y in range(6, 10):
-        for x in range(5, 11):
-            rows[y][x * 4:x * 4 + 4] = [r, g, b, 255]
-    return rows
 
 
-def make_cobalt_glass_texture():
-    """The cobalt-glass flame scope (U17): a deep-blue glass square with a
-    lighter bezel — look through it and sodium's yellow disappears."""
-    rows = [[0, 0, 0, 0] * 16 for _ in range(16)]
-    for y in range(16):
-        for x in range(16):
-            if 2 <= x <= 13 and 2 <= y <= 13:
-                edge = x in (2, 13) or y in (2, 13)
-                if edge:
-                    rows[y][x * 4:x * 4 + 4] = [42, 52, 96, 255]
-                else:
-                    rows[y][x * 4:x * 4 + 4] = [58, 90, 200, 200]
-    for x in range(6, 10):  # glint
-        rows[4][x * 4:x * 4 + 4] = [120, 150, 230, 220]
-    return rows
 
 
 def make_residue_texture(rgb):
@@ -406,19 +359,6 @@ def make_residue_texture(rgb):
     return rows
 
 
-def make_item_texture(rgb):
-    r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
-    rows = []
-    for y in range(16):
-        row = []
-        for x in range(16):
-            edge = x == 0 or y == 0 or x == 15 or y == 15
-            if edge:
-                row += [int(r * 0.7), int(g * 0.7), int(b * 0.7), 255]
-            else:
-                row += [r, g, b, 255]
-        rows.append(row)
-    return rows
 
 
 def make_sack_texture(fill_rgb):
@@ -593,18 +533,19 @@ def gen_textures():
     d = os.path.join(ASSETS, "textures/item")
     os.makedirs(d, exist_ok=True)
     for sid, _, _, color in SOLIDS:
-        write_png(os.path.join(d, f"{sid}.png"), make_item_texture(color))
+        item_art.solid(sid, color).save(os.path.join(d, f"{sid}.png"))
     # grain variants (U15): 1/16 denomination of the crystallisable solids
     solid_colors = {sid: color for sid, _, _, color in SOLIDS}
     for sid in GRAINS:
-        write_png(os.path.join(d, f"{sid}_grain.png"), make_grain_texture(solid_colors[sid]))
+        item_art.solid(sid, solid_colors[sid], small=True).save(os.path.join(d, f"{sid}_grain.png"))
     # mixed residue: neutral lump, tinted at runtime by its NBT composition
     write_png(os.path.join(d, "mixed_residue.png"), make_residue_texture(0x9A9A94))
-    # test papers / reagents (U17): white strip + indicator pad; the cobalt
-    # glass scope is a blue glass square instead
+    # test papers / reagents (U17): paper strip + reagent pad (gas papers in a
+    # holder); the cobalt glass is a lens on a handle
     for pid, _, _, _, color in TEST_PAPERS:
-        write_png(os.path.join(d, f"{pid}.png"),
-                  make_paper_texture(color) if pid != "cobalt_glass" else make_cobalt_glass_texture())
+        img = item_art.cobalt_glass() if pid == "cobalt_glass" \
+            else item_art.paper(pid, color, gas=pid.endswith("_gas_paper"))
+        img.save(os.path.join(d, f"{pid}.png"))
     # the generic sample vial (hand-written item, not a species): glass base +
     # fluid mask for the DynamicFluidContainerModel
     write_png(os.path.join(d, "fluid_vial.png"), make_vial_texture())
