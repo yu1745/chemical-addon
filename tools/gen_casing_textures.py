@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Vessel shell textures (plans/near-term.md, 壳体材质): corrosion overlays, gauge dials,
-shell-part and instrument faces. Casing bases are plain vanilla textures (no frame).
+shell-part and instrument faces. Controllers come from tools/blender/controllers.py. Casing bases are plain vanilla textures (no frame).
 
 Original pixel art drawn from code in the Create brass/metal idiom -- no Create or
 vanilla texture is copied.
@@ -70,33 +70,6 @@ LAMP = [(40, 70, 30), (110, 190, 70), (200, 240, 140)]
 
 FIRE = [(60, 20, 8), (150, 60, 16), (230, 140, 40), (255, 220, 120)]
 CRYSTAL = [(30, 40, 60), (90, 120, 170), (170, 200, 240), (240, 250, 255)]
-
-
-def controller(glass=GLASS):
-	"""Controller face overlay: riveted porthole up top and a brass nameplate with a
-	status lamp below, laid over the tinted iron housing. The porthole glass tells
-	reactor (teal), furnace (fire) and crystallizer (crystal) apart."""
-	px = grid(CLEAR)
-	frame(px, (True, True, True, True), FRAME_SHADOW)
-	cx, cy = 7.5, 6.5                              # porthole
-	for y in range(2, 12):
-		for x in range(2, 14):
-			d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-			if d <= 2.6:
-				px[y][x] = glass[1]
-			elif d <= 3.6:
-				px[y][x] = BRASS[2] if (x + y) % 2 else BRASS[3]
-			elif d <= 4.3:
-				px[y][x] = BRASS[0]
-	px[5][6] = glass[3]; px[5][7] = glass[2]; px[6][6] = glass[2]   # glint
-	px[8][9] = glass[0]; px[8][8] = glass[0]                        # depth
-	for x in range(4, 12):                         # nameplate
-		px[11][x] = BRASS[3]
-		px[12][x] = BRASS[2]
-	px[12][4] = BRASS[1]; px[12][11] = BRASS[1]
-	px[11][5] = BRASS[4]; px[11][10] = BRASS[4]
-	px[12][7] = LAMP[1]; px[12][8] = LAMP[2]; px[11][7] = LAMP[0]  # status lamp
-	return to_image(px)
 
 
 def to_image(px):
@@ -229,12 +202,7 @@ def instrument(kind):
 		box(x0 - 1, y0 - 1, x0 - 1, y1 + 1, BRASS[3])
 		box(x0, y0, x1, y1, DARK)
 
-	if kind == "plc_controller":              # status screen + key row
-		bezel(4, 4, 11, 8)
-		box(5, 5, 9, 5, SCREEN[2]); box(5, 7, 7, 7, SCREEN[1])
-		for x in (4, 7, 10):
-			box(x, 11, x + 1, 11, BRASS[3]); box(x, 12, x + 1, 12, BRASS[1])
-	elif kind == "plc_io":                    # terminal block: two rows of screw terminals
+	if kind == "plc_io":                    # terminal block: two rows of screw terminals
 		bezel(4, 5, 11, 10)
 		for x in (5, 7, 9):
 			for y in (6, 9):
@@ -382,7 +350,7 @@ PARTS = {
 }
 
 
-INSTRUMENTS = ("seawater_intake", "plc_controller", "plc_io", "process_state_transmitter",
+INSTRUMENTS = ("seawater_intake", "plc_io", "process_state_transmitter",
 			   "test_paper_detector", "flow_meter", "solid_bed_gauge", "hydrogen_burner", "hydrogen_burner_lit", "effluent_outfall")
 
 
@@ -398,9 +366,6 @@ if __name__ == "__main__":
 		part_face(front).save(TEX / f"{name}_front.png")
 	for kind in INSTRUMENTS:
 		instrument(kind).save(TEX / f"{kind}.png")
-	controller().save(TEX / "reactor_controller.png")
-	controller(FIRE).save(TEX / "furnace_controller.png")
-	controller(CRYSTAL).save(TEX / "crystallizer_controller.png")
 	part_face("port").save(TEX / "decant_port.png")
 	salt_ore().save(TEX / "salt_ore.png")
 	tower_tray().save(TEX / "tower_tray.png")

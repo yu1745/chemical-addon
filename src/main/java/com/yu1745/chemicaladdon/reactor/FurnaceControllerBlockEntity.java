@@ -721,6 +721,27 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 		}
 
 		@Override
+		protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+			builder.add(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING);
+		}
+
+		@Override
+		public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+			// the front (screen / door) faces the player who places it
+			return defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, context.getHorizontalDirection().getOpposite());
+		}
+
+		@Override
+		public BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+			return state.setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, rotation.rotate(state.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING)));
+		}
+
+		@Override
+		public BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+			return state.rotate(mirror.getRotation(state.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING)));
+		}
+
+		@Override
 		public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 			return new FurnaceControllerBlockEntity(pos, state);
 		}

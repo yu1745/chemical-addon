@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=east": {
+      "model": "chemicaladdon:block/furnace_controller",
+      "y": 90
+    },
+    "facing=north": {
       "model": "chemicaladdon:block/furnace_controller"
+    },
+    "facing=south": {
+      "model": "chemicaladdon:block/furnace_controller",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "chemicaladdon:block/furnace_controller",
+      "y": 270
     }
   }
 }

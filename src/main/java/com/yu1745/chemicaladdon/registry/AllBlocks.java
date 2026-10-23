@@ -145,6 +145,12 @@ public class AllBlocks {
 		});
 	}
 
+	/** Vessel controller: the Blender-built model (tools/blender/controllers.py), front turned to FACING. */
+	private static void controllerBlockstate(com.tterrag.registrate.providers.RegistrateBlockstateProvider prov,
+		net.minecraft.world.level.block.Block block, String name) {
+		prov.horizontalBlock(block, prov.models().getExistingFile(prov.modLoc("block/" + name)));
+	}
+
 	/** Instrument housing: tinted vanilla iron under a brass-framed device face (textures/block/<name>.png). */
 	private static ModelFile instrumentModel(com.tterrag.registrate.providers.RegistrateBlockstateProvider prov, String name) {
 		return instrumentModel(prov, name, name);
@@ -241,7 +247,7 @@ public class AllBlocks {
 		REGISTRATE.block("reactor_controller", ReactorControllerBlock::new)
 			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 			.lang("Reactor Controller")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
+			.blockstate((ctx, prov) -> controllerBlockstate(prov, ctx.get(), ctx.getName()))
 			.simpleItem()
 			.register();
 
@@ -299,7 +305,7 @@ public class AllBlocks {
 		REGISTRATE.block("furnace_controller", FurnaceControllerBlockEntity.FurnaceControllerBlock::new)
 			.properties(p -> p.mapColor(MapColor.COLOR_ORANGE).strength(4.0f, 8.0f))
 			.lang("Furnace Controller")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
+			.blockstate((ctx, prov) -> controllerBlockstate(prov, ctx.get(), ctx.getName()))
 			.simpleItem()
 			.register();
 
@@ -547,7 +553,7 @@ public class AllBlocks {
 			REGISTRATE.block("crystallizer_controller", CrystallizerControllerBlock::new)
 				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 				.lang("Crystallizer Controller")
-				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
+				.blockstate((ctx, prov) -> controllerBlockstate(prov, ctx.get(), ctx.getName()))
 				.simpleItem()
 				.register();
 
@@ -556,7 +562,7 @@ public class AllBlocks {
 			REGISTRATE.block("tower_controller", com.yu1745.chemicaladdon.reactor.TowerControllerBlock::new)
 				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 				.lang("Tower Controller")
-				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName(), "reactor_controller")))
+				.blockstate((ctx, prov) -> controllerBlockstate(prov, ctx.get(), ctx.getName()))
 				.simpleItem()
 				.register();
 
@@ -799,7 +805,7 @@ public class AllBlocks {
 		REGISTRATE.block("plc_controller", PlcControllerBlock::new)
 			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 			.lang("Chemical PLC")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
+			.blockstate((ctx, prov) -> controllerBlockstate(prov, ctx.get(), ctx.getName()))
 			.simpleItem().register();
 
 	public static final BlockEntry<PlcIoBlock> PLC_IO =
