@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:gypsum" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:gypsum_grain", "count": 16 }
+  ]
+}

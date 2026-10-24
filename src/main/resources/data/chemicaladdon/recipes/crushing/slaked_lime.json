@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:slaked_lime" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:slaked_lime_grain", "count": 16 }
+  ]
+}

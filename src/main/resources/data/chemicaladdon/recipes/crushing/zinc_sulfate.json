@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:zinc_sulfate" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:zinc_sulfate_grain", "count": 16 }
+  ]
+}

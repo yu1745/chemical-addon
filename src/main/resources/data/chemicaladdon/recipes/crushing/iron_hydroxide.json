@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:iron_hydroxide" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:iron_hydroxide_grain", "count": 16 }
+  ]
+}

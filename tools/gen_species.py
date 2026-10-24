@@ -55,63 +55,128 @@ FLUIDS = [
     ("thermal_oil",                "导热油", "Thermal Oil",        0xC89030, 900, 1500, 400, False),
 ]
 
-# (id, cn, en, color)
+# (id, cn, en, color) — grouped by chemical family; the creative tab follows this order
 SOLIDS = [
+    # --- sodium ---
     ("rock_salt",              "岩盐",   "Rock Salt",       0xE8E0D0),
+    ("caustic_soda", "烧碱", "Caustic Soda", 0xF4F4F0),
+    ("soda_ash",               "纯碱",   "Soda Ash",        0xF0F0F0),
+    ("sodium_bicarbonate",     "重碱",   "Sodium Bicarbonate", 0xE0E8E0),
+    ("sodium_nitrate", "硝酸钠", "Sodium Nitrate", 0xEEEEE6),
+    ("sodium_nitrite", "亚硝酸钠", "Sodium Nitrite", 0xF0ECD0),
+    ("sodium_sulfite", "亚硫酸钠", "Sodium Sulfite", 0xF0F0EC),
+    # --- potassium ---
+    ("plant_ash",              "草木灰", "Plant Ash",       0x9C968C),
+    ("potassium_chloride",     "氯化钾", "Potassium Chloride", 0xE8E8E0),
+    ("potassium_nitrate",      "硝酸钾", "Potassium Nitrate", 0xE8E8E8),
+    ("potassium_alum",         "钾明矾", "Potassium Alum",  0xF0F0F8),
+    # --- ammonium / nitrogen fertilisers ---
+    ("ammonium_chloride",      "氯化铵", "Ammonium Chloride", 0xE8F0E8),
+    ("ammonium_sulfate",       "硫酸铵", "Ammonium Sulfate", 0xE8E8E0),
+    ("ammonium_nitrate",       "硝酸铵", "Ammonium Nitrate", 0xE8E8F0),
+    ("urea",                   "尿素",   "Urea",            0xF0F0F0),
+    # --- calcium ---
     ("limestone",              "石灰石", "Limestone",       0xD0D0C0),
     ("quicklime",              "生石灰", "Quicklime",       0xE0E0E0),
-    ("coke",                   "焦炭",   "Coke",            0x4A4A50),
     ("slaked_lime",            "熟石灰", "Slaked Lime",     0xE8E8E0),
-    ("sodium_bicarbonate",     "重碱",   "Sodium Bicarbonate", 0xE0E8E0),
-    ("soda_ash",               "纯碱",   "Soda Ash",        0xF0F0F0),
     ("gypsum",                 "石膏",   "Gypsum",          0xE0E0D0),
-    ("sulfur",                 "硫磺",   "Sulfur",          0xD8D838),
-    ("pyrite",                 "黄铁矿", "Pyrite",          0xC8A848),
-    ("iodine",                 "碘",     "Iodine",          0x343044),
-    ("manganese_dioxide",      "二氧化锰", "Manganese Dioxide", 0x3A342E),
-    ("bauxite",                "铝土矿", "Bauxite",         0xB85030),
-    ("aluminium_hydroxide",    "氢氧化铝", "Aluminium Hydroxide", 0xE8E8E8),
-    ("alumina",                "氧化铝", "Alumina",         0xF0F0F0),
+    ("calcium_chloride",       "氯化钙", "Calcium Chloride", 0xE0E8F0),
+    ("calcium_sulfite",        "亚硫酸钙", "Calcium Sulfite", 0xE0E8E0),
+    ("crude_niter",            "粗硝",   "Crude Niter",     0xD8D0B8),
     ("bone_ash",               "骨灰",   "Bone Ash",        0xE6E0D2),
     ("superphosphate",         "过磷酸钙", "Superphosphate", 0xD8D4C4),
     ("phosphate_rock",         "磷矿",   "Phosphate Rock",  0xC8B088),
     ("phosphogypsum",          "磷石膏", "Phosphogypsum",   0xD8D0C0),
-    ("ammonium_sulfate",       "硫酸铵", "Ammonium Sulfate", 0xE8E8E0),
-    ("ammonium_nitrate",       "硝酸铵", "Ammonium Nitrate", 0xE8E8F0),
-    ("urea",                   "尿素",   "Urea",            0xF0F0F0),
-    ("calcium_chloride",       "氯化钙", "Calcium Chloride", 0xE0E8F0),
-    ("calcium_sulfite",        "亚硫酸钙", "Calcium Sulfite", 0xE0E8E0),
-    ("copper_sulfate",         "硫酸铜", "Copper Sulfate",  0x2285D6),
-    ("copper_carbonate",       "碱式碳酸铜", "Basic Copper Carbonate", 0x2FA896),
-    ("copper_oxide",           "氧化铜", "Copper Oxide",    0x2E2622),
-    ("plant_ash",              "草木灰", "Plant Ash",       0x9C968C),
-    ("crude_niter",            "粗硝",   "Crude Niter",     0xD8D0B8),
-    ("potassium_nitrate",      "硝酸钾", "Potassium Nitrate", 0xE8E8E8),
-    ("potassium_chloride",     "氯化钾", "Potassium Chloride", 0xE8E8E0),
-    ("ammonium_chloride",      "氯化铵", "Ammonium Chloride", 0xE8F0E8),
+    # --- magnesium ---
     ("magnesium_chloride",     "氯化镁", "Magnesium Chloride", 0xE8E8F0),
     ("magnesium_sulfate",      "泻盐",   "Epsom Salt",      0xF0F0F4),
-    ("potassium_alum",         "钾明矾", "Potassium Alum",  0xF0F0F8),
+    ("magnesium_hydroxide", "氢氧化镁", "Magnesium Hydroxide", 0xEEEEEE),
+    ("magnesium_carbonate", "碳酸镁", "Magnesium Carbonate", 0xF0F0F0),
+    # --- aluminium ---
+    ("bauxite",                "铝土矿", "Bauxite",         0xB85030),
+    ("aluminium_hydroxide",    "氢氧化铝", "Aluminium Hydroxide", 0xE8E8E8),
+    ("alumina",                "氧化铝", "Alumina",         0xF0F0F0),
+    # --- barium ---
+    ("barium_carbonate", "碳酸钡", "Barium Carbonate", 0xF2F2F2),
+    ("barium_sulfate", "硫酸钡", "Barium Sulfate", 0xF6F6F6),
+    # --- iron ---
+    ("pyrite",                 "黄铁矿", "Pyrite",          0xC8A848),
+    ("ferrous_sulfate", "绿矾", "Green Vitriol", 0x8CC8A0),
+    ("ferric_chloride", "三氯化铁", "Ferric Chloride", 0xC88A2A),
+    ("iron_hydroxide", "氢氧化铁", "Ferric Hydroxide", 0xA0522D),
+    # --- copper ---
+    ("copper_sulfate",         "硫酸铜", "Copper Sulfate",  0x2285D6),
+    ("copper_carbonate",       "碱式碳酸铜", "Basic Copper Carbonate", 0x2FA896),
+    ("copper_hydroxide", "氢氧化铜", "Copper Hydroxide", 0x5AA8D8),
+    ("copper_oxide",           "氧化铜", "Copper Oxide",    0x2E2622),
+    # --- zinc ---
+    ("zinc_sulfate", "皓矾", "White Vitriol", 0xF0F0F0),
+    ("zinc_hydroxide", "氢氧化锌", "Zinc Hydroxide", 0xF0F0F0),
+    # --- silver ---
+    ("silver_nitrate", "硝酸银", "Silver Nitrate", 0xECECF0),
+    ("silver_chloride", "氯化银", "Silver Chloride", 0xECECE4),
+    ("silver_carbonate", "碳酸银", "Silver Carbonate", 0xE8E0B0),
+    # --- elements, oxides, fuels and process solids ---
+    ("sulfur",                 "硫磺",   "Sulfur",          0xD8D838),
+    ("iodine",                 "碘",     "Iodine",          0x343044),
+    ("manganese_dioxide",      "二氧化锰", "Manganese Dioxide", 0x3A342E),
+    ("coke",                   "焦炭",   "Coke",            0x4A4A50),
     ("filter_cake",            "滤渣",   "Filter Cake",     0x908878),
     # B3 catalyst: contact-process vanadium catalyst carrier item (catalysts item tag)
     ("vanadium_pentoxide",      "五氧化二钒催化剂", "Vanadium Pentoxide Catalyst", 0xC8963C),
 ]
 
-# Crystallisable solids that get a "grain" item variant (U15, plans/03 §5): a grain
+# Every solid with an engine phase gets a "grain" item variant (U15, plans/03 §5): a grain
 # is the intermediate denomination across the item↔fluid boundary — 1/16 item =
 # 62.5 mB — so seeding a metastable solution and small-batch dosing never hit the
 # "either 0 or a whole bucket" cliff. 1 item -> 16 grains via Create crushing.
 GRAINS = [
     "rock_salt",
-    "potassium_nitrate",
+    "caustic_soda",
+    "soda_ash",
+    "sodium_bicarbonate",
+    "sodium_nitrate",
+    "sodium_nitrite",
+    "sodium_sulfite",
+    "plant_ash",
     "potassium_chloride",
+    "potassium_nitrate",
+    "potassium_alum",
     "ammonium_chloride",
-    "copper_sulfate",
+    "ammonium_sulfate",
+    "ammonium_nitrate",
+    "limestone",
+    "quicklime",
+    "slaked_lime",
+    "gypsum",
     "calcium_chloride",
+    "calcium_sulfite",
+    "crude_niter",
+    "bone_ash",
+    "superphosphate",
     "magnesium_chloride",
     "magnesium_sulfate",
-    "plant_ash",
-    "potassium_alum",
+    "magnesium_hydroxide",
+    "magnesium_carbonate",
+    "aluminium_hydroxide",
+    "alumina",
+    "barium_carbonate",
+    "barium_sulfate",
+    "ferrous_sulfate",
+    "ferric_chloride",
+    "iron_hydroxide",
+    "copper_sulfate",
+    "copper_carbonate",
+    "copper_hydroxide",
+    "copper_oxide",
+    "zinc_sulfate",
+    "zinc_hydroxide",
+    "silver_nitrate",
+    "silver_chloride",
+    "silver_carbonate",
+    "sulfur",
+    "iodine",
+    "manganese_dioxide",
 ]
 
 # (id, cn, en, color)
@@ -193,6 +258,23 @@ SOLUTIONS = [
     ("ammonium_sulfate_solution", "硫酸铵液", "Ammonium Sulfate Solution"),
     ("ammonium_nitrate_solution", "硝酸铵液", "Ammonium Nitrate Solution"),
     ("copper_sulfate_solution",   "硫酸铜液", "Copper Sulfate Solution"),
+    ("potassium_carbonate_solution", "钾碱液", "Potassium Carbonate Solution"),
+    ("potassium_chloride_solution", "氯化钾液", "Potassium Chloride Solution"),
+    ("potassium_nitrate_solution", "硝酸钾液", "Potassium Nitrate Solution"),
+    ("potassium_alum_solution", "明矾液", "Alum Solution"),
+    ("sodium_bicarbonate_solution", "小苏打液", "Sodium Bicarbonate Solution"),
+    ("sodium_nitrate_solution", "硝酸钠液", "Sodium Nitrate Solution"),
+    ("sodium_nitrite_solution", "亚硝酸钠液", "Sodium Nitrite Solution"),
+    ("sodium_sulphite_solution", "亚硫酸钠液", "Sodium Sulfite Solution"),
+    ("sodium_hypochlorite", "次氯酸钠液", "Sodium Hypochlorite Solution"),
+    ("calcium_nitrate_solution", "硝酸钙液", "Calcium Nitrate Solution"),
+    ("limewater", "澄清石灰水", "Limewater"),
+    ("magnesium_chloride_solution", "氯化镁液", "Magnesium Chloride Solution"),
+    ("magnesium_sulfate_solution", "硫酸镁液", "Magnesium Sulfate Solution"),
+    ("ferrous_sulfate_solution", "硫酸亚铁液", "Ferrous Sulfate Solution"),
+    ("ferric_chloride_solution", "三氯化铁液", "Ferric Chloride Solution"),
+    ("zinc_sulfate_solution", "硫酸锌液", "Zinc Sulfate Solution"),
+    ("silver_nitrate_solution", "硝酸银液", "Silver Nitrate Solution"),
 ]
 
 # Slurry modes (plans/03 §12): water + a suspended solid (NOT dissolved ions).
@@ -1721,6 +1803,10 @@ def gen_solid_colors_java():
               "\t/** @return the solid's ARGB colour, or -1 (white) if unknown. */",
               "\tpublic static int of(ResourceLocation id) {",
               "\t\treturn COLORS.getOrDefault(id, 0xFFFFFFFF);",
+              "\t}", "",
+              "\t/** Whether {@code id} is one of the solid items (the creative tab groups them). */",
+              "\tpublic static boolean isSolid(ResourceLocation id) {",
+              "\t\treturn COLORS.containsKey(id);",
               "\t}", "}", ""]
     with open(os.path.join(JAVA, "..", "fluid", "SolidColors.java"), "w", encoding="utf-8") as f:
         f.write("\n".join(parts))
@@ -1760,13 +1846,31 @@ def gen_items_java():
     # test papers / qualitative reagents (U17, plans/12 §2.2): consumable
     # "what is in there" probes — dip on a reactor, read the colour, lose the paper
     for pid, _, en, kind, _ in TEST_PAPERS:
-        parts.append(f"\tpublic static final ItemEntry<TestPaperItem> {kind} =\n"
+        parts.append(f"\tpublic static final ItemEntry<TestPaperItem> {pid.upper()} =\n"
                      f"\t\tREGISTRATE.item(\"{pid}\", p -> new TestPaperItem(p, TestPaperItem.Kind.{kind}))\n"
                      f"\t\t\t.lang(\"{en}\")\n"
                      "\t\t\t.register();")
     parts += ["", "\tpublic static void register() {", "\t}", "}", ""]
     with open(os.path.join(JAVA, "AllItems.java"), "w", encoding="utf-8") as f:
         f.write("\n".join(parts))
+
+def gen_grain_crushing_recipes():
+    """1 item -> 16 grains on Create millstone/crushing wheels, one recipe per GRAINS entry
+    (the ore/vanilla source recipes in the same folder stay hand-written)."""
+    d = os.path.join(ROOT, "src/main/resources/data/chemicaladdon/recipes/crushing")
+    os.makedirs(d, exist_ok=True)
+    for sid in GRAINS:
+        with open(os.path.join(d, f"{sid}.json"), "w", encoding="utf-8") as f:
+            f.write("{\n"
+                    '  "type": "create:crushing",\n'
+                    '  "ingredients": [\n'
+                    f'    {{ "item": "chemicaladdon:{sid}" }}\n'
+                    "  ],\n"
+                    '  "processingTime": 250,\n'
+                    '  "results": [\n'
+                    f'    {{ "item": "chemicaladdon:{sid}_grain", "count": 16 }}\n'
+                    "  ]\n"
+                    "}\n")
 
 if __name__ == "__main__":
     gen_textures()
@@ -1779,4 +1883,5 @@ if __name__ == "__main__":
     gen_fluid_colors_java()
     gen_solid_colors_java()
     gen_items_java()
+    gen_grain_crushing_recipes()
     print(f"OK: {len(FLUIDS)} fluids, {len(SOLIDS)} solids, {len(SOLUTIONS)} solutions, {len(SLURRIES)} slurries, {len(BLOCKS)} blocks -> textures/atlas/lang/Java generated")

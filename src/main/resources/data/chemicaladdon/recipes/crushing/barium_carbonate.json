@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:barium_carbonate" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:barium_carbonate_grain", "count": 16 }
+  ]
+}

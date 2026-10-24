@@ -1,0 +1,7 @@
+{
+  "formula": "NaOH",
+  "enginePhase": "EngineCausticSoda",
+  "phase": "SOLID",
+  "meltingPointC": 318,
+  "boilingPointC": 1388
+}

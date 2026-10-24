@@ -1,0 +1,7 @@
+{
+  "formula": "NH4Cl",
+  "enginePhase": "EngineSalAmmoniac",
+  "phase": "SOLID",
+  "meltingPointC": 338,
+  "boilingPointC": 520
+}

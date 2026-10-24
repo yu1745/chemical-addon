@@ -3,6 +3,7 @@
   "phase": "LIQUID",
   "miscibilityGroup": "aqueous",
   "color": "#B87830",
+  "solute": "chemicaladdon:ferric_chloride",
   "solventRatio": 10,
   "bucketMolality": 1.0,
   "ions": [

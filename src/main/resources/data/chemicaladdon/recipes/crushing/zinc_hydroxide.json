@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:zinc_hydroxide" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:zinc_hydroxide_grain", "count": 16 }
+  ]
+}

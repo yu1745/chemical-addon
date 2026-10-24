@@ -370,6 +370,10 @@ def form_octa(s, pal, rng, small=False):
 
 
 def form_lump(s, pal, rng, small=False):
+	if small:
+		s.stamp(lump(5, 11, 2.6, rng, verts=6), pal)
+		s.stamp(lump(10, 10, 3.4, rng, verts=7), pal)
+		return
 	s.stamp(lump(11.5, 11.5, 3.2, rng, verts=7), pal)
 	s.stamp(lump(7, 7.5, 6.2, rng), pal)
 
@@ -440,6 +444,10 @@ def form_rings(s, pal, rng, small=False):
 
 
 def form_sulfur(s, pal, rng, small=False):
+	if small:
+		s.stamp(lump(5.5, 11, 2.6, rng, verts=6), pal)
+		s.stamp(lump(10.5, 10, 3.2, rng, verts=7), pal)
+		return
 	s.stamp(lump(8, 9, 6.4, rng, verts=8), pal)
 	s.stamp(prism(5, 9, 6, 2, 2.6, tip=1.5), pal)
 	s.stamp(prism(9, 8, 12, 2, 2.4, tip=1.5), pal)
@@ -464,6 +472,12 @@ SOLID_FORMS = {
 	"aluminium_hydroxide": ("heap", False), "alumina": ("heap", False), "bone_ash": ("heap", False),
 	"plant_ash": ("heap", False), "phosphogypsum": ("heap", False), "calcium_sulfite": ("heap", False),
 	"copper_carbonate": ("heap", False), "copper_oxide": ("heap", False),
+	"caustic_soda": ("prills", False), "ferric_chloride": ("lump", False), "ferrous_sulfate": ("prism", False),
+	"zinc_sulfate": ("needles", False), "silver_nitrate": ("flakes", False), "sodium_nitrate": ("cubic", False),
+	"sodium_nitrite": ("heap", False), "sodium_sulfite": ("heap", False),
+	"barium_carbonate": ("heap", False), "barium_sulfate": ("heap", False), "copper_hydroxide": ("heap", False),
+	"iron_hydroxide": ("heap", False), "magnesium_carbonate": ("heap", False), "magnesium_hydroxide": ("heap", False),
+	"silver_carbonate": ("heap", False), "silver_chloride": ("heap", False), "zinc_hydroxide": ("heap", False),
 	"urea": ("prills", False), "ammonium_nitrate": ("prills", False), "superphosphate": ("prills", False),
 	"ammonium_sulfate": ("prills", False), "calcium_chloride": ("prills", False),
 	"iodine": ("flakes", True), "magnesium_chloride": ("flakes", False),

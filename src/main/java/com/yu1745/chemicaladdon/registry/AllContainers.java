@@ -39,6 +39,23 @@ public class AllContainers {
 		{ "ammonium_sulfate_solution", "Ammonium Sulfate Solution" },
 		{ "ammonium_nitrate_solution", "Ammonium Nitrate Solution" },
 		{ "copper_sulfate_solution", "Copper Sulfate Solution" },
+		{ "potassium_carbonate_solution", "Potassium Carbonate Solution" },
+		{ "potassium_chloride_solution", "Potassium Chloride Solution" },
+		{ "potassium_nitrate_solution", "Potassium Nitrate Solution" },
+		{ "potassium_alum_solution", "Alum Solution" },
+		{ "sodium_bicarbonate_solution", "Sodium Bicarbonate Solution" },
+		{ "sodium_nitrate_solution", "Sodium Nitrate Solution" },
+		{ "sodium_nitrite_solution", "Sodium Nitrite Solution" },
+		{ "sodium_sulphite_solution", "Sodium Sulfite Solution" },
+		{ "sodium_hypochlorite", "Sodium Hypochlorite Solution" },
+		{ "calcium_nitrate_solution", "Calcium Nitrate Solution" },
+		{ "limewater", "Limewater" },
+		{ "magnesium_chloride_solution", "Magnesium Chloride Solution" },
+		{ "magnesium_sulfate_solution", "Magnesium Sulfate Solution" },
+		{ "ferrous_sulfate_solution", "Ferrous Sulfate Solution" },
+		{ "ferric_chloride_solution", "Ferric Chloride Solution" },
+		{ "zinc_sulfate_solution", "Zinc Sulfate Solution" },
+		{ "silver_nitrate_solution", "Silver Nitrate Solution" },
 	};
 
 	/** (species id, en name) — mirrored by tools/gen_species.py SLURRIES for models + zh_cn. */

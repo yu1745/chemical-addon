@@ -155,6 +155,101 @@
       "equation": "CaNitra2 = Ca+2 + 2 Nitra-",
       "logK": 5.89,
       "note": "Ca(NO3)2(s) 粗硝（硝石床产物），极易溶；数值取 sit.dat Ca(NO3)2(s)（96FAL/REA），换成硝酸根伪池。"
+    },
+    {
+      "name": "EngineNatron",
+      "equation": "Na2(CO3):10H2O = 2 Na+ + CO3-2 + 10 H2O",
+      "logK": -1.37,
+      "deltaH": "64.87",
+      "note": "Na2CO3·10H2O 纯碱（十水碳酸钠）：25 °C 溶解度 2.9 mol/kg（30.7 g/100 g）；sit.dat Natron 给出 4.9 mol/kg，偏高。logK 为游戏标定值：25 °C 下过量固体溶于 1 kg 纯水达到该溶解度（SIT 活度）。"
+    },
+    {
+      "name": "EngineMelanterite",
+      "equation": "FeSO4:7H2O = Fe+2 + SO4-2 + 7 H2O",
+      "logK": -2.437,
+      "deltaH": "12.067",
+      "note": "FeSO4·7H2O 绿矾：25 °C 溶解度 1.94 mol/kg（29.5 g/100 g）；sit.dat Melanterite 给出 3.1 mol/kg，偏高。logK 为游戏标定值：25 °C 下过量固体溶于 1 kg 纯水达到该溶解度（SIT 活度）。"
+    },
+    {
+      "name": "EngineSalAmmoniac",
+      "equation": "NH4Cl = NH4+ + Cl-",
+      "logK": 1.042,
+      "deltaH": "14.8",
+      "note": "NH4Cl 氯化铵：25 °C 溶解度 7.38 mol/kg（39.5 g/100 g），溶解吸热 14.8 kJ/mol。logK 为游戏标定值：25 °C 下过量固体溶于 1 kg 纯水达到该溶解度（SIT 活度）。"
+    },
+    {
+      "name": "EngineMascagnite",
+      "equation": "(NH4)2SO4 = 2 NH4+ + SO4-2",
+      "logK": 1.129,
+      "deltaH": "6.6",
+      "note": "(NH4)2SO4 硫酸铵：25 °C 溶解度 5.78 mol/kg（76.4 g/100 g），溶解吸热 6.6 kJ/mol。logK 为游戏标定值：25 °C 下过量固体溶于 1 kg 纯水达到该溶解度（SIT 活度）。"
+    },
+    {
+      "name": "EngineAmmoniumNitrate",
+      "equation": "NH4Nitra = NH4+ + Nitra-",
+      "logK": 2.251,
+      "deltaH": "25.7",
+      "note": "NH4NO3 硝酸铵：25 °C 溶解度 26.7 mol/kg（214 g/100 g），溶解吸热 25.7 kJ/mol（冷敷包）；换成硝酸根伪池。logK 为游戏标定值：25 °C 下过量固体溶于 1 kg 纯水达到该溶解度（SIT 活度）。"
+    },
+    {
+      "name": "EngineAlum",
+      "equation": "KAl(SO4)2:12H2O = K+ + Al+3 + 2 SO4-2 + 12 H2O",
+      "logK": -6.283,
+      "deltaH": "42",
+      "note": "KAl(SO4)2·12H2O 钾明矾：25 °C 溶解度约 0.29 mol/kg，溶解吸热约 42 kJ/mol（溶解度随温度陡增）。logK 为游戏标定值：25 °C 下过量固体溶于 1 kg 纯水达到该溶解度（SIT 活度）。"
+    },
+    {
+      "name": "EngineCausticSoda",
+      "equation": "NaOH = Na+ + OH-",
+      "logK": 4.196,
+      "deltaH": "-44.5",
+      "note": "NaOH 烧碱：25 °C 溶解度约 25 mol/kg（100 g/100 g），溶解放热 44.5 kJ/mol。logK 为游戏标定值：25 °C 下过量固体溶于 1 kg 纯水达到该溶解度（SIT 活度）。"
+    },
+    {
+      "name": "EngineFerricChloride",
+      "equation": "FeCl3:6H2O = Fe+3 + 3 Cl- + 6 H2O",
+      "logK": -1.792,
+      "note": "FeCl3·6H2O 三氯化铁：20 °C 溶解度约 5.7 mol/kg（92 g FeCl3/100 g）。logK 为游戏标定值：25 °C 下过量固体溶于 1 kg 纯水达到该溶解度（SIT 活度）。"
+    },
+    {
+      "name": "EngineGoslarite",
+      "equation": "ZnSO4:7H2O = Zn+2 + SO4-2 + 7 H2O",
+      "logK": -1.494,
+      "deltaH": "18",
+      "note": "ZnSO4·7H2O 皓矾：25 °C 溶解度 3.57 mol/kg（57.7 g/100 g）。logK 为游戏标定值：25 °C 下过量固体溶于 1 kg 纯水达到该溶解度（SIT 活度）。"
+    },
+    {
+      "name": "EngineSilverNitrate",
+      "equation": "AgNitra = Ag+ + Nitra-",
+      "logK": 1.703,
+      "deltaH": "22.6",
+      "note": "AgNO3 硝酸银：25 °C 溶解度 13.8 mol/kg（234 g/100 g），溶解吸热 22.6 kJ/mol；换成硝酸根伪池。logK 为游戏标定值：25 °C 下过量固体溶于 1 kg 纯水达到该溶解度（SIT 活度）。"
+    },
+    {
+      "name": "EngineSodaNiter",
+      "equation": "NaNitra = Na+ + Nitra-",
+      "logK": 1.494,
+      "deltaH": "20.5",
+      "note": "NaNO3 硝酸钠（智利硝石）：25 °C 溶解度 10.7 mol/kg（91.2 g/100 g），溶解吸热 20.5 kJ/mol；换成硝酸根伪池。logK 为游戏标定值：25 °C 下过量固体溶于 1 kg 纯水达到该溶解度（SIT 活度）。"
+    },
+    {
+      "name": "EngineSodiumNitrite",
+      "equation": "NaNitri = Na+ + Nitri-",
+      "logK": 1.608,
+      "deltaH": "13.9",
+      "note": "NaNO2 亚硝酸钠：25 °C 溶解度 12.3 mol/kg（84.8 g/100 g），溶解吸热 13.9 kJ/mol；换成亚硝酸根伪池。logK 为游戏标定值：25 °C 下过量固体溶于 1 kg 纯水达到该溶解度（SIT 活度）。"
+    },
+    {
+      "name": "EngineSodiumSulfite",
+      "equation": "Na2Sul:7H2O = 2 Na+ + Sul-2 + 7 H2O",
+      "logK": -0.212,
+      "note": "Na2SO3·7H2O 亚硫酸钠：25 °C 溶解度 2.44 mol/kg（30.7 g/100 g）；换成亚硫酸根伪池。logK 为游戏标定值：25 °C 下过量固体溶于 1 kg 纯水达到该溶解度（SIT 活度）。"
+    },
+    {
+      "name": "EngineCalciumSulfite",
+      "equation": "CaSul = Ca+2 + Sul-2",
+      "logK": -6.5,
+      "note": "CaSO3 亚硫酸钙（湿法脱硫产物）：Ksp 约 3e-7（log -6.5），难溶；换成亚硫酸根伪池。"
     }
   ],
   "reactions": [

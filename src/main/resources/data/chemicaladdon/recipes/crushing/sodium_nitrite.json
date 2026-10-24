@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:sodium_nitrite" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:sodium_nitrite_grain", "count": 16 }
+  ]
+}

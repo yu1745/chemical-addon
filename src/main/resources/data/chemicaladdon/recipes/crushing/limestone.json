@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:limestone" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:limestone_grain", "count": 16 }
+  ]
+}

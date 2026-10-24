@@ -1,0 +1,7 @@
+{
+  "formula": "AgNO3",
+  "enginePhase": "EngineSilverNitrate",
+  "phase": "SOLID",
+  "meltingPointC": 212,
+  "boilingPointC": 440
+}

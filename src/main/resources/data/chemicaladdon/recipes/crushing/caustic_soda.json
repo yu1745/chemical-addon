@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:caustic_soda" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:caustic_soda_grain", "count": 16 }
+  ]
+}

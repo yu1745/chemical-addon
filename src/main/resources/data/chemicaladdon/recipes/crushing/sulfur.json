@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:sulfur" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:sulfur_grain", "count": 16 }
+  ]
+}

@@ -122,7 +122,16 @@ public class SpeciesManager {
 		// P4b 伪池宿主（species JSON only）：次氯酸钠/亚硫酸钠溶液——
 		// ChemicalBasis converts these public neutral formulae at the KSS engine boundary.
 		"sodium_hypochlorite", "sodium_sulphite_solution",
-		"sodium_nitrate_solution", "sodium_nitrite"
+		"sodium_nitrate_solution", "sodium_nitrite_solution",
+		// every engine-phase solid with an item, and the buckets that complete the solution roster
+		"quicklime", "slaked_lime", "sodium_bicarbonate", "sulfur", "iodine", "manganese_dioxide",
+		"alumina", "bone_ash", "superphosphate", "copper_oxide", "plant_ash", "crude_niter",
+		"potassium_nitrate", "potassium_chloride", "magnesium_chloride", "magnesium_sulfate", "potassium_alum",
+		"soda_ash", "calcium_chloride", "ammonium_chloride", "ammonium_sulfate", "ammonium_nitrate",
+		"calcium_sulfite", "caustic_soda", "sodium_nitrate", "sodium_nitrite", "sodium_sulfite",
+		"ferrous_sulfate", "ferric_chloride", "zinc_sulfate", "silver_nitrate",
+		"sodium_bicarbonate_solution", "potassium_carbonate_solution", "magnesium_sulfate_solution",
+		"calcium_nitrate_solution", "limewater"
 	};
 
 	/** Register a species programmatically — JUnit kinetics tests injecting rate-bearing entries. */

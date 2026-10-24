@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:soda_ash" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:soda_ash_grain", "count": 16 }
+  ]
+}

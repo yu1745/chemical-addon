@@ -4,6 +4,7 @@
   "phase": "LIQUID",
   "miscibilityGroup": "aqueous",
   "color": "#8FB4E8",
+  "solute": "chemicaladdon:ammonium_sulfate",
   "solventRatio": 10,
   "bucketMolality": 3.0,
   "ions": [

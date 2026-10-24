@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:copper_hydroxide" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:copper_hydroxide_grain", "count": 16 }
+  ]
+}

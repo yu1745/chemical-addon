@@ -3,6 +3,7 @@
   "phase": "LIQUID",
   "miscibilityGroup": "aqueous",
   "color": "#E8F4F8",
+  "solute": "chemicaladdon:sodium_sulfite",
   "solventRatio": 10,
   "bucketMolality": 1.0,
   "ions": [

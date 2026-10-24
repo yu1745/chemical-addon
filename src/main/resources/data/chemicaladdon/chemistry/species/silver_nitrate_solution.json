@@ -2,6 +2,7 @@
   "formula": "AgNO3(aq)",
   "phase": "LIQUID",
   "miscibilityGroup": "aqueous",
+  "solute": "chemicaladdon:silver_nitrate",
   "solventRatio": 10,
   "bucketMolality": 0.5,
   "ions": [

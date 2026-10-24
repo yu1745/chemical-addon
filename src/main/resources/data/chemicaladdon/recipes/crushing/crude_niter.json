@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:crude_niter" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:crude_niter_grain", "count": 16 }
+  ]
+}

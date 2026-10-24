@@ -1,0 +1,21 @@
+{
+  "formula": "Ca(OH)2(aq)",
+  "phase": "LIQUID",
+  "miscibilityGroup": "aqueous",
+  "color": "#B8C8D8",
+  "solventRatio": 10,
+  "bucketMolality": 0.02,
+  "ions": [
+    {
+      "ion": "Ca",
+      "charge": 2,
+      "count": 1
+    },
+    {
+      "ion": "OH",
+      "charge": -1,
+      "count": 2
+    }
+  ],
+  "solute": "chemicaladdon:slaked_lime"
+}

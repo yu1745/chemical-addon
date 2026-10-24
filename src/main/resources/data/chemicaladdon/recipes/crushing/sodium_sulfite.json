@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:sodium_sulfite" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:sodium_sulfite_grain", "count": 16 }
+  ]
+}

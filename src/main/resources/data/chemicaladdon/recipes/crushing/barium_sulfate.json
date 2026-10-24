@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:barium_sulfate" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:barium_sulfate_grain", "count": 16 }
+  ]
+}

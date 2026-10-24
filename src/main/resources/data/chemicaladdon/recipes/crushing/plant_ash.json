@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:plant_ash" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:plant_ash_grain", "count": 16 }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "formula": "MgSO4(aq)",
+  "phase": "LIQUID",
+  "miscibilityGroup": "aqueous",
+  "color": "#8FB4E8",
+  "solventRatio": 10,
+  "bucketMolality": 2.0,
+  "ions": [
+    {
+      "ion": "Mg",
+      "charge": 2,
+      "count": 1
+    },
+    {
+      "ion": "SO4",
+      "charge": -2,
+      "count": 1
+    }
+  ],
+  "solute": "chemicaladdon:magnesium_sulfate"
+}

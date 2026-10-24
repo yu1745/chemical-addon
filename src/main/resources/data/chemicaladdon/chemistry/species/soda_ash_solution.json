@@ -3,6 +3,7 @@
   "phase": "LIQUID",
   "miscibilityGroup": "aqueous",
   "color": "#8FB4E8",
+  "solute": "chemicaladdon:soda_ash",
   "solventRatio": 10,
   "bucketMolality": 2.0,
   "ions": [

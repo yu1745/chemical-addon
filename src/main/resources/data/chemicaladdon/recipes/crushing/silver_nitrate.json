@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:silver_nitrate" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:silver_nitrate_grain", "count": 16 }
+  ]
+}

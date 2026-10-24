@@ -3,6 +3,7 @@
   "phase": "LIQUID",
   "miscibilityGroup": "aqueous",
   "color": "#EDF3F5",
+  "solute": "chemicaladdon:sodium_nitrate",
   "solventRatio": 10,
   "bucketMolality": 4.0,
   "ions": [

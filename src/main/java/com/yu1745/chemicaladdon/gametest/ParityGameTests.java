@@ -256,7 +256,7 @@ public final class ParityGameTests {
 		// P4b：硝池映射 + Nitri 解封实战（漂白液氧化亚硝酸盐：HypOxidisesNitrite）
 		ReactorTank tank = new ReactorTank(10_000, () -> {});
 		ResourceLocation naocl = new ResourceLocation("chemicaladdon", "sodium_hypochlorite");
-		ResourceLocation nano2 = new ResourceLocation("chemicaladdon", "sodium_nitrite");
+		ResourceLocation nano2 = new ResourceLocation("chemicaladdon", "sodium_nitrite_solution");
 		tank.fill(GameTestFixtures.declared(.98, Map.of("NaOCl", .01, "NaNO2", .01), 1000), FluidAction.EXECUTE);
 
 		EngineBridge.DerivedSolution feed = observe(tank, List.of("Hyp", "Nitri"), List.of());

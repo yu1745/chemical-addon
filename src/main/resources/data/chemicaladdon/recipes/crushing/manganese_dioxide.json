@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:manganese_dioxide" }
+  ],
+  "processingTime": 250,
+  "results": [
+    { "item": "chemicaladdon:manganese_dioxide_grain", "count": 16 }
+  ]
+}

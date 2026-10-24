@@ -2,6 +2,7 @@
   "formula": "ZnSO4(aq)",
   "phase": "LIQUID",
   "miscibilityGroup": "aqueous",
+  "solute": "chemicaladdon:zinc_sulfate",
   "solventRatio": 10,
   "bucketMolality": 1.5,
   "ions": [

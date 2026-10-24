@@ -6,17 +6,24 @@ import java.util.Map;
 import com.yu1745.chemicaladdon.ChemicalAddon;
 import com.yu1745.chemicaladdon.composition.Chemistry;
 import com.yu1745.chemicaladdon.fluid.Mixture;
+import com.yu1745.chemicaladdon.composition.parity.PhaseBridge;
 import com.yu1745.chemicaladdon.composition.parity.TickDriver;
 import com.yu1745.chemicaladdon.composition.parity.WriteBack;
 import com.yu1745.chemicaladdon.reactor.PhysicalSteps;
 import com.yu1745.chemicaladdon.reactor.ReactorTank;
 
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * Game-level checks for the engine-owned aqueous state.  These tests deliberately
@@ -80,6 +87,35 @@ public final class ReactorChemistryGameTests {
             "Acidification must dissolve the stored native precipitate instead of rebuilding display ions");
         helper.assertTrue(Mixture.engineSolution(tank.getFluidInTank(0)) != null,
             "Precipitation and dissolution must leave an engine-owned solution in the tank");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_15", timeoutTicks = 400)
+    public static void everyEnginePhaseSolidHasAnItemAndAGrainThatFeedTheKernel(GameTestHelper helper) {
+        int fed = 0;
+        for (var phase : PhaseBridge.all()) {
+            ResourceLocation id = phase.species();
+            Item whole = ForgeRegistries.ITEMS.getValue(id);
+            Item grain = ForgeRegistries.ITEMS.getValue(new ResourceLocation(id.getNamespace(), id.getPath() + "_grain"));
+            if (whole == null || whole == Items.AIR) {
+                continue; // precipitate-only engine phase without a solid item
+            }
+            helper.assertTrue(grain != null && grain != Items.AIR, id + " has an engine phase but no grain item");
+            for (Item feed : List.of(whole, grain)) {
+                ReactorTank tank = declaredTank(Map.of("NaCl", 1.0e-6), 25);
+                ItemStackHandler items = new ItemStackHandler(1);
+                items.setStackInSlot(0, new ItemStack(feed));
+                PhysicalSteps.apply(tank, false, items, 1.0, null, 25);
+                helper.assertTrue(items.getStackInSlot(0).isEmpty(), feed + " was not fed into the water");
+                try {
+                    stepAndCommit(tank, 25);
+                } catch (IllegalStateException ex) {
+                    helper.fail(feed + " broke the kernel step: " + ex.getMessage());
+                }
+            }
+            fed++;
+        }
+        helper.assertTrue(fed >= 40, "only " + fed + " engine-phase solids have items");
         helper.succeed();
     }
 
