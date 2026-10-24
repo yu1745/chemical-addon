@@ -27,7 +27,7 @@ public final class ShellConversion {
 		List.of(Blocks.WAXED_COPPER_BLOCK, Blocks.WAXED_EXPOSED_COPPER, Blocks.WAXED_WEATHERED_COPPER,
 			Blocks.WAXED_OXIDIZED_COPPER));
 
-	/** Set while a vessel converts its own shell, so the casing's onPlace does not re-scan. */
+	/** Set while a shell block is swapped in place, so neither onPlace nor onRemove treats it as a build/break. */
 	private static final ThreadLocal<Boolean> CONVERTING = ThreadLocal.withInitial(() -> false);
 
 	private ShellConversion() {}
@@ -72,9 +72,18 @@ public final class ShellConversion {
 		if (casing == null) {
 			return;
 		}
+		whileConverting(() -> level.setBlock(pos, casing, Block.UPDATE_ALL));
+	}
+
+	/**
+	 * Run a shell-block swap that must not count as building or breaking: the new
+	 * block's onPlace skips the re-form scan and the old block's onRemove does not
+	 * shrink or de-assemble its vessel.
+	 */
+	public static void whileConverting(Runnable swap) {
 		CONVERTING.set(true);
 		try {
-			level.setBlock(pos, casing, Block.UPDATE_ALL);
+			swap.run();
 		} finally {
 			CONVERTING.set(false);
 		}

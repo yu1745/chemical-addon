@@ -94,6 +94,7 @@ public class ChemicalAddon {
 			modBus.addListener(ChemicalAddonClient::registerGeometryLoaders);
 			modBus.addListener(ChemicalAddonClient::registerBlockColors);
 			modBus.addListener(ChemicalAddonClient::registerItemColors);
+			MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.client.ChamferOutline::onRenderHighlight);
 		}
 
 		// Datapack-driven species definitions (composition system, M0 skeleton)
@@ -118,6 +119,7 @@ public class ChemicalAddon {
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.source.SaltTrades::onVillagerTrades);
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.item.CopperPatina::onRightClickBlock);
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.item.DeIcingSalt::onRightClickBlock);
+		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.reactor.ShellGlazing::onRightClickBlock);
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.item.DeIcingSalt::onLevelTick);
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.source.VillageNiterYards::onServerAboutToStart);
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.dev.Showcase::onServerStarted);

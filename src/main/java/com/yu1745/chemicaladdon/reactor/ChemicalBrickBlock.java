@@ -82,7 +82,7 @@ public class ChemicalBrickBlock extends Block implements EntityBlock {
 		// Removing a bound brick first tries to SHRINK the vessel (e.g. a top brick
 		// lowers the height one ring); only a shell with no legal remainder fully
 		// de-assembles (with the breach-level spill).
-		if (!state.is(newState.getBlock()) && !level.isClientSide) {
+		if (!state.is(newState.getBlock()) && !level.isClientSide && !ShellConversion.isConverting()) {
 			if (level.getBlockEntity(pos) instanceof IMasterBound bound) {
 				BlockPos masterPos = bound.getMasterPos();
 				if (masterPos != null && level.getBlockEntity(masterPos) instanceof VesselBlockEntity vessel) {

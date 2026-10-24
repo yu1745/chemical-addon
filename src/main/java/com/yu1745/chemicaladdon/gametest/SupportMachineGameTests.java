@@ -152,6 +152,44 @@ public class SupportMachineGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 5)
+	public static void sneakUsingGlassGlazesALiveShellWithoutSpilling(GameTestHelper helper) {
+		var reactor = GameTestFixtures.buildReactor5x5x5(helper);
+		reactor.getTank().fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 3000),
+			net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+		int before = reactor.getTank().getTotalAmount();
+		var player = helper.makeMockPlayer();
+		player.getAbilities().instabuild = false;
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+			new net.minecraft.world.item.ItemStack(AllBlocks.CHEMICAL_GLASS.get(), 4));
+		java.util.function.Function<BlockPos, Boolean> use = rel -> {
+			BlockPos abs = helper.absolutePos(rel);
+			var event = new net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock(player,
+				net.minecraft.world.InteractionHand.MAIN_HAND, abs,
+				new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs),
+					net.minecraft.core.Direction.WEST, abs, false));
+			com.yu1745.chemicaladdon.reactor.ShellGlazing.onRightClickBlock(event);
+			return event.isCanceled();
+		};
+		BlockPos wall = new BlockPos(0, 3, 2);
+		BlockPos corner = new BlockPos(0, 3, 0);
+		helper.assertFalse(use.apply(wall), "without sneaking the glass is placed normally, not swapped");
+		player.setShiftKeyDown(true);
+		helper.assertTrue(use.apply(wall) && use.apply(corner), "sneak-use on a live casing is handled");
+		for (BlockPos p : new BlockPos[] { wall, corner }) {
+			helper.assertBlockPresent(AllBlocks.CHEMICAL_GLASS.get(), p);
+			helper.assertTrue(helper.getBlockEntity(p) instanceof com.yu1745.chemicaladdon.vessel.IMasterBound bound
+				&& reactor.getBlockPos().equals(bound.getMasterPos()), "the glass is bound to the vessel at " + p);
+		}
+		helper.assertTrue(reactor.isAssembled() && reactor.getTank().getTotalAmount() == before,
+			"the vessel stays assembled with all " + before + " mB (got " + reactor.getTank().getTotalAmount() + ")");
+		helper.assertTrue(player.getMainHandItem().getCount() == 2
+			&& player.getInventory().countItem(net.minecraft.world.item.Items.COPPER_BLOCK) == 2,
+			"two glass spent, two copper blocks handed back");
+		helper.assertFalse(use.apply(new BlockPos(2, 2, 0)), "the controller is not glazed");
+		helper.succeed();
+	}
+
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 10)
 	public static void vanillaShellConvertsToFramedCasings(GameTestHelper helper) {
 		// 3x3x3: vanilla copper everywhere, one weathered waxed block, bricks on the roof

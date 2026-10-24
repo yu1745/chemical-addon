@@ -594,6 +594,24 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 	}
 
 	/**
+	 * Swap one bound shell cell for another wall block in place (e.g. a casing for
+	 * glass) without touching the structure: the vessel stays assembled with its
+	 * contents, the cell is re-bound and the shell rating re-read. False when the
+	 * cell is not part of this assembled vessel or the replacement is not a wall block.
+	 */
+	public boolean replaceShellBlock(BlockPos pos, BlockState replacement) {
+		if (level == null || level.isClientSide || !assembled || !replacement.is(ChemicalAddon.VESSEL_WALLS)
+			|| !(level.getBlockEntity(pos) instanceof IMasterBound bound) || !worldPosition.equals(bound.getMasterPos())) {
+			return false;
+		}
+		com.yu1745.chemicaladdon.reactor.ShellConversion.whileConverting(() ->
+			level.setBlock(pos, Block.updateFromNeighbourShapes(replacement, level, pos), Block.UPDATE_ALL));
+		rebindCurrentShell();
+		notifyUpdate();
+		return true;
+	}
+
+	/**
 	 * Shrink the vessel by one interior ring: the ceiling layer and the highest
 	 * ring layer are treated as discarded (their bricks become stray, out of the
 	 * shell) and the remaining shell is re-validated as an open-topped vessel one
