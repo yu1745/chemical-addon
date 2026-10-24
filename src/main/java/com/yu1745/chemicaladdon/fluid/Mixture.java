@@ -428,14 +428,27 @@ public final class Mixture {
 	/* Native state -> cosmetic cache. This is deliberately one-way: no getter or
 	 * gameplay transaction ever turns these rounded labels back into chemistry. */
 	private static final Map<String, String> DISPLAY_IONS = ChemicalBasis.loadDefault().displayIons();
+	/** Dissolved neutral gases shown as molecules, by native species name (e.g. the NH3 an
+	 *  ammonium salt gives up next to carbonate); the shell-corrosion check reads them too. */
+	private static final Map<String, ResourceLocation> DISPLAY_MOLECULES = Map.of(
+		"NH3", new ResourceLocation(ChemicalAddon.MODID, "ammonia"),
+		"CO2", new ResourceLocation(ChemicalAddon.MODID, "carbon_dioxide"),
+		"SO2", new ResourceLocation(ChemicalAddon.MODID, "sulfur_dioxide"),
+		"Cl2", new ResourceLocation(ChemicalAddon.MODID, "chlorine"));
 
 	private static void refreshEngineDisplay(FluidStack stack, KernelSolutionState state) {
 		try {
 			IPhreeqc q = Kernel.get();
 			synchronized (q) {
-				var view = EngineBridge.derive(q, state, DISPLAY_IONS.keySet());
-				Map<ResourceLocation, Long> molecules = Map.of(SOLVENT,
-						Math.max(1L, Math.round(view.waterKg() * 1000 * Chemistry.UNIT_PER_MB)));
+				java.util.Set<String> observed = new java.util.LinkedHashSet<>(DISPLAY_IONS.keySet());
+				observed.addAll(DISPLAY_MOLECULES.keySet());
+				var view = EngineBridge.derive(q, state, observed);
+				Map<ResourceLocation, Long> molecules = new LinkedHashMap<>();
+				molecules.put(SOLVENT, Math.max(1L, Math.round(view.waterKg() * 1000 * Chemistry.UNIT_PER_MB)));
+				for (var entry : DISPLAY_MOLECULES.entrySet()) {
+					long part = Math.round(view.aqueousMol().getOrDefault(entry.getKey(), 0d) * 1000 * Chemistry.UNIT_PER_MB);
+					if (part > 0) molecules.put(entry.getValue(), part);
+				}
 				Map<String, Long> ions = new LinkedHashMap<>();
 				for (var entry : DISPLAY_IONS.entrySet()) {
 					long part = Math.round(view.aqueousMol().getOrDefault(entry.getKey(), 0d) * 1000 * Chemistry.UNIT_PER_MB);

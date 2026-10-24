@@ -3,6 +3,7 @@
   "phase": "LIQUID",
   "miscibilityGroup": "aqueous",
   "solventRatio": 10,
+  "bucketMolality": 2.0,
   "ions": [
     { "ion": "K", "charge": 1, "count": 1 },
     { "ion": "NO3", "charge": -1, "count": 1 }

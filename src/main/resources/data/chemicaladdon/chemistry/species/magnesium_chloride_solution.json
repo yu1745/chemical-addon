@@ -3,6 +3,7 @@
   "phase": "LIQUID",
   "miscibilityGroup": "aqueous",
   "solventRatio": 10,
+  "bucketMolality": 3.0,
   "ions": [
     { "ion": "Mg", "charge": 2, "count": 1 },
     { "ion": "Cl", "charge": -1, "count": 2 }

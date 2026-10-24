@@ -4,6 +4,7 @@
   "miscibilityGroup": "aqueous",
   "color": "#B87830",
   "solventRatio": 10,
+  "bucketMolality": 1.0,
   "ions": [
     { "ion": "Fe", "charge": 3, "count": 1 },
     { "ion": "Cl", "charge": -1, "count": 3 }

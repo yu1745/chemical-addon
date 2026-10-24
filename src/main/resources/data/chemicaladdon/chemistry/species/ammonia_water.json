@@ -4,6 +4,7 @@
   "miscibilityGroup": "aqueous",
   "color": "#8FB4E8",
   "solventRatio": 20,
+  "bucketMolality": 5.0,
   "ions": [
     { "ion": "NH4", "charge": 1, "count": 1 },
     { "ion": "OH", "charge": -1, "count": 1 }

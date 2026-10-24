@@ -1,9 +1,11 @@
 {
   "formula": "(NH4)2SO4(aq)",
+  "engineFormula": "N2H8SO4",
   "phase": "LIQUID",
   "miscibilityGroup": "aqueous",
   "color": "#8FB4E8",
   "solventRatio": 10,
+  "bucketMolality": 3.0,
   "ions": [
     { "ion": "NH4", "charge": 1, "count": 2 },
     { "ion": "SO4", "charge": -2, "count": 1 }

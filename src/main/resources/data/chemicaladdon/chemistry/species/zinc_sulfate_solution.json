@@ -3,6 +3,7 @@
   "phase": "LIQUID",
   "miscibilityGroup": "aqueous",
   "solventRatio": 10,
+  "bucketMolality": 1.5,
   "ions": [
     { "ion": "Zn", "charge": 2, "count": 1 },
     { "ion": "SO4", "charge": -2, "count": 1 }

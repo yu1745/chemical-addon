@@ -148,6 +148,7 @@ public final class Species {
 	private final List<SolubilityPoint> solubility;
 	private final ResourceLocation solute; // solid that crystallises out (nullable)
 	private final int solventRatio; // water parts per formula unit (0 = not a solution)
+	private final double bucketMolality; // creative bucket strength, mol per kg water (NaN = from solventRatio)
 	private final int color; // RGB tint for the creative bucket (0 = derive from components)
 	private final String miscibilityGroup; // nullable
 	private final double gasSolubility; // dissolved units retained per water unit before degassing (NaN = default)
@@ -156,7 +157,7 @@ public final class Species {
 	private Species(ResourceLocation id, String formula, String engineFormula, String enginePhase, Phase phase, int boilingPointC, int meltingPointC,
 		List<Component> components, Set<String> dangers, List<IonComponent> ions, List<SuspendedComponent> suspended,
 		List<Equilibrium> equilibria, List<SolubilityPoint> solubility, ResourceLocation solute, int solventRatio,
-		int color, String miscibilityGroup, double gasSolubility, List<PhaseTransition> phaseTransitions) {
+		double bucketMolality, int color, String miscibilityGroup, double gasSolubility, List<PhaseTransition> phaseTransitions) {
 		this.id = id;
 		this.formula = formula;
 		this.engineFormula = engineFormula;
@@ -172,6 +173,7 @@ public final class Species {
 		this.solubility = solubility;
 		this.solute = solute;
 		this.solventRatio = solventRatio;
+		this.bucketMolality = bucketMolality;
 		this.color = color;
 		this.miscibilityGroup = miscibilityGroup;
 		this.gasSolubility = gasSolubility;
@@ -266,6 +268,7 @@ public final class Species {
 			}
 
 			int solventRatio = getInt(o, "solventRatio", 0);
+			double bucketMolality = getDouble(o, "bucketMolality", Double.NaN);
 			int color = 0;
 			if (o.has("color")) {
 				String cs = o.get("color").getAsString().replace("#", "");
@@ -294,7 +297,7 @@ public final class Species {
 
 			return new Species(id, formula, engineFormula, enginePhase, phase, bp, mp, List.copyOf(components), Set.copyOf(dangers),
 				List.copyOf(ions), List.copyOf(suspended), List.copyOf(equilibria), List.copyOf(solubility), solute,
-				solventRatio, color, miscibilityGroup, gasSolubility, List.copyOf(transitions));
+				solventRatio, bucketMolality, color, miscibilityGroup, gasSolubility, List.copyOf(transitions));
 		} catch (Exception e) {
 			Chemistry.LOGGER.error("Failed to parse species {}: {}", id, e.getMessage());
 			return null;
@@ -430,6 +433,14 @@ public final class Species {
 		return n;
 	}
 
+	/** Apparent volume of dissolved solute in a creative bucket (L per mol formula). */
+	private static final double APPARENT_L_PER_MOL = 0.04;
+
+	/** Creative bucket strength in mol formula per kg water; NaN when the bucket packs by {@link #solventRatio()}. */
+	public double bucketMolality() {
+		return bucketMolality;
+	}
+
 	/** Default concentration (ion mB / water mB) implied by {@link #solventRatio()}; 0 if none. */
 	public double defaultConcentration() {
 		return solventRatio > 0 ? (double) ionCount() / solventRatio : 0;
@@ -493,6 +504,19 @@ public final class Species {
 			return;
 		}
 		int ic = ionCount();
+		if (ic > 0 && totalMb > 0 && bucketMolality > 0) {
+			// a working-strength solution: totalMb of liquid holding bucketMolality mol per kg
+			// of water; water mass from an apparent solute volume of ~0.04 L/mol (good to ~10 %
+			// for common salts and acids). Ions are mmol, water mB = g, so the two need not
+			// sum to totalMb (the native state keeps the reference volume separately).
+			double waterKg = totalMb / 1000.0 / (1 + APPARENT_L_PER_MOL * bucketMolality);
+			int formulaUnits = (int) Math.round(bucketMolality * waterKg * 1000);
+			for (IonComponent comp : this.ions) {
+				ions.merge(comp.ion().id(), formulaUnits * comp.count(), Integer::sum);
+			}
+			molecules.merge(Solution.WATER, (int) Math.round(waterKg * 1000), Integer::sum);
+			return;
+		}
 		double c = defaultConcentration();
 		if (ic <= 0 || c <= 0 || totalMb <= 0) {
 			return;

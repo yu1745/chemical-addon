@@ -277,6 +277,41 @@ public class CompositionGameTests {
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
+	public static void everySolutionBucketPacksAWorkingStrengthMixture(GameTestHelper helper) {
+		// every creative solution bucket must build a native state (an unsupported engine
+		// formula used to leave the ammonium sulfate bucket silently empty)
+		for (var entry : AllContainers.SOLUTION_BUCKETS) {
+			ItemStack bucket = entry.get().getDefaultInstance();
+			FluidStack fluid = bucket.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM)
+				.map(h -> h.getFluidInTank(0)).orElse(FluidStack.EMPTY);
+			helper.assertTrue(Mixture.isMixture(fluid) && Mixture.engineSolution(fluid) != null,
+				entry.getId() + " should hold an engine-backed mixture");
+		}
+		// saturated brine is near saturation (~6 mol NaCl per kg water), not a 0.1 m trace
+		ItemStack brine = AllContainers.SOLUTION_BUCKETS.stream()
+			.filter(e -> e.getId().getPath().equals("brine_bucket")).findFirst().orElseThrow().get().getDefaultInstance();
+		FluidStack fluid = brine.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM)
+			.map(h -> h.getFluidInTank(0)).orElse(FluidStack.EMPTY);
+		double water = Mixture.deriveAmounts(fluid).getOrDefault(Solution.WATER, 0);
+		double na = Mixture.deriveIonAmounts(fluid).getOrDefault("Na+1", 0);
+		helper.assertTrue(water > 0 && na / water > 5.0,
+			"brine bucket should hold > 5 mol/kg NaCl (got " + na + " mmol Na+ in " + water + " g water)");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
+	public static void displayShowsDissolvedAmmoniaAndCarbonate(GameTestHelper helper) {
+		// ammonium + carbonate gives up NH3 (NH4+ + CO3-- -> NH3 + HCO3-): the display cache
+		// lists the dissolved gas as a molecule and the remaining carbonate as an ion
+		FluidStack mix = Mixture.fromDeclaredComposition(13.76, Map.of("NH4NO3", 0.504, "Na2CO3", 0.0765), 15000, 25, List.of());
+		int ammonia = Mixture.deriveAmounts(mix).getOrDefault(new ResourceLocation(ChemicalAddon.MODID, "ammonia"), 0);
+		Map<String, Integer> ions = Mixture.deriveIonAmounts(mix);
+		helper.assertTrue(ammonia > 60 && ammonia < 90, "about 74 mmol NH3 should show (got " + ammonia + ")");
+		helper.assertTrue(ions.getOrDefault("CO3-2", 0) > 0, "the carbonate ion should show (got " + ions + ")");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
 	public static void slurryBucketPacksSuspendedSolid(GameTestHelper helper) {
 		// A slurry bucket carries a native liquor state plus its suspended-solid
 		// ledger. Equilibrium may expose dissolved ions in the display projection.
