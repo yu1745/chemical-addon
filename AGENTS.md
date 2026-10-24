@@ -29,7 +29,7 @@
 >
 > ⚠️ **控制测试频率与范围**：一次连续开发任务中，先集中完成代码修改、静态检查和必要的轻量验证，再按影响范围运行所需测试；**同一代码状态不重复运行已通过的测试**，不因每改一个文件或完成一个子任务就重复触发。普通方块/资源/玩法改动跑 `./gradlew modTest`，不必重跑未触及的化学内核；改动 `chemengine/`、`composition/`、parity/bridge、物种/数据库测试资源或构建/依赖时跑 `./gradlew engineTest`，发布和跨边界改动跑完整 `./gradlew test`。仅在需要服务端行为覆盖时，于本轮末尾运行 `./gradlew runGameTestServer`。测试后发生影响行为的修改、修复测试失败或测试因环境问题未完成时，可重新运行相关测试，无需另行确认。所需测试通过后，构建使用 `./gradlew build -x test`，避免重复执行。仅审阅或纯文档修改不要求测试和构建。若用户明确要求测试优先或逐步验证，则以用户要求为准。
 
-Windows 跑客户端：`tools/sync-to-windows.sh [--dry-run]` 把已跟踪 + 未忽略的新文件同步到 `~/win/wangyu/Desktop/chemical-addon`（CIFS 挂载，按目标侧 `.sync-manifest` 删除已移除的文件，不碰对方 build/run/.gradle），再在 Windows 上 `gradlew runClient`。
+Windows 跑客户端：`tools/sync-to-windows.sh [--dry-run]` 把已跟踪 + 未忽略的新文件同步到 `~/win/wangyu/Desktop/chemical-addon`（CIFS 挂载，按目标侧 `.sync-manifest` 删除已移除的文件，不碰对方 build/run/.gradle），再在 Windows 上 `gradlew runClient`。`tools/restart-windows-client.sh` 一步完成：同步 → 关闭 Windows 上旧的 runClient（保留 Gradle daemon）→ 经计划任务 `chemaddon-runclient`（`ssh pc`）启动新客户端 → 等到客户端起来或构建失败。
 
 GameTest 失败后可用 `python tools/run_gametest_failures.py --log build/native-gametest.log --prepare-only` 生成失败用例的隔离源码与 init 脚本，再执行 `./gradlew -I build/selected-gametests/selected-gametests.init.gradle runGameTestServer`。`--include 方法名1,方法名2` 可加入本轮新增回归。原始测试源码不变，隔离编译输出位于 `build/selected-gametest-classes`；最终打包使用不带该 init 的正常构建。
 
