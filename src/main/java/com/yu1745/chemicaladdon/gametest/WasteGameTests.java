@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.fluids.FluidStack;
@@ -47,16 +46,4 @@ public class WasteGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty_15")
-	public static void wasteRecipesLoad(GameTestHelper helper) {
-		helper.assertTrue(helper.getLevel().getRecipeManager()
-			.byKey(new ResourceLocation(ChemicalAddon.MODID, "crafting/gypsum_board")).isPresent(), "gypsum board recipe loads");
-		helper.assertTrue(helper.getLevel().getRecipeManager()
-			.byKey(new ResourceLocation(ChemicalAddon.MODID, "crafting/effluent_outfall")).isPresent(), "outfall recipe loads");
-		for (String byProduct : new String[] { "crafting/gypsum_board_from_phosphogypsum", "mixing/epsom_fertilizer" }) {
-			helper.assertTrue(helper.getLevel().getRecipeManager()
-				.byKey(new ResourceLocation(ChemicalAddon.MODID, byProduct)).isPresent(), byProduct + " loads");
-		}
-		helper.succeed();
-	}
 }

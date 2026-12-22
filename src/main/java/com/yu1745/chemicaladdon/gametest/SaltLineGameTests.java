@@ -26,6 +26,7 @@ public class SaltLineGameTests {
 
 	private static final ResourceLocation LIMESTONE = new ResourceLocation(ChemicalAddon.MODID, "limestone");
 	private static final ResourceLocation ROCK_SALT = new ResourceLocation(ChemicalAddon.MODID, "rock_salt");
+	private static final ResourceLocation GYPSUM = new ResourceLocation(ChemicalAddon.MODID, "gypsum");
 	private static final ResourceLocation POTASH = new ResourceLocation(ChemicalAddon.MODID, "potassium_chloride");
 	private static final ResourceLocation BRUCITE = new ResourceLocation(ChemicalAddon.MODID, "magnesium_hydroxide");
 
@@ -41,13 +42,16 @@ public class SaltLineGameTests {
 		helper.getLevel().setWeatherParameters(6000, 0, false, false);
 		SettlingBasinBlockEntity concentrator = GameTestFixtures.buildBasin(helper, BlockPos.ZERO, 7, 1);
 		SettlingBasinBlockEntity crystalliser = GameTestFixtures.buildBasin(helper, new BlockPos(7, 0, 0), 7, 1);
-		concentrator.openSkyForTest(4);
+		concentrator.openSkyForTest(16);
 		crystalliser.openSkyForTest(4);
 		concentrator.getTank().fill(SeawaterIntakeBlockEntity.seawater(6000), FluidAction.EXECUTE);
 		GameTestFixtures.waitFor(helper.startSequence(), () -> concentrator.getTank().getTotalAmount() <= 1200)
 			.thenExecute(() -> {
-				helper.assertFalse(GameTestFixtures.solids(concentrator.getTank()).containsKey(ROCK_SALT),
-					"no salt yet at a fifth of the volume");
+				var solids = GameTestFixtures.solids(concentrator.getTank());
+				helper.assertTrue(concentrator.getSun() == SettlingBasinBlockEntity.Sun.SUNNY,
+					"the open concentrator receives sunlight");
+				helper.assertTrue(solids.getOrDefault(GYPSUM, 0) > 0 && !solids.containsKey(ROCK_SALT),
+					"gypsum must crystallise before rock salt " + solids);
 				moveClearLiquor(concentrator, crystalliser);
 			})
 			.thenWaitUntil(() -> {

@@ -14,6 +14,7 @@ import com.yu1745.chemengine.kernel.IPhreeqc;
 import com.yu1745.chemengine.kernel.ChemState;
 import com.yu1745.chemengine.kernel.Curation;
 import com.yu1745.chemicaladdon.composition.Species;
+import com.yu1745.chemicaladdon.composition.SpeciesManager;
 
 /** Physical contracts for the engine-owned transport representation. */
 class KernelSolutionStateTest {
@@ -236,6 +237,79 @@ class KernelSolutionStateTest {
 			var after = EngineBridge.derive(q, concentrated, List.of("Na"), List.of());
 			assertEquals(.1, before.waterKg() - after.waterKg(), 1e-8);
 			assertEquals(before.totalMol().get("Na"), after.totalMol().get("Na"), 1e-10);
+		}
+	}
+
+	@Test void gasContactAndProportionalTransportDoNotAdvanceSolidTime() {
+		SpeciesManager.loadBuiltin();
+		try (var kernel = IPhreeqc.create()) {
+			String id = "chemicaladdon:alumina";
+			var sediment = new KernelSolutionState.SolidPhase(id, .006, KernelSolutionState.SolidLocation.SEDIMENT);
+			var suspended = new KernelSolutionState.SolidPhase(id, .004, KernelSolutionState.SolidLocation.SUSPENDED);
+			var state = KernelSolutionState.fromDeclaredFeed(kernel, 1, Map.of(), 1000, 25, List.of(sediment, suspended));
+			var split = state.scale(kernel, 500);
+			var gas = GasExchange.solve(kernel, split, Map.of("CH4", 100), 1, 25, 100);
+			assertTrue(gas.absorbedMb().get("CH4") > 0);
+			assertEquals(split.solids(), gas.liquid().solids());
+			var half = IndustrialReactionProbe.advance(kernel, gas.liquid(), .5);
+			var second = IndustrialReactionProbe.advance(kernel, half, .5);
+			var once = IndustrialReactionProbe.advance(kernel, gas.liquid(), 1);
+			double remaining = PhaseBridge.initialMoles(second).get("Corundum");
+			assertEquals(.005 * Math.pow(.5, 1d / 60), remaining, 1e-10);
+			assertEquals(PhaseBridge.initialMoles(once).get("Corundum"), remaining, 1e-10);
+			assertEquals(remaining * .6, second.solids().stream().filter(solid -> solid.speciesId().equals(id)
+				&& solid.location() == KernelSolutionState.SolidLocation.SEDIMENT).findFirst().orElseThrow().mol(), 1e-10);
+		}
+	}
+
+	@Test void chlorAlkaliCanConsumeTheLastSaltAndReturnCarrierWater() {
+		SpeciesManager.loadBuiltin();
+		try (var kernel = IPhreeqc.create()) {
+			var brine = KernelSolutionState.fromDeclaredFeed(kernel, 2, Map.of("NaCl", .2), 2200);
+			var spent = brine.evaporateWater(kernel, .404).removeDeclaredFeed(kernel, Map.of("NaCl", .2));
+			var caustic = KernelSolutionState.fromDeclaredFeed(kernel, .4, Map.of("NaOH", .2), 800);
+			var result = KernelSolutionState.merge(kernel, List.of(spent, caustic));
+			var view = EngineBridge.derive(kernel, result, List.of("Na", "Cl"), List.of());
+			assertEquals(.2, view.totalMol().get("Na"), 1e-8);
+			assertEquals(0, view.totalMol().getOrDefault("Cl", 0d), 1e-8);
+			assertEquals(.2, view.alkalinityEq(), 1e-8);
+			assertEquals(1.996, view.waterKg(), .001);
+		}
+	}
+
+	@Test void nativeSolidsDissolveBackIntoWaterWithTheirCrystalWater() {
+		SpeciesManager.loadBuiltin();
+		record Sample(String id, String element, double mol, int hydrate, double saturation) {}
+		var samples = List.of(
+			new Sample("rock_salt", "Na", 8, 0, 6.1537),
+			new Sample("copper_sulfate", "Cu", 2, 5, 1.39),
+			new Sample("gypsum", "Ca", 0.1, 2, 0.015),
+			new Sample("nickel_hydroxide", "Ni", 0.01, 0, 0),
+			new Sample("calcium_fluoride", "Ca", 0.01, 0, 0),
+			new Sample("ferrous_hydroxide", "Fe", 0.01, 0, 0));
+		var curation = Curation.load();
+		try (var kernel = IPhreeqc.create()) {
+			for (var sample : samples) {
+				var solid = new KernelSolutionState.SolidPhase("chemicaladdon:" + sample.id(), sample.mol(),
+					KernelSolutionState.SolidLocation.SEDIMENT);
+				var state = KernelSolutionState.fromDeclaredFeed(kernel, 1, Map.of(), 1000, 25, List.of(solid));
+				var feed = new EngineBridge.Feed();
+				feed.phaseInitial.putAll(PhaseBridge.initialMoles(state));
+				assertEquals(1, feed.phaseInitial.size(), sample.id());
+				kernel.clearReactants();
+				var result = kernel.runRestored(state.raw(), feed.restoredScriptWithKinetics(curation, null, null, 0.5));
+				double remaining = result.row(result.rowCount() - 1).d(feed.phaseInitial.keySet().iterator().next());
+				var liquid = ChemState.fromDump(kernel.runDump(1));
+				double dissolved = liquid.totals().entrySet().stream()
+					.filter(entry -> entry.getKey().equals(sample.element()) || entry.getKey().startsWith(sample.element() + "("))
+					.mapToDouble(Map.Entry::getValue).sum();
+				assertTrue(remaining > 0 && dissolved > 1e-9, sample.id());
+				assertEquals(sample.mol(), remaining + dissolved, 1e-7, sample.id());
+				if (sample.saturation() > 0)
+					assertEquals(sample.saturation(), dissolved / liquid.kgw(), sample.saturation() * 0.1, sample.id());
+				if (sample.hydrate() > 0)
+					assertEquals(sample.hydrate(), (liquid.kgw() - 1) * 1000 / kernel.formulaWeight("H2O") / dissolved, 0.01, sample.id());
+			}
 		}
 	}
 

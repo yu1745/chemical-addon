@@ -69,27 +69,6 @@ public final class ReactorChemistryGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty_15", timeoutTicks = 100)
-    public static void nativePrecipitationAndAcidDissolutionKeepRawState(GameTestHelper helper) {
-        ReactorTank tank = declaredTank(Map.of("CaCl2", 0.30, "Na2CO3", 0.30), 25);
-        TickDriver.Step precipitated = stepAndCommit(tank, 25);
-        double initialPhaseMol = precipitated.phases.values().stream().mapToDouble(Double::doubleValue).sum();
-        helper.assertTrue(initialPhaseMol > 0.0,
-            "Calcium carbonate feed must create a native equilibrium phase inventory");
-
-        FluidStack acid = Mixture.fromDeclaredComposition(1.0, Map.of("HCl", 0.20),
-            VOLUME_MB, 25, List.of());
-        helper.assertTrue(tank.fill(acid, FluidAction.EXECUTE) == VOLUME_MB,
-            "Declared acid input must merge with the existing native solution");
-        TickDriver.Step dissolved = stepAndCommit(tank, 25);
-        double finalPhaseMol = dissolved.phases.values().stream().mapToDouble(Double::doubleValue).sum();
-        helper.assertTrue(finalPhaseMol < initialPhaseMol,
-            "Acidification must dissolve the stored native precipitate instead of rebuilding display ions");
-        helper.assertTrue(Mixture.engineSolution(tank.getFluidInTank(0)) != null,
-            "Precipitation and dissolution must leave an engine-owned solution in the tank");
-        helper.succeed();
-    }
-
     @GameTest(template = "empty_15", timeoutTicks = 400)
     public static void everyEnginePhaseSolidHasAnItemAndAGrainThatFeedTheKernel(GameTestHelper helper) {
         int fed = 0;
@@ -142,10 +121,12 @@ public final class ReactorChemistryGameTests {
         long fullSodium = Mixture.deriveUnitIonAmounts(full).getOrDefault("Na+1", 0);
         helper.assertTrue(fullWater == 1_000L * Chemistry.UNIT_PER_MB,
             "One kg of native water must display as 1,000 mB without joint-domain normalization");
-        helper.assertTrue(fullSodium > 0L, "Native sodium must be present in the display projection");
+        helper.assertTrue(fullSodium > 900_000 && fullSodium < 1_100_000,
+            "0.1 mol sodium must retain its own scale, got " + fullSodium);
 
-        FluidStack oneMb = full.copy();
-        oneMb.setAmount(1);
+        FluidStack oneMb = tank.drain(1, FluidAction.EXECUTE);
+        helper.assertTrue(oneMb.getAmount() == 1 && Mixture.engineSolution(oneMb) != null
+            && oneMb.isFluidEqual(tank.getFluidInTank(0)), "A 1 mB draw must preserve the native reference and NBT");
         long sampleWater = Mixture.deriveUnitAmounts(oneMb).getOrDefault(Mixture.SOLVENT, 0);
         long sampleSodium = Mixture.deriveUnitIonAmounts(oneMb).getOrDefault("Na+1", 0);
         helper.assertTrue(sampleWater == Chemistry.UNIT_PER_MB,

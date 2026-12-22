@@ -3,7 +3,11 @@ package com.yu1745.chemengine.kernel.chaosround3;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.yu1745.chemengine.kernel.Curation;
+import static com.yu1745.chemengine.kernel.KineticScenario.active;
+import static com.yu1745.chemengine.kernel.KineticScenario.baseline;
+import static com.yu1745.chemengine.kernel.KineticScenario.lastRow;
+import static com.yu1745.chemengine.kernel.KineticScenario.mol;
+
 import com.yu1745.chemengine.kernel.IPhreeqc;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
@@ -16,8 +20,6 @@ import org.junit.jupiter.api.Timeout;
  * 只读 chemistry.json，不改表；疑似策展表错只记录不断言。
  */
 class ChaosRound3Test {
-
-    private static final Curation C = Curation.load();
 
     private static final String PUNCH = """
             SELECTED_OUTPUT 1
@@ -56,42 +58,6 @@ class ChaosRound3Test {
                 -molalities       O2 HNitri HypH MnO4-
                 -equilibrium_phases Calcite Gypsum Barite Halite
             """;
-
-    private static IPhreeqc.RunResult active(String solution, Set<String> include, String punch,
-                                              String extraBlocks, double... steps) {
-        try (IPhreeqc q = IPhreeqc.create()) {
-            return q.run("""
-                    %s
-                    END
-                    """.formatted(solution)
-                    + C.ratesBlock()
-                    + "USE solution 1\n"
-                    + C.kineticsBlock(include, null, steps)
-                    + extraBlocks
-                    + punch + "\nEND\n");
-        }
-    }
-
-    private static IPhreeqc.RunResult.Row baseline(String solution, String punch, String extraBlocks) {
-        try (IPhreeqc q = IPhreeqc.create()) {
-            IPhreeqc.RunResult r = q.run("""
-                    %s
-                    END
-                    """.formatted(solution)
-                    + "USE solution 1\n" + extraBlocks
-                    + "REACTION 1\n H2O 1\n 1e-9 moles in 1 step\n"
-                    + punch + "\nEND\n");
-            return r.row(r.rowCount() - 1);
-        }
-    }
-
-    private static double mol(IPhreeqc.RunResult.Row row, String col) {
-        return row.d(col) * row.d("mass_H2O");
-    }
-
-    private static IPhreeqc.RunResult.Row lastRow(IPhreeqc.RunResult r) {
-        return r.row(r.rowCount() - 1);
-    }
 
     private static void assertRatio(String what, double expected, double actual, double relTol) {
         double denom = Math.max(Math.abs(expected), Math.abs(actual));
@@ -178,12 +144,11 @@ class ChaosRound3Test {
         assertTrue(base.d("Gypsum") > 1e-4, "Gypsum 应沉淀: " + base.d("Gypsum"));
         System.out.printf("[S1] Halite=%.4f Barite=%.4f Calcite=%.4f Gypsum=%.4f pH=%.2f%n",
                 base.d("Halite"), base.d("Barite"), base.d("Calcite"), base.d("Gypsum"), base.d("pH"));
-        // 动力学侧：Hyp/Sul 单调降，Quench 计量 ΔCl≈-ΔHyp + ΔSul(SulOxidisesSlowly 也产 S)
         assertMonotoneDown("S1", r, "Hyp", 1e-9);
         assertMonotoneDown("S1", r, "Sul", 1e-9);
         double dHyp = mol(last, "Hyp") - mol(base, "Hyp");
-        double dCl = mol(last, "Cl") - mol(base, "Cl");
-        assertRatio("S1 ΔCl:-ΔHyp", -dHyp, dCl, 0.01);
+        double dCl = mol(last, "Cl") + last.d("Halite") - mol(base, "Cl") - base.d("Halite");
+        assertRatio("S1 Δ(液相氯 + 岩盐):-ΔHyp", -dHyp, dCl, 0.01);
     }
 
     // ==== 2. 极端 pH 双向 ====
@@ -207,7 +172,7 @@ class ChaosRound3Test {
         var include = Set.of("AcidActivatesBleach", "HypDecay", "Quench");
 
         var baseA = baseline(acid, PUNCH, "");
-        var rA = active(acid, include, PUNCH, "", 1, 10, 100, 1000);
+        var rA = active(acid, include, PUNCH, "", 1000);
         var lastA = lastRow(rA);
         double dHypA = mol(lastA, "Hyp") - mol(baseA, "Hyp");
         double dClA = mol(lastA, "Cl") - mol(baseA, "Cl");
@@ -219,7 +184,7 @@ class ChaosRound3Test {
         assertEquals(mol(baseA, "Cu"), mol(lastA, "Cu"), mol(baseA, "Cu") * 0.01, "酸侧 Cu 守恒");
 
         var baseC = baseline(caustic, PUNCH, "");
-        var rC = active(caustic, include, PUNCH, "", 1, 10, 100, 1000, 1e4);
+        var rC = active(caustic, include, PUNCH, "", 1e4);
         var lastC = lastRow(rC);
         double dHypC = mol(lastC, "Hyp") - mol(baseC, "Hyp");
         assertTrue(dHypC > -0.01 * 0.02, () -> "pH13.5 下 Hyp 应稳定, dHyp=" + dHypC);
@@ -326,7 +291,7 @@ class ChaosRound3Test {
         String solR = solF.replace("Hyp  1000 mmol/kgw", "Hyp  0.001 mmol/kgw")
                 .replace("Sul  0.001 mmol/kgw", "Sul  1000 mmol/kgw");
         var baseR = baseline(solR, PUNCH, "");
-        var rR = active(solR, Set.of("Quench"), PUNCH, "", 1, 10, 100, 1000);
+        var rR = active(solR, Set.of("Quench"), PUNCH, "", 1000);
         var lastR = lastRow(rR);
         double dHypR = mol(lastR, "Hyp") - mol(baseR, "Hyp");
         double dSulR = mol(lastR, "Sul") - mol(baseR, "Sul");

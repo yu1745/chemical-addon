@@ -86,6 +86,15 @@ public class ReactorTank implements IFluidHandler {
 		return fluids;
 	}
 
+	void replacePhases(List<FluidStack> updated) {
+		if (updated.stream().anyMatch(FluidStack::isEmpty)
+				|| updated.stream().mapToLong(FluidStack::getAmount).sum() != getTotalAmount())
+			throw new IllegalArgumentException("Invalid volume after internal phase transfer");
+		fluids.clear();
+		fluids.addAll(updated);
+		onChanged.run();
+	}
+
 	public int getTotalAmount() {
 		int total = 0;
 		for (FluidStack f : fluids) {

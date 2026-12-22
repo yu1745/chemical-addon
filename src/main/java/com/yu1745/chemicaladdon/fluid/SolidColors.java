@@ -14,6 +14,7 @@ public final class SolidColors {
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "rock_salt"), 0xFFE8E0D0);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "caustic_soda"), 0xFFF4F4F0);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "soda_ash"), 0xFFF0F0F0);
+		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "natron"), 0xFFDEE8EA);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "sodium_bicarbonate"), 0xFFE0E8E0);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "sodium_nitrate"), 0xFFEEEEE6);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "sodium_nitrite"), 0xFFF0ECD0);
@@ -30,6 +31,7 @@ public final class SolidColors {
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "quicklime"), 0xFFE0E0E0);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "slaked_lime"), 0xFFE8E8E0);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "gypsum"), 0xFFE0E0D0);
+		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "calcium_fluoride"), 0xFFF5F5EF);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "calcium_chloride"), 0xFFE0E8F0);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "calcium_sulfite"), 0xFFE0E8E0);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "crude_niter"), 0xFFD8D0B8);
@@ -50,6 +52,8 @@ public final class SolidColors {
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "ferrous_sulfate"), 0xFF8CC8A0);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "ferric_chloride"), 0xFFC88A2A);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "iron_hydroxide"), 0xFFA0522D);
+		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "ferrous_hydroxide"), 0xFFB7CDC0);
+		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "nickel_hydroxide"), 0xFF70B76D);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "copper_sulfate"), 0xFF2285D6);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "copper_carbonate"), 0xFF2FA896);
 		COLORS.put(new ResourceLocation(ChemicalAddon.MODID, "copper_hydroxide"), 0xFF5AA8D8);

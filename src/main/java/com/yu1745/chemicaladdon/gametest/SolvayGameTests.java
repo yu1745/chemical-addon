@@ -11,7 +11,6 @@ import com.yu1745.chemicaladdon.registry.AllItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.fluids.FluidStack;
@@ -27,12 +26,15 @@ public class SolvayGameTests {
 	/** Mother liquor (NH4Cl) + slaked lime, heated in a sealed still: ammonia comes back as gas, CaCl2 stays. */
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 60)
 	public static void limeReleasesAmmoniaFromMotherLiquor(GameTestHelper helper) {
-		ReactorControllerBlockEntity still = GameTestFixtures.buildReactor5x5x5Of(helper, AllBlocks.VESSEL_STEEL.get().defaultBlockState());
+		var still = GameTestFixtures.buildStirredReactor(helper, AllBlocks.VESSEL_STEEL.get().defaultBlockState());
 		still.getTank().fill(GameTestFixtures.declared(1.0, Map.of("NH4Cl", 2.0), 1000), FluidAction.EXECUTE);
 		still.getItems().setStackInSlot(0, new ItemStack(AllItems.SLAKED_LIME.get(), 1));
 		still.setPinnedTemperature(95);
+		var ammonia = new FluidStack(AllFluids.AMMONIA.get().getSource(), 500);
+		int[] collected = {0};
 		GameTestFixtures.waitFor(helper.startSequence(), () -> {
-			return gasMb(still) >= 500;
+			collected[0] += still.getTank().drain(ammonia, FluidAction.EXECUTE).getAmount();
+			return collected[0] >= 500;
 		}).thenSucceed();
 	}
 
@@ -57,15 +59,6 @@ public class SolvayGameTests {
 			.thenSucceed();
 	}
 
-	@GameTest(template = "empty_15")
-	public static void sodaGlassRecipeLoads(GameTestHelper helper) {
-		helper.assertTrue(helper.getLevel().getRecipeManager()
-			.byKey(new ResourceLocation(ChemicalAddon.MODID, "mixing/soda_glass")).isPresent(), "soda glass recipe loads");
-		helper.assertTrue(helper.getLevel().getRecipeManager()
-			.byKey(new ResourceLocation(ChemicalAddon.MODID, "crafting/chemical_glass_pane")).isPresent(), "glass pane recipe loads");
-		helper.succeed();
-	}
-
 	/** L5 alkali pulping: logs cooked in hot caustic liquor come out as paper. */
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 60)
 	public static void hotCausticPulpsLogsIntoPaper(GameTestHelper helper) {
@@ -79,10 +72,5 @@ public class SolvayGameTests {
 			}
 			return false;
 		}).thenSucceed();
-	}
-
-	private static int gasMb(ReactorControllerBlockEntity be) {
-		return be.getTank().getFluids().stream().filter(f -> f.getFluid().isSame(AllFluids.AMMONIA.get().getSource()))
-			.mapToInt(FluidStack::getAmount).sum();
 	}
 }

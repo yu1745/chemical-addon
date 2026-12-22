@@ -140,11 +140,7 @@ public final class TickDriver {
 			// so Na/Cl/etc. do not disappear from readings merely because no legacy
 			// four-domain feed was decoded.
 			feed.totals.putAll(ChemState.fromDump(raw.raw()).totals());
-			for (KernelSolutionState.SolidPhase solid : raw.solids()) {
-				net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryParse(solid.speciesId());
-				PhaseBridge.PhaseDef def = id == null ? null : PhaseBridge.def(id);
-				if (def != null) feed.phaseInitial.merge(def.phaseName(), solid.mol(), Double::sum);
-			}
+			feed.phaseInitial.putAll(PhaseBridge.initialMoles(raw));
 			// A SELECTED_OUTPUT declaration alone reuses the shared session's old
 			// row.  Observe through the explicit zero-reaction probe so the baseline
 			// is a fresh row for this exact RAW solution.  The probe's reactants are
@@ -185,31 +181,7 @@ public final class TickDriver {
 				}
 			}
 			String nextRaw = q.runDump(1);
-			java.util.List<KernelSolutionState.SolidPhase> nextSolids = new java.util.ArrayList<>();
-			// Preserve solid identities that PHREEQC does not model; replace every
-			// modeled phase with its native terminal mol amount.
-			for (KernelSolutionState.SolidPhase solid : raw.solids()) {
-				net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryParse(solid.speciesId());
-				if (id == null || PhaseBridge.def(id) == null) nextSolids.add(solid);
-			}
-			for (PhaseBridge.PhaseDef def : PhaseBridge.all()) {
-				double mol = phases.getOrDefault(def.phaseName(), 0.0);
-				if (mol <= 0) continue;
-				double suspended = 0, sediment = 0;
-				for (KernelSolutionState.SolidPhase old : raw.solids()) if (old.speciesId().equals(def.species().toString())) {
-					if (old.location() == KernelSolutionState.SolidLocation.SUSPENDED) suspended += old.mol(); else sediment += old.mol();
-				}
-				double oldTotal = suspended + sediment;
-				if (oldTotal > 0 && mol <= oldTotal) {
-					nextSolids.add(new KernelSolutionState.SolidPhase(def.species().toString(), mol * suspended / oldTotal, KernelSolutionState.SolidLocation.SUSPENDED));
-					nextSolids.add(new KernelSolutionState.SolidPhase(def.species().toString(), mol * sediment / oldTotal, KernelSolutionState.SolidLocation.SEDIMENT));
-				} else {
-					if (suspended > 0) nextSolids.add(new KernelSolutionState.SolidPhase(def.species().toString(), suspended, KernelSolutionState.SolidLocation.SUSPENDED));
-					if (sediment > 0) nextSolids.add(new KernelSolutionState.SolidPhase(def.species().toString(), sediment, KernelSolutionState.SolidLocation.SEDIMENT));
-					nextSolids.add(new KernelSolutionState.SolidPhase(def.species().toString(), mol - oldTotal, KernelSolutionState.SolidLocation.SUSPENDED));
-				}
-			}
-			KernelSolutionState next = new KernelSolutionState(nextRaw, totalMb, nextSolids);
+			KernelSolutionState next = new KernelSolutionState(nextRaw, totalMb, PhaseBridge.finalSolids(raw, phases));
 			return new Step(true, totals, delta, phases, phaseDelta, phaseSi,
 				r.row(last).d("pH"), r.row(last).d("pe"), seconds, nextRaw, afterWaterKg, next, null);
 			}

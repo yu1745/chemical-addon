@@ -136,43 +136,46 @@ class ProbeSoupsTest {
 
     @Test
     @DisplayName("锅3 中断存档汤：淬灭半途 archive→restore——KINETICS 进度是否丢失")
-    void interruptedArchiveLosesKineticProgress() {
+    void interruptedArchiveRetainsQuenchProgress() {
         String archive;
         double hypAtArchive;
         try (IPhreeqc q1 = IPhreeqc.create()) {
-            // 跑到半途（t=300s，淬灭未完成）
             IPhreeqc.RunResult half = q1.run(ChemState.builder("quench half")
                             .waterKg(1.0).pHCharge().pe(4)
                             .total("Na", 0.18).total("Cl", 0.10)
                             .total("Hyp", 0.05).total("Sul", 0.01).build()
                     .toSolutionScript(1) + "END\n"
                     + C.ratesBlock() + "END\nUSE solution 1\n"
-                    + C.kineticsBlock(java.util.Set.of("Quench"), null, 300)
+                    + C.kineticsBlock(java.util.Set.of("Quench"), null, 0.5)
                     + """
+                    SAVE solution 1
                     SELECTED_OUTPUT 1
+                        -high_precision true
+                        -water true
                         -totals Hyp Sul
                     END
                     """);
-            hypAtArchive = half.row(half.rowCount() - 1).d("Hyp");
+            var checkpoint = half.row(half.rowCount() - 1);
+            hypAtArchive = checkpoint.d("Hyp") * checkpoint.d("mass_H2O");
+            assertTrue(hypAtArchive > 0.040 && hypAtArchive < 0.050);
             archive = q1.runDump(1);
+            assertEquals(hypAtArchive, ChemState.fromDump(archive).totals().get("Hyp"), 1e-8);
         }
-        // 恢复到新会话，继续淬灭 1000s
         try (IPhreeqc q2 = IPhreeqc.create()) {
-            IPhreeqc.RunResult cont = q2.run(archive + "\nEND\n"
-                    + C.ratesBlock() + "\nUSE solution 1\n"
-                    + C.kineticsBlock(java.util.Set.of("Quench"), null, 1000)
+            IPhreeqc.RunResult cont = q2.runRestored(archive,
+                    C.ratesBlock() + "\nUSE solution 1\n"
+                    + C.kineticsBlock(java.util.Set.of("Quench"), null, 0.5)
                     + """
                     SELECTED_OUTPUT 1
+                        -high_precision true
+                        -water true
                         -totals Hyp Sul
-                    END
                     """);
-            double hypAfter = cont.row(cont.rowCount() - 1).d("Hyp");
-            double sulAfter = cont.row(cont.rowCount() - 1).d("Sul");
-            System.out.printf("[锅3] 存档时 Hyp=%.5f Sul≈%.5f; 恢复续跑 1000s 后 Hyp=%.5f Sul=%.5f%n",
-                    hypAtArchive, 0.0, hypAfter, sulAfter);
-            // 证据收集：如果 Sul 在恢复时凭空出现（淬灭重置），说明 KINETICS 状态未持久化
-            // （元素账守恒——Hyp+Sul+Cl 总量不变——但"进度"语义丢失）
-            assertTrue(sulAfter <= 0.0101, "恢复后 Sul 不得超过初始 10 mmol（账本守恒线）");
+            var next = cont.row(cont.rowCount() - 1);
+            double hypAfter = next.d("Hyp") * next.d("mass_H2O");
+            double sulAfter = next.d("Sul") * next.d("mass_H2O");
+            assertTrue(hypAfter < hypAtArchive && sulAfter > 0);
+            assertEquals(0.040, hypAfter - sulAfter, 1e-8);
         }
     }
 

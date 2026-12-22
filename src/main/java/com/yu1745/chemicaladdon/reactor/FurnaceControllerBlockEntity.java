@@ -69,6 +69,7 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 	public static final int MAX_TEMP = 1200;
 	private static final int HEAT_TICK = 20;
 	private static final int KILN_TICK = 10;
+	private static final int HEARTH_OXYGEN_MB_PER_TICK = 25;
 
 	/** Why the kiln is (not) calcining; shown in the goggles HUD / status port. */
 	public enum FurnaceStatus {
@@ -78,6 +79,13 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 	private int tickCounter = 0;
 	private int temperature = AMBIENT_TEMP;
 	private float progress = 0;
+	private int batchTicks;
+
+	public int getAmbientOxygenDrawnMb(CalcinationRecipe recipe) {
+		if (!recipe.getId().equals(activeRecipe)) return 0;
+		return (int) Math.min(recipe.getAmbientOxygenMb(), (long) batchTicks * HEARTH_OXYGEN_MB_PER_TICK);
+	}
+
 	private FurnaceStatus status = FurnaceStatus.NOT_ASSEMBLED;
 	@Nullable
 	private ResourceLocation activeRecipe = null;
@@ -330,10 +338,16 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 			return;
 		}
 		setStatus(temperature > recipe.getOverheatC() ? FurnaceStatus.OVERHEATED : FurnaceStatus.CALCINING);
-		progress += (float) KILN_TICK / recipe.getProcessingDuration();
+		if (!recipe.getId().equals(activeRecipe)) batchTicks = 0;
 		activeRecipe = recipe.getId();
-		if (progress >= 1.0f) {
+		batchTicks += KILN_TICK;
+		int required = recipe.getAmbientOxygenMb();
+		int drawn = getAmbientOxygenDrawnMb(recipe);
+		float airProgress = required == 0 ? 1 : (float) drawn / required;
+		progress = Math.min(airProgress, (float) batchTicks / Math.max(1, recipe.getProcessingDuration()));
+		if (batchTicks >= recipe.getProcessingDuration() && drawn == required) {
 			complete(recipe);
+			batchTicks = 0;
 			progress = 0;
 			sync();
 		} else {
@@ -347,7 +361,7 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 			return null; // calcination runs in a closed kiln; an open top vents everything
 		}
 		for (CalcinationRecipe recipe : candidates()) {
-			if (recipe.matchesCharge(() -> new ChargeBedIterator()) && temperature >= recipe.getMinTempC()) {
+			if (recipe.matchesCharge(items.getStackInSlot(0)) && temperature >= recipe.getMinTempC()) {
 				return recipe;
 			}
 		}
@@ -388,27 +402,11 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 			return null;
 		}
 		for (CalcinationRecipe recipe : candidates()) {
-			if (recipe.matchesCharge(() -> new ChargeBedIterator())) {
+			if (recipe.matchesCharge(items.getStackInSlot(0))) {
 				return recipe;
 			}
 		}
 		return null;
-	}
-
-	/** Iterates the charge bed (slot 0) — a two-slot inventory narrowed to the feed. */
-	private class ChargeBedIterator implements java.util.Iterator<ItemStack> {
-		private boolean done;
-
-		@Override
-		public boolean hasNext() {
-			return !done;
-		}
-
-		@Override
-		public ItemStack next() {
-			done = true;
-			return items.getStackInSlot(0);
-		}
 	}
 
 	private boolean canFitOutputs(CalcinationRecipe recipe) {
@@ -493,17 +491,11 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 	}
 
 	private void complete(CalcinationRecipe recipe) {
-		// consume one charge set from the bed (single-item granularity)
-		for (var ingredient : recipe.getIngredients()) {
-			ItemStack bed = items.getStackInSlot(0);
-			if (!bed.isEmpty() && ingredient.test(bed)) {
-				bed.shrink(1);
-				if (bed.isEmpty()) {
-					items.setStackInSlot(0, ItemStack.EMPTY);
-				}
-				onContentsChanged();
-			}
-		}
+		ItemStack bed = items.getStackInSlot(0);
+		if (!recipe.matchesCharge(bed)) return;
+		bed.shrink(recipe.getIngredients().size());
+		if (bed.isEmpty()) items.setStackInSlot(0, ItemStack.EMPTY);
+		onContentsChanged();
 		// products into slot 1, kiln gas into the tank
 		for (var out : recipe.getRollableResults()) {
 			ItemStack stack = out.getStack();
@@ -627,6 +619,7 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 		super.write(tag, clientPacket);
 		tag.putInt("temperature", temperature);
 		tag.putFloat("progress", progress);
+		tag.putInt("batchTicks", activeRecipe == null ? 0 : batchTicks);
 		tag.putString("status", status.name());
 		tag.putInt("pinnedTemperature", pinnedTemperature);
 		if (activeRecipe != null) {
@@ -639,6 +632,7 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 		super.read(tag, clientPacket);
 		temperature = Math.max(AMBIENT_TEMP, tag.getInt("temperature"));
 		progress = tag.getFloat("progress");
+		batchTicks = tag.getInt("batchTicks");
 		pinnedTemperature = tag.contains("pinnedTemperature") ? tag.getInt("pinnedTemperature") : -1;
 		if (tag.contains("status")) {
 			try {

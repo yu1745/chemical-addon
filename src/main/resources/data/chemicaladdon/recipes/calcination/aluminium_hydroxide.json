@@ -1,11 +1,12 @@
 {
   "type": "chemicaladdon:calcination",
   "ingredients": [
+    { "item": "chemicaladdon:aluminium_hydroxide" },
     { "item": "chemicaladdon:aluminium_hydroxide" }
   ],
   "results": [
     { "item": "chemicaladdon:alumina" },
-    { "fluid": "minecraft:water", "amount": 1000 }
+    { "fluid": "minecraft:water", "amount": 54 }
   ],
   "minTempC": 500,
   "processingTime": 100

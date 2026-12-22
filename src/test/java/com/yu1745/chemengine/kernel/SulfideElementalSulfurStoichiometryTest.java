@@ -12,7 +12,7 @@ class SulfideElementalSulfurStoichiometryTest {
 
     @Test void hypLimitedSulfideMakesOneSulfurAtomOfEngineSulfurPerHyp() {
         var b = last(run(0.005, 0.010, 0));
-        var a = last(run(0.005, 0.010, 1e-5, 1e-4, 0.01, 1.0));
+        var a = last(run(0.005, 0.010, 1.0));
         double hyp = mol(b, "Hyp") - mol(a, "Hyp");
         double sulfide = mol(b, "Sulfide") - mol(a, "Sulfide");
         double solid = a.d("engine_sulfur") - b.d("engine_sulfur");
@@ -26,7 +26,7 @@ class SulfideElementalSulfurStoichiometryTest {
 
     @Test void sulfideLimitedExcessHypOxidisesSulfurToSulfateWithoutCreatingSulfur() {
         var b = last(run(0.010, 0.001, 0));
-        var a = last(run(0.010, 0.001, 1e-4, 1, 1e5, 1e7, 1e9));
+        var a = last(run(0.010, 0.001, 1e9));
         double sulfide = mol(b, "Sulfide") - mol(a, "Sulfide");
         double sulfate = mol(a, "S(+6)") - mol(b, "S(+6)");
         assertEquals(0.001, sulfide, 5e-6);
@@ -36,17 +36,17 @@ class SulfideElementalSulfurStoichiometryTest {
 
     @Test void noSulfideOrNoHypLeavesBothSulfurRoutesInert() {
         var sulfideOnlyBase = last(run(0, 0.010, 0));
-        var sulfideOnly = last(run(0, 0.010, 1, 100));
+        var sulfideOnly = last(run(0, 0.010, 100));
         assertEquals(mol(sulfideOnlyBase, "Sulfide"), mol(sulfideOnly, "Sulfide"), 1e-8);
         assertEquals(0, sulfideOnly.d("engine_sulfur"), 1e-8);
 
         var hypOnlyBase = last(run(0.010, 0, 0));
-        var hypOnly = last(run(0.010, 0, 1, 100));
+        var hypOnly = last(run(0.010, 0, 100));
         assertEquals(mol(hypOnlyBase, "Hyp"), mol(hypOnly, "Hyp"), 1e-8);
         assertEquals(0, hypOnly.d("engine_sulfur"), 1e-8);
     }
 
-    private static IPhreeqc.RunResult run(double hyp, double sulfide, double... steps) {
+    private static IPhreeqc.RunResult run(double hyp, double sulfide, double seconds) {
         try (IPhreeqc q = IPhreeqc.create()) {
             return q.run("""
                     SOLUTION 1
@@ -60,7 +60,7 @@ class SulfideElementalSulfurStoichiometryTest {
                       Sulfide %g mol/kgw
                     END
                     """.formatted(hyp, sulfide) + C.ratesBlock() + "END\nUSE solution 1\n"
-                    + C.kineticsBlock(ROUTES, null, steps) + """
+                    + C.kineticsBlock(ROUTES, null, seconds) + """
                     EQUILIBRIUM_PHASES 1
                       EngineSulfur 0 0
                     SELECTED_OUTPUT 1

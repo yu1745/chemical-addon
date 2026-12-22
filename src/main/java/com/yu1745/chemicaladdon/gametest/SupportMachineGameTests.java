@@ -337,8 +337,12 @@ public class SupportMachineGameTests {
 						.countSolution(new ResourceLocation(ChemicalAddon.MODID, "caustic_soda_solution")));
 				helper.assertTrue(hasFluidIn(cell.getTank(), AllFluids.CHLORINE.get().getSource(), 100),
 					"chlor-alkali vents chlorine; selected=" + cell.getActiveRecipe());
-				helper.assertTrue(cell.getTank().countSolution(new ResourceLocation(ChemicalAddon.MODID, "caustic_soda_solution")) >= 200,
-					"the declared 200 mB caustic output must remain available as native alkali inventory");
+				helper.assertTrue(cell.getTank().countSolution(new ResourceLocation(ChemicalAddon.MODID, "caustic_soda_solution")) == 400
+					&& cell.getTank().countSolution(brineId) == brineBeforePreflight - 400,
+					"400 mB of brine ions become 400 mB of caustic ions");
+				helper.assertTrue(Math.abs(cell.getTank().waterInventoryMb() - (waterBeforePreflight - 4)) <= 1
+					&& Math.abs(waterCell.getTank().waterInventoryMb() - 596) <= 1,
+					"both batches consume 4 mB of water net, returning the caustic carrier water");
 				helper.assertTrue(hasFluidIn(waterCell.getTank(), AllFluids.OXYGEN.get().getSource(), 100), "water electrolysis vents oxygen");
 				helper.assertTrue(cell.getEnergy().getEnergyStored() == 4000, "the cell pays its FE per batch");
 			}).thenSucceed();
@@ -461,15 +465,26 @@ public class SupportMachineGameTests {
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 40)
-	public static void electrolyzerRunsNetZeroBatchFromFullTank(GameTestHelper helper) {
+	public static void electrolyzerWaitsForGasExpansionRoom(GameTestHelper helper) {
 		helper.setBlock(new BlockPos(4, 1, 4), AllBlocks.ELECTROLYZER.get().defaultBlockState());
 		ElectrolyzerBlockEntity cell = (ElectrolyzerBlockEntity) helper.getBlockEntity(new BlockPos(4, 1, 4));
 		cell.getTank().fill(new FluidStack(Fluids.WATER, ElectrolyzerBlockEntity.TANK_CAPACITY), FluidAction.EXECUTE);
 		cell.getEnergy().setEnergyStored(6000);
-		waitFor(helper.startSequence().thenIdle(TICKS), () -> hasFluidIn(cell.getTank(), AllFluids.HYDROGEN.get().getSource(), 200))
+		int water = cell.getTank().waterInventoryMb();
+		waitFor(helper.startSequence().thenIdle(TICKS).thenExecute(() -> {
+			helper.assertTrue(cell.getStatus() == ElectrolyzerBlockEntity.CellStatus.OUTPUT_FULL
+				&& cell.getTank().waterInventoryMb() == water && cell.getEnergy().getEnergyStored() == 6000,
+				"a full tank cannot expand water into gas or spend FE");
+			helper.assertTrue(cell.getTank().drain(296, FluidAction.EXECUTE).getAmount() == 296,
+				"make room for exactly one batch after water withdrawal");
+		}), () -> hasFluidIn(cell.getTank(), AllFluids.HYDROGEN.get().getSource(), 200))
 			.thenExecute(() -> {
-				helper.assertTrue(cell.getTank().getTotalAmount() == ElectrolyzerBlockEntity.TANK_CAPACITY, "consume-then-produce transaction permits a full-tank net-zero batch");
-				helper.assertTrue(hasFluidIn(cell.getTank(), AllFluids.OXYGEN.get().getSource(), 100), "the full-tank batch commits all outputs atomically");
+				helper.assertTrue(cell.getTank().getTotalAmount() == ElectrolyzerBlockEntity.TANK_CAPACITY
+					&& cell.getEnergy().getEnergyStored() == 3000, "one batch fills the tank and pays once");
+				FluidStack oxygen = cell.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH)
+					.orElseThrow(IllegalStateException::new).drain(1000, FluidAction.SIMULATE);
+				helper.assertTrue(oxygen.getFluid() == AllFluids.OXYGEN.get().getSource() && oxygen.getAmount() == 100,
+					"the side outlet exposes the entire oxygen batch");
 			}).thenSucceed();
 	}
 

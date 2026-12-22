@@ -8,7 +8,6 @@ import com.yu1745.chemicaladdon.registry.AllItems;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
@@ -72,14 +71,4 @@ public class LimeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty_15")
-	public static void limeRecipesLoad(GameTestHelper helper) {
-		var recipes = helper.getLevel().getRecipeManager();
-		for (String id : java.util.List.of("chemicaladdon:crushing/calcite_limestone", "chemicaladdon:crushing/dripstone_limestone",
-			"chemicaladdon:crushing/create_limestone", "chemicaladdon:calcination/coal_coking",
-			"chemicaladdon:calcination/limestone", "chemicaladdon:mixing/steel_casing", "chemicaladdon:lime_brush", "chemicaladdon:lime_plaster")) {
-			helper.assertTrue(recipes.byKey(new ResourceLocation(id)).isPresent(), "recipe " + id + " loads");
-		}
-		helper.succeed();
-	}
 }

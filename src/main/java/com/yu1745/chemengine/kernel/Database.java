@@ -26,8 +26,15 @@ import java.io.IOException;
 public final class Database {
 
     private static volatile String cached;
+    private static String aqueousSpecies = "";
 
     private Database() {}
+
+    public static synchronized void setAqueousSpecies(String definitions) {
+        if (aqueousSpecies.equals(definitions)) return;
+        aqueousSpecies = definitions;
+        cached = null;
+    }
 
     public static String sitWithAddenda() {
         String text = cached;
@@ -37,16 +44,54 @@ public final class Database {
                     try {
                         String base = IPhreeqc.readResource("/db/sit.dat");
                         cached = base + '\n'
+                                + IPhreeqc.readResource("/curation/ion-interactions.dat") + '\n'
                                 + Curation.load().addendumText() + '\n'
-                                + CL1_REFERENCE;
+                                + CL1_REFERENCE + '\n' + aqueousSpecies;
                     } catch (IOException e) {
-                        throw new IllegalStateException("读取 /db/sit.dat 失败", e);
+                        throw new IllegalStateException("读取 SIT 数据库或离子相互作用参数失败", e);
                     }
                 }
                 text = cached;
             }
         }
         return text;
+    }
+
+    public record Gas(String phase, java.util.Map<String, Double> source, String molecularPool) {}
+
+    public static java.util.Map<String, Gas> gases() {
+        var basis = ChemicalBasis.loadDefault();
+        var gases = new java.util.TreeMap<String, Gas>();
+        var curation = Curation.load();
+        var pattern = java.util.regex.Pattern.compile("^\\s*([A-Z][A-Za-z0-9]*)\\(g\\)\\s*(?:#.*)?$");
+        sitWithAddenda().lines().map(pattern::matcher).filter(java.util.regex.Matcher::matches).forEach(match -> {
+            String formula = match.group(1);
+            if (formula.equals("H2O")) return;
+            try {
+                ChemicalBasis.Formula.parse(formula, basis.realElements());
+                String source = basis.internalFormula(formula);
+                String phase = source + "(g)";
+                if (formula.equals(source)) {
+                    gases.put(formula, new Gas(phase, java.util.Map.of(source, 1d), null));
+                } else if (curation.phases().stream().anyMatch(entry -> entry.name.equals(phase))
+                        && curation.pseudoElements().stream().anyMatch(pool -> pool.element.equals(source))) {
+                    gases.put(formula, new Gas(phase, java.util.Map.of(source, 1d), source));
+                }
+            } catch (IllegalArgumentException unknownElement) {
+                return;
+            }
+        });
+        for (var reaction : curation.reactions()) {
+            if (reaction.gasFormula == null) continue;
+            var atoms = ChemicalBasis.Formula.parse(reaction.gasFormula, basis.realElements());
+            if (reaction.kindEnum() != Curation.Kind.INTERFACE || atoms.size() != reaction.reservoirAtoms.size()
+                    || !atoms.entrySet().stream().allMatch(entry -> entry.getValue().doubleValue()
+                        == reaction.reservoirAtoms.getOrDefault(entry.getKey(), Double.NaN)))
+                throw new IllegalStateException("Gas atom mismatch for " + reaction.name);
+            var phase = curation.phase(reaction.gasPhase);
+            gases.put(reaction.gasFormula, new Gas(phase.name, reaction.formulaView(), null));
+        }
+        return java.util.Map.copyOf(gases);
     }
 
     /**

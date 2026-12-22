@@ -424,6 +424,8 @@ public final class Curation {
         public Map<String, Double> formula = Collections.emptyMap();
         /** interface 反应由外部气/液储库注入本体系的真实原子量；bulk 必须为空。 */
         public Map<String, Double> reservoirAtoms = Collections.emptyMap();
+        public String gasFormula;
+        public String gasPhase;
         public String rateExpression;
         /** Optional PHREEQC BASIC boolean condition; false means a zero rate without changing stoichiometry. */
         public String conditionExpression;

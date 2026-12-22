@@ -296,7 +296,7 @@ public class TowerControllerBlockEntity extends ReactorControllerBlockEntity {
 				&& com.yu1745.chemicaladdon.composition.parity.WriteBack.firstOf(stage.tank.getFluids(), step);
 			if (committed) {
 				stage.ph = step.ph;
-			} else if (step.valid) {
+			} else {
 				return;
 			}
 		}

@@ -137,6 +137,7 @@ public final class Species {
 	private final String engineFormula;
 	/** Optional native sit.dat phase name; avoids inventing a duplicate K. */
 	private final String enginePhase;
+	private final double dissolutionHalfLifeSeconds;
 	private final Phase phase;
 	private final int boilingPointC;
 	private final int meltingPointC;
@@ -154,7 +155,8 @@ public final class Species {
 	private final double gasSolubility; // dissolved units retained per water unit before degassing (NaN = default)
 	private final List<PhaseTransition> phaseTransitions;
 
-	private Species(ResourceLocation id, String formula, String engineFormula, String enginePhase, Phase phase, int boilingPointC, int meltingPointC,
+	private Species(ResourceLocation id, String formula, String engineFormula, String enginePhase, double dissolutionHalfLifeSeconds,
+		Phase phase, int boilingPointC, int meltingPointC,
 		List<Component> components, Set<String> dangers, List<IonComponent> ions, List<SuspendedComponent> suspended,
 		List<Equilibrium> equilibria, List<SolubilityPoint> solubility, ResourceLocation solute, int solventRatio,
 		double bucketMolality, int color, String miscibilityGroup, double gasSolubility, List<PhaseTransition> phaseTransitions) {
@@ -162,6 +164,7 @@ public final class Species {
 		this.formula = formula;
 		this.engineFormula = engineFormula;
 		this.enginePhase = enginePhase;
+		this.dissolutionHalfLifeSeconds = dissolutionHalfLifeSeconds;
 		this.phase = phase;
 		this.boilingPointC = boilingPointC;
 		this.meltingPointC = meltingPointC;
@@ -189,6 +192,9 @@ public final class Species {
 			String engineFormula = getStringOrNull(o, "engineFormula");
 			String enginePhase = getStringOrNull(o, "enginePhase");
 			Phase phase = Phase.valueOf(getString(o, "phase", "LIQUID").toUpperCase(Locale.ROOT));
+			double halfLife = getDouble(o, "dissolutionHalfLifeSeconds", 0);
+			if (!Double.isFinite(halfLife) || halfLife < 0 || halfLife > 0 && phase != Phase.SOLID)
+				throw new IllegalArgumentException("Invalid dissolutionHalfLifeSeconds");
 			int bp = getInt(o, "boilingPointC", 0);
 			int mp = getInt(o, "meltingPointC", 0);
 
@@ -295,7 +301,7 @@ public final class Species {
 				}
 			}
 
-			return new Species(id, formula, engineFormula, enginePhase, phase, bp, mp, List.copyOf(components), Set.copyOf(dangers),
+			return new Species(id, formula, engineFormula, enginePhase, halfLife, phase, bp, mp, List.copyOf(components), Set.copyOf(dangers),
 				List.copyOf(ions), List.copyOf(suspended), List.copyOf(equilibria), List.copyOf(solubility), solute,
 				solventRatio, bucketMolality, color, miscibilityGroup, gasSolubility, List.copyOf(transitions));
 		} catch (Exception e) {
@@ -320,6 +326,7 @@ public final class Species {
 	}
 	@Nullable
 	public String enginePhase() { return enginePhase; }
+	public double dissolutionHalfLifeSeconds() { return dissolutionHalfLifeSeconds; }
 
 	/** Remove display phase labels and translate a hydrate dot to PHREEQC's colon syntax. */
 	@Nullable

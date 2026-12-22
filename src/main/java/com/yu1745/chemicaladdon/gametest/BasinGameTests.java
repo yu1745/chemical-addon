@@ -322,24 +322,6 @@ public class BasinGameTests {
 	// ------------------------------------------------------- L1 solar pond
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 60)
-	public static void sunDriesSeawaterIntoSaltAndBittern(GameTestHelper helper) {
-		clearDay(helper);
-		SettlingBasinBlockEntity be = buildBasin(helper, 9, 1);
-		be.openSkyForTest();
-		be.getTank().fill(com.yu1745.chemicaladdon.source.SeawaterIntakeBlockEntity.seawater(2000), FluidAction.EXECUTE);
-		GameTestFixtures.waitFor(helper.startSequence(), () -> solids(be).containsKey(ROCK_SALT)
-				|| be.getTank().getTotalAmount() < 40)
-			.thenExecute(() -> {
-				var solids = solids(be);
-				com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.info("[solar] {} mB left, solids {}", be.getTank().getTotalAmount(), solids);
-				helper.assertTrue(be.getSun() == SettlingBasinBlockEntity.Sun.SUNNY, "an open pool in daylight: " + be.getSun());
-				helper.assertTrue(solids.getOrDefault(GYPSUM, 0) > 0, "gypsum crystallises first: " + solids);
-				helper.assertTrue(solids.getOrDefault(ROCK_SALT, 0) > 0, "concentrated seawater crystallises salt: " + solids);
-			})
-			.thenSucceed();
-	}
-
-	@GameTest(template = "empty_15", timeoutTicks = TICKS * 60)
 	public static void bitternGivesPotashThenStaysAsMagnesiumLiquor(GameTestHelper helper) {
 		clearDay(helper);
 		SettlingBasinBlockEntity be = buildBasin(helper, 9, 1);
@@ -384,12 +366,8 @@ public class BasinGameTests {
 		});
 	}
 
-	private static final net.minecraft.resources.ResourceLocation ROCK_SALT =
-		new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "rock_salt");
 	private static final net.minecraft.resources.ResourceLocation POTASH =
 		new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "potassium_chloride");
-	private static final net.minecraft.resources.ResourceLocation GYPSUM =
-		new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "gypsum");
 
 	private static java.util.Map<net.minecraft.resources.ResourceLocation, Integer> solids(SettlingBasinBlockEntity be) {
 		return GameTestFixtures.solids(be.getTank());

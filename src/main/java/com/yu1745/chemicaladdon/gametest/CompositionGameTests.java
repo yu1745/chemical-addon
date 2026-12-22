@@ -258,44 +258,27 @@ public class CompositionGameTests {
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
-	public static void solutionBucketPacksMixture(GameTestHelper helper) {
-		// the creative "packed mixture" bucket pre-fills its default instance with a
-		// solution mode's ion signature + water (solutions are not registered fluids)
-		ItemStack bucket = AllContainers.SOLUTION_BUCKETS.get(0).get().getDefaultInstance(); // sulfuric_acid
-		IFluidHandlerItem handler = bucket.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
-		helper.assertTrue(handler != null, "bucket must expose FLUID_HANDLER_ITEM");
-
-		FluidStack fluid = handler.getFluidInTank(0);
-		helper.assertTrue(!fluid.isEmpty() && Mixture.isMixture(fluid), "bucket should hold a mixture");
-		Map<String, Integer> ions = Mixture.deriveIonAmounts(fluid);
-		helper.assertTrue(ions.getOrDefault("H+1", 0) > 0 && ions.getOrDefault("SO4-2", 0) > 0,
-			"sulfuric acid bucket should hold H+ + SO4-- ions (got " + ions + ")");
-		helper.assertTrue(Mixture.deriveAmounts(fluid).containsKey(Solution.WATER),
-			"bucket should hold the solvent water");
-		helper.assertTrue(fluid.getAmount() == 1000, "bucket should hold 1000 mB (got " + fluid.getAmount() + ")");
-		helper.succeed();
-	}
-
-	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
 	public static void everySolutionBucketPacksAWorkingStrengthMixture(GameTestHelper helper) {
-		// every creative solution bucket must build a native state (an unsupported engine
-		// formula used to leave the ammonium sulfate bucket silently empty)
+		var required = new java.util.HashSet<>(List.of("sulfuric_acid_bucket", "brine_bucket"));
 		for (var entry : AllContainers.SOLUTION_BUCKETS) {
 			ItemStack bucket = entry.get().getDefaultInstance();
 			FluidStack fluid = bucket.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM)
 				.map(h -> h.getFluidInTank(0)).orElse(FluidStack.EMPTY);
-			helper.assertTrue(Mixture.isMixture(fluid) && Mixture.engineSolution(fluid) != null,
-				entry.getId() + " should hold an engine-backed mixture");
+			helper.assertTrue(fluid.getAmount() == 1000 && Mixture.isMixture(fluid) && Mixture.engineSolution(fluid) != null,
+				entry.getId() + " should hold 1000 mB of engine-backed mixture");
+			String id = entry.getId().getPath();
+			if (!required.remove(id)) continue;
+			double water = Mixture.deriveAmounts(fluid).getOrDefault(Solution.WATER, 0);
+			helper.assertTrue(water > 0, id + " must contain solvent water");
+			var ions = Mixture.deriveIonAmounts(fluid);
+			if (id.equals("brine_bucket")) {
+				helper.assertTrue(ions.getOrDefault("Na+1", 0) / water > 5, "brine must exceed 5 mol/kg NaCl");
+			} else {
+				helper.assertTrue(ions.getOrDefault("H+1", 0) > 0 && ions.getOrDefault("SO4-2", 0) > 0,
+					"sulfuric acid bucket must contain hydrogen and sulfate " + ions);
+			}
 		}
-		// saturated brine is near saturation (~6 mol NaCl per kg water), not a 0.1 m trace
-		ItemStack brine = AllContainers.SOLUTION_BUCKETS.stream()
-			.filter(e -> e.getId().getPath().equals("brine_bucket")).findFirst().orElseThrow().get().getDefaultInstance();
-		FluidStack fluid = brine.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM)
-			.map(h -> h.getFluidInTank(0)).orElse(FluidStack.EMPTY);
-		double water = Mixture.deriveAmounts(fluid).getOrDefault(Solution.WATER, 0);
-		double na = Mixture.deriveIonAmounts(fluid).getOrDefault("Na+1", 0);
-		helper.assertTrue(water > 0 && na / water > 5.0,
-			"brine bucket should hold > 5 mol/kg NaCl (got " + na + " mmol Na+ in " + water + " g water)");
+		helper.assertTrue(required.isEmpty(), "missing solution buckets " + required);
 		helper.succeed();
 	}
 

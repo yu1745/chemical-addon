@@ -1,19 +1,23 @@
 package com.yu1745.chemicaladdon.reactor;
 
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.TreeMap;
 
 import javax.annotation.Nullable;
 
 import com.yu1745.chemicaladdon.composition.Chemistry;
-import com.yu1745.chemicaladdon.composition.Solution;
 import com.yu1745.chemicaladdon.composition.Species;
 import com.yu1745.chemicaladdon.composition.SpeciesManager;
+import com.yu1745.chemicaladdon.composition.parity.GasExchange;
+import com.yu1745.chemicaladdon.composition.parity.Kernel;
 import com.yu1745.chemicaladdon.fluid.Mixture;
 import com.yu1745.chemicaladdon.fluid.Miscibility;
 import com.yu1745.chemicaladdon.fluid.Temperature;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -27,8 +31,7 @@ import net.minecraftforge.registries.ForgeRegistries;
  *       固相 ledger，下一内核步决定溶解或析出；湿饼同时合并其 RAW 母液。</li>
  *   <li><b>开口蒸发</b>：以原生 H2O REACTION 撤水，按真实水质量计算潜热冷却，
  *       蒸出量经 {@code ventedQuanta} 交给冷凝器。</li>
- *   <li><b>气液传质</b>：气体以声明中性式进入原生 REACTION，按物种
- *       {@code gasSolubility} 限制每拍转移量。</li>
+ *   <li><b>气液传质</b>：有限气相、水相与固相共同求平衡，设备限制每拍双向交换总量。</li>
  * </ul>
  *
  * <p>mB 只表示 Forge 的运输体积；RAW 的 {@code referenceMb} 使抽样按比例
@@ -38,135 +41,77 @@ public final class PhysicalSteps {
 
 	private PhysicalSteps() {}
 
-	/** Gases with a {@code <formula>(g)} phase (sit.dat, plus NH3 below). */
-	private static final java.util.Set<String> GAS_PHASES =
-		java.util.Set.of("CO2", "NH3", "SO2", "SO3", "Cl2", "H2", "O2", "H2S", "HCl");
-	/**
-	 * Phases sit.dat lacks for gases the game uses: NH3 (phreeqc.dat values) and
-	 * SO3, which hydrates to sulfuric acid (log K and ΔH from standard formation
-	 * data: ΔG° -136.3 kJ, ΔH° -227.8 kJ).
-	 */
-	private static final String EXTRA_GAS_PHASES = "PHASES\nNH3(g)\n    NH3 = NH3\n    log_k 1.770\n    delta_h -34.18 kJ\n"
-		+ "SO3(g)\n    SO3 + H2O = SO4-2 + 2 H+\n    log_k 23.9\n    delta_h -227.8 kJ\n";
-
-	/**
-	 * Gas fluid released when a dissolved gas comes out of solution. H2 and O2 are
-	 * left out: offering redox gas phases to every solution sends PHREEQC through
-	 * every convergence combination.
-	 */
-	private static final java.util.Map<String, java.util.function.Supplier<net.minecraft.world.level.material.Fluid>> GAS_FLUIDS =
-		java.util.Map.of(
-			"CO2", () -> com.yu1745.chemicaladdon.registry.AllFluids.CARBON_DIOXIDE.get().getSource(),
-			"NH3", () -> com.yu1745.chemicaladdon.registry.AllFluids.AMMONIA.get().getSource(),
-			"SO2", () -> com.yu1745.chemicaladdon.registry.AllFluids.SULFUR_DIOXIDE.get().getSource(),
-			"Cl2", () -> com.yu1745.chemicaladdon.registry.AllFluids.CHLORINE.get().getSource());
-
-	/**
-	 * Dissolved gas above saturation at 1 atm (after heating, or from a reaction
-	 * such as acid on carbonate) leaves the liquid as gas, at most {@code capMb}
-	 * per step; the volume is swapped one-for-one like absorption.
-	 */
-	private static void degas(ReactorTank tank, int capMb, int temperatureC) {
-		FluidStack liquid = tank.getFluids().stream().filter(Mixture::isMixture).findFirst().orElse(null);
-		var state = liquid == null ? null : Mixture.engineSolution(liquid);
-		if (state == null || capMb <= 0) return;
-		try {
-			var q = com.yu1745.chemicaladdon.composition.parity.Kernel.get();
-			synchronized (q) {
-				var actual = state.scale(q, liquid.getAmount());
-				java.util.Map<String, Integer> out = supersaturatedMb(q, actual, capMb, temperatureC);
-				int total = out.values().stream().mapToInt(Integer::intValue).sum();
-				if (total <= 0 || total >= liquid.getAmount()) return;
-				java.util.Map<String, Double> removed = new java.util.LinkedHashMap<>();
-				out.forEach((formula, mb) -> removed.put(formula, mb / 1000d));
-				var next = actual.removeDeclaredFeed(q, removed);
-				next = new com.yu1745.chemicaladdon.composition.parity.KernelSolutionState(
-					next.raw(), liquid.getAmount() - total, next.solids());
-				liquid.shrink(total);
-				Mixture.setEngineSolution(liquid, next);
-				int temperature = Temperature.get(liquid);
-				out.forEach((formula, mb) -> {
-					FluidStack gas = new FluidStack(GAS_FLUIDS.get(formula).get(), mb);
-					Temperature.set(gas, temperature);
-					tank.fill(gas, net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
-				});
-			}
-		} catch (RuntimeException ex) {
-			com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.warn("Native degassing rejected: {}", ex.getMessage());
+	static int headspaceMb(ReactorTank tank) {
+		int volume = tank.getTankCapacity(0);
+		for (FluidStack stack : tank.getFluids()) {
+			if (!Miscibility.isGas(stack)) volume -= stack.getAmount();
 		}
+		return Math.max(0, volume);
 	}
 
-	static java.util.Map<String, Integer> supersaturatedMb(com.yu1745.chemengine.kernel.IPhreeqc q,
-			com.yu1745.chemicaladdon.composition.parity.KernelSolutionState actual, int capMb) {
-		return supersaturatedMb(q, actual, capMb, 25);
+	private static void exchangeGas(ReactorTank tank, boolean open, int temperatureC, int capMb, double[] heatJ) {
+		if (capMb <= 0) return;
+		FluidStack liquid = tank.getFluids().stream().filter(Mixture::isMixture).findFirst().orElseThrow();
+		Map<String, Fluid> fluids = new TreeMap<>();
+		Map<String, Integer> inventory = new TreeMap<>();
+		for (Species species : SpeciesManager.all()) {
+			if (species.phase() != Species.Phase.GAS) continue;
+			String formula = species.engineFormula();
+			if (!GasExchange.supported(formula)) continue;
+			Fluid fluid = ForgeRegistries.FLUIDS.getValue(species.id());
+			if (fluid == null || !Miscibility.isGas(new FluidStack(fluid, 1))) continue;
+			if (fluids.putIfAbsent(formula, fluid) != null) throw new IllegalStateException("Ambiguous gas " + formula);
+			inventory.put(formula, 0);
+		}
+		int totalGas = 0;
+		Map<String, FluidStack> existing = new TreeMap<>();
+		for (FluidStack stack : tank.getFluids()) {
+			if (!Miscibility.isGas(stack)) continue;
+			totalGas += stack.getAmount();
+			Species species = SpeciesManager.get(ForgeRegistries.FLUIDS.getKey(stack.getFluid()));
+			if (species == null || species.engineFormula() == null) continue;
+			String formula = species.engineFormula();
+			if (fluids.get(formula) != stack.getFluid()) continue;
+			if (existing.put(formula, stack) != null) throw new IllegalStateException("Duplicate gas stack " + formula);
+			inventory.put(formula, stack.getAmount());
+		}
+		double volume = headspaceMb(tank) / 1000d;
+		if (open) {
+			double dryAtm = Math.max(0.02, 1 - waterVapourAtm(temperatureC));
+			volume = Math.max(volume, Math.max(totalGas, capMb) / 1000d * GasExchange.molarVolumeAtOneAtm(temperatureC) / dryAtm);
+		}
+		var kernel = Kernel.get();
+		var actual = Mixture.engineSolution(liquid).scale(kernel, liquid.getAmount());
+		var result = GasExchange.solve(kernel, actual, inventory, volume, temperatureC, capMb);
+		if (result.absorbedMb().isEmpty()) return;
+		FluidStack next = liquid.copy();
+		next.setAmount(result.liquid().referenceMb());
+		Mixture.setEngineSolution(next, result.liquid());
+		var updated = new ArrayList<>(tank.getFluids());
+		updated.set(updated.indexOf(liquid), next);
+		double heat = 0;
+		for (var entry : new TreeMap<>(result.absorbedMb()).entrySet()) {
+			String formula = entry.getKey();
+			int remaining = inventory.get(formula) - entry.getValue();
+			FluidStack old = existing.get(formula);
+			if (remaining == 0) updated.remove(old);
+			else {
+				FluidStack gas = old == null ? new FluidStack(fluids.get(formula), remaining) : old.copy();
+				gas.setAmount(remaining);
+				Temperature.set(gas, temperatureC);
+				if (old == null) updated.add(gas);
+				else updated.set(updated.indexOf(old), gas);
+			}
+			heat += entry.getValue() / 1000d * ABSORPTION_HEAT_J_PER_MOL.getOrDefault(formula, 0d);
+		}
+		tank.replacePhases(updated);
+		if (heatJ != null) heatJ[0] += heat;
 	}
 
 	/** Water vapour pressure (atm, Antoine, 1–100 °C). */
 	static double waterVapourAtm(double tempC) {
 		double t = Math.max(1, Math.min(100, tempC));
 		return Math.pow(10, 8.07131 - 1730.63 / (233.426 + t)) / 760.0;
-	}
-
-	/**
-	 * Dissolved gas (mB, 1 mB = 1 mmol) above saturation, per formula, together at most
-	 * {@code capMb}. The head space is at 1 atm, of which water vapour takes its share,
-	 * so a gas leaves once its partial pressure exceeds 1 atm minus the vapour pressure:
-	 * near the boil a hot liquor gives up its ammonia (the ammonia still).
-	 */
-	static java.util.Map<String, Integer> supersaturatedMb(com.yu1745.chemengine.kernel.IPhreeqc q,
-			com.yu1745.chemicaladdon.composition.parity.KernelSolutionState actual, int capMb, int temperatureC) {
-		double partialAtm = Math.max(0.02, 1.0 - waterVapourAtm(temperatureC));
-		String si = String.format(java.util.Locale.ROOT, "%.4f", Math.log10(partialAtm));
-		StringBuilder eq = new StringBuilder("EQUILIBRIUM_PHASES 1\n");
-		java.util.List<String> formulas = new java.util.ArrayList<>(GAS_FLUIDS.keySet());
-		java.util.Collections.sort(formulas);
-		for (String f : formulas) {
-			eq.append("    ").append(f).append("(g) ").append(si).append(" 0\n");
-		}
-		q.clearReactants();
-		q.runRestored(actual.raw(), EXTRA_GAS_PHASES + eq
-			+ com.yu1745.chemengine.kernel.IPhreeqc.runtimeKnobsInline()
-			+ "USE solution 1\nUSE equilibrium_phases 1\nSAVE equilibrium_phases 1\n");
-		java.util.Map<String, Double> moles = q.dumpEquilibriumPhaseMoles(1);
-		java.util.Map<String, Integer> out = new java.util.LinkedHashMap<>();
-		int left = capMb;
-		for (String f : formulas) {
-			int mb = (int) Math.floor(moles.getOrDefault(f + "(g)", 0d) * 1000d + 1e-9);
-			mb = Math.min(mb, left);
-			if (mb > 0) {
-				out.put(f, mb);
-				left -= mb;
-			}
-		}
-		return out;
-	}
-
-	/**
-	 * How much of {@code offeredMb} (1 mB = 1 mmol) the liquid would dissolve in
-	 * equilibrium with the pure gas at 1 atm; 0 when the database has no such gas
-	 * phase (an unsupported gas never disappears into the liquid).
-	 */
-	static int dissolvableMb(com.yu1745.chemengine.kernel.IPhreeqc q,
-			com.yu1745.chemicaladdon.composition.parity.KernelSolutionState actual, String formula, int offeredMb) {
-		return dissolvableMb(q, actual, formula, offeredMb, 25);
-	}
-
-	/** As above, against the gas's share of the 1 atm head space at {@code temperatureC} (see {@link #supersaturatedMb}). */
-	static int dissolvableMb(com.yu1745.chemengine.kernel.IPhreeqc q,
-			com.yu1745.chemicaladdon.composition.parity.KernelSolutionState actual, String formula, int offeredMb,
-			int temperatureC) {
-		if (offeredMb <= 0 || !GAS_PHASES.contains(formula)) return 0;
-		String phase = formula + "(g)";
-		double offered = offeredMb / 1000d;
-		String si = String.format(java.util.Locale.ROOT, "%.4f",
-			Math.log10(Math.max(0.02, 1.0 - waterVapourAtm(temperatureC))));
-		q.clearReactants();
-		q.runRestored(actual.raw(), EXTRA_GAS_PHASES
-			+ "EQUILIBRIUM_PHASES 1\n    " + phase + " " + si + " " + offered + "\n"
-			+ com.yu1745.chemengine.kernel.IPhreeqc.runtimeKnobsInline()
-			+ "USE solution 1\nUSE equilibrium_phases 1\nSAVE equilibrium_phases 1\n");
-		double left = q.dumpEquilibriumPhaseMoles(1).getOrDefault(phase, offered);
-		return (int) Math.floor(Math.max(0, offered - left) * 1000d + 1e-9);
 	}
 
 	/**
@@ -244,8 +189,7 @@ public final class PhysicalSteps {
 	}
 
 	/**
-	 * @param gasCapMb equipment limit on gas absorbed per step ({@link #gasTransferCapMb});
-	 *                 how much the liquid would take at all is the native equilibrium at 1 atm
+	 * @param gasCapMb shared limit on gas exchanged per step ({@link #gasTransferCapMb})
 	 */
 	public static void apply(ReactorTank tank, boolean openVessel, @Nullable IItemHandler items,
 			double stirring, @Nullable long[] ventedQuanta, int temperature, int boilOffMb, int gasCapMb) {
@@ -264,8 +208,8 @@ public final class PhysicalSteps {
 	public static final java.util.Map<String, Double> SOLID_FEED_HEAT_J_PER_MOL = java.util.Map.of(
 		"chemicaladdon:quicklime", 65_200.0);
 
-	/** @param heatJ receives the heat of gas absorption this step (J); null = caller ignores it */
-	public static void apply(ReactorTank tank, boolean openVessel, @Nullable IItemHandler items,
+	/** @return whether undissolved gas escaped through the open top */
+	public static boolean apply(ReactorTank tank, boolean openVessel, @Nullable IItemHandler items,
 			double stirring, @Nullable long[] ventedQuanta, int temperature, int boilOffMb, int gasCapMb,
 			@Nullable double[] heatJ) {
 		boolean rawlessMixture = tank.getFluids().stream()
@@ -275,65 +219,29 @@ public final class PhysicalSteps {
 			// mixture is rejected rather than reconstructed from its display tags.
 			com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.error(
 				"Rejected PhysicalSteps invocation containing a raw-less mixture");
-			return;
+			return false;
 		}
 		// Empty vessels and gas/oil-only contents have no aqueous physical step.
-		if (!tank.containsEngineBackedMixture()) return;
+		if (!tank.containsEngineBackedMixture()) return false;
 		// Every physical mutation below is a native transaction or a solid-ledger
 		// update; no display-domain chemistry is reconstructed here.
 			if (boilOffMb > 0) {
 				int ventedMb = evaporate(tank, boilOffMb);
 				if (ventedQuanta != null) ventedQuanta[0] += (long) ventedMb * Chemistry.QUANTA_PER_MB;
 			}
-			// Gas injection is also an explicit native REACTION.  A failed model or
-			// native solve leaves the gas stack untouched, so an unsupported gas can
-			// never disappear into a fake dissolved display value.
-			for (FluidStack gas : tank.getFluids()) {
-				if (!Miscibility.isGas(gas) || gas.isEmpty()) continue;
-				ResourceLocation id = ForgeRegistries.FLUIDS.getKey(gas.getFluid());
-				Species species = id == null ? null : SpeciesManager.get(id);
-				if (species == null || species.engineFormula() == null || species.engineFormula().isBlank()) continue;
-				FluidStack liquid = tank.getFluids().stream().filter(Mixture::isMixture).findFirst().orElse(null);
-				if (liquid == null) continue;
-				var state = Mixture.engineSolution(liquid);
-				if (state == null) continue;
-				try {
-					var q = com.yu1745.chemicaladdon.composition.parity.Kernel.get();
-					synchronized (q) {
-						// Gas leaving and dissolved volume entering are one-for-one, so a
-						// full vessel can transfer internally. The driving force is the
-						// native equilibrium with the pure gas at 1 atm (so chemically
-						// enhanced uptake, such as CO2 into ammoniated brine, comes out
-						// of the database); the equipment caps the rate per step.
-						var actual = state.scale(q, liquid.getAmount());
-						int dissolvable = dissolvableMb(q, actual, species.engineFormula(), Math.min(gas.getAmount(), gasCapMb), temperature);
-						int transfer = Math.min(gas.getAmount(), Math.min(gasCapMb, dissolvable));
-						if (transfer <= 0) continue;
-						var next = actual.reactDeclared(q,
-							java.util.Map.of(species.engineFormula(), transfer / 1000d));
-						// The dissolved batch owns the transferred physical volume too.
-						next = new com.yu1745.chemicaladdon.composition.parity.KernelSolutionState(
-							next.raw(), liquid.getAmount() + transfer, next.solids());
-						liquid.grow(transfer);
-						Mixture.setEngineSolution(liquid, next);
-						gas.shrink(transfer);
-						if (heatJ != null) {
-							heatJ[0] += transfer / 1000d * ABSORPTION_HEAT_J_PER_MOL.getOrDefault(species.engineFormula(), 0d);
-						}
-					}
-				} catch (RuntimeException ex) {
-					com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.warn("Native gas transfer rejected for {}: {}", id, ex.getMessage());
-				}
-			}
-			degas(tank, gasCapMb, temperature);
-			// undissolved gas in an open vessel bubbles out to the air
-			if (openVessel) {
-				for (FluidStack gas : tank.getFluids()) {
-					if (Miscibility.isGas(gas) && !gas.isEmpty()) {
+			boolean escaped = false;
+			try {
+				exchangeGas(tank, openVessel, temperature, gasCapMb, heatJ);
+				if (openVessel) {
+					for (FluidStack gas : tank.getFluids()) {
+						if (!Miscibility.isGas(gas)) continue;
 						gas.shrink(Math.max(1, (int) Math.round(gas.getAmount() * OPEN_GAS_LOSS_PER_STEP)));
+						escaped = true;
 					}
+					tank.pruneEmpty();
 				}
-				tank.getFluids().removeIf(FluidStack::isEmpty);
+			} catch (RuntimeException ex) {
+				com.yu1745.chemicaladdon.ChemicalAddon.LOGGER.warn("Native gas exchange rejected: {}", ex.getMessage());
 			}
 			// A solid item is a physical seed/feed, not a legacy ion expansion.
 			// Only solids with an authored PHREEQC phase may enter the state; the
@@ -398,7 +306,7 @@ public final class PhysicalSteps {
 				}
 			}
 			tank.pruneEmpty();
-			return;
+			return escaped;
 	}
 
 }

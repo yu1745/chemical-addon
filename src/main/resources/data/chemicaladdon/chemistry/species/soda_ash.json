@@ -1,6 +1,5 @@
 {
-  "formula": "Na2CO3·10H2O",
-  "enginePhase": "EngineNatron",
-  "phase": "SOLID",
-  "meltingPointC": 32
+  "formula": "Na2CO3",
+  "enginePhase": "Na2(CO3)(cr)",
+  "phase": "SOLID"
 }

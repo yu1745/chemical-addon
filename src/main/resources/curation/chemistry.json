@@ -1,7 +1,35 @@
 {
   "_doc": "策展表（G2）：介稳伪元素 + 动力学白名单反应 + 平衡相补丁。手工内容的边界 = 本文件（与 sit.dat 同性质的数据，非逐场景脚本）。rateExpression 为 PHREEQC BASIC 表达式（r 的单位 mol/kgw/s）；RATES 以 TOT(\"water\") 将其转换为本体系的 mol。formula 的 value 为元素源项（负=消耗，正=生成），不是离子方程式；伪元素会按 pseudoElements.atoms 展开。bulk 反应展开后必须真实原子守恒；interface 反应的展开原子流必须等于 reservoirAtoms（外部气/液储库输入）。capacity 为反应物可用量上限 mol（防失控）。k 值是游戏节奏旋钮，不是查证常数。反应分两类：kind=bulk（液内反应，默认全量发射时包含，自门控兜底）；kind=interface（界面/储库交换反应，如气体吸收——必须在 kineticsBlock 的 include 里显式 opt-in 并由场景供 PARM，否则\"虚拟大气\"会污染场景）。",
-  "_doc2": "设计笔记：伪气相做不成（相方程按元素配平，伪物种名不含真实 S/O token 则无法平衡；含了则向真实账本缴税）。介稳气体吸收走策展 interface 动力学（SulAbsorb：r = kLa*(H*P_SO2 - TOT(Sul))，P→0 时逆向解吸）；其 formula 展开后的原子流必须显式等于外部储库 SO2。伪池无 pKa1 分子态分级；先前 1.24 molal Sul/pH 0.12 是旧水消耗模型记录，不能作为当前模型数值承诺。引擎边界（2026-08-17 探针链实证）：①-formula 价态 token 结构性不可能（get_elts_in_species 只解析化学式；早前 k1 的“成功”是零速率跳过解析的假象）；②KINETICS 销毁溶液中不存在的池会触发无限 negative-mole 恢复循环（挂死非报错）——一切销毁池的反应必须以 TOT(该池) 做速率门；③伪元素名不得是“前缀+数字”（Nit2 会解析成 Nit×2，故用 Nitra/Nitri）；④伪物种名不得含真实元素 token（HNO3/HNO2 会进 N/O 账本，故用 HNitra/HNitri）；⑤当前 interface 仅记录气源真实原子流，不承诺有限气相库存、Cl2 逸出或 S(cr) 产物已建模。",
+  "_doc2": "游戏中的有限气相用 gasFormula 和 gasPhase 关联水合平衡探针。探针只预测交换量，受设备限流后按 interface 的无水 formula 写回，不再叠加外部储库速率。Sul 池包含 H2Sul、HSul- 和 Sul-2。KINETICS 的 -formula 只解析化学式，不能指定价态。消耗伪池的速率必须用 TOT 检查库存，避免负摩尔恢复循环。伪元素名不要加数字后缀，分子式中的真实元素也会计入原子账本。",
   "pseudoElements": [
+    {
+      "element": "Methane", "label": "溶解甲烷", "molarMass": 16.043,
+      "master": "Methane", "atoms": { "C": 1, "H": 4 },
+      "species": [ { "equation": "Methane = Methane", "logK": 0.0 } ]
+    },
+    {
+      "element": "Monoxide", "label": "溶解一氧化碳", "molarMass": 28.010,
+      "master": "Monoxide", "atoms": { "C": 1, "O": 1 },
+      "species": [ { "equation": "Monoxide = Monoxide", "logK": 0.0 } ]
+    },
+    {
+      "element": "Dinitrogen", "label": "溶解氮气", "molarMass": 28.0134,
+      "master": "Dinitrogen", "atoms": { "N": 2 },
+      "species": [ { "equation": "Dinitrogen = Dinitrogen", "logK": 0.0 } ]
+    },
+    {
+      "element": "Dihydrogen", "label": "溶解氢气", "molarMass": 2.01588,
+      "master": "Dihydrogen", "atoms": { "H": 2 },
+      "species": [ { "equation": "Dihydrogen = Dihydrogen", "logK": 0.0 } ]
+    },
+    {
+      "element": "Scn",
+      "label": "硫氰酸根配体",
+      "molarMass": 58.084,
+      "master": "Scn-",
+      "atoms": { "S": 1, "C": 1, "N": 1 },
+      "species": [ { "equation": "Scn- = Scn-", "logK": 0.0 } ]
+    },
     {
       "element": "Hyp",
       "label": "次氯酸根池（OCl-，介稳）",
@@ -42,6 +70,11 @@
           "equation": "Sul-2 + H+ = HSul-",
           "logK": 7.2,
           "note": "HSul- = HSO3-，pKa2=7.2"
+        },
+        {
+          "equation": "Sul-2 + 2 H+ = H2Sul",
+          "logK": 9.03,
+          "note": "分子态按 sit.dat 的 H2(SO3) 总生成常数。"
         }
       ]
     },
@@ -136,7 +169,51 @@
       ]
     }
   ],
+  "_henry": "NIST Chemistry WebBook SRD 69，Henry's Law data，取 L 行。298.15 K 下 logK = log10(kH × 1.01325)，分压从 atm 换算为 bar。deltaH = -R × d ln(kH)/d(1/T)。",
   "phases": [
+    {
+      "name": "Methane(g)", "equation": "Methane = Methane",
+      "logK": -2.84815535, "deltaH": "-13.30314 kJ", "note": "CH4, CAS 74-82-8, 0.0014 mol/kg/bar, 1600 K"
+    },
+    {
+      "name": "Monoxide(g)", "equation": "Monoxide = Monoxide",
+      "logK": -2.99864819, "deltaH": "-10.80880 kJ", "note": "CO, CAS 630-08-0, 0.00099 mol/kg/bar, 1300 K"
+    },
+    {
+      "name": "Dinitrogen(g)", "equation": "Dinitrogen = Dinitrogen",
+      "logK": -3.18137003, "deltaH": "-10.80880 kJ", "note": "N2, CAS 7727-37-9, 0.00065 mol/kg/bar, 1300 K"
+    },
+    {
+      "name": "Dihydrogen(g)", "equation": "Dihydrogen = Dihydrogen",
+      "logK": -3.10218878, "deltaH": "-4.15723 kJ", "note": "H2, CAS 1333-74-0, 0.00078 mol/kg/bar, 500 K"
+    },
+    {
+      "name": "NH3(g)",
+      "equation": "NH3 = NH3",
+      "logK": 1.77,
+      "deltaH": "-34.18 kJ",
+      "note": "沿用 phreeqc.dat 的 NH3(g) 数据。"
+    },
+    {
+      "name": "SO3(g)",
+      "equation": "SO3 + H2O = SO4-2 + 2 H+",
+      "logK": 23.9,
+      "deltaH": "-227.8 kJ",
+      "note": "沿用 SO3 水合生成硫酸的标准生成数据。"
+    },
+    {
+      "name": "HydrolysedChlorine(g)",
+      "equation": "HypH2Cl = HypH + H+ + Cl-",
+      "logK": -4.15,
+      "note": "Cl2 水解的平衡探针，25°C logK 由 sit.dat 的 Cl2(g) 与 HOCl 半反应相加得到 45.98 - 50.13。探针包含一份水，实际出入账使用 ChlorineAbsorbs 的无水原子流。"
+    },
+    {
+      "name": "HydratedSulfite(g)",
+      "equation": "H2Sul = 2 H+ + Sul-2",
+      "logK": -8.94,
+      "deltaH": "-48.42 kJ",
+      "note": "SO2 水合的平衡探针，沿用 sit.dat 的 SO2(g) 数据。实际出入账使用 SulAbsorb 的无水原子流。"
+    },
     {
       "name": "EngineSulfur",
       "equation": "Szero = 0.125 Szero8",
@@ -255,7 +332,7 @@
   "reactions": [
     {
       "name": "Quench",
-      "note": "OCl- + SO3^2- -> Cl- + SO4^2-：亚硫酸盐淬灭漂白液（还原性杂质消耗介稳氧化剂）",
+      "note": "OCl- + SO3^2- -> Cl- + SO4^2-。Fogelman 等 (1989) 的 HOCl、OCl- 两条路径，25 °C 稀液以 mol/kgw 近似 mol/L。化学反应和两池混合的耗时相加，混合时间取游戏的一拍 0.5 s，避免瞬时耗尽及跨步超扣。",
       "formula": {
         "Hyp": -1,
         "Sul": -1,
@@ -263,7 +340,8 @@
         "S": 1,
         "O": 4
       },
-      "rateExpression": "0.1 * TOT(\"Hyp\") * TOT(\"Sul\")",
+      "conditionExpression": "TOT(\"Hyp\") > 0 AND TOT(\"Sul\") > 0",
+      "rateExpression": "1 / (1 / ((7.6e8 * MOL(\"HypH\") + 2.3e4 * MOL(\"Hyp-\")) * MOL(\"Sul-2\")) + 0.5 / TOT(\"Hyp\") + 0.5 / TOT(\"Sul\"))",
       "capacity": 1000.0,
       "kind": "bulk"
     },
@@ -281,6 +359,8 @@
     },
     {
       "name": "SulAbsorb",
+      "gasFormula": "SO2",
+      "gasPhase": "HydratedSulfite(g)",
       "note": "SO2 介稳吸收（动力学，替代伪气相）：r = kLa*(H*P_SO2 - TOT(Sul))，自限于亨利溶解度；P_SO2=0 时逆向解吸（再生 SO2）。外部储库按 SO2 注入 S1O2；H 不得凭空从液相移除。",
       "formula": {
         "Sul": 1,
@@ -325,6 +405,8 @@
     },
     {
       "name": "ChlorineAbsorbs",
+      "gasFormula": "Cl2",
+      "gasPhase": "HydrolysedChlorine(g)",
       "kind": "interface",
       "note": "Cl2(g) + 2OH- -> Cl- + OCl- + H2O：氯气入碱制漂白液（电解阳极气利用）。外部储库仅注入 Cl2；OCl 所需 O 从液内碱/水重分配，OH- 门控自停。",
       "formula": {

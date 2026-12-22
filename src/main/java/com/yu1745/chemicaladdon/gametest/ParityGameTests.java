@@ -3,9 +3,12 @@ package com.yu1745.chemicaladdon.gametest;
 import com.yu1745.chemicaladdon.composition.parity.EngineBridge;
 import com.yu1745.chemicaladdon.composition.parity.Kernel;
 import com.yu1745.chemicaladdon.composition.parity.KernelSolutionState;
+import com.yu1745.chemicaladdon.composition.parity.TickDriver;
+import com.yu1745.chemicaladdon.composition.parity.WriteBack;
 import com.yu1745.chemicaladdon.ChemicalAddon;
 import com.yu1745.chemicaladdon.fluid.Mixture;
 import com.yu1745.chemicaladdon.reactor.ReactorTank;
+import com.yu1745.chemicaladdon.registry.AllFluids;
 import com.yu1745.chemengine.kernel.IPhreeqc;
 
 import java.util.List;
@@ -30,45 +33,12 @@ public final class ParityGameTests {
 	private ParityGameTests() {}
 
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 20)
-	public static void bridgeHclFeedSolvesAcidic(GameTestHelper helper) {
-		// 1 mB 0.01M HCl 当量：水 999 + H+/Cl- 各 1（part 空间的 1/1000）
+	public static void limestonePrecipitatesAndRedissolvesInAcid(GameTestHelper helper) {
 		ReactorTank tank = new ReactorTank(10_000, () -> {});
-		tank.fill(Mixture.fromDeclaredComposition(.999, Map.of("HCl", .001), 1000, 25, java.util.List.of()), FluidAction.EXECUTE);
-
-		EngineBridge.DerivedSolution view = observe(tank, List.of("Cl"), List.of("H+"));
-		helper.assertTrue(view.waterKg() > 0, "native water kgw should be positive, got " + view.waterKg());
-		helper.assertTrue(view.totalMol().getOrDefault("Cl", 0d) > 0, "native Cl inventory should be non-empty");
-
-		double ph = view.ph();
-		// 稀酸：pH 应 < 5（组成按 part 比值，约 1e-3 mol/kgw 量级 → pH ~3）
-		helper.assertTrue(ph < 5.0 && ph > 0.5,
-				"HCl feed should solve acidic, got pH=" + ph);
-		helper.succeed();
-	}
-
-	@GameTest(template = "empty_15", timeoutTicks = 20 * 20)
-	public static void bridgeNaohFeedSolvesBasic(GameTestHelper helper) {
-		ReactorTank tank = new ReactorTank(10_000, () -> {});
-		tank.fill(Mixture.fromDeclaredComposition(.999, Map.of("NaOH", .001), 1000, 25, java.util.List.of()), FluidAction.EXECUTE);
-
-		double ph = observe(tank, List.of("Na"), List.of("OH-")).ph();
-		helper.assertTrue(ph > 9.0 && ph < 13.5,
-				"NaOH feed should solve basic, got pH=" + ph);
-		helper.succeed();
-	}
-
-	@GameTest(template = "empty_15", timeoutTicks = 20 * 20)
-	public static void kernelPathPrecipitatesLimestone(GameTestHelper helper) {
-		// 固相桥（P7）：过饱和 Ca+CO₃ → 石灰石自发析出到 Suspended（相终量写回），
-		// 旁观 Na/Cl 保留。与 rulesEnginePrecipitatesLimestone 同场景（退役锁），
-		// 但走内核路径：TickDriver → WriteBack。
-		ReactorTank tank = new ReactorTank(10_000, () -> {});
-		ResourceLocation limestone = new ResourceLocation(ChemicalAddon.MODID, "limestone");
 		tank.fill(GameTestFixtures.declared(1, Map.of("CaCl2", .3, "Na2CO3", .3), 2200), FluidAction.EXECUTE);
 
-		var step = com.yu1745.chemicaladdon.composition.parity.TickDriver.step(tank.getFluids(), 0.5);
-		helper.assertTrue(step.valid, "kernel step should be valid");
-		com.yu1745.chemicaladdon.composition.parity.WriteBack.firstOf(tank.getFluids(), step);
+		var step = TickDriver.step(tank.getFluids(), 0.5);
+		helper.assertTrue(step.valid && WriteBack.firstOf(tank.getFluids(), step), "precipitation must commit");
 
 		EngineBridge.DerivedSolution view = observe(tank, List.of("Ca", "Na", "Cl", "C(4)"), List.of("Ca+2", "Na+", "Cl-"));
 		double calcite = step.phases.values().stream().mapToDouble(Double::doubleValue).sum();
@@ -78,6 +48,12 @@ public final class ParityGameTests {
 		helper.assertTrue(Math.abs(view.totalMol().getOrDefault("Na", 0d) - .6) < .02
 			&& Math.abs(view.totalMol().getOrDefault("Cl", 0d) - .6) < .02,
 			"spectator element inventories must be physical mol, got " + view.totalMol());
+		var acid = GameTestFixtures.declared(1, Map.of("HCl", .2), 1000);
+		helper.assertTrue(tank.fill(acid, FluidAction.EXECUTE) == 1000, "acid merges with the native solution");
+		var dissolved = TickDriver.step(tank.getFluids(), .5);
+		helper.assertTrue(dissolved.valid && WriteBack.firstOf(tank.getFluids(), dissolved), "dissolution must commit");
+		helper.assertTrue(dissolved.phases.values().stream().mapToDouble(Double::doubleValue).sum() < calcite
+			&& Mixture.engineSolution(tank.getFluidInTank(0)) != null, "acid dissolves stored calcite and retains RAW");
 		helper.succeed();
 	}
 
@@ -130,9 +106,6 @@ public final class ParityGameTests {
 
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 20)
 	public static void bridgeEngineReadingsSourceSwitchesPh(GameTestHelper helper) {
-		// 读数链：EngineReadings 缓存 → pH 表计读数。单位桥是水基准伪质量制
-		//（1 part = 1 g），2 parts HCl ≈ 0.055 molal → pH ≈ 1.3（不是 legacy 的
-		// part 比例 pH 2-4——引擎读数与内核一致）。
 		ReactorTank tank = new ReactorTank(10_000, () -> {});
 		tank.fill(GameTestFixtures.declared(.999, Map.of("HCl", .002), 1001), FluidAction.EXECUTE);
 
@@ -143,12 +116,13 @@ public final class ParityGameTests {
 		helper.assertTrue(steps >= 2 && steps <= 4,
 				"2 parts HCl = 2e-3 mol ≈ pH 2.7 应读 2-4（引擎连续值 " + s.ph + " → 步进 " + steps + "）");
 
-		// 碱侧对照：2 parts NaOH ≈ 0.05 molal → pH ≈ 12.7
 		ReactorTank base = new ReactorTank(10_000, () -> {});
 		base.fill(GameTestFixtures.declared(.999, Map.of("NaOH", .002), 1001), FluidAction.EXECUTE);
 		com.yu1745.chemicaladdon.composition.parity.EngineReadings.Snapshot sb =
 				com.yu1745.chemicaladdon.composition.parity.EngineReadings.refresh(base.getFluids());
 		helper.assertTrue(sb.valid, "basic snapshot should be valid");
+		double nativePh = observe(base, List.of("Na"), List.of("OH-")).ph();
+		helper.assertTrue(Math.abs(nativePh - sb.ph) < 1e-6, "base reading must agree with the native solution");
 		helper.assertTrue(sb.ph > 10.5 && sb.ph < 12,
 				"2 parts NaOH = 2e-3 mol ≈ pH 11.3 应读 10.5-12，实测 " + sb.ph);
 		helper.succeed();
@@ -164,7 +138,10 @@ public final class ParityGameTests {
 
 		// Archive is authoritative raw text, so observe that exact state rather
 		// than reconstructing a ChemState and applying a new pH/charge solve.
-		double phBefore = observe(tank, List.of("Cl"), List.of("H+")).ph();
+		var view = observe(tank, List.of("Cl"), List.of("H+"));
+		helper.assertTrue(view.waterKg() > 0 && view.totalMol().getOrDefault("Cl", 0d) > 0,
+			"native HCl feed must contain water and chloride");
+		double phBefore = view.ph();
 
 		FluidStack original = tank.getFluids().get(0);
 		net.minecraft.nbt.CompoundTag tag = original.writeToNBT(new net.minecraft.nbt.CompoundTag());
@@ -207,56 +184,9 @@ public final class ParityGameTests {
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 20)
-	public static void bridgeBleachSpeciesMapsToHypPool(GameTestHelper helper) {
-		// P4b：次氯酸钠物种（伪池宿主）→ Hyp 伪元素账；与 Na 真实账共存
-		ReactorTank tank = new ReactorTank(10_000, () -> {});
-		ResourceLocation naocl = new ResourceLocation("chemicaladdon", "sodium_hypochlorite");
-		tank.fill(GameTestFixtures.declared(.99, Map.of("NaOCl", .01), 1000), FluidAction.EXECUTE);
-
-		EngineBridge.DerivedSolution view = observe(tank, List.of("Hyp", "Na"), List.of());
-		double hyp = view.totalMol().getOrDefault("Hyp", 0.0);
-		double na = view.totalMol().getOrDefault("Na", 0.0);
-		helper.assertTrue(hyp > 0, "NaOCl 应映射 Hyp 伪池，实测 totals=" + view.totalMol());
-		helper.assertTrue(na > 0, "Na 应进真实元素账");
-		// 同当量：10 parts NaOCl → Na 10/22.99 vs Hyp 10/51.452 mol
-		helper.assertTrue(Math.abs(na / hyp - 1.0) < 0.02,
-				"NaOCl 质量分数拆分后 Na:Hyp 应 1:1 化学计量，实测 " + (na / hyp));
-		helper.succeed();
-	}
-
-	@GameTest(template = "empty_15", timeoutTicks = 20 * 20)
-	public static void bridgeBleachQuenchAdvancesInGameSemantics(GameTestHelper helper) {
-		// P4b 实战：漂白液（Hyp 池）+ 亚硫酸钠（Sul 池）同釜 → Quench 动力学推进
-		ReactorTank tank = new ReactorTank(10_000, () -> {});
-		ResourceLocation naocl = new ResourceLocation("chemicaladdon", "sodium_hypochlorite");
-		ResourceLocation na2so3 = new ResourceLocation("chemicaladdon", "sodium_sulphite_solution");
-		tank.fill(GameTestFixtures.declared(.98, Map.of("NaOCl", .015, "Na2SO3", .005), 1000), FluidAction.EXECUTE);
-
-		// 长时间步进：Quench k=0.1，Sul 15/80 mol/kgw 量级在 1e4s 尺度应显著消耗
-		com.yu1745.chemicaladdon.composition.parity.TickDriver.Step s =
-				com.yu1745.chemicaladdon.composition.parity.TickDriver.step(tank.getFluids(), 10_000.0);
-		helper.assertTrue(s.valid, "step should solve");
-		double dSul = s.delta.getOrDefault("Sul", 0.0);
-		double dHyp = s.delta.getOrDefault("Hyp", 0.0);
-		double dCl = s.delta.getOrDefault("Cl", 0.0);
-		helper.assertTrue(dSul < -1e-9, "Sul 应被 Quench 消耗，dSul=" + dSul);
-		helper.assertTrue(dHyp < 0, "Hyp 应同步消耗，dHyp=" + dHyp);
-		helper.assertTrue(dCl > 0, "Cl 应增长，dCl=" + dCl);
-		// 多通道：Quench（Hyp1 Sul1 Cl1）+ HypDecay（Hyp1 Cl1，碱性浓溶液下可观）——
-		// 共同不变量是 Cl 产率 = Hyp 消耗率（两通道均 1:1），Sul 只走 Quench
-		helper.assertTrue(Math.abs(dCl + dHyp) < 1e-3,
-				"Cl 产率 = Hyp 消耗率（两通道均 1:1）：dHyp=" + dHyp + " dCl=" + dCl);
-		helper.assertTrue(-dSul <= -dHyp + 1e-5,
-				"Sul 消耗（仅 Quench）不应超过 Hyp 总消耗：dSul=" + dSul + " dHyp=" + dHyp);
-		helper.succeed();
-	}
-
-	@GameTest(template = "empty_15", timeoutTicks = 20 * 20)
 	public static void bridgeNitritePoolsMapAndReact(GameTestHelper helper) {
 		// P4b：硝池映射 + Nitri 解封实战（漂白液氧化亚硝酸盐：HypOxidisesNitrite）
 		ReactorTank tank = new ReactorTank(10_000, () -> {});
-		ResourceLocation naocl = new ResourceLocation("chemicaladdon", "sodium_hypochlorite");
-		ResourceLocation nano2 = new ResourceLocation("chemicaladdon", "sodium_nitrite_solution");
 		tank.fill(GameTestFixtures.declared(.98, Map.of("NaOCl", .01, "NaNO2", .01), 1000), FluidAction.EXECUTE);
 
 		EngineBridge.DerivedSolution feed = observe(tank, List.of("Hyp", "Nitri"), List.of());
@@ -280,14 +210,8 @@ public final class ParityGameTests {
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 20)
-	public static void bridgeWriteBackRoundTripsIons(GameTestHelper helper) {
-		// 写回（增量迁移语义）：漂白+亚硫酸步进（Quench）→ 写回。基线取进料视图
-		//（元素/伪池 mol——写回前化学在分子域，离子域是空的）；断言：迁移后离子域
-		// 承载化学、已迁移物种从分子域清除（无双计）、二次进料不膨胀（幂等）、
-		// 水份额不被稀释。
+	public static void bleachQuenchConservesChlorineAcrossWriteBack(GameTestHelper helper) {
 		ReactorTank tank = new ReactorTank(10_000, () -> {});
-		ResourceLocation naocl = new ResourceLocation("chemicaladdon", "sodium_hypochlorite");
-		ResourceLocation na2so3 = new ResourceLocation("chemicaladdon", "sodium_sulphite_solution");
 		tank.fill(GameTestFixtures.declared(.98, Map.of("NaOCl", .015, "Na2SO3", .005), 1000), FluidAction.EXECUTE);
 
 		EngineBridge.DerivedSolution feedBefore = observe(tank, List.of("Hyp", "Sul", "Cl", "S(6)", "Na"), List.of());
@@ -295,12 +219,15 @@ public final class ParityGameTests {
 		double sulBefore = feedBefore.totalMol().getOrDefault("Sul", 0.0);
 		double waterBefore = feedBefore.waterKg();
 
-		com.yu1745.chemicaladdon.composition.parity.TickDriver.Step s =
-				com.yu1745.chemicaladdon.composition.parity.TickDriver.step(tank.getFluids(), 10_000.0);
-		helper.assertTrue(s.valid, "step should solve");
-
-		boolean wrote = com.yu1745.chemicaladdon.composition.parity.WriteBack.firstOf(tank.getFluids(), s);
-		helper.assertTrue(wrote, "write-back should succeed (charge-neutral)");
+		var step = TickDriver.step(tank.getFluids(), 10_000);
+		helper.assertTrue(step.valid, "quench step should solve");
+		double dSul = step.delta.getOrDefault("Sul", 0d);
+		double dHyp = step.delta.getOrDefault("Hyp", 0d);
+		double dCl = step.delta.getOrDefault("Cl", 0d);
+		helper.assertTrue(dSul < -1e-9 && dHyp < 0 && dCl > 0, "quench must consume both pools " + step.delta);
+		helper.assertTrue(Math.abs(dCl + dHyp) < 1e-3 && -dSul <= -dHyp + 1e-5,
+			"quench and decay conserve chlorine and bound sulfite consumption " + step.delta);
+		helper.assertTrue(WriteBack.firstOf(tank.getFluids(), step), "quench must commit");
 
 		EngineBridge.DerivedSolution after = observe(tank, List.of("Hyp", "Sul", "Cl", "S(6)", "Na"), List.of());
 		helper.assertTrue(after.totalMol().getOrDefault("Sul", 0d) < sulBefore,
@@ -321,28 +248,46 @@ public final class ParityGameTests {
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 20)
+	public static void pumpedChlorineRetainsActiveChlorineAfterRepeatedTicks(GameTestHelper helper) {
+		var vessel = GameTestFixtures.buildReactor5x5x5WithGasAt(helper, 0, 0, 1, 2, 0, net.minecraft.core.Direction.SOUTH);
+		var tank = vessel.getTank();
+		tank.fill(GameTestFixtures.declared(10, Map.of("NaOH", .1), 10000), FluidAction.EXECUTE);
+		var inlet = helper.getBlockEntity(new net.minecraft.core.BlockPos(1, 2, 0))
+			.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER, net.minecraft.core.Direction.NORTH)
+			.orElseThrow(IllegalStateException::new);
+		var gas = new FluidStack(AllFluids.CHLORINE.get().getSource(), 50);
+		helper.assertTrue(inlet.fill(gas, FluidAction.EXECUTE) == 50, "gas enters through the submerged distributor");
+		helper.startSequence().thenIdle(120).thenExecute(() -> {
+			var totals = observe(tank, List.of("Hyp", "Cl"), List.of()).totalMol();
+			double active = totals.getOrDefault("Hyp", 0d);
+			helper.assertTrue(active > .049, "active chlorine survives repeated equilibrium steps " + totals);
+			helper.assertTrue(Math.abs(active + totals.getOrDefault("Cl", 0d) - .1) < 1e-7, "conserved chlorine " + totals);
+			helper.assertTrue(tank.getTotalAmount() == 10050, "no duplicated gas volume");
+		}).thenSucceed();
+	}
+
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 20)
 	public static void bridgeKineticsLoopDrainsBleachOverTime(GameTestHelper helper) {
 		// 主循环语义：多次步进+写回（游戏 tick 驱动）。断言全程无失败、Hyp 池
 		//（进料视图）不随拍增长（幂等——无双计膨胀）、水份额不被稀释、电荷中性保持。
 		ReactorTank tank = new ReactorTank(10_000, () -> {});
-		ResourceLocation naocl = new ResourceLocation("chemicaladdon", "sodium_hypochlorite");
 		tank.fill(GameTestFixtures.declared(.98, Map.of("NaOCl", .02), 1000), FluidAction.EXECUTE);
 
-		double hypBefore = observe(tank, List.of("Hyp"), List.of()).totalMol().getOrDefault("Hyp", 0.0);
-		double waterBefore = observe(tank, List.of(), List.of()).waterKg();
+		var feed = observe(tank, List.of("Hyp", "Na"), List.of());
+		double hypBefore = feed.totalMol().getOrDefault("Hyp", 0.0);
+		double sodium = feed.totalMol().getOrDefault("Na", 0d);
+		helper.assertTrue(hypBefore > 0 && Math.abs(sodium / hypBefore - 1) < .02,
+			"NaOCl must supply Na and Hyp in a 1:1 ratio " + feed.totalMol());
+		double waterBefore = feed.waterKg();
 		double hypMax = hypBefore;
-		boolean anyValid = false;
 		for (int i = 0; i < 20; i++) {
-			var s = com.yu1745.chemicaladdon.composition.parity.TickDriver.step(
-					tank.getFluids(), 0.5);
-			if (s.valid) {
-				anyValid = true;
-				com.yu1745.chemicaladdon.composition.parity.WriteBack.firstOf(tank.getFluids(), s);
-				hypMax = Math.max(hypMax,
-						observe(tank, List.of("Hyp"), List.of()).totalMol().getOrDefault("Hyp", 0.0));
-			}
+			var step = TickDriver.step(tank.getFluids(), 0.5);
+			helper.assertTrue(step.valid && WriteBack.firstOf(tank.getFluids(), step),
+				"bleach continuation failed at step " + i);
+			double active = observe(tank, List.of("Hyp"), List.of()).totalMol().getOrDefault("Hyp", 0.0);
+			helper.assertTrue(active > hypBefore * .99, "the first ten seconds must retain active chlorine");
+			hypMax = Math.max(hypMax, active);
 		}
-		helper.assertTrue(anyValid, "至少一拍应有效");
 		// 无还原剂时仅慢通道——短时间几乎不降但绝不应增长（增长 = 写回双计 bug）
 		helper.assertTrue(hypMax <= hypBefore * 1.001 + 1e-9,
 				"Hyp 池不应随拍增长（双计防线）：" + hypBefore + " → max " + hypMax);
@@ -365,20 +310,6 @@ public final class ParityGameTests {
 		synchronized (q) {
 			return EngineBridge.derive(q, state, totals, species);
 		}
-	}
-
-	// New-state transport regressions.  These intentionally use neutral authored
-	// formulae, never the retired molecules/ions display constructor.
-	@GameTest(template = "empty_15", timeoutTicks = 20 * 20)
-	public static void rawStateOneMbSampleKeepsIdentity(GameTestHelper helper) {
-		ReactorTank tank = new ReactorTank(2_000, () -> {});
-		FluidStack input = Mixture.fromDeclaredComposition(1, Map.of("HCl", .01), 1_000, 25, java.util.List.of());
-		helper.assertTrue(tank.fill(input, FluidAction.EXECUTE) == 1_000, "state feed accepted");
-		FluidStack sample = tank.drain(1, FluidAction.EXECUTE);
-		helper.assertTrue(sample.getAmount() == 1 && Mixture.engineSolution(sample) != null,
-			"1mB sample carries raw reference state");
-		helper.assertTrue(sample.isFluidEqual(tank.getFluids().get(0)), "sample NBT identity is unchanged");
-		helper.succeed();
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 20)

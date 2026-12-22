@@ -5,9 +5,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import com.yu1745.chemengine.kernel.ChemicalBasis;
+import com.yu1745.chemengine.kernel.Database;
 import com.yu1745.chemicaladdon.composition.Equilibrium;
 import com.yu1745.chemicaladdon.composition.Species;
 import com.yu1745.chemicaladdon.composition.SpeciesManager;
+import com.yu1745.chemicaladdon.composition.parity.KernelSolutionState.SolidLocation;
+import com.yu1745.chemicaladdon.composition.parity.KernelSolutionState.SolidPhase;
 
 import net.minecraft.resources.ResourceLocation;
 
@@ -79,6 +82,40 @@ public final class PhaseBridge {
 		return bySpecies().values();
 	}
 
+	static Map<String, Double> initialMoles(KernelSolutionState state) {
+		var definitions = bySpecies();
+		Map<String, Double> initial = new LinkedHashMap<>();
+		for (SolidPhase solid : state.solids()) {
+			ResourceLocation id = ResourceLocation.tryParse(solid.speciesId());
+			PhaseDef phase = id == null ? null : definitions.get(id);
+			if (phase != null) initial.merge(phase.phaseName(), solid.mol(), Double::sum);
+		}
+		return initial;
+	}
+
+	static java.util.List<SolidPhase> finalSolids(KernelSolutionState state, Map<String, Double> moles) {
+		var definitions = bySpecies();
+		var result = new java.util.ArrayList<SolidPhase>();
+		Map<String, Double> sediment = new LinkedHashMap<>();
+		for (SolidPhase solid : state.solids()) {
+			ResourceLocation id = ResourceLocation.tryParse(solid.speciesId());
+			if (id == null || !definitions.containsKey(id)) result.add(solid);
+			else if (solid.location() == SolidLocation.SEDIMENT)
+				sediment.merge(solid.speciesId(), solid.mol(), Double::sum);
+		}
+		var initial = initialMoles(state);
+		for (PhaseDef phase : definitions.values()) {
+			double total = moles.getOrDefault(phase.phaseName(), 0d);
+			if (total <= 0) continue;
+			String id = phase.species().toString();
+			double before = initial.getOrDefault(phase.phaseName(), 0d);
+			double retained = sediment.getOrDefault(id, 0d) * (before > total ? total / before : 1);
+			if (retained > 0) result.add(new SolidPhase(id, retained, SolidLocation.SEDIMENT));
+			if (total > retained) result.add(new SolidPhase(id, total - retained, SolidLocation.SUSPENDED));
+		}
+		return result;
+	}
+
 	/** punch 列名 → species id。 */
 	static ResourceLocation speciesOf(String phaseName) {
 		return byPhase().get(phaseName);
@@ -89,38 +126,69 @@ public final class PhaseBridge {
 		return bySpecies().keySet();
 	}
 
+	public static void reloadComplexes() {
+		StringBuilder sb = new StringBuilder();
+		for (Equilibrium equilibrium : SpeciesManager.allEquilibria()) {
+			if (equilibrium.solid() != null || equilibrium.right().size() != 1) continue;
+			var product = equilibrium.right().get(0);
+			if (product.phase() != Equilibrium.TermPhase.ION || !product.key().startsWith("[")) continue;
+			if (product.count() != 1) throw new IllegalArgumentException("Expected one complex in " + equilibrium);
+			if (sb.isEmpty()) sb.append("SOLUTION_SPECIES\n");
+			var reactants = new java.util.StringJoiner(" + ");
+			for (var term : equilibrium.left()) {
+				String name = term.phase() == Equilibrium.TermPhase.ION ? BASIS.nativeIon(term.key())
+					: BASIS.internalFormula(SpeciesManager.get(term.species()).engineFormula());
+				reactants.add(term.count() > 1 ? term.count() + " " + name : name);
+			}
+			sb.append(reactants).append(" = ").append(BASIS.nativeIon(product.key()))
+				.append("\n    log_k ").append(equilibrium.logK()).append('\n');
+		}
+		Database.setAqueousSpecies(sb.toString());
+	}
+
 	/** PHASES 块（inline 定义，sit.dat 缺什么补什么）。 */
 	static String phasesBlock() {
 		Map<ResourceLocation, PhaseDef> phases = bySpecies();
-		if (phases.isEmpty()) {
-			return "";
-		}
+		if (phases.isEmpty()) return "";
 		StringBuilder sb = new StringBuilder("PHASES\n");
 		for (PhaseDef d : phases.values()) {
 			if (d.equation() == null) continue; // sit.dat native phase
 			sb.append(d.phaseName()).append('\n');
 			sb.append("    ").append(d.equation()).append('\n');
-			sb.append(String.format("    log_k    %.4g%n", d.logK()));
+			sb.append("    log_k    ").append(d.logK()).append('\n');
 		}
 		return sb.toString();
 	}
 
-	/** EQUILIBRIUM_PHASES 块（目标 SI 0；initial = engine ledger mol，缺省 0）。 */
-	static String equilibriumPhasesBlock(Map<String, Double> initial) {
-		Map<ResourceLocation, PhaseDef> phases = bySpecies();
-		if (phases.isEmpty()) {
-			return "";
+	record Contact(String block, Map<String, Double> reserved) {
+		Map<String, Double> restore(Map<String, Double> terminal) {
+			var total = new LinkedHashMap<>(terminal);
+			reserved.forEach((phase, mol) -> total.merge(phase, mol, Double::sum));
+			return total;
 		}
+	}
+
+	static Contact contact(Map<String, Double> initial, double seconds) {
+		if (!Double.isFinite(seconds) || seconds < 0) throw new IllegalArgumentException("Invalid solid contact duration");
+		Map<ResourceLocation, PhaseDef> phases = bySpecies();
+		if (phases.isEmpty()) return new Contact("", Map.of());
+		Map<String, Double> reserved = new LinkedHashMap<>();
 		StringBuilder sb = new StringBuilder("EQUILIBRIUM_PHASES 1\n");
 		for (PhaseDef d : phases.values()) {
 			double mol = initial.getOrDefault(d.phaseName(), 0.0);
+			double halfLife = SpeciesManager.get(d.species()).dissolutionHalfLifeSeconds();
+			if (mol > 0 && halfLife > 0) {
+				double accessible = mol * -Math.expm1(-Math.log(2) * seconds / halfLife);
+				reserved.put(d.phaseName(), mol - accessible);
+				mol = accessible;
+			}
 			sb.append("    ").append(d.phaseName()).append(" 0 ").append(String.format(java.util.Locale.ROOT, "%.17g", mol)).append('\n');
 		}
-		return sb.toString();
+		return new Contact(sb.toString(), Map.copyOf(reserved));
 	}
 
 	/** USER_PUNCH 块（每个相两行：EQUI 终量 + SI 饱和指数；多值 PUNCH 分行是实验铁律）。 */
-	static String userPunchBlock() {
+	static String userPunchBlock(Contact contact) {
 		Map<ResourceLocation, PhaseDef> phases = bySpecies();
 		if (phases.isEmpty()) {
 			return "";
@@ -133,7 +201,10 @@ public final class PhaseBridge {
 		int line = 10;
 		for (PhaseDef d : phases.values()) {
 			sb.append("    ").append(line++).append(" PUNCH EQUI(\"")
-					.append(d.phaseName()).append("\")\n");
+					.append(d.phaseName()).append("\")");
+			Double reserved = contact.reserved().get(d.phaseName());
+			if (reserved != null) sb.append(" + ").append(reserved);
+			sb.append('\n');
 			sb.append("    ").append(line++).append(" PUNCH SI(\"")
 					.append(d.phaseName()).append("\")\n");
 		}

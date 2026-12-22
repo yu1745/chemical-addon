@@ -8,6 +8,7 @@ import com.yu1745.chemicaladdon.ChemicalAddon;
 import com.yu1745.chemicaladdon.fluid.Mixture;
 import com.yu1745.chemicaladdon.reactor.FurnaceControllerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ReactorTank;
+import com.yu1745.chemicaladdon.recipe.CalcinationRecipe;
 import com.yu1745.chemicaladdon.registry.AllBlocks;
 import com.yu1745.chemicaladdon.registry.AllFluids;
 import com.yu1745.chemicaladdon.registry.AllItems;
@@ -17,6 +18,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
@@ -32,6 +34,26 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public class FurnaceGameTests {
 
 	private static final int TICKS = 20;
+
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
+	public static void roofedKilnDrawsAirForPyrite(GameTestHelper helper) {
+		var kiln = buildFurnace(helper, 5);
+		var recipe = (CalcinationRecipe) helper.getLevel().getRecipeManager()
+			.byKey(new ResourceLocation(ChemicalAddon.MODID, "calcination/pyrite_roasting")).orElseThrow();
+		helper.assertTrue(recipe.getAmbientOxygenMb() == 2750, "pyrite needs 2.75 mol O2");
+		kiln.setPinnedTemperature(650);
+		kiln.getItems().setStackInSlot(0, new ItemStack(AllItems.PYRITE.get()));
+		var supplied = waitFor(helper.startSequence(), () -> kiln.getAmbientOxygenDrawnMb(recipe) == 2750)
+			.thenExecute(() -> helper.assertTrue(!kiln.isOpen() && kiln.getTank().getTotalAmount() == 0
+				&& kiln.getItems().getStackInSlot(0).is(AllItems.PYRITE.get()),
+				"hearth air leaves the roof collector free until roasting finishes"));
+		waitFor(supplied, () -> kiln.getItems().getStackInSlot(0).isEmpty())
+			.thenExecute(() -> helper.assertTrue(kiln.getAmbientOxygenDrawnMb(recipe) == 0
+				&& kiln.getTank().getTotalAmount() == 2000
+				&& kiln.getTank().drain(new FluidStack(AllFluids.SULFUR_DIOXIDE.get().getSource(), 2000),
+					FluidAction.SIMULATE).getAmount() == 2000, "only SO2 is collected and batch air resets"))
+			.thenSucceed();
+	}
 
 	// ------------------------------------------------------------- furnace (D)
 
@@ -119,10 +141,10 @@ public class FurnaceGameTests {
 	public static void furnaceCalcinesSodaAndAlumina(GameTestHelper helper) {
 		// 重碱煅烧（索尔维闭环的煅烧步）与氢氧化铝脱水：两条 KINDLED 级煅烧线
 		FurnaceControllerBlockEntity soda = buildFurnace(helper, 5);
-		soda.getItems().setStackInSlot(0, new ItemStack(AllItems.SODIUM_BICARBONATE.get(), 1));
+		soda.getItems().setStackInSlot(0, new ItemStack(AllItems.SODIUM_BICARBONATE.get(), 3));
 		soda.setPinnedTemperature(500);
 		FurnaceControllerBlockEntity alumina = buildFurnace(helper, 10);
-		alumina.getItems().setStackInSlot(0, new ItemStack(AllItems.ALUMINIUM_HYDROXIDE.get(), 1));
+		alumina.getItems().setStackInSlot(0, new ItemStack(AllItems.ALUMINIUM_HYDROXIDE.get(), 2));
 		alumina.setPinnedTemperature(500);
 		waitFor(helper.startSequence()
 				.thenIdle(TICKS),
@@ -130,12 +152,19 @@ public class FurnaceGameTests {
 			.thenExecute(() -> {
 				helper.assertTrue(soda.getItems().getStackInSlot(1).is(AllItems.SODA_ASH.get()),
 					"bicarbonate calcines into soda ash (the Solvay loop's calcination step)");
-				helper.assertTrue(soda.getTank().getTotalAmount() == 1000,
+				helper.assertTrue(soda.getItems().getStackInSlot(0).getCount() == 1
+					&& soda.getItems().getStackInSlot(1).getCount() == 1, "one batch consumes two bicarbonates");
+				helper.assertTrue(soda.getTank().getTotalAmount() == 1018 && hasWater(soda.getTank(), 18),
 					"soda calcination vents CO2 + steam into the gas tank (got " + soda.getTank().getTotalAmount() + ")");
 				helper.assertTrue(alumina.getItems().getStackInSlot(1).is(AllItems.ALUMINA.get()),
 					"aluminium hydroxide dehydrates into alumina");
-				helper.assertTrue(hasWater(alumina.getTank(), 1000), "the dehydration steam is recoverable");
+				helper.assertTrue(alumina.getItems().getStackInSlot(0).isEmpty()
+					&& alumina.getTank().getTotalAmount() == 54 && hasWater(alumina.getTank(), 54),
+					"two hydroxides release three moles of water");
 			})
+			.thenIdle(120)
+			.thenExecute(() -> helper.assertTrue(soda.getItems().getStackInSlot(0).getCount() == 1
+				&& soda.getItems().getStackInSlot(1).getCount() == 1, "one bicarbonate cannot start another batch"))
 			.thenSucceed();
 	}
 

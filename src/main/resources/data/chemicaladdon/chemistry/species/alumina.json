@@ -1,6 +1,7 @@
 {
   "formula": "Al2O3",
   "enginePhase": "Corundum",
+  "dissolutionHalfLifeSeconds": 60,
   "phase": "SOLID",
   "meltingPointC": 2072,
   "boilingPointC": 2977

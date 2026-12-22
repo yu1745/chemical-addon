@@ -16,8 +16,7 @@ import org.junit.jupiter.api.Test;
  * opt-in——防"虚拟大气"污染场景。
  *
  * <p>B（协同涌现）：SO₂ 涓流通入漂白液——SulAbsorb 持续造 Sul、Quench 即时吃 Sul+Hyp，
- * 两个速率方程联立自寻稳态：吸收通量 0.02·(H·P−Sul) = 淬灭通量 0.1·Hyp·Sul，
- * 理论稳态 Sul* = kLa·H·P / (kLa + k·Hyp) ≈ 0.0198 &lt; H·P=0.0248（被淬灭压制）。
+ * 漂白液耗尽前 Sul 受淬灭压制，耗尽后逐渐恢复至 H·P。
  *
  * <p><b>度量教训</b>（三反应全开版实验 cp1 定谳）：punch 的 -totals 是 <b>molality</b>，
  * 而策展 formula 会消耗水（SO₂+H₂O→H₂SO₃，1.25 mol 吸收吃掉 ~4% 水），mol/kgw 全体
@@ -59,7 +58,7 @@ class CuratedCouplingTest {
     @DisplayName("B: SO2 涓流通入漂白液：吸收与淬灭联立稳态（Sul 被压制、Hyp 单调耗、摩尔守恒）")
     void so2TrickleIntoBleachReachesQuenchedSteadyState() {
         try (IPhreeqc q = IPhreeqc.create()) {
-            double p = 0.02;   // 涓流：稳态 Sul*≈0.0198（若 Quench 缺席则积累到 H·P=0.0248）
+            double p = 0.02;
             IPhreeqc.RunResult r = q.run(bleachFeed().toSolutionScript(1) + "END\n"
                     + C.ratesBlock() + "END\nUSE solution 1\n"
                     + C.kineticsBlock(Set.of("SulAbsorb", "Quench"),
@@ -77,12 +76,10 @@ class CuratedCouplingTest {
             assertTrue(r.rowCount() >= 3, r.rawLines().toString());
             int last = r.rowCount() - 1;
 
-            // 1) Sul 稳态被 Quench 压制在 H*P 之下（联立稳态 Sul*≈0.0198 < 0.0248）
             double sul = r.row(last).d("Sul");
             double henryCap = 1.24 * p;
-            assertTrue(sul < henryCap * 0.95,
-                    "Sul 应被淬灭压制在 H·P 之下，实测 " + sul + " vs H·P=" + henryCap);
-            assertTrue(sul > henryCap * 0.5, "稳态 Sul 不应趋零（吸收仍在进行）: " + sul);
+            assertTrue(r.row(0).d("Sul") < henryCap * 0.05, "有效氯充足时压制亚硫酸盐积累");
+            assertEquals(henryCap, sul, henryCap * 0.05, "有效氯耗尽后重新趋近气液平衡");
 
             // 2) Hyp 单调衰减（被持续淬灭）
             for (int i = 1; i < r.rowCount(); i++) {
@@ -90,7 +87,7 @@ class CuratedCouplingTest {
                         "Hyp 单调衰减: step " + i);
             }
             double hyp = r.row(last).d("Hyp");
-            assertTrue(hyp < 0.049, "Hyp 应被持续消耗，实测 " + hyp);
+            assertTrue(hyp < 1e-6, "Hyp 应耗尽，实测 " + hyp);
 
             // 3) 摩尔守恒（punch 为 molality，策展反应消耗水 → 必须乘水量换算）
             double kgw = r.row(last).d("mass_H2O");

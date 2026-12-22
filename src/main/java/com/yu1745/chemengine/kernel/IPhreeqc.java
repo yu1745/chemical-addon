@@ -56,7 +56,7 @@ public final class IPhreeqc implements AutoCloseable {
     private int id;
     /** Formula weights are evaluated by the loaded PHREEQC database, then cached per session. */
     private final Map<String, Double> formulaWeights = new HashMap<>();
-    private boolean databaseLoaded;
+    private String loadedDatabase;
     private boolean closed;
 
     private IPhreeqc(int id) {
@@ -76,10 +76,12 @@ public final class IPhreeqc implements AutoCloseable {
     /** 装载数据库（sit.dat + addendum，见 {@link Database}）。幂等。 */
     public synchronized IPhreeqc loadDatabase() {
         ensureOpen();
-        if (databaseLoaded) {
+        String db = Database.sitWithAddenda();
+        if (loadedDatabase == db) {
             return this;
         }
-		String db = Database.sitWithAddenda();
+        loadedDatabase = null;
+        formulaWeights.clear();
 		if (LIB.LoadDatabaseString(id, db) != 0) {
             throw new IPhreeqcException("数据库装载失败:\n" + errorText());
         }
@@ -87,7 +89,7 @@ public final class IPhreeqc implements AutoCloseable {
         LIB.SetErrorStringOn(id, 1);
         LIB.SetSelectedOutputStringOn(id, 1);
         LIB.SetDumpStringOn(id, 1);
-        databaseLoaded = true;
+        loadedDatabase = db;
         return this;
     }
 
@@ -154,10 +156,18 @@ public final class IPhreeqc implements AutoCloseable {
      * shared session, so a probe that redefines them disturbs every later reader.
      */
     public synchronized java.util.Map<String, Double> dumpEquilibriumPhaseMoles(int n) {
+        return dumpPhaseMoles("equilibrium_phases", n);
+    }
+
+    public synchronized Map<String, Double> dumpGasMoles(int number) {
+        return dumpPhaseMoles("gas_phase", number);
+    }
+
+    private Map<String, Double> dumpPhaseMoles(String kind, int number) {
         ensureOpen();
         loadDatabase();
         LIB.SetDumpStringOn(id, 1);
-        int rc = LIB.RunString(id, "DUMP\n    -equilibrium_phases " + n + "\n");
+        int rc = LIB.RunString(id, "DUMP\n    -" + kind + " " + number + "\n");
         if (rc != 0) {
             resetAfterNativeError();
             throw new IPhreeqcException("DUMP 失败 (rc=" + rc + "):\n" + errorText());
@@ -403,7 +413,7 @@ public final class IPhreeqc implements AutoCloseable {
         int replacement = LIB.CreateIPhreeqc();
         if (replacement < 0) throw new IPhreeqcException("CreateIPhreeqc failed while recovering: " + replacement);
         id = replacement;
-        databaseLoaded = false;
+        loadedDatabase = null;
         formulaWeights.clear();
     }
 

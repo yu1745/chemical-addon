@@ -14,8 +14,9 @@ class ManganesePermanganateStoichiometryTest {
     @Test
     @DisplayName("强酸性：5 Sul 对 2 Mnvii，产物为溶解 Mn(II)")
     void acidicPathConsumesFiveSulfitesPerTwoPermanganates() {
-        var base = last(run(acidicFeed(), 0.0));
-        var active = last(run(acidicFeed(), 1e-4, 1e-2, 1.0));
+        var result = run(acidicFeed(), 0, 1, 10_000);
+        var base = result.row(0);
+        var active = result.row(1);
         double mnvii = mol(base, "Mnvii") - mol(active, "Mnvii");
         double sul = mol(base, "Sul") - mol(active, "Sul");
         double mn = mol(active, "Mn") - mol(base, "Mn");
@@ -26,13 +27,15 @@ class ManganesePermanganateStoichiometryTest {
         assertEquals(mnvii, mn2, 2e-6, () -> debug(base, active));
         assertEquals(0.0, active.d("mn_o2_s"), 1e-8, () -> debug(base, active));
         assertNoMolecularRedoxByproduct(base, active);
+        assertStopsAtPermanganateInventory(result, 2.5);
     }
 
     @Test
     @DisplayName("碱性：3 Sul 对 2 Mnvii，产物为 MnO2 固相")
     void alkalinePathConsumesThreeSulfitesPerTwoPermanganates() {
-        var base = last(run(alkalineFeed(), 0.0));
-        var active = last(run(alkalineFeed(), 1e-4, 1e-2, 1.0));
+        var result = run(alkalineFeed(), 0, 1, 10_000);
+        var base = result.row(0);
+        var active = result.row(1);
         double mnvii = mol(base, "Mnvii") - mol(active, "Mnvii");
         double sul = mol(base, "Sul") - mol(active, "Sul");
         double solid = active.d("mn_o2_s") - base.d("mn_o2_s");
@@ -41,34 +44,31 @@ class ManganesePermanganateStoichiometryTest {
         assertEquals(mnvii, solid, 2e-6, () -> debug(base, active));
         assertTrue(mol(active, "Mn(+2)") < 1e-8, () -> debug(base, active));
         assertNoMolecularRedoxByproduct(base, active);
-    }
-
-    @Test
-    @DisplayName("两条默认Mn支路：有限 Mnvii 耗尽后长续算不再消耗 Sul")
-    void finitePermanganateStopsBothDefaultBranches() {
-        assertStopsAtPermanganateInventory(acidicFeed(), 2.5);
-        assertStopsAtPermanganateInventory(alkalineFeed(), 1.5);
+        assertStopsAtPermanganateInventory(result, 1.5);
     }
 
     @Test
     @DisplayName("Sul 限量时 Mnvii 保留；pH>12 时两条策展支路均关闭")
     void sulfiteLimitAndStrongAlkaliGateAreFinite() {
-        var limitedBase = last(run(feed(2, 0.001, 0.010), 0));
-        var limited = last(run(feed(2, 0.001, 0.010), 1, 100, 10_000));
+        var limitedResult = run(feed(2, 0.001, 0.010), 0, 10_000);
+        var limitedBase = limitedResult.row(0);
+        var limited = last(limitedResult);
         assertTrue(limited.d("pH") >= 3.5 && limited.d("pH") <= 12, () -> debug(limitedBase, limited));
         assertEquals(0.001, mol(limitedBase, "Sul") - mol(limited, "Sul"), 5e-6, () -> debug(limitedBase, limited));
         assertEquals(0.010 - 0.001 * 2.0 / 3.0, mol(limited, "Mnvii"), 5e-6, () -> debug(limitedBase, limited));
 
-        var highBase = last(run(feed(12.5, 0.010, 0.001, 0.1), 0));
-        var high = last(run(feed(12.5, 0.010, 0.001, 0.1), 1, 100, 10_000));
+        var highResult = run(feed(12.5, 0.010, 0.001, 0.1), 0, 10_000);
+        var highBase = highResult.row(0);
+        var high = last(highResult);
         assertTrue(highBase.d("pH") > 12 && high.d("pH") > 12, () -> debug(highBase, high));
         assertEquals(mol(highBase, "Sul"), mol(high, "Sul"), 1e-8, () -> debug(highBase, high));
         assertEquals(mol(highBase, "Mnvii"), mol(high, "Mnvii"), 1e-8, () -> debug(highBase, high));
     }
 
-    private static void assertStopsAtPermanganateInventory(String solution, double sulPerMn) {
-        var base = last(run(solution, 0.0));
-        var active = last(run(solution, 1, 100, 10_000));
+    private static void assertStopsAtPermanganateInventory(IPhreeqc.RunResult result, double sulPerMn) {
+        var base = result.row(0);
+        var active = last(result);
+        assertEquals(10_000, active.d("time"));
         double mnvii = mol(base, "Mnvii") - mol(active, "Mnvii");
         double sul = mol(base, "Sul") - mol(active, "Sul");
         assertEquals(1e-3, mnvii, 5e-6, () -> debug(base, active));

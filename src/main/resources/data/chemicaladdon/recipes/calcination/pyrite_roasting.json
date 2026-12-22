@@ -7,6 +7,7 @@
     { "item": "create:crushed_raw_iron" },
     { "fluid": "chemicaladdon:sulfur_dioxide", "amount": 2000 }
   ],
+  "ambientOxygenMb": 2750,
   "minTempC": 600,
   "processingTime": 120
 }

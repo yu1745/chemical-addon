@@ -400,7 +400,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 	/**
 	 * The three product outlets (plans/near-term.md L5, 三产物出口): hydrogen, the lightest,
 	 * leaves through the top; the cell liquor (caustic soda with unconverted brine) through
-	 * the bottom; the sides take the brine feed and give up the chlorine. A null side is
+	 * the bottom; the sides take feed and release chlorine or oxygen. A null side is
 	 * the whole tank (internal access).
 	 */
 	private final LazyOptional<IFluidHandler> topPort = LazyOptional.of(() -> new Port(
@@ -408,7 +408,8 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 	private final LazyOptional<IFluidHandler> bottomPort = LazyOptional.of(() -> new Port(
 		s -> !com.yu1745.chemicaladdon.fluid.Miscibility.isGas(s), false));
 	private final LazyOptional<IFluidHandler> sidePort = LazyOptional.of(() -> new Port(
-		s -> s.getFluid().isSame(com.yu1745.chemicaladdon.registry.AllFluids.CHLORINE.get().getSource()), true));
+		s -> s.getFluid().isSame(com.yu1745.chemicaladdon.registry.AllFluids.CHLORINE.get().getSource())
+			|| s.getFluid().isSame(com.yu1745.chemicaladdon.registry.AllFluids.OXYGEN.get().getSource()), true));
 
 	/** A filtered view of the cell tank: drains only matching stacks, fills only where {@code feed}. */
 	private final class Port implements IFluidHandler {

@@ -49,35 +49,6 @@ public class SulfuricAcidGameTests {
 			.thenSucceed();
 	}
 
-	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)
-	public static void sulfurTrioxideMakesWaterStronglyAcid(GameTestHelper helper) {
-		ReactorControllerBlockEntity be = GameTestFixtures.buildReactor5x5x5(helper);
-		be.getTank().fill(GameTestFixtures.declared(1.0, java.util.Map.of(), 1000), FluidAction.EXECUTE);
-		be.getTank().fill(new FluidStack(AllFluids.SULFUR_TRIOXIDE.get().getSource(), 200), FluidAction.EXECUTE);
-		GameTestFixtures.waitFor(helper.startSequence(),
-				() -> gasMb(be, AllFluids.SULFUR_TRIOXIDE.get().getSource()) == 0 && be.getPh() <= 1)
-			.thenSucceed();
-	}
-
-	@GameTest(template = "empty_15", timeoutTicks = 20 * 40)
-	public static void absorbingSulfurTrioxideHeatsTheAcid(GameTestHelper helper) {
-		ReactorControllerBlockEntity be = GameTestFixtures.buildReactor5x5x5(helper);
-		be.getTank().fill(GameTestFixtures.declared(1.0, java.util.Map.of(), 1000), FluidAction.EXECUTE);
-		be.getTank().fill(new FluidStack(AllFluids.SULFUR_TRIOXIDE.get().getSource(), 300), FluidAction.EXECUTE);
-		int[] peak = new int[1];
-		GameTestFixtures.waitFor(helper.startSequence(), () -> {
-				peak[0] = Math.max(peak[0], be.getTemperature());
-				return gasMb(be, AllFluids.SULFUR_TRIOXIDE.get().getSource()) == 0;
-			})
-			.thenIdle(20)
-			.thenExecute(() -> {
-				peak[0] = Math.max(peak[0], be.getTemperature());
-				helper.assertTrue(peak[0] >= 30, "0.3 mol SO3 into a bucket of water heats it well above ambient (peak "
-					+ peak[0] + " °C)");
-			})
-			.thenSucceed();
-	}
-
 	/** Roasted copper (CuO) dissolves in sulfuric acid: the start of the copper sulfate route. */
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)
 	public static void copperOxideDissolvesInSulfuricAcid(GameTestHelper helper) {

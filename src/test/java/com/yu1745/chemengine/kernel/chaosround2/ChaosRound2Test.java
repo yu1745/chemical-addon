@@ -1,10 +1,12 @@
 package com.yu1745.chemengine.kernel.chaosround2;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static com.yu1745.chemengine.kernel.KineticScenario.active;
+import static com.yu1745.chemengine.kernel.KineticScenario.baseline;
+import static com.yu1745.chemengine.kernel.KineticScenario.lastRow;
+import static com.yu1745.chemengine.kernel.KineticScenario.mol;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.yu1745.chemengine.kernel.Curation;
 import com.yu1745.chemengine.kernel.IPhreeqc;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
@@ -15,8 +17,6 @@ import org.junit.jupiter.api.Test;
  * 与共享 O2 库时的化学序、守恒与竞争时序。只读 chemistry.json，不改表。
  */
 class ChaosRound2Test {
-
-    private static final Curation C = Curation.load();
 
     private static final String PUNCH = """
             SELECTED_OUTPUT 1
@@ -42,44 +42,6 @@ class ChaosRound2Test {
                 -molalities       O2 HNitri HypH Mnvii-
                 -equilibrium_phases Barite Calcite MnO2(s) S(cr) I2(cr) Ferrihydrite(am)
             """;
-
-    /** 跑场景：SOLUTION + 全部 RATES + KINETICS(include 集) + 额外块 + SELECTED_OUTPUT。 */
-    private static IPhreeqc.RunResult active(String solution, Set<String> include, String punch,
-                                              String extraBlocks, double... steps) {
-        try (IPhreeqc q = IPhreeqc.create()) {
-            return q.run("""
-                    %s
-                    END
-                    """.formatted(solution)
-                    + C.ratesBlock()
-                    + "USE solution 1\n"
-                    + C.kineticsBlock(include, null, steps)
-                    + extraBlocks
-                    + punch + "\nEND\n");
-        }
-    }
-
-    /** 基线：同一 SOLUTION + 同额外块，无 KINETICS。 */
-    private static IPhreeqc.RunResult.Row baseline(String solution, String punch, String extraBlocks) {
-        try (IPhreeqc q = IPhreeqc.create()) {
-            IPhreeqc.RunResult r = q.run("""
-                    %s
-                    END
-                    """.formatted(solution)
-                    + "USE solution 1\n" + extraBlocks
-                    + "REACTION 1\n H2O 1\n 1e-9 moles in 1 step\n"
-                    + punch + "\nEND\n");
-            return r.row(r.rowCount() - 1);
-        }
-    }
-
-    private static double mol(IPhreeqc.RunResult.Row row, String col) {
-        return row.d(col) * row.d("mass_H2O");
-    }
-
-    private static IPhreeqc.RunResult.Row lastRow(IPhreeqc.RunResult r) {
-        return r.row(r.rowCount() - 1);
-    }
 
     private static void assertRatio(String what, double expected, double actual, double relTol) {
         double denom = Math.max(Math.abs(expected), Math.abs(actual));
@@ -177,7 +139,7 @@ class ChaosRound2Test {
                     O2(g)  -0.68  1
                 """;
         var r = active(sol, Set.of("SulOxidisesSlowly", "NitriOxidisedByO2"),
-                PUNCH, phasesConst, 1e5, 1e5, 1e5, 1e5);
+                PUNCH, phasesConst, 1e5);
         var base = baseline(sol, PUNCH, phasesConst);
         var last = lastRow(r);
         double dSul = mol(last, "Sul") - mol(base, "Sul");
@@ -198,7 +160,7 @@ class ChaosRound2Test {
                 """;
         var base2 = baseline(sol, PUNCH, phasesLtd);
         var r2 = active(sol, Set.of("SulOxidisesSlowly", "NitriOxidisedByO2"),
-                PUNCH, phasesLtd, 1e6, 1e6, 1e6);
+                PUNCH, phasesLtd, 1e6);
         var last2 = lastRow(r2);
         double dSul2 = mol(last2, "Sul") - mol(base2, "Sul");
         double dNitri2 = mol(last2, "Nitri") - mol(base2, "Nitri");
@@ -289,7 +251,7 @@ class ChaosRound2Test {
                 """;
         var base = baseline(sol, PUNCH, phases);
         var r = active(sol, Set.of("Quench", "SulOxidisedByPermanganate", "SulOxidisesSlowly",
-                "HypOxidisesIodide"), PUNCH, phases, 1e2, 3e2, 1e3, 3e3, 1e4);
+                "HypOxidisesIodide"), PUNCH, phases, 1e4);
         var last = lastRow(r);
         double dHyp = mol(last, "Hyp") - mol(base, "Hyp");
         double dCl = mol(last, "Cl") - mol(base, "Cl");
@@ -313,7 +275,7 @@ class ChaosRound2Test {
         String solNoI = sol.replace("    I    2   mmol/kgw\n", "");
         var baseCtl = baseline(solNoI, PUNCH, phases);
         var rCtl = active(solNoI, Set.of("Quench", "SulOxidisesSlowly"),
-                PUNCH, phases, 1e2, 3e2, 1e3, 3e3, 1e4);
+                PUNCH, phases, 1e4);
         var lastCtl = lastRow(rCtl);
         double dSulCtl = mol(lastCtl, "Sul") - mol(baseCtl, "Sul");
         double dHypCtl = mol(lastCtl, "Hyp") - mol(baseCtl, "Hyp");

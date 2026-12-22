@@ -9,7 +9,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 
 /**
@@ -24,6 +23,24 @@ import net.minecraft.world.level.Level;
 public class CalcinationRecipe extends ProcessingRecipe<Container> {
 
 	private int minTempC = 20;
+	private int ambientOxygenMb;
+
+	public int getAmbientOxygenMb() {
+		return ambientOxygenMb;
+	}
+
+	public static int readAmbientOxygenMb(JsonObject json) {
+		if (!json.has("ambientOxygenMb")) return 0;
+		if (!json.getAsJsonPrimitive("ambientOxygenMb").isNumber())
+			throw new IllegalArgumentException("Expected numeric ambientOxygenMb");
+		return checkedOxygen(json.get("ambientOxygenMb").getAsBigDecimal().intValueExact());
+	}
+
+	private static int checkedOxygen(int amount) {
+		if (amount < 0) throw new IllegalArgumentException("Negative ambientOxygenMb");
+		return amount;
+	}
+
 	/** Runs only over a loaded catalyst tray on the kiln wall, charging it per batch (L2 contact process). */
 	private boolean catalyst;
 
@@ -75,21 +92,9 @@ public class CalcinationRecipe extends ProcessingRecipe<Container> {
 		return getRollableResults().isEmpty() ? ItemStack.EMPTY : getRollableResults().get(0).getStack();
 	}
 
-	/** True when the furnace's charge bed holds every ingredient (single-item granularity per D1 design). */
-	public boolean matchesCharge(Iterable<ItemStack> bed) {
-		for (Ingredient ingredient : getIngredients()) {
-			boolean found = false;
-			for (ItemStack stack : bed) {
-				if (!stack.isEmpty() && ingredient.test(stack)) {
-					found = true;
-					break;
-				}
-			}
-			if (!found) {
-				return false;
-			}
-		}
-		return true;
+	public boolean matchesCharge(ItemStack bed) {
+		return !getIngredients().isEmpty() && bed.getCount() >= getIngredients().size()
+			&& getIngredients().stream().allMatch(ingredient -> ingredient.test(bed));
 	}
 
 	@Override
@@ -97,12 +102,14 @@ public class CalcinationRecipe extends ProcessingRecipe<Container> {
 		super.readAdditional(json);
 		minTempC = GsonHelper.isValidNode(json, "minTempC") ? GsonHelper.getAsInt(json, "minTempC") : 20;
 		catalyst = GsonHelper.getAsBoolean(json, "catalyst", false);
+		ambientOxygenMb = readAmbientOxygenMb(json);
 	}
 
 	@Override
 	public void writeAdditional(JsonObject json) {
 		super.writeAdditional(json);
 		json.addProperty("minTempC", minTempC);
+		if (ambientOxygenMb > 0) json.addProperty("ambientOxygenMb", ambientOxygenMb);
 		if (catalyst) {
 			json.addProperty("catalyst", true);
 		}
@@ -113,6 +120,7 @@ public class CalcinationRecipe extends ProcessingRecipe<Container> {
 		super.writeAdditional(buffer);
 		buffer.writeInt(minTempC);
 		buffer.writeBoolean(catalyst);
+		buffer.writeVarInt(ambientOxygenMb);
 	}
 
 	@Override
@@ -120,5 +128,6 @@ public class CalcinationRecipe extends ProcessingRecipe<Container> {
 		super.readAdditional(buffer);
 		minTempC = buffer.readInt();
 		catalyst = buffer.readBoolean();
+		ambientOxygenMb = checkedOxygen(buffer.readVarInt());
 	}
 }

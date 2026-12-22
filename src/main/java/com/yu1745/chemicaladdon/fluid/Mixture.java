@@ -427,10 +427,15 @@ public final class Mixture {
 
 	/* Native state -> cosmetic cache. This is deliberately one-way: no getter or
 	 * gameplay transaction ever turns these rounded labels back into chemistry. */
-	private static final Map<String, String> DISPLAY_IONS = ChemicalBasis.loadDefault().displayIons();
+	private static final ChemicalBasis BASIS = ChemicalBasis.loadDefault();
+	private static final Map<String, String> DISPLAY_IONS = BASIS.displayIons();
 	/** Dissolved neutral gases shown as molecules, by native species name (e.g. the NH3 an
 	 *  ammonium salt gives up next to carbonate); the shell-corrosion check reads them too. */
 	private static final Map<String, ResourceLocation> DISPLAY_MOLECULES = Map.of(
+		BASIS.internalFormula("H2"), new ResourceLocation(ChemicalAddon.MODID, "hydrogen"),
+		BASIS.internalFormula("N2"), new ResourceLocation(ChemicalAddon.MODID, "nitrogen"),
+		BASIS.internalFormula("CO"), new ResourceLocation(ChemicalAddon.MODID, "carbon_monoxide"),
+		"O2", new ResourceLocation(ChemicalAddon.MODID, "oxygen"),
 		"NH3", new ResourceLocation(ChemicalAddon.MODID, "ammonia"),
 		"CO2", new ResourceLocation(ChemicalAddon.MODID, "carbon_dioxide"),
 		"SO2", new ResourceLocation(ChemicalAddon.MODID, "sulfur_dioxide"),

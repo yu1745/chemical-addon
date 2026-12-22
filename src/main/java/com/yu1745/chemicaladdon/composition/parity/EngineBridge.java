@@ -89,7 +89,8 @@ public final class EngineBridge {
 			for (String k : punchColumns(curation)) {
 				punchList.append(' ').append(k);
 			}
-			String phases = PhaseBridge.equilibriumPhasesBlock(phaseInitial);
+			var contact = PhaseBridge.contact(phaseInitial, seconds);
+			String phases = contact.block();
 			StringBuilder script = new StringBuilder(PhaseBridge.phasesBlock());
 			script.append(phases);
 			script.append("SELECTED_OUTPUT 1\n")
@@ -100,7 +101,7 @@ public final class EngineBridge {
 					.append("    -pH       true\n")
 					.append("    -pe       true\n")
 					.append("    -water    true\n")
-					.append(PhaseBridge.userPunchBlock());
+					.append(PhaseBridge.userPunchBlock(contact));
 			return script + curation.ratesBlock()
 					+ IPhreeqc.runtimeKnobsInline()
 					+ "USE solution 1\n"

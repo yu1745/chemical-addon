@@ -13,6 +13,7 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.yu1745.chemicaladdon.ChemicalAddon;
 import com.yu1745.chemicaladdon.composition.Chemistry;
 import com.yu1745.chemicaladdon.composition.Solution;
+import com.yu1745.chemicaladdon.composition.parity.GasExchange;
 import com.yu1745.chemicaladdon.fluid.Miscibility;
 import com.yu1745.chemicaladdon.fluid.Mixture;
 import com.yu1745.chemicaladdon.vessel.ShellCorrosion;
@@ -616,21 +617,19 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 				failedTemperature = temperatureNow;
 				failedItems = itemsKey();
 			}
-			if (step.valid) {
-				return 0; // valid solve but failed write-back: reject the whole chemistry transaction
-			}
+			return 0;
 		}
-		// mod 侧物理拍（P7.2/P7.3）：内核不管的三类自发物理（曲线物种的饱和/结晶
-		// 表、投料、蒸水）；蒸汽量上报给 M08 冷凝罐
 		long[] vented = new long[1];
 		int boil = (int) Math.floor(boilOffMb);
-		int gasBefore = gasInTankMb();
-		int distributors = getShellPartPositions(GasDistributorBlockEntity.PART_ID).size();
+		int distributors = 0;
+		for (BlockPos position : getShellPartPositions(GasDistributorBlockEntity.PART_ID)) {
+			if (level.getBlockEntity(position) instanceof GasDistributorBlockEntity distributor
+				&& distributor.isPartEffective()) distributors++;
+		}
 		double[] absorbedJ = new double[1];
-		PhysicalSteps.apply(tank, isOpen(), items, stirringCoefficient(), vented, getTemperature(), boil,
+		boolean escaping = PhysicalSteps.apply(tank, isOpen(), items, stirringCoefficient(), vented, getTemperature(), boil,
 			PhysicalSteps.gasTransferCapMb(stirringCoefficient(), distributors), absorbedJ);
 		pendingHeatJ += absorbedJ[0];
-		boolean escaping = isOpen() && gasInTankMb() < gasBefore;
 		if (escaping != gasEscaping) {
 			gasEscaping = escaping;
 			setChanged();
@@ -797,41 +796,14 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		return Temperature.fromWeightedSum(weighted, total);
 	}
 
-	/** Ambient absolute pressure (kPa) — the 1-atm baseline of the linear vessel model. */
 	public static final int ATMOSPHERE_KPA = 101;
 
-	/**
-	 * Vessel gauge pressure in kPa (U1/G3). Linear sealed-vessel model:
-	 * {@code P_abs = 1 atm × (gas volume fraction) × (T / T_ambient)} — pumping
-	 * more gas in or heating the contents raises it; an open-topped (or
-	 * disassembled) vessel vents to ambient so the gauge reads 0. Sealing
-	 * itself stays binary in U1; material pressure ratings arrive in U11.
-	 *
-	 * <p>Derived on read from the already-synced tank contents / structure
-	 * state (the same trust model as {@link #getFillState}) rather than
-	 * persisted: a stored copy could silently drift from the contents on any
-	 * missed update path, while a derivation cannot.
-	 */
 	public int getPressure() {
-		if (!isAssembled() || isOpen()) {
-			return 0; // open top / broken shell: no pressure builds
-		}
-		int cap = tank.getTankCapacity(0);
-		if (cap <= 0) {
-			return 0;
-		}
-		int gas = 0;
-		for (FluidStack stack : tank.getFluids()) {
-			if (Miscibility.isGas(stack)) {
-				gas += stack.getAmount();
-			}
-		}
-		if (gas <= 0) {
-			return 0;
-		}
-		double kelvin = getTemperature() + 273.15;
-		double pAbs = ATMOSPHERE_KPA * gas / (double) cap * (kelvin / 293.15);
-		return Math.max(0, (int) Math.round(pAbs - ATMOSPHERE_KPA));
+		if (!isAssembled() || isOpen()) return 0;
+		int volume = PhysicalSteps.headspaceMb(tank);
+		if (volume <= 0) return 0;
+		double pressureAtm = gasInTankMb() * GasExchange.molarVolumeAtOneAtm(getTemperature()) / volume;
+		return (int) Math.round(Math.max(0, pressureAtm - 1) * ATMOSPHERE_KPA);
 	}
 
 	/** Published aqueous pH reading for the narrow instrument contract. */

@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p>对照基线（CLI 实测，/tmp/sa*.phq、/tmp/mn.phq）：
  * <ul>
- *   <li>吸收：P_SO2=1 atm 下 t=1000s Sul→1.240（=H×P 自限），S(6)=0（介稳！平衡参考会氧化 2/3），pH≈0.12；</li>
+ *   <li>吸收：P_SO2=1 atm 下 t=1000s Sul→1.240（=H×P 自限），S(6)=0，分子态与一价阴离子按一级解离平衡分配。</li>
  *   <li>解吸：P→0 后 Sul→~0、pH 回 7；</li>
  *   <li>MnO₂+浓盐酸：MnO2(s)（sit.dat 原生相，原策展 Pyrolusite 已退役）全溶 0.1 mol，Cl₂ 1:1 计量（逸出+溶解=0.0997），Mn 以氯配合物留液。</li>
  * </ul>
@@ -34,6 +34,7 @@ class CuratedExpansionTest {
                         -state    true
                         -time     true
                         -totals   Sul  S
+                        -activities H2Sul HSul-
                         -pH       true
                     END
                     """);
@@ -45,8 +46,9 @@ class CuratedExpansionTest {
                     sul, s6, r.row(last).d("pH"));
             assertEquals(1.24, sul, 0.01, "Sul 自限于 H×P=1.24");
             assertEquals(0.0, s6, 1e-12, "介稳：零 S(6) 氧化（平衡参考 0.67 mol）");
-            assertTrue(r.row(last).d("pH") < 0.5, "强酸化（与平衡参考同量级），实测 "
-                    + r.row(last).d("pH"));
+            double ph = r.row(last).d("pH");
+            assertTrue(ph > 0 && ph < 1.83, "分子态为主，pH 应低于 pKa1");
+            assertEquals(9.03 - 7.2, ph + r.row(last).d("la_H2Sul") - r.row(last).d("la_HSul-"), 1e-4);
             // 中间步：仍在逼近（1.089 @100s → 1.240 @1000s）
             assertTrue(r.row(0).d("Sul") < 1.20 && r.row(0).d("Sul") > 1.0,
                     "t=100s 应在逼近中: " + r.row(0).d("Sul"));

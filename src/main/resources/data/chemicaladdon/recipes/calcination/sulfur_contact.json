@@ -6,6 +6,7 @@
   "results": [
     { "fluid": "chemicaladdon:sulfur_trioxide", "amount": 1000 }
   ],
+  "ambientOxygenMb": 1500,
   "minTempC": 450,
   "processingTime": 80,
   "catalyst": true

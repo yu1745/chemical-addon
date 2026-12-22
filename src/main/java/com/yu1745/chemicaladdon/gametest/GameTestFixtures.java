@@ -7,6 +7,9 @@ import com.yu1745.chemicaladdon.composition.Solution;
 import com.yu1745.chemicaladdon.fluid.Mixture;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ReactorTank;
+import com.yu1745.chemicaladdon.reactor.StirringHeadBlockEntity;
+import com.yu1745.chemicaladdon.reactor.TowerControllerBlockEntity;
+import com.yu1745.chemicaladdon.vessel.VesselBlockEntity;
 import com.yu1745.chemicaladdon.recipe.ChemicalReactionRecipe;
 import com.yu1745.chemicaladdon.recipe.AllRecipeTypes;
 import com.yu1745.chemicaladdon.registry.AllBlocks;
@@ -15,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -218,6 +222,14 @@ final class GameTestFixtures {
 		return build5x5x5WithPart(helper, 0, 0, -1, -1, -1, casing, casing, "5x5x5 reactor should assemble");
 	}
 
+	static ReactorControllerBlockEntity buildStirredReactor(GameTestHelper helper, BlockState casing) {
+		var reactor = build5x5x5WithPart(helper, 0, 0, 2, 5, 2, AllBlocks.STIRRING_HEAD.get().defaultBlockState(),
+			casing, "stirred reactor should assemble");
+		var head = (StirringHeadBlockEntity) helper.getBlockEntity(new BlockPos(2, 5, 2));
+		head.setPinnedSpeed(256f);
+		return reactor;
+	}
+
 	private static ReactorControllerBlockEntity build5x5x5WithPart(GameTestHelper helper, int x0, int z0,
 		int partX, int partY, int partZ, BlockState part, String message) {
 		return build5x5x5WithPart(helper, x0, z0, partX, partY, partZ, part,
@@ -258,6 +270,13 @@ final class GameTestFixtures {
 				@Override
 				public void testPassed(net.minecraft.gametest.framework.GameTestInfo i) {
 					ChemicalAddon.LOGGER.info("[gt-time] {} {} ms", i.getTestName(), i.getRunTime());
+					if (!(i.getLevel().getServer() instanceof GameTestServer)) return;
+					BlockPos.betweenClosedStream(i.getStructureBounds()).forEach(position -> {
+						var entity = i.getLevel().getBlockEntity(position);
+						if (entity instanceof TowerControllerBlockEntity tower)
+							tower.getStages().forEach(stage -> stage.tank.clear());
+						else if (entity instanceof VesselBlockEntity vessel) vessel.getTank().clear();
+					});
 				}
 
 				@Override

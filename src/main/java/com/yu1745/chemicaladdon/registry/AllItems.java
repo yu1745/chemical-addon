@@ -22,6 +22,10 @@ public class AllItems {
 		REGISTRATE.item("soda_ash", Item::new)
 			.lang("Soda Ash")
 			.register();
+	public static final ItemEntry<Item> NATRON =
+		REGISTRATE.item("natron", Item::new)
+			.lang("Natron")
+			.register();
 	public static final ItemEntry<Item> SODIUM_BICARBONATE =
 		REGISTRATE.item("sodium_bicarbonate", Item::new)
 			.lang("Sodium Bicarbonate")
@@ -85,6 +89,10 @@ public class AllItems {
 	public static final ItemEntry<Item> GYPSUM =
 		REGISTRATE.item("gypsum", Item::new)
 			.lang("Gypsum")
+			.register();
+	public static final ItemEntry<Item> CALCIUM_FLUORIDE =
+		REGISTRATE.item("calcium_fluoride", Item::new)
+			.lang("Calcium Fluoride")
 			.register();
 	public static final ItemEntry<Item> CALCIUM_CHLORIDE =
 		REGISTRATE.item("calcium_chloride", Item::new)
@@ -166,6 +174,14 @@ public class AllItems {
 		REGISTRATE.item("iron_hydroxide", Item::new)
 			.lang("Ferric Hydroxide")
 			.register();
+	public static final ItemEntry<Item> FERROUS_HYDROXIDE =
+		REGISTRATE.item("ferrous_hydroxide", Item::new)
+			.lang("Ferrous Hydroxide")
+			.register();
+	public static final ItemEntry<Item> NICKEL_HYDROXIDE =
+		REGISTRATE.item("nickel_hydroxide", Item::new)
+			.lang("Nickel Hydroxide")
+			.register();
 	public static final ItemEntry<Item> COPPER_SULFATE =
 		REGISTRATE.item("copper_sulfate", Item::new)
 			.lang("Copper Sulfate")
@@ -238,6 +254,10 @@ public class AllItems {
 		REGISTRATE.item("soda_ash_grain", Item::new)
 			.lang("Soda Ash Grains")
 			.register();
+	public static final ItemEntry<Item> NATRON_GRAIN =
+		REGISTRATE.item("natron_grain", Item::new)
+			.lang("Natron Grains")
+			.register();
 	public static final ItemEntry<Item> SODIUM_BICARBONATE_GRAIN =
 		REGISTRATE.item("sodium_bicarbonate_grain", Item::new)
 			.lang("Sodium Bicarbonate Grains")
@@ -297,6 +317,10 @@ public class AllItems {
 	public static final ItemEntry<Item> GYPSUM_GRAIN =
 		REGISTRATE.item("gypsum_grain", Item::new)
 			.lang("Gypsum Grains")
+			.register();
+	public static final ItemEntry<Item> CALCIUM_FLUORIDE_GRAIN =
+		REGISTRATE.item("calcium_fluoride_grain", Item::new)
+			.lang("Calcium Fluoride Grains")
 			.register();
 	public static final ItemEntry<Item> CALCIUM_CHLORIDE_GRAIN =
 		REGISTRATE.item("calcium_chloride_grain", Item::new)
@@ -361,6 +385,14 @@ public class AllItems {
 	public static final ItemEntry<Item> IRON_HYDROXIDE_GRAIN =
 		REGISTRATE.item("iron_hydroxide_grain", Item::new)
 			.lang("Ferric Hydroxide Grains")
+			.register();
+	public static final ItemEntry<Item> FERROUS_HYDROXIDE_GRAIN =
+		REGISTRATE.item("ferrous_hydroxide_grain", Item::new)
+			.lang("Ferrous Hydroxide Grains")
+			.register();
+	public static final ItemEntry<Item> NICKEL_HYDROXIDE_GRAIN =
+		REGISTRATE.item("nickel_hydroxide_grain", Item::new)
+			.lang("Nickel Hydroxide Grains")
 			.register();
 	public static final ItemEntry<Item> COPPER_SULFATE_GRAIN =
 		REGISTRATE.item("copper_sulfate_grain", Item::new)

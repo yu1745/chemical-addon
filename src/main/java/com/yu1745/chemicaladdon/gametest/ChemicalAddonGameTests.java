@@ -1,12 +1,13 @@
 package com.yu1745.chemicaladdon.gametest;
 
+import static com.yu1745.chemicaladdon.gametest.GameTestFixtures.waitFor;
+
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 import io.netty.buffer.Unpooled;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.yu1745.chemicaladdon.ChemicalAddon;
-import com.yu1745.chemicaladdon.composition.Chemistry;
 import com.yu1745.chemicaladdon.composition.Solution;
 import com.yu1745.chemicaladdon.composition.Species;
 import com.yu1745.chemicaladdon.composition.SpeciesManager;
@@ -14,7 +15,6 @@ import com.yu1745.chemicaladdon.composition.parity.EngineBridge;
 import com.yu1745.chemicaladdon.composition.parity.Kernel;
 import com.yu1745.chemicaladdon.composition.parity.KernelSolutionState;
 import com.yu1745.chemicaladdon.composition.parity.TickDriver;
-import com.yu1745.chemicaladdon.composition.parity.WriteBack;
 import com.yu1745.chemicaladdon.fluid.FluidColors;
 import com.yu1745.chemicaladdon.fluid.IonColors;
 import com.yu1745.chemicaladdon.fluid.Mixture;
@@ -39,7 +39,6 @@ import com.yu1745.chemicaladdon.reactor.PressureGaugePanelBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlock;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ReactorTank;
-import com.yu1745.chemicaladdon.reactor.PhysicalSteps;
 import com.yu1745.chemicaladdon.reactor.SpillLogic;
 import com.yu1745.chemicaladdon.reactor.StirShaftMath;
 import com.yu1745.chemicaladdon.reactor.StirringHeadBlockEntity;
@@ -68,7 +67,6 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.FriendlyByteBuf;
@@ -124,7 +122,21 @@ public class ChemicalAddonGameTests {
 		event.register(ReactorChemistryGameTests.class);
 		event.register(ParityGameTests.class);
 		event.register(NativeSeparationGameTests.class);
-		event.register(NativeDisplayGameTests.class);
+	}
+
+	@GameTest(template = "empty_15")
+	public static void productionLineRecipesLoad(GameTestHelper helper) {
+		var recipes = helper.getLevel().getRecipeManager();
+		for (String path : List.of(
+			"crafting/tower_controller", "crafting/tower_tray", "crafting/tower_jacket",
+			"crafting/gypsum_board", "crafting/effluent_outfall", "crafting/gypsum_board_from_phosphogypsum",
+			"crafting/chemical_glass_pane", "mixing/epsom_fertilizer", "mixing/soda_glass", "mixing/steel_casing",
+			"crushing/calcite_limestone", "crushing/dripstone_limestone", "crushing/create_limestone",
+			"calcination/coal_coking", "calcination/limestone", "lime_brush", "lime_plaster")) {
+			helper.assertTrue(recipes.byKey(new ResourceLocation(ChemicalAddon.MODID, path)).isPresent(),
+				"missing recipe " + path);
+		}
+		helper.succeed();
 	}
 
 	// ------------------------------------------------------------------ reactor
@@ -387,43 +399,6 @@ public class ChemicalAddonGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
-	public static void crystallizerEndpointEvaporatesNativeLiquor(GameTestHelper helper) {
-		// M08 engine path: a declared NaCl liquor is first solved, then the
-		// physical layer removes only native H2O. Cooling invokes the next native
-		// equilibrium step; no retired display-domain curve is allowed to invent
-		// crystals or ions.
-		ReactorTank tank = new ReactorTank(10000, () -> {});
-		FluidStack liquor = GameTestFixtures.declared(2, Map.of("NaCl", 8d), 3000);
-		Temperature.set(liquor, 100);
-		tank.fill(liquor, FluidAction.EXECUTE);
-		double beforeWater = nativeWater(tank.getFluids().get(0));
-
-		// The crystalliser loop keeps the heater pinned for 100 physical steps;
-		// every vented unit is returned to the condenser accounting.
-		long condensateMb = 0;
-		for (int i = 0; i < 100; i++) {
-			Temperature.set(tank.getFluids().get(0), 100); // below the endpoint the burner runs
-			long[] vented = new long[1];
-			nativeStep(tank, 100);
-			PhysicalSteps.apply(tank, true, null, 1.0, vented, 100);
-			condensateMb += vented[0] / Chemistry.UNIT_PER_MB;
-		}
-		helper.assertTrue(condensateMb >= 1000, "the distillate is recovered as product (got " + condensateMb + " mB)");
-		helper.assertTrue(nativeWater(tank.getFluids().get(0)) < beforeWater,
-			"native water inventory falls only by recovered evaporate");
-
-		// Cooling is a real continuation from the RAW state and may precipitate
-		// Halite. The test checks the authoritative solid ledger rather than an
-		// old Sediment display map.
-		Temperature.set(tank.getFluids().get(0), 20);
-		nativeStep(tank, 20);
-		helper.assertTrue(Mixture.engineSolution(tank.getFluids().get(0)).solids().stream()
-			.anyMatch(s -> s.speciesId().equals("chemicaladdon:rock_salt")),
-			"native Halite precipitation is written to the exact solid ledger");
-		helper.succeed();
-	}
-
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 95)
 	public static void crystallizerMultiblockEndpointsAndCondenses(GameTestHelper helper) {
 		// M08 block-level: the reactor multiblock with the crystalliser
@@ -462,6 +437,7 @@ public class ChemicalAddonGameTests {
 		ResourceLocation halite = new ResourceLocation(ChemicalAddon.MODID, "rock_salt");
 		FluidStack liquor = GameTestFixtures.declared(2, Map.of("NaCl", 8d), 2504);
 		double initialNa = nativeTotal(liquor, "Na");
+		double initialWater = nativeWater(liquor);
 		Temperature.set(liquor, 100);
 		be.getTank().fill(liquor, FluidAction.EXECUTE);
 		be.setPinnedTemperature(100); // the burner's job during concentration
@@ -470,8 +446,7 @@ public class ChemicalAddonGameTests {
 		// pin — the unpinned heatTarget() override returns ambient (the real heat
 		// cut). Polling continues at the first valid state instead of parking
 		// through ten fixed 5 s stages; the timeoutTicks bound is unchanged.
-		GameTestSequence seq = waitFor(helper.startSequence()
-				.thenIdle(TICKS * 5),
+		GameTestSequence seq = waitFor(helper.startSequence(),
 				() -> be.atEndpoint() && be.getPinnedTemperature() == 100
 					&& be.getCondensateMb() >= 1000);
 		seq.thenExecute(() -> {
@@ -487,15 +462,15 @@ public class ChemicalAddonGameTests {
 			})
 			// Cooling after the heat cut leaves the endpoint through the same native
 			// continuation; halite phase inventory is written into the solid ledger.
-			.thenIdle(TICKS * 10)
-			.thenExecute(() -> {
-				helper.assertTrue(be.getTemperature() < 100,
-					"the endpoint cut the heat — the vessel is cooling (got " + be.getTemperature() + "°C)");
-				be.setPinnedTemperature(20); // fast-forward the cool to ambient (the debug stick)
-			})
-			.thenIdle(TICKS * 15)
+			.thenWaitUntil(() -> helper.assertTrue(be.getTemperature() < 100,
+				"the endpoint cut the heat — the vessel is cooling (got " + be.getTemperature() + "°C)"))
+			.thenExecute(() -> be.setPinnedTemperature(20))
+			.thenIdle(TICKS)
 			.thenExecute(() -> {
 				FluidStack terminal = be.getTank().getFluids().get(0);
+				double lostWaterMb = 1000 * (initialWater - nativeWater(terminal));
+				helper.assertTrue(Math.abs(lostWaterMb - be.getCondensateMb()) < 1,
+					"native water loss " + lostWaterMb + " mB must match condensate " + be.getCondensateMb());
 				double haliteMol = Mixture.engineSolution(terminal).solids().stream()
 					.filter(s -> s.speciesId().equals(halite.toString()))
 					.mapToDouble(KernelSolutionState.SolidPhase::mol).sum();
@@ -608,39 +583,37 @@ public class ChemicalAddonGameTests {
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 40)
-	public static void reactorConsumesSolutionIngredient(GameTestHelper helper) {
-		// a recipe's "solutions" input (species + amount + continuous concentration
-		// range) matches and consumes the dissolved ions end-to-end. Concentrated acid
-		// (C = 600 ion / 600 water = 1.0) satisfies minConcentration 0.5.
-		ReactorControllerBlockEntity be = buildReactor5x5x5(helper);
-		FluidStack mix = GameTestFixtures.declared(.6, Map.of("H2SO4", .2), 1200);
-		be.getTank().fill(mix, FluidAction.EXECUTE);
-		waitFor(helper.startSequence()
-				.thenIdle(TICKS * 5), // processingTime 100 ticks
-			() -> be.getTank().countSolution(new ResourceLocation(ChemicalAddon.MODID, "sulfuric_acid")) == 0
-				&& nativeWater(be.getTank().getFluids().get(0)) >= 1.2)
-			.thenExecute(() -> {
-				helper.assertTrue(be.getTank().countSolution(new ResourceLocation(ChemicalAddon.MODID, "sulfuric_acid")) == 0,
-					"the native acid inventory should be consumed by the solution ingredient");
-				helper.assertTrue(nativeWater(be.getTank().getFluids().get(0)) >= 1.2,
-					"reaction water remains in the native solvent inventory");
-			})
-			.thenSucceed();
+	public static void acidPersistsUntilBaseEntersTheVessel(GameTestHelper helper) {
+		var reactor = buildReactor5x5x5(helper);
+		var tank = reactor.getTank();
+		tank.fill(GameTestFixtures.declared(.6, Map.of("H2SO4", .2), 1200), FluidAction.EXECUTE);
+		var acid = new ResourceLocation(ChemicalAddon.MODID, "sulfuric_acid");
+		helper.startSequence().thenIdle(130).thenExecute(() -> {
+			helper.assertTrue(tank.countSolution(acid) == 600, "waiting alone cannot neutralize acid");
+			tank.fill(GameTestFixtures.declared(1, Map.of("NaOH", .4), 1000), FluidAction.EXECUTE);
+		}).thenIdle(30).thenExecute(() -> {
+			helper.assertTrue(tank.countSolution(acid) == 0, "added base neutralizes acid");
+			var step = TickDriver.step(tank.getFluids(), .5);
+			helper.assertTrue(step.valid && Math.abs(step.totals.getOrDefault("Na", 0d) - .4) < 1e-6
+				&& Math.abs(step.totals.getOrDefault("S(6)", 0d) - .2) < 1e-6, "neutralization retains sodium and sulfate");
+		}).thenSucceed();
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 40)
-	public static void reactorProducesSolutionIngredient(GameTestHelper helper) {
-		// SO3 + water -> concentrated sulfuric acid via "solutionOutputs" (600 ion mB at C=1.0)
-		ReactorControllerBlockEntity be = buildReactor5x5x5(helper);
-		be.getTank().fill(new FluidStack(AllFluids.SULFUR_TRIOXIDE.get().getSource(), 1000), FluidAction.EXECUTE);
-		// so2_absorption declares a 1000 mB water reactant. This is an explicit
-		// native kilogram inventory, not the retired display-domain water ratio.
+	public static void sulfurTrioxideHeatsWaterAndProducesStrongAcid(GameTestHelper helper) {
+		var be = GameTestFixtures.buildStirredReactor(helper, AllBlocks.VESSEL_COPPER.get().defaultBlockState());
+		var gas = AllFluids.SULFUR_TRIOXIDE.get().getSource();
+		helper.assertTrue(be.getTank().fill(new FluidStack(gas, 300), FluidAction.EXECUTE) == 300, "gas accepted");
 		be.getTank().fill(GameTestFixtures.declared(1, Map.of(), 1000), FluidAction.EXECUTE);
-		waitFor(helper.startSequence()
-				.thenIdle(TICKS * 5), // processingTime 100 ticks
-			() -> be.getTank().countSolution(new ResourceLocation(ChemicalAddon.MODID, "sulfuric_acid")) >= 600
-				&& nativeWater(be.getTank().getFluids().stream().filter(Mixture::isMixture).findFirst().orElseThrow()) >= .6)
+		int[] peak = {0};
+		waitFor(helper.startSequence(), () -> {
+				peak[0] = Math.max(peak[0], be.getTemperature());
+				return !GameTestFixtures.hasFluid(be, gas, 1);
+			})
+			.thenIdle(TICKS)
 			.thenExecute(() -> {
+				helper.assertTrue(Math.max(peak[0], be.getTemperature()) >= 30, "absorption heats the water");
+				helper.assertTrue(be.getPh() <= 1, "absorbed SO3 produces strong acid, pH " + be.getPh());
 				helper.assertTrue(be.getTank().countSolution(new ResourceLocation(ChemicalAddon.MODID, "sulfuric_acid")) >= 600,
 					"concentrated acid is committed as native formula inventory");
 				FluidStack liquid = be.getTank().getFluids().stream().filter(Mixture::isMixture).findFirst().orElseThrow();
@@ -1129,20 +1102,6 @@ public class ChemicalAddonGameTests {
 
 	// ------------------------------------------------------------------ shared test helpers
 
-	/**
-	 * Polls every tick until the condition first holds, then continues the sequence
-	 * (the vanilla thenWaitUntil retry idiom: an unfinished condition throws and the
-	 * event retries next tick). Use after a thenIdle lead for the model's minimum
-	 * duration; the test's timeoutTicks remains the hard failure bound.
-	 */
-	private static GameTestSequence waitFor(GameTestSequence seq, java.util.function.BooleanSupplier condition) {
-		return seq.thenWaitUntil(() -> {
-			if (!condition.getAsBoolean()) {
-				throw new GameTestAssertException("Waiting");
-			}
-		});
-	}
-
 	private static boolean hasFluid(ReactorControllerBlockEntity be, net.minecraft.world.level.material.Fluid fluid, int minAmount) {
 		for (FluidStack stack : be.getTank().getFluids()) {
 			if (stack.getFluid() == fluid && stack.getAmount() >= minAmount) {
@@ -1195,13 +1154,6 @@ public class ChemicalAddonGameTests {
 	}
 
 	/** One raw continuation and state commit, used only by native-engine fixtures. */
-	private static void nativeStep(ReactorTank tank, int temperatureC) {
-		TickDriver.Step step = TickDriver.step(tank.getFluids(), TickDriver.SECONDS_PER_STEP, temperatureC);
-		if (!step.valid || !WriteBack.firstOf(tank.getFluids(), step)) {
-			throw new IllegalStateException("native fixture step rejected: " + step.error);
-		}
-	}
-
 	private static KernelSolutionState actualState(FluidStack stack) {
 		KernelSolutionState state = Mixture.engineSolution(stack);
 		if (state == null) throw new IllegalStateException("fixture has no engine state");

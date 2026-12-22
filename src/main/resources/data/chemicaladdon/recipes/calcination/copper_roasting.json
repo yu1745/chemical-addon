@@ -6,6 +6,7 @@
   "results": [
     { "item": "chemicaladdon:copper_oxide" }
   ],
+  "ambientOxygenMb": 500,
   "minTempC": 500,
   "processingTime": 100
 }

@@ -22,8 +22,9 @@ class IodineStoichiometryTest {
     @Test
     @DisplayName("酸性限量漂白液：Hyp:I2 当量=1:1，2 I 原子氧化，不越级生成碘酸盐")
     void hypochloriteLimitedAcidicIodideFormsIodine() {
-        IPhreeqc.RunResult.Row baseline = last(run(hypLimitedFeed(), 0.0));
-        IPhreeqc.RunResult.Row active = last(run(hypLimitedFeed(), 1e-5, 1e-3, 1e-1));
+        var result = run(hypLimitedFeed(), .1);
+        var baseline = result.row(0);
+        var active = last(result);
 
         double hypExtent = mol(baseline, "Hyp") - mol(active, "Hyp");
         double chlorideGain = mol(active, "Cl") - mol(baseline, "Cl");
@@ -49,8 +50,9 @@ class IodineStoichiometryTest {
     @Test
     @DisplayName("无碘负对照：碘通道不消耗 Hyp，也不生成 Cl")
     void noIodideLeavesIodineChannelInert() {
-        IPhreeqc.RunResult.Row baseline = last(run(noIodideFeed(), 0.0));
-        IPhreeqc.RunResult.Row active = last(run(noIodideFeed(), 1e-3, 1, 100));
+        var result = run(noIodideFeed(), 100);
+        var baseline = result.row(0);
+        var active = last(result);
         assertEquals(mol(baseline, "Hyp"), mol(active, "Hyp"), 1e-9,
                 () -> "无 I(-1) 时不得借由其他支路消耗 Hyp; " + debug(baseline, active));
         assertEquals(mol(baseline, "Cl"), mol(active, "Cl"), 1e-9,
@@ -60,45 +62,17 @@ class IodineStoichiometryTest {
     }
 
     @Test
-    @DisplayName("碘限量、漂白液过量：碘酸盐生成，Hyp 与碘电子当量严格对应")
-    void iodideLimitedExcessHypochloriteStopsAtIodineElectronInventory() {
-        IPhreeqc.RunResult baselineResult = runExcessHypDiagnostic(0.0);
-        IPhreeqc.RunResult activeResult = runExcessHypDiagnostic(1e-5, 1e-3, 1, 100);
-        IPhreeqc.RunResult.Row baseline = last(baselineResult);
-        IPhreeqc.RunResult.Row active = last(activeResult);
-        double hypExtent = mol(baseline, "Hyp") - mol(active, "Hyp");
-        double iodateGain = mol(active, "I(+5)") - mol(baseline, "I(+5)");
-        double iodineElectronEquivalents = iodineOxidationEquivalents(active)
-                - iodineOxidationEquivalents(baseline);
-        System.out.println("[iodine excess-Hyp audit] headings=" + activeResult.rawLines().get(0)
-                + " baseline=" + baseline + " active=" + active);
-
-        assertTrue(iodateGain > 1e-4,
-                () -> "漂白液过量时应允许原生 I(+5)/IO3- 正向生成; " + debug(baseline, active));
-        assertTrue(iodineElectronEquivalents > 1e-4,
-                () -> "必须有可观测的碘氧化产物当量; " + debug(baseline, active));
-        assertEquals(hypExtent, iodineElectronEquivalents, 5e-6,
-                () -> "只启用碘通道时，每 mol Hyp 必须对应一 mol 碘 I2 电子当量；不能用未启用的 O2/Cl2 支路掩盖 Hyp 消耗; "
-                        + debug(baseline, active));
-        assertTrue(mol(active, "Hyp") >= 0.012 - 5e-6,
-                () -> "2 mmol I 即使全氧化到 I(+7) 最多消耗 8 mmol Hyp；20 mmol 投料必须至少余 12 mmol; "
-                        + debug(baseline, active));
-        assertEquals(iodineAtoms(baseline), iodineAtoms(active), 5e-6,
-                () -> "过量 Hyp 工况也必须守恒全部 I 原子; " + debug(baseline, active));
-    }
-
-    @Test
-    @DisplayName("同一原生会话续算：保存终态后逐段闭合 Hyp、碘电子与 O2")
+    @DisplayName("碘限量时生成碘酸盐，保存和续算前后逐段闭合 Hyp、碘电子与 O2")
     void savedNativeEndpointContinuesWithoutUnaccountedHypDecomposition() {
-        IPhreeqc.RunResult.Row baseline = last(runExcessHypDiagnostic(0.0));
         IPhreeqc.RunResult first;
         IPhreeqc.RunResult second;
         try (IPhreeqc q = IPhreeqc.create()) {
-            first = q.run(script(iodideLimitedFeed(), true, true, 1e-5, 1e-3, 1, 100));
+            first = q.run(script(iodideLimitedFeed(), true, 100));
             second = q.run(CURATION.ratesBlock() + "END\nUSE solution 1\nUSE equilibrium_phases 1\n"
-                    + CURATION.kineticsBlock(Set.of("HypOxidisesIodide"), null, 1, 100)
-                    + outputBlock(true));
+                    + CURATION.kineticsBlock(Set.of("HypOxidisesIodide"), null, 100)
+                    + outputBlock());
         }
+        var baseline = first.row(0);
         IPhreeqc.RunResult.Row afterFirst = last(first);
         IPhreeqc.RunResult.Row afterSecond = last(second);
         double firstHypExtent = mol(baseline, "Hyp") - mol(afterFirst, "Hyp");
@@ -109,6 +83,11 @@ class IodineStoichiometryTest {
                 - iodineOxidationEquivalents(afterFirst);
         double secondOxygenGain = mol(afterSecond, "m_O2") - mol(afterFirst, "m_O2");
 
+        assertTrue(mol(afterFirst, "I(+5)") - mol(baseline, "I(+5)") > 1e-4,
+                () -> "漂白液过量时应生成碘酸盐; " + debug(baseline, afterFirst));
+        assertTrue(firstIodineElectrons > 1e-4, () -> debug(baseline, afterFirst));
+        assertEquals(iodineAtoms(baseline), iodineAtoms(afterFirst), 5e-6,
+                () -> "过量 Hyp 工况也必须守恒全部 I 原子; " + debug(baseline, afterFirst));
         assertTrue(mol(afterFirst, "Hyp") >= 0.012 - 5e-6,
                 () -> "续算前须先证明 Hyp 没有被碘通道烧光; " + debug(afterFirst, afterSecond));
         assertTrue(mol(afterSecond, "Hyp") >= 0.012 - 5e-6,
@@ -176,45 +155,22 @@ class IodineStoichiometryTest {
                 """;
     }
 
-    private static IPhreeqc.RunResult run(String feed, double... steps) {
+    private static IPhreeqc.RunResult run(String feed, double seconds) {
         try (IPhreeqc q = IPhreeqc.create()) {
-            return q.run(script(feed, steps));
+            return q.run(script(feed, false, seconds));
         }
     }
 
-    /** Extra native redox columns are intentionally confined to the excess-Hyp failure diagnosis. */
-    private static IPhreeqc.RunResult runExcessHypDiagnostic(double... steps) {
-        try (IPhreeqc q = IPhreeqc.create()) {
-            return q.run(script(iodideLimitedFeed(), true, steps));
-        }
-    }
-
-    private static String script(String feed, double... steps) {
-        return script(feed, false, steps);
-    }
-
-    private static String script(String feed, boolean nativeOxidantAudit, double... steps) {
-        return script(feed, nativeOxidantAudit, false, steps);
-    }
-
-    /** SAVE is used only by the continuation contract; ordinary probes need no cross-RunString state. */
-    private static String script(String feed, boolean nativeOxidantAudit, boolean saveEndpoint, double... steps) {
+    private static String script(String feed, boolean saveEndpoint, double seconds) {
         String save = saveEndpoint ? "SAVE solution 1\nSAVE equilibrium_phases 1\n" : "";
         return feed + CURATION.ratesBlock() + "END\nUSE solution 1\n"
-                + CURATION.kineticsBlock(Set.of("HypOxidisesIodide"), null, steps) + """
+                + CURATION.kineticsBlock(Set.of("HypOxidisesIodide"), null, 0, seconds) + """
                 EQUILIBRIUM_PHASES 1
                     I2(cr) 0 0
-                """ + save + outputBlock(nativeOxidantAudit);
+                """ + save + outputBlock();
     }
 
-    private static String outputBlock(boolean nativeOxidantAudit) {
-        String nativeAuditTotals = nativeOxidantAudit ? " Cl(0) O(0)" : "";
-        String nativeAuditMolalities = nativeOxidantAudit ? " Cl2 O2" : "";
-        String nativeAuditPunch = nativeOxidantAudit ? """
-                        20 PUNCH MOL("Cl2") * TOT("water")
-                        30 PUNCH MOL("O2") * TOT("water")
-                """ : "";
-        String nativeAuditHeadings = nativeOxidantAudit ? " chlorine_molecular_mol oxygen_molecular_mol" : "";
+    private static String outputBlock() {
         return """
                 SELECTED_OUTPUT 1
                     -state true
@@ -222,16 +178,14 @@ class IodineStoichiometryTest {
                     -water true
                     -high_precision true
                     -pH true
-                    -totals Hyp Cl I I(-1) I(1) I(+5) I(7)%s
-                    -molalities I- I3- ICl2- IO- IO3- IO4-%s
+                    -totals Hyp Cl I I(-1) I(1) I(+5) I(7) Cl(0) O(0)
+                    -molalities I- I3- ICl2- IO- IO3- IO4- Cl2 O2
                 USER_PUNCH 1
-                    -headings iodine_solid_mol%s
+                    -headings iodine_solid_mol
                     -start
                     10 PUNCH EQUI("I2(cr)")
-                %s
                     -end
-                END
-                """.formatted(nativeAuditTotals, nativeAuditMolalities, nativeAuditHeadings, nativeAuditPunch);
+                """ + IPhreeqc.runtimeKnobsInline() + "END\n";
     }
 
     private static IPhreeqc.RunResult.Row last(IPhreeqc.RunResult result) {

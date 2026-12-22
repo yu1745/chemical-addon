@@ -1,5 +1,6 @@
 {
-  "formula": "CaSO4",
+  "formula": "CaSO4·2H2O",
+  "enginePhase": "Gypsum",
   "phase": "SOLID",
   "equilibria": [
     { "reaction": "gypsum(s) = Ca+2 + SO4-2", "log_k": -4.6 }

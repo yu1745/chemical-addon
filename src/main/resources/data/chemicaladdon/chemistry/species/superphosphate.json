@@ -1,6 +1,7 @@
 {
-  "formula": "CaHPO4",
+  "formula": "CaHPO4·2H2O",
   "enginePhase": "Brushite",
+  "dissolutionHalfLifeSeconds": 60,
   "phase": "SOLID",
   "meltingPointC": 109,
   "boilingPointC": 2000

@@ -12,9 +12,6 @@ import org.junit.jupiter.api.Test;
 /**
  * 策展表验收（G2 前奏）：chemistry.json → addendum/RATES/KINETICS 文本 → 引擎行为。
  *
- * <p>对照基线：{@link NamedScenariosTest#sulphiteQuenchesBleachViaKineticWhitelist}
- * 的手写脚本数字（t=1000s：Sul≈0.147 / Hyp≈40.1 / Cl≈109.85 / S≈9.85）——
- * 策展表生成的文本必须逐位复现同一结果。
  */
 class CurationTest {
 
@@ -50,8 +47,8 @@ class CurationTest {
     }
 
     @Test
-    @DisplayName("策展淬灭 = 手写 m1 基线（t=1000s 数字逐位复现）")
-    void curatedQuenchReproducesHandwrittenBaseline() {
+    @DisplayName("淬灭在一拍内部分反应，随后限量试剂耗尽且四个池按 1:1 转移")
+    void quenchConsumesOnlyTheLimitingReagent() {
         Curation c = Curation.load();
         try (IPhreeqc q = IPhreeqc.create()) {
             String script = quenchFeed().toSolutionScript(1)
@@ -59,28 +56,26 @@ class CurationTest {
                     + c.ratesBlock()
                     + "END\n"
                     + "USE solution 1\n"
-                    + c.kineticsBlock(java.util.Set.of("Quench"), null, 1, 10, 100, 1000)
+                    + c.kineticsBlock(java.util.Set.of("Quench"), null, 0.5, 10)
                     + """
                     SELECTED_OUTPUT 1
                         -state    true
                         -time     true
+                        -water    true
                         -totals   Cl  Hyp  Sul  S
                         -pH       true
                     END
                     """;
             IPhreeqc.RunResult r = q.run(script);
-            assertEquals(4, r.rowCount(), r.rawLines().toString());
-
-            // 单调下降
-            for (int i = 1; i < r.rowCount(); i++) {
-                assertTrue(r.row(i).d("Sul") <= r.row(i - 1).d("Sul") + 1e-12,
-                        "Sul 单调下降: step " + i);
-            }
-            int last = r.rowCount() - 1;
-            assertEquals(0.147, r.row(last).d("Sul") * MMOL, 0.05, "t=1000s Sul（m1 基线 0.147）");
-            assertEquals(40.1, r.row(last).d("Hyp") * MMOL, 0.2, "Hyp 50-10（基线 40.147）");
-            assertEquals(109.85, r.row(last).d("Cl") * MMOL, 0.2, "Cl 100+10（基线 109.850）");
-            assertEquals(9.85, r.row(last).d("S") * MMOL, 0.1, "S 守恒（基线 9.853）");
+            assertEquals(2, r.rowCount(), r.rawLines().toString());
+            double remaining = r.row(0).d("Sul") * r.row(0).d("mass_H2O") * MMOL;
+            assertTrue(remaining > 0 && remaining < 9, "first step residual " + remaining);
+            var last = r.row(1);
+            double scale = last.d("mass_H2O") * MMOL;
+            assertEquals(0, last.d("Sul") * scale, 0.001);
+            assertEquals(40, last.d("Hyp") * scale, 0.001);
+            assertEquals(110, last.d("Cl") * scale, 0.001);
+            assertEquals(10, last.d("S") * scale, 0.001);
         }
     }
 

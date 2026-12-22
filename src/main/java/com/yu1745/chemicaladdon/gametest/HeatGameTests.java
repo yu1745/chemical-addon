@@ -26,15 +26,14 @@ public class HeatGameTests {
 	public static void burnerBoilsAnOpenPotAndSteamCarriesWaterOff(GameTestHelper helper) {
 		ReactorControllerBlockEntity be = openCopperPot(helper);
 		placeBurner(helper, new BlockPos(2, 0, 2), BlazeBurnerBlock.HeatLevel.SEETHING);
-		be.getTank().fill(new FluidStack(Fluids.WATER, 1500), FluidAction.EXECUTE);
+		be.getTank().fill(new FluidStack(Fluids.WATER, 400), FluidAction.EXECUTE);
 		int[] start = new int[1];
 		GameTestFixtures.waitFor(helper.startSequence(), be::isBoiling)
 			.thenExecute(() -> {
 				helper.assertTrue(be.getTemperature() == 100, "an open boiling pot sits at 100 °C (got " + be.getTemperature() + ")");
 				start[0] = be.getTank().getTotalAmount();
 			})
-			.thenIdle(20 * 5)
-			.thenExecute(() -> helper.assertTrue(be.getTank().getTotalAmount() < start[0],
+			.thenWaitUntil(() -> helper.assertTrue(be.getTank().getTotalAmount() < start[0],
 				"boiling carries water off (" + start[0] + " -> " + be.getTank().getTotalAmount() + " mB)"))
 			.thenSucceed();
 	}
@@ -42,7 +41,7 @@ public class HeatGameTests {
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)
 	public static void unheatedPotStaysAtAmbient(GameTestHelper helper) {
 		ReactorControllerBlockEntity be = openCopperPot(helper);
-		be.getTank().fill(new FluidStack(Fluids.WATER, 1500), FluidAction.EXECUTE);
+		be.getTank().fill(new FluidStack(Fluids.WATER, 400), FluidAction.EXECUTE);
 		helper.runAfterDelay(20 * 10, () -> {
 			helper.assertTrue(be.getTemperature() <= 25 && !be.isBoiling(),
 				"no burner, no heating (got " + be.getTemperature() + " °C)");

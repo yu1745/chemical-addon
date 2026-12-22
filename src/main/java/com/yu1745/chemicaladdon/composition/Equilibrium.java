@@ -2,7 +2,6 @@ package com.yu1745.chemicaladdon.composition;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import javax.annotation.Nullable;
 
@@ -152,7 +151,7 @@ public final class Equilibrium {
 	@Override
 	public String toString() {
 		return String.join(" + ", terms(left)) + " = " + String.join(" + ", terms(right))
-			+ String.format(Locale.ROOT, " (log_k %.2g)", logK);
+			+ " (log_k " + logK + ")";
 	}
 
 	private static List<String> terms(List<Term> side) {

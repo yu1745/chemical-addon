@@ -1,7 +1,7 @@
 {
   "type": "chemicaladdon:chemical_reaction",
   "ingredients": [
-    { "fluid": "minecraft:water", "amount": 300 }
+    { "fluid": "minecraft:water", "amount": 4 }
   ],
   "results": [
     { "fluid": "chemicaladdon:hydrogen", "amount": 200 },

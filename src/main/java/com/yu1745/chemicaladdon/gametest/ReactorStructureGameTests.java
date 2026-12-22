@@ -42,7 +42,6 @@ import com.yu1745.chemicaladdon.reactor.StatusPortBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ThermometerPanelBlockEntity;
 import com.yu1745.chemicaladdon.reactor.LiquidLevelGaugePanelBlockEntity;
 import com.yu1745.chemicaladdon.recipe.AllRecipeTypes;
-import com.yu1745.chemicaladdon.recipe.ChemicalReactionRecipe;
 import com.yu1745.chemicaladdon.registry.AllBlocks;
 import com.yu1745.chemicaladdon.registry.AllContainers;
 import com.yu1745.chemicaladdon.registry.AllFluids;
@@ -382,6 +381,7 @@ public class ReactorStructureGameTests {
 			"the alarm must emit a strong redstone signal");
 		helper.assertTrue(thermoState.getAnalogOutputSignal(helper.getLevel(), abs) == 15,
 			"comparator signal should saturate at 15 once the reading reaches the 400°C threshold (dynamic 0°C..threshold scale)");
+		reactor.getTank().clear();
 		helper.succeed();
 	}
 
@@ -416,61 +416,36 @@ public class ReactorStructureGameTests {
 				// temperature, which then cools toward ambient through the shell
 				helper.assertTrue(t0 == t1, "every phase carries the vessel temperature (" + t0 + " vs " + t1 + ")");
 				helper.assertTrue(t0 < 600, "an unheated vessel loses heat toward ambient (got " + t0 + "°C)");
+				be.getTank().clear();
 			})
 			.thenSucceed();
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 40)
-	public static void exothermicDeltaHeatsAllPhases(GameTestHelper helper) {
-		// U1/G2: committing an exothermic whitelist recipe heats EVERY phase.
-		// This calls the real recipe boundary directly: SO2 can otherwise dissolve
-		// through PhysicalSteps before its 200-tick recipe has time to complete,
-		// which is a separate native mass-transfer model and not a heat assertion.
-		ReactorControllerBlockEntity be = buildReactor5x5x5WithGasAt(
-			helper, 0, 0, 1, 2, 0, Direction.SOUTH);
-		be.getTank().fill(new FluidStack(Fluids.WATER, 10000), FluidAction.EXECUTE);
-		be.getTank().fill(new FluidStack(AllFluids.THERMAL_OIL.get().getSource(), 1000), FluidAction.EXECUTE);
-		be.getTank().fill(new FluidStack(AllFluids.SULFUR_DIOXIDE.get().getSource(), 1000), FluidAction.EXECUTE);
-		ResourceLocation so2Absorption = new ResourceLocation(ChemicalAddon.MODID, "chemical_reaction/so2_absorption");
-		var recipe = be.getLevel().getRecipeManager().byKey(so2Absorption).orElseThrow();
-		helper.assertTrue(recipe instanceof ChemicalReactionRecipe,
-			"the heat fixture must resolve the live SO2 absorption recipe");
-		ChemicalReactionRecipe absorption = (ChemicalReactionRecipe) recipe;
-		helper.assertTrue(absorption.matchesStructureRequirements(be, be),
-			"the heat fixture must satisfy the live recipe's structure requirements");
-		helper.assertTrue(commitRecipeForHeatTest(be, absorption),
-			"the fully charged SO2 recipe must commit before heat is observed");
-		for (FluidStack stack : be.getTank().getFluids()) {
-			helper.assertTrue(Temperature.get(stack) > 20,
-				"every phase must carry the committed exotherm (a stack is still at 20°C)");
-		}
-		helper.succeed();
-	}
-
-	/** Test-only access to the package-private completion boundary. */
-	private static boolean commitRecipeForHeatTest(ReactorControllerBlockEntity reactor,
-		ChemicalReactionRecipe recipe) {
-		try {
-			var type = Class.forName("com.yu1745.chemicaladdon.reactor.ReactionLogic");
-			var method = type.getDeclaredMethod("completeRecipe", ReactorControllerBlockEntity.class,
-				ChemicalReactionRecipe.class);
-			method.setAccessible(true);
-			return (boolean) method.invoke(null, reactor, recipe);
-		} catch (ReflectiveOperationException ex) {
-			throw new AssertionError("Cannot invoke the reactor recipe completion boundary", ex);
-		}
+	public static void distributorFeedsGasIntoLiquidAndHeatsAllPhases(GameTestHelper helper) {
+		var vessel = buildReactor5x5x5WithGasAt(helper, 0, 0, 1, 2, 0, Direction.SOUTH);
+		var tank = vessel.getTank();
+		tank.fill(new FluidStack(Fluids.WATER, 10000), FluidAction.EXECUTE);
+		tank.fill(new FluidStack(AllFluids.THERMAL_OIL.get().getSource(), 1000), FluidAction.EXECUTE);
+		var inlet = helper.getBlockEntity(new BlockPos(1, 2, 0)).getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH)
+			.orElseThrow(IllegalStateException::new);
+		var gas = new FluidStack(AllFluids.SULFUR_TRIOXIDE.get().getSource(), 250);
+		helper.assertTrue(inlet.fill(gas, FluidAction.EXECUTE) == 250, "submerged distributor accepts the gas charge");
+		GameTestFixtures.waitFor(helper.startSequence(), () -> tank.getFluids().stream().noneMatch(stack -> stack.getFluid().isSame(gas.getFluid()))
+			&& tank.getFluids().stream().allMatch(stack -> Temperature.get(stack) > 20))
+			.thenExecute(() -> {
+				helper.assertTrue(tank.getTotalAmount() == 11250, "internal absorption preserves transport volume");
+				helper.assertTrue(vessel.getPh() < 3, "the gas charge acidifies the aqueous phase");
+			}).thenSucceed();
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)
 	public static void sealedVesselBuildsPressure(GameTestHelper helper) {
-		// U1/G3: linear sealed-vessel model P_abs = 1 atm × (gas fraction) × (T/T_amb).
-		// A vessel full of gas at ambient reads 0 gauge; heating it pressurises it:
-		// 27000/27000 gas at 900°C -> 101 × (1173.15/293.15) − 101 ≈ 303 kPa gauge.
 		ReactorControllerBlockEntity be = buildReactor5x5x5(helper);
-		be.getTank().fill(new FluidStack(AllFluids.OXYGEN.get().getSource(), 27000), FluidAction.EXECUTE);
+		be.getTank().fill(new FluidStack(AllFluids.OXYGEN.get().getSource(), 1122), FluidAction.EXECUTE);
 		be.setPinnedTemperature(20);
 		helper.assertTrue(be.getPressure() == 0,
-			"a full gas charge at ambient must read 0 gauge (got " + be.getPressure() + " kPa)");
+			"1.122 mol in 27 litres at ambient must read 0 gauge (got " + be.getPressure() + " kPa)");
 		be.setPinnedTemperature(900);
 		int pressure = be.getPressure();
 		helper.assertTrue(pressure >= 300 && pressure <= 306,
@@ -489,6 +464,7 @@ public class ReactorStructureGameTests {
 		helper.assertTrue(be.getTank().getTotalAmount() == 27000, "the vessel should be liquid-full");
 		helper.assertTrue(be.getPressure() == 0,
 			"a liquid-full vessel must not pressurise (got " + be.getPressure() + " kPa)");
+		be.getTank().clear();
 		helper.succeed();
 	}
 

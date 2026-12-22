@@ -1,4 +1,4 @@
-// 1.20.1	2026-10-24T05:17:18.619908983	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-12-14T11:07:08.815012439	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 404f8d84274018255af4e6938f419a71dbabebf5 assets/chemicaladdon/blockstates/air.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 cbba25441cff1b24aa6dfa46cb5f54eb2c7347e6 assets/chemicaladdon/blockstates/baume_gauge_panel.json
@@ -61,8 +61,8 @@ a4ce623ae131b105827266c1e57e8cf09b79972f assets/chemicaladdon/blockstates/tower_
 e34a9ed57a9da8729174288fe1879b30c728aac9 assets/chemicaladdon/blockstates/vessel_copper.json
 a7401eef451af7a5715249e4a0b97cbade452c2b assets/chemicaladdon/blockstates/vessel_steel.json
 1b228576b0fa1fb722a53315d7f27496f4566112 assets/chemicaladdon/blockstates/whitewashed.json
-181ddbc7057a64b6ce6c9871902ec7e8da62c041 assets/chemicaladdon/lang/en_ud.json
-6f91fee7e00cb80183cd0924f805675264237058 assets/chemicaladdon/lang/en_us.json
+728b85ceab1bd31d85dd2ceb4b8f51791a657e9d assets/chemicaladdon/lang/en_ud.json
+451e5a2bbbf1fed1eb9c37b1fc862e62c7808111 assets/chemicaladdon/lang/en_us.json
 736302a02c48b95eab2dc5fc031636ef7f903874 assets/chemicaladdon/models/block/air.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 2c3d0d026a5fbc723fc88baabdb31a5156e3f71a assets/chemicaladdon/models/block/carbon_dioxide.json
@@ -166,6 +166,8 @@ c21b47b9f484802381743f7f7e46f6ffa92737ad assets/chemicaladdon/models/item/bauxit
 39777d826ec4aae7cc159537d6baed8ee6448023 assets/chemicaladdon/models/item/bone_ash_grain.json
 d5dc07fad156af0b149da3569ab9536d05b00ab8 assets/chemicaladdon/models/item/calcium_chloride.json
 e0f565b1528c4eb8e1a9a9636c50a8c0c9e62b42 assets/chemicaladdon/models/item/calcium_chloride_grain.json
+16f79f0b8137cb223ada4c220aef121fc332cb6d assets/chemicaladdon/models/item/calcium_fluoride.json
+bb187ed95db022cc6fc0ae3ad96d3204c0b2e9fc assets/chemicaladdon/models/item/calcium_fluoride_grain.json
 c2012b2b8163c6e1ec2320715eeebf54f28bac03 assets/chemicaladdon/models/item/calcium_sulfite.json
 1a2b9fe3617588d9a9d963b468b1b7627abed0b1 assets/chemicaladdon/models/item/calcium_sulfite_grain.json
 6536752a16a6d09b6045abd7e6de29a4f2cc79a0 assets/chemicaladdon/models/item/catalyst_tray.json
@@ -196,6 +198,8 @@ c201a7fc06cbf9b87cdf7fc71edf9d0ecd2969b4 assets/chemicaladdon/models/item/electr
 2fa206a95d8e0d849750f74d27642bf601854c43 assets/chemicaladdon/models/item/ferric_chloride.json
 99d480db00a8b2f32493654316dc81108fdfbb85 assets/chemicaladdon/models/item/ferric_chloride_grain.json
 942ca2e96d120ac3437e378c33d12f855d59bf94 assets/chemicaladdon/models/item/ferrous_ferric_paper.json
+56d8b90fd441ceffe84048fe2f455fbda796332d assets/chemicaladdon/models/item/ferrous_hydroxide.json
+b52d50d8199c410e314f049277f0e28299a5cd29 assets/chemicaladdon/models/item/ferrous_hydroxide_grain.json
 d0887001ab2a4fa0485038c3140ce6709779604f assets/chemicaladdon/models/item/ferrous_sulfate.json
 7f3665030b2002ebffacee862f78453da0386882 assets/chemicaladdon/models/item/ferrous_sulfate_grain.json
 5212a8b3043fd280e6d359c5a73fc969ce033af8 assets/chemicaladdon/models/item/filter_cake.json
@@ -235,6 +239,10 @@ a533bc59838f383cd0764341f5061ab1fdb752bb assets/chemicaladdon/models/item/magnes
 41f30bda888b9eab58a943e48c96e5842c53016c assets/chemicaladdon/models/item/manganese_dioxide_grain.json
 c73aa84a1c4644b47f53cdb9ac7fc48f81350114 assets/chemicaladdon/models/item/metering_inlet.json
 c3ab58adc2e1a8f3a7d7c351903b5e04fb346657 assets/chemicaladdon/models/item/mixed_residue.json
+fa3e448f5d2f5caf1bef960d959b56eecad4b821 assets/chemicaladdon/models/item/natron.json
+ffe178239aa66e9880ab6b35eb3ba914e3aa53ab assets/chemicaladdon/models/item/natron_grain.json
+ac06c377f86c3fa1abf27a8d534447e4a489195c assets/chemicaladdon/models/item/nickel_hydroxide.json
+ccdedff4d219ebbff05a0da84ccf5724f86623ef assets/chemicaladdon/models/item/nickel_hydroxide_grain.json
 166383fa55e226b8a73c08ea8c2612011b0debdc assets/chemicaladdon/models/item/niter_bed.json
 77e4b2e5c241c857499c4ad501fa0338fe0d9a20 assets/chemicaladdon/models/item/nitrate_nitrite_paper.json
 1198a087d47f455ca15d9db9b5e72c5853395b84 assets/chemicaladdon/models/item/nox_gas_paper.json
