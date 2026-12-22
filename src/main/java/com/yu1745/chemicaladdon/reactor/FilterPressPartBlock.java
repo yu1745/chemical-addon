@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -22,14 +23,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Static screen and frame modules, with event-driven controller invalidation. */
 public class FilterPressPartBlock extends HorizontalDirectionalBlock implements IBE<FilterPressPartBlockEntity> {
     public enum Role implements StringRepresentable {
-        PLAIN, HORIZONTAL, VERTICAL, TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT, FEED, WASH, CAKE;
+        PLAIN, HORIZONTAL, VERTICAL, TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT, FEED, WASH, FILTRATE, CAKE;
         @Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
     public static final EnumProperty<Role> ROLE = EnumProperty.create("role", Role.class);
+    public static final BooleanProperty ASSEMBLED = BooleanProperty.create("assembled");
     public FilterPressPartBlock(Properties p) {
-        super(p); registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(ROLE, Role.PLAIN));
+        super(p);
+        registerDefaultState(defaultBlockState()
+            .setValue(FACING, Direction.NORTH)
+            .setValue(ROLE, Role.PLAIN)
+            .setValue(ASSEMBLED, false));
     }
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING, ROLE); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING, ROLE, ASSEMBLED); }
     @Nullable @Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(FACING, c.getHorizontalDirection().getOpposite()); }
     @Override public Class<FilterPressPartBlockEntity> getBlockEntityClass() { return FilterPressPartBlockEntity.class; }
     @Override public BlockEntityType<? extends FilterPressPartBlockEntity> getBlockEntityType() { return AllBlockEntities.FILTER_PRESS_PART.get(); }

@@ -5,13 +5,18 @@ import javax.annotation.Nullable;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.yu1745.chemicaladdon.composition.Chemistry;
+import com.yu1745.chemicaladdon.composition.parity.KernelSolutionState;
 import com.yu1745.chemicaladdon.fluid.Mixture;
+import com.yu1745.chemicaladdon.fluid.SolidColors;
+import com.yu1745.chemicaladdon.item.MixedResidueItem;
 import com.yu1745.chemicaladdon.registry.AllBlockEntities;
+import com.yu1745.chemicaladdon.registry.AllBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,6 +46,7 @@ public class FilterPressBlockEntity extends KineticBlockEntity implements IHaveG
     private Phase phase = Phase.IDLE;
     private float phaseProgress, extension, previousExtension;
     private final LerpedFloat clientExtension = LerpedFloat.linear().startWithValue(0);
+    private final LerpedFloat clientProgress = LerpedFloat.linear().startWithValue(0);
     private int size, portGeneration, timer;
     private boolean assembled, dirty = true, scanning, syncNeeded, awaitingChunks;
     private float pinnedSpeed = -1;
@@ -64,8 +70,62 @@ public class FilterPressBlockEntity extends KineticBlockEntity implements IHaveG
     public int getFilterArea() { return size * size; }
     public Phase getCyclePhase() { return phase; }
     public float getProgress() { return phaseProgress; }
+    public float getProgress(float partialTicks) { return level != null && level.isClientSide ? clientProgress.getValue(partialTicks) : phaseProgress; }
     public float getPlatenExtension() { return extension; }
     public float getPlatenExtension(float partialTicks) { return level != null && level.isClientSide ? clientExtension.getValue(partialTicks) : Mth.lerp(partialTicks, previousExtension, extension); }
+    public boolean isRunning() {
+        float spd = pinnedSpeed >= 0 ? pinnedSpeed : Math.abs(getSpeed());
+        return isStructureValid() && spd > 0 && !isOverStressed();
+    }
+    /** ARGB tint derived from the active slurry/cake solid, falling back to warm mineral cream. */
+    public int getCakeColor() {
+        int fallback = 0xFFC8B496;
+        for (int i = 0; i < pendingCake.getSlots(); i++) {
+            var stack = pendingCake.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                var solids = MixedResidueItem.engineSolids(stack);
+                if (!solids.isEmpty()) return blendSolidColor(solids);
+            }
+        }
+        for (var fluid : input.getFluids()) {
+            var state = Mixture.engineSolution(fluid);
+            if (state != null && !state.solids().isEmpty()) return blendSolidColor(state.solids());
+        }
+        return fallback;
+    }
+    private static int blendSolidColor(List<KernelSolutionState.SolidPhase> solids) {
+        double total = 0, r = 0, g = 0, b = 0;
+        for (var sp : solids) {
+            if (sp.mol() <= 0) continue;
+            var id = ResourceLocation.tryParse(sp.speciesId());
+            int c = id != null ? SolidColors.of(id) : 0xFFC8B496;
+            r += ((c >> 16) & 0xFF) * sp.mol();
+            g += ((c >> 8) & 0xFF) * sp.mol();
+            b += (c & 0xFF) * sp.mol();
+            total += sp.mol();
+        }
+        if (total <= 0) return 0xFFC8B496;
+        return 0xFF000000 | (Mth.clamp((int) Math.round(r / total), 0, 255) << 16)
+            | (Mth.clamp((int) Math.round(g / total), 0, 255) << 8)
+            | Mth.clamp((int) Math.round(b / total), 0, 255);
+    }
+    public int getFiltrateColor() {
+        return 0xFFA2DCF0;
+    }
+    /** Normalized slurry fill level [0..1] in the chamber, used to drive the visible liquid surface. */
+    public float getSlurryFill() {
+        int cap = Math.max(1, INPUT_CAPACITY * Math.max(1, getFilterArea()));
+        return Mth.clamp((float) input.getTotalAmount() / cap, 0f, 1f);
+    }
+    /** Murky translucent slurry tint blending solution colour with the active suspended solid colour. */
+    public int getSlurryColor() {
+        int base = getFiltrateColor();
+        int solid = getCakeColor();
+        int r = (int) (((base >> 16) & 0xFF) * 0.45 + ((solid >> 16) & 0xFF) * 0.55);
+        int g = (int) (((base >> 8) & 0xFF) * 0.45 + ((solid >> 8) & 0xFF) * 0.55);
+        int b = (int) ((base & 0xFF) * 0.45 + (solid & 0xFF) * 0.55);
+        return 0xFF000000 | (Mth.clamp(r, 0, 255) << 16) | (Mth.clamp(g, 0, 255) << 8) | Mth.clamp(b, 0, 255);
+    }
     public void pinSpeedForTest(float speed) { pinnedSpeed = Math.max(0, speed); }
 
     public void structureChanged() {
@@ -86,12 +146,16 @@ public class FilterPressBlockEntity extends KineticBlockEntity implements IHaveG
             scanning = true;
             int found = FilterPressStructure.detect(level, worldPosition, getFacing());
             awaitingChunks = found == 0 && !FilterPressStructure.loaded(level, worldPosition, getFacing(), 5);
+            boolean wasAssembled = assembled;
+            int oldSize = size;
             boolean changed = assembled != (found != 0) || found != 0 && size != found;
             assembled = found != 0;
             if (assembled) {
                 size = found;
                 updateCapacities();
                 bindParts();
+            } else if (wasAssembled && oldSize > 0) {
+                releaseScreens(oldSize);
             }
             dirty = false;
             scanning = false;
@@ -115,7 +179,8 @@ public class FilterPressBlockEntity extends KineticBlockEntity implements IHaveG
     }
     private void bindParts() {
         int r = (size + 1) / 2;
-        for (int d = 0; d < 3; d++) for (int v = -r; v <= r; v++) for (int u = -r; u <= r; u++) {
+        int bottom = FilterPressStructure.height(size) - 1;
+        for (int d = 0; d <= bottom; d++) for (int v = -r; v <= r; v++) for (int u = -r; u <= r; u++) {
             BlockPos pos = FilterPressStructure.at(worldPosition, getFacing(), u, v, d);
             if (level.getBlockEntity(pos) instanceof FilterPressPartBlockEntity part) part.bind(worldPosition);
             BlockState state = level.getBlockState(pos);
@@ -126,31 +191,53 @@ public class FilterPressBlockEntity extends KineticBlockEntity implements IHaveG
                     if (Math.abs(v) == r && Math.abs(u) == r)
                         role = v > 0 ? (u > 0 ? FilterPressPartBlock.Role.TOP_RIGHT : FilterPressPartBlock.Role.TOP_LEFT)
                             : (u > 0 ? FilterPressPartBlock.Role.BOTTOM_RIGHT : FilterPressPartBlock.Role.BOTTOM_LEFT);
-                    if (u == 0 && v == r && d == 0) role = FilterPressPartBlock.Role.FEED;
-                    if (u == 0 && v == r && d == 1) role = FilterPressPartBlock.Role.WASH;
-                    if (u == 0 && v == -r && d == 1) role = FilterPressPartBlock.Role.CAKE;
+                    if (u == -r && v == 0 && d == bottom - 1) role = FilterPressPartBlock.Role.FEED;
+                    if (u == r && v == 0 && d == bottom - 1) role = FilterPressPartBlock.Role.WASH;
+                    if (u == 0 && v == -r && d == bottom - 1) role = FilterPressPartBlock.Role.FILTRATE;
                 }
-                if (state.getValue(FilterPressPartBlock.ROLE) != role || state.getValue(FilterPressPartBlock.FACING) != getFacing())
-                    level.setBlock(pos, state.setValue(FilterPressPartBlock.ROLE, role).setValue(FilterPressPartBlock.FACING, getFacing()), 2);
+                boolean hideStatic = state.is(AllBlocks.FILTER_PRESS_SCREEN.get())
+                    || state.is(AllBlocks.FILTER_PRESS_FRAME.get());
+                if (state.getValue(FilterPressPartBlock.ROLE) != role
+                    || state.getValue(FilterPressPartBlock.FACING) != getFacing()
+                    || state.getValue(FilterPressPartBlock.ASSEMBLED) != hideStatic)
+                    level.setBlock(pos, state.setValue(FilterPressPartBlock.ROLE, role)
+                        .setValue(FilterPressPartBlock.FACING, getFacing())
+                        .setValue(FilterPressPartBlock.ASSEMBLED, hideStatic), 2);
             }
+        }
+    }
+    public void releaseScreens(int targetSize) {
+        if (level == null || level.isClientSide || targetSize <= 0) return;
+        int r = (targetSize + 1) / 2;
+        int h = FilterPressStructure.height(targetSize);
+        for (int d = 0; d < h; d++) for (int v = -r; v <= r; v++) for (int u = -r; u <= r; u++) {
+            BlockPos pos = FilterPressStructure.at(worldPosition, getFacing(), u, v, d);
+            if (!level.isLoaded(pos)) continue;
+            BlockState state = level.getBlockState(pos);
+            if ((state.is(AllBlocks.FILTER_PRESS_SCREEN.get()) || state.is(AllBlocks.FILTER_PRESS_FRAME.get()))
+                && state.getValue(FilterPressPartBlock.ASSEMBLED))
+                level.setBlock(pos, state.setValue(FilterPressPartBlock.ASSEMBLED, false), 2);
         }
     }
     public boolean containsPart(BlockPos pos) {
         var delta = pos.subtract(worldPosition);
-        int d = delta.getX() * getFacing().getStepX() + delta.getZ() * getFacing().getStepZ();
+        int d = -delta.getY();
+        int v = delta.getX() * getFacing().getStepX() + delta.getZ() * getFacing().getStepZ();
         Direction across = getFacing().getCounterClockWise();
         int u = delta.getX() * across.getStepX() + delta.getZ() * across.getStepZ();
         int r = (size + 1) / 2;
-        return d >= 0 && d <= 2 && Math.abs(u) <= r && Math.abs(delta.getY()) <= r;
+        int bottom = FilterPressStructure.height(size) - 1;
+        return d >= 0 && d <= bottom && Math.abs(u) <= r && Math.abs(v) <= r;
     }
     /** Returns the sole externally reachable face for each process connection. */
     public int portAt(BlockPos pos, @Nullable Direction side) {
         if (!isStructureValid()) return -1;
         int r = (size + 1) / 2;
-        if (pos.equals(FilterPressStructure.at(worldPosition, getFacing(), 0, r, 0)) && side == Direction.UP) return 0;
-        if (pos.equals(FilterPressStructure.at(worldPosition, getFacing(), 0, r, 1)) && side == Direction.UP) return 1;
-        if (pos.equals(FilterPressStructure.at(worldPosition, getFacing(), 0, 0, 2)) && side == getFacing()) return 2;
-        if (pos.equals(FilterPressStructure.at(worldPosition, getFacing(), 0, -r, 1)) && side == Direction.DOWN) return 3;
+        int bottom = FilterPressStructure.height(size) - 1;
+        if (pos.equals(FilterPressStructure.at(worldPosition, getFacing(), -r, 0, bottom - 1)) && side == getFacing().getClockWise()) return 0;
+        if (pos.equals(FilterPressStructure.at(worldPosition, getFacing(), r, 0, bottom - 1)) && side == getFacing().getCounterClockWise()) return 1;
+        if (pos.equals(FilterPressStructure.at(worldPosition, getFacing(), 0, -r, bottom - 1)) && side == getFacing().getOpposite()) return 2;
+        if (pos.equals(FilterPressStructure.at(worldPosition, getFacing(), 0, 0, bottom)) && side == Direction.DOWN) return 3;
         return -1;
     }
     @Override public float calculateStressApplied() {
@@ -161,7 +248,7 @@ public class FilterPressBlockEntity extends KineticBlockEntity implements IHaveG
         super.tick();
         previousExtension = extension;
         if (level == null) return;
-        if (level.isClientSide) { clientExtension.tickChaser(); return; }
+        if (level.isClientSide) { clientExtension.tickChaser(); clientProgress.tickChaser(); return; }
         boolean valid = isStructureValid();
         float speed = pinnedSpeed >= 0 ? pinnedSpeed : Math.abs(getSpeed());
         if (valid && speed > 0 && !isOverStressed()) {
@@ -302,8 +389,15 @@ public class FilterPressBlockEntity extends KineticBlockEntity implements IHaveG
         phaseProgress = Mth.clamp(tag.getFloat("CycleProgress"), 0, 1);
         previousExtension = extension;
         extension = Mth.clamp(tag.getFloat("Extension"), 0, 1);
-        if (clientPacket) clientExtension.chase(extension, Math.max(.001f, Math.abs(extension - clientExtension.getValue()) / 5), LerpedFloat.Chaser.LINEAR);
-        else clientExtension.startWithValue(extension);
+        if (clientPacket) {
+            clientExtension.chase(extension, Math.max(.001f, Math.abs(extension - clientExtension.getValue()) / 5), LerpedFloat.Chaser.LINEAR);
+            float progTarget = phaseProgress;
+            if (progTarget + .25f < clientProgress.getValue()) clientProgress.startWithValue(progTarget);
+            else clientProgress.chase(progTarget, Math.max(.001f, Math.abs(progTarget - clientProgress.getValue()) / 5), LerpedFloat.Chaser.LINEAR);
+        } else {
+            clientExtension.startWithValue(extension);
+            clientProgress.startWithValue(phaseProgress);
+        }
         if (!clientPacket) previousExtension = extension;
         logic.setProgress(tag.getFloat("FilterProgress"));
         input.deserializeNBT(tag.getCompound("input")); wash.deserializeNBT(tag.getCompound("wash")); output.deserializeNBT(tag.getCompound("output"));
@@ -311,7 +405,7 @@ public class FilterPressBlockEntity extends KineticBlockEntity implements IHaveG
         updateCapacities(); dirty = !clientPacket; invalidateRenderBoundingBox();
     }
     @Override protected AABB createRenderBoundingBox() {
-        return new AABB(worldPosition).inflate(4);
+        return new AABB(worldPosition).inflate(8);
     }
     @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
         tooltip.add(Component.translatable("block.chemicaladdon.filter_press"));

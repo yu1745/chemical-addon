@@ -1,34 +1,44 @@
 {
   "textures": {
-    "particle": "chemicaladdon:block/filter_press_frame",
-    "metal": "chemicaladdon:block/filter_press_frame",
-    "copper": "chemicaladdon:block/filter_press",
-    "cloth": "chemicaladdon:block/filter_press_screen"
+    "particle": "chemicaladdon:block/filter_press/oak_beam",
+    "oak": "chemicaladdon:block/filter_press/oak_beam",
+    "oak_end": "chemicaladdon:block/filter_press/oak_beam_end",
+    "panel": "chemicaladdon:block/filter_press/oak_panel",
+    "brass": "chemicaladdon:block/filter_press/brass_plate",
+    "dark": "chemicaladdon:block/filter_press/brass_dark",
+    "bar": "chemicaladdon:block/filter_press/brass_bar",
+    "cloth": "chemicaladdon:block/filter_press/filter_cloth",
+    "cake": "chemicaladdon:block/filter_press/filter_cake",
+    "dial": "chemicaladdon:block/filter_press/gauge_dial",
+    "front": "chemicaladdon:block/filter_press/manifold_front",
+    "stream": "chemicaladdon:block/filter_press/filtrate_stream",
+    "glass": "chemicaladdon:block/filter_press/chamber_glass",
+    "liquid": "chemicaladdon:block/filter_press/slurry_liquid"
   },
   "elements": [
     {
       "from": [
-        6,
+        5.5,
         0,
-        6
+        5.5
       ],
       "to": [
-        10,
-        6,
-        10
+        10.5,
+        5.5,
+        10.5
       ],
       "faces": {
         "north": {
-          "texture": "#metal"
+          "texture": "#oak"
         },
         "south": {
-          "texture": "#metal"
+          "texture": "#oak"
         },
         "east": {
-          "texture": "#metal"
+          "texture": "#oak"
         },
         "west": {
-          "texture": "#metal"
+          "texture": "#oak"
         }
       }
     }

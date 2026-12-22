@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Rear-shaft drive of the three-plane, variable-area screw filter press. */
+/** Top-shaft vertical drive of the three-layer, variable-area screw filter press. */
 public class FilterPressBlock extends HorizontalKineticBlock implements IBE<FilterPressBlockEntity> {
 	private static final double STRESS_IMPACT = 8.0;
 
@@ -25,9 +25,9 @@ public class FilterPressBlock extends HorizontalKineticBlock implements IBE<Filt
 		BlockStressValues.IMPACTS.register(this, () -> STRESS_IMPACT);
 	}
 
-	@Override public Axis getRotationAxis(BlockState state) { return state.getValue(HORIZONTAL_FACING).getAxis(); }
+	@Override public Axis getRotationAxis(BlockState state) { return Axis.Y; }
 	@Override public boolean hasShaftTowards(LevelReader level, BlockPos pos, BlockState state, Direction face) {
-		return face == state.getValue(HORIZONTAL_FACING).getOpposite();
+		return face == Direction.UP;
 	}
 	@Override public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
 		super.onPlace(state, level, pos, old, moving);
@@ -38,6 +38,9 @@ public class FilterPressBlock extends HorizontalKineticBlock implements IBE<Filt
 		FilterPressStructure.changed(level, pos);
 	}
 	@Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
+		if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof FilterPressBlockEntity press) {
+			press.releaseScreens(press.getFilterSize());
+		}
 		super.onRemove(state, level, pos, next, moving);
 		if (!state.is(next.getBlock())) FilterPressStructure.changed(level, pos);
 	}

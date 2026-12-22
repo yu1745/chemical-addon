@@ -1,0 +1,85 @@
+{
+  "textures": {
+    "particle": "chemicaladdon:block/filter_press/oak_beam",
+    "oak": "chemicaladdon:block/filter_press/oak_beam",
+    "oak_end": "chemicaladdon:block/filter_press/oak_beam_end",
+    "panel": "chemicaladdon:block/filter_press/oak_panel",
+    "brass": "chemicaladdon:block/filter_press/brass_plate",
+    "dark": "chemicaladdon:block/filter_press/brass_dark",
+    "bar": "chemicaladdon:block/filter_press/brass_bar",
+    "cloth": "chemicaladdon:block/filter_press/filter_cloth",
+    "cake": "chemicaladdon:block/filter_press/filter_cake",
+    "dial": "chemicaladdon:block/filter_press/gauge_dial",
+    "front": "chemicaladdon:block/filter_press/manifold_front",
+    "stream": "chemicaladdon:block/filter_press/filtrate_stream",
+    "glass": "chemicaladdon:block/filter_press/chamber_glass",
+    "liquid": "chemicaladdon:block/filter_press/slurry_liquid",
+    "needle": "chemicaladdon:block/filter_press/port_feed"
+  },
+  "elements": [
+    {
+      "from": [
+        7.65,
+        7.65,
+        0.0
+      ],
+      "to": [
+        8.35,
+        11.1,
+        0.35
+      ],
+      "faces": {
+        "north": {
+          "texture": "#needle"
+        },
+        "south": {
+          "texture": "#needle"
+        },
+        "east": {
+          "texture": "#needle"
+        },
+        "west": {
+          "texture": "#needle"
+        },
+        "up": {
+          "texture": "#needle"
+        },
+        "down": {
+          "texture": "#needle"
+        }
+      }
+    },
+    {
+      "from": [
+        7.3,
+        7.3,
+        -0.1
+      ],
+      "to": [
+        8.7,
+        8.7,
+        0.45
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

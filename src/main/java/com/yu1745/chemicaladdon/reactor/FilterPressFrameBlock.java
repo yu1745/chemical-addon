@@ -23,12 +23,13 @@ public class FilterPressFrameBlock extends PipeBlock implements IBE<FilterPressP
     public FilterPressFrameBlock(Properties properties) {
         super(.125f, properties);
         BlockState state = defaultBlockState().setValue(FilterPressPartBlock.FACING, Direction.NORTH)
-            .setValue(FilterPressPartBlock.ROLE, FilterPressPartBlock.Role.PLAIN);
+            .setValue(FilterPressPartBlock.ROLE, FilterPressPartBlock.Role.PLAIN)
+            .setValue(FilterPressPartBlock.ASSEMBLED, false);
         for (var property : PROPERTY_BY_DIRECTION.values()) state = state.setValue(property, false);
         registerDefaultState(state);
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FilterPressPartBlock.FACING, FilterPressPartBlock.ROLE);
+        builder.add(FilterPressPartBlock.FACING, FilterPressPartBlock.ROLE, FilterPressPartBlock.ASSEMBLED);
         for (var property : PROPERTY_BY_DIRECTION.values()) builder.add(property);
     }
     public BlockState connections(BlockState state, BlockGetter level, BlockPos pos) {

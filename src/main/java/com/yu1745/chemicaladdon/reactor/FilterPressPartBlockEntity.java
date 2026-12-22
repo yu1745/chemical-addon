@@ -29,7 +29,7 @@ public class FilterPressPartBlockEntity extends SmartBlockEntity implements IHav
         if (master != null && level.isLoaded(master) && level.getBlockEntity(master) instanceof FilterPressBlockEntity press
             && press.isStructureValid() && press.containsPart(worldPosition)) return press;
         for (Direction facing : Direction.Plane.HORIZONTAL)
-        for (int d = 0; d < 3; d++) for (int v = -3; v <= 3; v++) for (int u = -3; u <= 3; u++) {
+        for (int d = 0; d < 7; d++) for (int v = -3; v <= 3; v++) for (int u = -3; u <= 3; u++) {
             BlockPos candidate = FilterPressStructure.at(worldPosition, facing, -u, -v, -d);
             if (level.isLoaded(candidate) && level.getBlockEntity(candidate) instanceof FilterPressBlockEntity press
                 && press.getFacing() == facing && press.isStructureValid() && press.containsPart(worldPosition)) {

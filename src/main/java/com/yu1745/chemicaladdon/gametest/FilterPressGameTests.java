@@ -31,9 +31,10 @@ public class FilterPressGameTests {
     /** Build three frame rings, screen infill only in the middle, and two central heads. */
     public static FilterPressBlockEntity build(GameTestHelper h, BlockPos origin, int size, Direction facing) {
         int r = (size + 1) / 2;
-        for (int d = 0; d < 3; d++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++) {
+        int hgt = FilterPressStructure.height(size);
+        for (int d = 0; d < hgt; d++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++) {
             var block = Math.abs(x) == r || Math.abs(y) == r ? AllBlocks.FILTER_PRESS_FRAME.get()
-                : d == 1 ? AllBlocks.FILTER_PRESS_SCREEN.get()
+                : d > 0 && d < hgt - 1 ? AllBlocks.FILTER_PRESS_SCREEN.get()
                 : x == 0 && y == 0 ? (d == 0 ? AllBlocks.FILTER_PRESS.get() : AllBlocks.FILTER_PRESS_MANIFOLD.get()) : Blocks.AIR;
             var state = block.defaultBlockState();
             if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, block == AllBlocks.FILTER_PRESS.get() ? facing
@@ -85,19 +86,23 @@ public class FilterPressGameTests {
         for (Direction facing : Direction.Plane.HORIZONTAL) for (int size : new int[] {1, 3, 5}) {
             var press = build(h, origin, size, facing);
             int r = (size + 1) / 2;
+            int bottom = FilterPressStructure.height(size) - 1;
             h.assertTrue(press.getFilterArea() == size * size && press.calculateStressApplied() == 8 * size * size,
                 "area determines capacity and base stress");
-            var feedPos = FilterPressStructure.at(origin, facing, 0, r, 0);
-            var washPos = FilterPressStructure.at(origin, facing, 0, r, 1);
-            var cakePos = FilterPressStructure.at(origin, facing, 0, -r, 1);
-            var outPos = origin.relative(facing, 2);
-            h.assertTrue(h.getBlockState(feedPos.above()).isAir() && h.getBlockState(washPos.above()).isAir()
-                && h.getBlockState(cakePos.below()).isAir() && h.getBlockState(outPos.relative(facing)).isAir(), "ports are externally reachable");
-            var feed = fluidPort(h, feedPos, Direction.UP);
+            var feedPos = FilterPressStructure.at(origin, facing, -r, 0, bottom - 1);
+            var washPos = FilterPressStructure.at(origin, facing, r, 0, bottom - 1);
+            var outPos = FilterPressStructure.at(origin, facing, 0, -r, bottom - 1);
+            var cakePos = origin.below(bottom);
+            var feedSide = facing.getClockWise();
+            var washSide = facing.getCounterClockWise();
+            var outSide = facing.getOpposite();
+            h.assertTrue(h.getBlockState(feedPos.relative(feedSide)).isAir() && h.getBlockState(washPos.relative(washSide)).isAir()
+                && h.getBlockState(cakePos.below()).isAir() && h.getBlockState(outPos.relative(outSide)).isAir(), "ports are externally reachable");
+            var feed = fluidPort(h, feedPos, feedSide);
             h.assertTrue(feed.getTanks() == 1 && feed.getFluidInTank(0).isEmpty(), "empty chamber is discoverable as a tank by pipes");
             h.assertTrue(feed.getTankCapacity(0) == 4000 * size * size, "scaled feed chamber");
-            fluidPort(h, washPos, Direction.UP); fluidPort(h, outPos, facing);
-            h.assertTrue(!press.getCapability(ForgeCapabilities.FLUID_HANDLER, facing.getOpposite()).isPresent(), "drive face reserved for shaft");
+            fluidPort(h, washPos, washSide); fluidPort(h, outPos, outSide);
+            h.assertTrue(!press.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.UP).isPresent(), "top drive face reserved for shaft");
             h.assertTrue(h.getBlockEntity(cakePos).getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).isPresent(), "bottom cake outlet");
             h.assertTrue(!h.getBlockEntity(washPos).getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.DOWN).isPresent(), "no internal fluid connection");
             var boundary = FilterPressStructure.at(origin, facing, r, 0, 1);
@@ -110,9 +115,9 @@ public class FilterPressGameTests {
             h.setBlock(boundary, original.setValue(FilterPressPartBlock.FACING, facing.getOpposite()));
             h.assertTrue(press.isStructureValid(), "frame placement direction must not affect formation");
             h.assertTrue(h.getBlockState(boundary).getValue(FilterPressPartBlock.FACING) == facing, "frame appearance follows drive");
-            h.assertTrue(h.getBlockState(origin.relative(facing)).getValue(FilterPressPartBlock.FACING) == facing, "screen automatically aligned");
+            h.assertTrue(h.getBlockState(origin.below()).getValue(FilterPressPartBlock.FACING) == facing, "screen automatically aligned");
             h.assertTrue(h.getBlockState(outPos).getValue(FilterPressPartBlock.FACING) == facing, "manifold automatically aligned");
-            for (int d = 0; d < 3; d++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++)
+            for (int d = 0; d < FilterPressStructure.height(size); d++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++)
                 h.setBlock(FilterPressStructure.at(origin, facing, x, y, d), Blocks.AIR);
         }
         h.succeed();
@@ -137,7 +142,7 @@ public class FilterPressGameTests {
             h.assertTrue(Mixture.engineSolution(press.getOutput().getFluids().get(0)).solids().isEmpty(), "no solids enter filtrate");
             h.assertTrue(press.getOutput().getTotalAmount() + MixedResidueItem.engineLiquor(cake).referenceMb() == 4000 * area, "cake liquor plus filtrate retains transport volume");
             int r = (size + 1) / 2;
-            for (int d = 0; d < 3; d++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++)
+            for (int d = 0; d < FilterPressStructure.height(size); d++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++)
                 h.setBlock(FilterPressStructure.at(origin, Direction.EAST, x, y, d), Blocks.AIR);
         }
         h.succeed();
@@ -186,7 +191,7 @@ public class FilterPressGameTests {
                 "larger area filters the same charge faster: " + holdTicks + " vs " + previousHoldTicks);
             previousHoldTicks = holdTicks;
             int r = (size + 1) / 2;
-            for (int d = 0; d < 3; d++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++)
+            for (int d = 0; d < FilterPressStructure.height(size); d++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++)
                 h.setBlock(FilterPressStructure.at(origin, Direction.SOUTH, x, y, d), Blocks.AIR);
         }
         h.succeed();

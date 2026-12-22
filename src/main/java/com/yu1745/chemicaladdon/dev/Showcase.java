@@ -282,12 +282,13 @@ public final class Showcase {
 	}
 
 	private void filterPress(int x0) {
-		BlockPos drive = origin.offset(x0 + 2, 2, 1);
+		BlockPos drive = origin.offset(x0 + 2, 4, 3);
 		Direction facing = Direction.SOUTH;
 		int r = 2;
-		for (int d = 0; d < 3; d++) for (int v = -r; v <= r; v++) for (int u = -r; u <= r; u++) {
+		int hgt = FilterPressStructure.height(3);
+		for (int d = 0; d < hgt; d++) for (int v = -r; v <= r; v++) for (int u = -r; u <= r; u++) {
 			Block block = Math.abs(u) == r || Math.abs(v) == r ? AllBlocks.FILTER_PRESS_FRAME.get()
-				: d == 1 ? AllBlocks.FILTER_PRESS_SCREEN.get()
+				: d > 0 && d < hgt - 1 ? AllBlocks.FILTER_PRESS_SCREEN.get()
 				: u == 0 && v == 0 ? (d == 0 ? AllBlocks.FILTER_PRESS.get() : AllBlocks.FILTER_PRESS_MANIFOLD.get()) : Blocks.AIR;
 			BlockState state = block.defaultBlockState();
 			if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
