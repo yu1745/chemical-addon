@@ -5,7 +5,7 @@
   "model": "chemicaladdon:models/block/vessel_chamfer_stained.obj",
   "render_type": "minecraft:cutout",
   "textures": {
-    "base": "minecraft:block/iron_block",
+    "base": "chemicaladdon:block/vessel_steel",
     "particle": "minecraft:block/iron_block",
     "stain": "chemicaladdon:block/vessel_rust_2"
   }

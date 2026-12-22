@@ -2,7 +2,7 @@
   "parent": "chemicaladdon:block/vessel_casing_stained",
   "render_type": "minecraft:cutout",
   "textures": {
-    "base": "minecraft:block/bricks",
+    "base": "chemicaladdon:block/vessel_acid_brick",
     "stain": "chemicaladdon:block/vessel_etch_3"
   }
 }

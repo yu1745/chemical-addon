@@ -1,0 +1,109 @@
+{
+  "textures": {
+    "particle": "chemicaladdon:block/filter_press/brass_plate",
+    "brass": "chemicaladdon:block/filter_press/brass_plate",
+    "dark": "chemicaladdon:block/filter_press/brass_dark",
+    "bar": "chemicaladdon:block/filter_press/brass_bar",
+    "screen": "chemicaladdon:block/vessel_hardware/console_screen",
+    "keypad": "chemicaladdon:block/vessel_hardware/console_keypad",
+    "chassis": "chemicaladdon:block/vessel_hardware/console_chassis"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        3.4,
+        2.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        3.4,
+        0.0
+      ],
+      "to": [
+        16.0,
+        6.2,
+        1.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        6.2,
+        0.0
+      ],
+      "to": [
+        16.0,
+        7.4,
+        1.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

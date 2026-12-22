@@ -76,6 +76,7 @@ public class ChemicalAddonClient {
 	public static void init() {
 		net.minecraft.client.gui.screens.MenuScreens.register(AllMenus.PLC.get(), PlcScreen::new);
 		// render the vessel's item buffer + fluid surface inside the hollow interior
+		ReactorControllerRenderer.init();
 		BlockEntityRenderers.register(AllBlockEntities.REACTOR_CONTROLLER.get(), ReactorControllerRenderer::new);
 		BlockEntityRenderers.register(AllBlockEntities.TOWER_CONTROLLER.get(), ReactorControllerRenderer::new);
 		BlockEntityRenderers.register(AllBlockEntities.SETTLING_BASIN.get(), SettlingBasinRenderer::new);

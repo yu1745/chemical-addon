@@ -7,13 +7,18 @@ import java.util.Map;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
+import com.yu1745.chemicaladdon.ChemicalAddon;
 import com.yu1745.chemicaladdon.fluid.Mixture;
 import com.yu1745.chemicaladdon.fluid.Miscibility;
 
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.math.VecHelper;
 import net.createmod.catnip.platform.ForgeCatnipServices;
+import net.createmod.catnip.render.CachedBuffers;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -45,6 +50,21 @@ public class ReactorControllerRenderer extends SmartBlockEntityRenderer<ReactorC
 
 	/** Global speed multiplier for item drift / bob / roll (lower = slower, lazier motion). */
 	private static final float MOTION_SPEED = 0.2f;
+
+	private static PartialModel hardware(String name) {
+		return PartialModel.of(new ResourceLocation(ChemicalAddon.MODID, "block/vessel_hardware/" + name));
+	}
+
+	private static final PartialModel RIM_SEGMENT = hardware("rim_segment");
+	private static final PartialModel HOOP_SEGMENT = hardware("hoop_segment");
+	private static final PartialModel BASE_SKIRT = hardware("base_skirt");
+	private static final PartialModel CORNER_STRAP = hardware("corner_strap");
+	private static final PartialModel REACTOR_LID = hardware("reactor_lid");
+	private static final PartialModel RELIEF_VENT = hardware("relief_vent");
+	private static final PartialModel REACTOR_CONSOLE = hardware("reactor_console");
+
+	/** Forces partial registration before Create/Flywheel bakes models. */
+	public static void init() {}
 
 	public ReactorControllerRenderer(BlockEntityRendererProvider.Context context) {
 		super(context);
@@ -103,6 +123,16 @@ public class ReactorControllerRenderer extends SmartBlockEntityRenderer<ReactorC
 		// layer — the controller may be mounted on ANY ring, and measuring from
 		// its own layer would float the whole contents ringLayer blocks too high.
 		float floorY = reactor.getInteriorBottomRelY();
+
+		// Outer Create brass-and-bronze vessel silhouette (flanged top rim, hoops,
+		// stepped base skirt, chamfered corner straps, and autoclave dome when sealed).
+		if (reactor.isAssembled()) {
+			int outerLight = Math.max(light, LevelRenderer.getLightColor(reactor.getLevel(),
+				reactor.getBlockPos().relative(inward.getOpposite())));
+			renderOuterVesselHardware(reactor, size, height, floorY, cx, cz, ms, buffer, outerLight);
+			renderControllerConsole(reactor, inward, ms, buffer, outerLight);
+		}
+
 		ms.pushPose();
 		ms.translate(0, floorY, 0);
 
@@ -370,6 +400,113 @@ public class ReactorControllerRenderer extends SmartBlockEntityRenderer<ReactorC
 				ms.popPose();
 			}
 		}
+	}
+
+	/**
+	 * Renders the octagonal brass-and-bronze silhouette hardware hugging the assembled
+	 * vessel's chamfered footprint: overhanging bolted top rim (沿), horizontal boiler
+	 * hoops, stepped base skirt, corner edge straps, and — for closed/sealed vessels —
+	 * a stepped autoclave dome with central boss and dual pressure relief vents.
+	 */
+	private void renderOuterVesselHardware(ReactorControllerBlockEntity reactor, int size, int height,
+		float floorY, float cx, float cz, PoseStack ms, MultiBufferSource buffer, int light) {
+		var solid = buffer.getBuffer(RenderType.solid());
+		var state = reactor.getBlockState();
+		float baseY = floorY - 1.0f;
+		float topY = baseY + height;
+		float half = size * 0.5f;
+		float flatLen = Math.max(0.5f, size - 2f);
+		float chamferOffset = half - 0.5f;
+		float chamferLen = (float) Math.sqrt(2.0);
+		float chamferRadius = (half - 0.5f) * (float) Math.sqrt(2.0) - 0.01f;
+
+		// Top bolted flange rim (沿) & stepped base skirt around all 4 flat sides + 4 chamfers
+		float rimY = topY - 0.78f;
+		for (int i = 0; i < 4; i++) {
+			float yaw = i * Mth.HALF_PI;
+			// Flat face segments
+			CachedBuffers.partial(RIM_SEGMENT, state)
+				.translate(cx, rimY, cz).rotateY(yaw).translate(-flatLen * 0.5f, 0f, half)
+				.scale(flatLen, 1f, 1f).light(light).renderInto(ms, solid);
+			CachedBuffers.partial(BASE_SKIRT, state)
+				.translate(cx, baseY, cz).rotateY(yaw).translate(-flatLen * 0.5f, 0f, half)
+				.scale(flatLen, 1f, 1f).light(light).renderInto(ms, solid);
+
+			// 45° chamfered corner bevel segments
+			float cyaw = yaw + Mth.HALF_PI * 0.5f;
+			CachedBuffers.partial(RIM_SEGMENT, state)
+				.translate(cx, rimY, cz).rotateY(cyaw).translate(-chamferLen * 0.5f, 0f, chamferRadius)
+				.scale(chamferLen, 1f, 1f).light(light).renderInto(ms, solid);
+			CachedBuffers.partial(BASE_SKIRT, state)
+				.translate(cx, baseY, cz).rotateY(cyaw).translate(-chamferLen * 0.5f, 0f, chamferRadius)
+				.scale(chamferLen, 1f, 1f).light(light).renderInto(ms, solid);
+
+			// Vertical brass corner straps seated flush at the exact flat-to-chamfer miter seams
+			for (int edgeSide = -1; edgeSide <= 1; edgeSide += 2) {
+				CachedBuffers.partial(CORNER_STRAP, state)
+					.translate(cx, baseY, cz).rotateY(yaw)
+					.translate(edgeSide * flatLen * 0.5f - 0.5f, 0f, half - 0.48f)
+					.scale(1f, height, 1f).light(light).renderInto(ms, solid);
+			}
+		}
+
+		// Sparse, understated horizontal tension bands (0 on 3-tall, 1 on 4..5-tall, 2 on 6..7-tall)
+		int hoopCount = height <= 3 ? 0 : height <= 5 ? 1 : 2;
+		for (int h = 1; h <= hoopCount; h++) {
+			float hy = baseY + height * (h / (float) (hoopCount + 1)) - 0.5f;
+			for (int i = 0; i < 4; i++) {
+				float yaw = i * Mth.HALF_PI;
+				float cyaw = yaw + Mth.HALF_PI * 0.5f;
+				CachedBuffers.partial(HOOP_SEGMENT, state)
+					.translate(cx, hy, cz).rotateY(yaw).translate(-flatLen * 0.5f, 0f, half)
+					.scale(flatLen, 1f, 1f).light(light).renderInto(ms, solid);
+				CachedBuffers.partial(HOOP_SEGMENT, state)
+					.translate(cx, hy, cz).rotateY(cyaw).translate(-chamferLen * 0.5f, 0f, chamferRadius)
+					.scale(chamferLen, 1f, 1f).light(light).renderInto(ms, solid);
+			}
+		}
+
+		// Closed / sealed vessel: single-piece bolted ribbed industrial lid + oversized decorative locking handwheel
+		if (!reactor.isOpen()) {
+			float lidW = size - 0.18f;
+			CachedBuffers.partial(REACTOR_LID, state)
+				.translate(cx - lidW * 0.5f, topY - 0.02f, cz - lidW * 0.5f)
+				.scale(lidW, 0.65f, lidW).light(light).renderInto(ms, solid);
+
+			// Create's built-in brass flywheel raised cleanly above the lid, connected by Create's shaft
+			float wheelScale = size == 3 ? 0.62f : size == 5 ? 0.96f : 1.28f;
+			CachedBuffers.partial(AllPartialModels.SHAFT, state)
+				.translate(cx, topY + 0.18f, cz)
+				.scale(1.0f, 0.72f, 1.0f)
+				.translate(-0.5f, 0f, -0.5f)
+				.light(light).renderInto(ms, solid);
+			CachedBuffers.partial(AllPartialModels.FLYWHEEL, state)
+				.translate(cx, topY + 0.78f, cz)
+				.scale(wheelScale, 0.55f, wheelScale)
+				.translate(-0.5f, -0.5f, -0.5f)
+				.light(light).renderInto(ms, solid);
+
+			float ventOff = Math.max(0.72f, size * 0.28f);
+			CachedBuffers.partial(RELIEF_VENT, state)
+				.translate(cx + ventOff, topY + 0.14f, cz - ventOff * 0.35f)
+				.rotateY(Mth.HALF_PI)
+				.scale(0.82f, 0.82f, 0.82f)
+				.translate(-0.5f, 0f, -0.5f)
+				.light(light).renderInto(ms, solid);
+		}
+	}
+
+	/** Outward-projecting 3D wall-mounted reactor control console with recessed screen & tactile buttons. */
+	private void renderControllerConsole(ReactorControllerBlockEntity reactor, Direction inward,
+		PoseStack ms, MultiBufferSource buffer, int light) {
+		Direction outward = inward.getOpposite();
+		float yaw = -outward.toYRot();
+		CachedBuffers.partial(REACTOR_CONSOLE, reactor.getBlockState())
+			.translate(0.5f, 0.5f, 0.5f)
+			.rotateY(yaw * Mth.DEG_TO_RAD)
+			.translate(-0.5f, -0.5f, 0.48f)
+			.light(light)
+			.renderInto(ms, buffer.getBuffer(RenderType.solid()));
 	}
 
 	/**

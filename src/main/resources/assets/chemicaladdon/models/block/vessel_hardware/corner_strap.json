@@ -1,0 +1,109 @@
+{
+  "textures": {
+    "particle": "chemicaladdon:block/filter_press/brass_plate",
+    "brass": "chemicaladdon:block/filter_press/brass_plate",
+    "dark": "chemicaladdon:block/filter_press/brass_dark",
+    "bar": "chemicaladdon:block/filter_press/brass_bar",
+    "screen": "chemicaladdon:block/vessel_hardware/console_screen",
+    "keypad": "chemicaladdon:block/vessel_hardware/console_keypad",
+    "chassis": "chemicaladdon:block/vessel_hardware/console_chassis"
+  },
+  "elements": [
+    {
+      "from": [
+        7.1,
+        0.0,
+        7.1
+      ],
+      "to": [
+        8.9,
+        16.0,
+        8.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        6.7,
+        0.0,
+        6.7
+      ],
+      "to": [
+        9.3,
+        1.0,
+        9.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        6.7,
+        15.0,
+        6.7
+      ],
+      "to": [
+        9.3,
+        16.0,
+        9.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

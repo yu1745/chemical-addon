@@ -5,7 +5,7 @@
   "model": "chemicaladdon:models/block/vessel_chamfer_stained.obj",
   "render_type": "minecraft:cutout",
   "textures": {
-    "base": "minecraft:block/bricks",
+    "base": "chemicaladdon:block/vessel_acid_brick",
     "particle": "minecraft:block/bricks",
     "stain": "chemicaladdon:block/vessel_etch_3"
   }

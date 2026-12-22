@@ -1,8 +1,8 @@
 {
-  "parent": "chemicaladdon:block/vessel_casing_tinted_stained",
+  "parent": "chemicaladdon:block/vessel_casing_stained",
   "render_type": "minecraft:cutout",
   "textures": {
-    "base": "minecraft:block/iron_block",
+    "base": "chemicaladdon:block/vessel_steel",
     "stain": "chemicaladdon:block/vessel_rust_2"
   }
 }

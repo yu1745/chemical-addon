@@ -2,6 +2,6 @@
   "parent": "chemicaladdon:block/vessel_casing",
   "render_type": "minecraft:cutout",
   "textures": {
-    "base": "minecraft:block/oxidized_copper"
+    "base": "chemicaladdon:block/vessel_copper"
   }
 }
