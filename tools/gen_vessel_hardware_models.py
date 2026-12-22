@@ -171,10 +171,18 @@ def main():
         box((13.8, 3.5, 13.8), (14.8, 4.3, 14.8), "dark"),
     ])
     write("relief_vent", [
-        box((6.0, 0.0, 6.0), (10.0, 1.8, 10.0), "brass"),
-        box((6.7, 1.8, 6.7), (9.3, 7.8, 9.3), "dark"),
-        box((6.4, 7.2, 6.4), (9.6, 9.4, 12.6), "brass"),
-        box((6.9, 5.6, 10.6), (9.1, 7.2, 12.8), "dark"),
+        # Base brass mounting flange
+        box((5.8, 0.0, 5.8), (10.2, 1.6, 10.2), "brass"),
+        # Vertical dark-bronze chimney stack shaft
+        box((6.5, 1.6, 6.5), (9.5, 8.2, 9.5), "dark"),
+        # Mid brass reinforcement collar
+        box((6.2, 5.0, 6.2), (9.8, 5.9, 9.8), "brass"),
+        # Flared hollow brass chimney crown (4 rim walls + recessed dark flue)
+        box((6.0, 8.2, 6.0), (10.0, 9.4, 6.9), "brass"),
+        box((6.0, 8.2, 9.1), (10.0, 9.4, 10.0), "brass"),
+        box((6.0, 8.2, 6.9), (6.9, 9.4, 9.1), "brass"),
+        box((9.1, 8.2, 6.9), (10.0, 9.4, 9.1), "brass"),
+        box((6.9, 8.2, 6.9), (9.1, 8.5, 9.1), "dark"),
     ])
 
     # 6. Sleek wall-mounted 3D Industrial Computer Console (slim CRT monitor + projecting keyboard deck)
