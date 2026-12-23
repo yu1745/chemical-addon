@@ -18,12 +18,11 @@ import com.yu1745.chemengine.kernel.IPhreeqc;
 
 import net.minecraft.resources.ResourceLocation;
 
-final class IndustrialRecipeProbe {
+final class RecipeBalanceCheck {
 	private static final String HEADER = "\n\n| 配方 | 整批投入 | 整批产出 | 核算 |\n|---|---|---|---|\n";
 	private static final Map<String, String> ABSTRACT = Map.of(
 		"minecraft:logs", "原木组成未定义",
 		"minecraft:paper", "纸张组成未定义",
-		"minecraft:bone_block", "骨块组成未定义",
 		"minecraft:coal", "煤的组成未定义",
 		"chemicaladdon:coke", "焦炭组成未定义",
 		"create:crushed_raw_iron", "碎铁矿组成未定义");
@@ -35,7 +34,7 @@ final class IndustrialRecipeProbe {
 	private final ElementInventory balance = new ElementInventory();
 	private int waterEntries;
 
-	private IndustrialRecipeProbe(double waterWeight) {
+	private RecipeBalanceCheck(double waterWeight) {
 		this.waterWeight = waterWeight;
 	}
 
@@ -45,7 +44,7 @@ final class IndustrialRecipeProbe {
 		var failed = new ArrayList<String>();
 		var partial = new ArrayList<String>();
 		for (String type : List.of("chemical_reaction", "calcination")) {
-			var resource = IndustrialRecipeProbe.class.getResource("/data/chemicaladdon/recipes/" + type);
+			var resource = RecipeBalanceCheck.class.getResource("/data/chemicaladdon/recipes/" + type);
 			if (resource == null || !"file".equals(resource.getProtocol())) {
 				failed.add("| " + type + " | — | — | 缺少可遍历的展开资源目录 |");
 				continue;
@@ -56,7 +55,7 @@ final class IndustrialRecipeProbe {
 				if (recipes.isEmpty()) failed.add("| " + type + " | — | — | 无配方 |");
 				for (Path path : recipes) {
 					String name = type + "/" + root.relativize(path);
-					var batch = new IndustrialRecipeProbe(waterWeight);
+					var batch = new RecipeBalanceCheck(waterWeight);
 					try (var reader = Files.newBufferedReader(path)) {
 						var recipe = JsonParser.parseReader(reader).getAsJsonObject();
 						if (!("chemicaladdon:" + type).equals(recipe.get("type").getAsString()))

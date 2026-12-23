@@ -363,17 +363,17 @@ public class VesselLifecycleGameTests {
 	public static void sealedVesselBreakVentsHeavyGasButRetainsLowLiquid(GameTestHelper helper) {
 		ReactorControllerBlockEntity be = buildReactor5x5x5(helper);
 		be.getTank().fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
-		be.getTank().fill(new FluidStack(AllFluids.NITROGEN_DIOXIDE.get().getSource(), 1000), FluidAction.EXECUTE);
-		helper.assertTrue(Miscibility.isGas(new FluidStack(AllFluids.NITROGEN_DIOXIDE.get().getSource(), 1)),
-			"NO2 must be classified by its gas flag, independent of density");
+		be.getTank().fill(new FluidStack(AllFluids.CHLORINE.get().getSource(), 1000), FluidAction.EXECUTE);
+		helper.assertTrue(Miscibility.isGas(new FluidStack(AllFluids.CHLORINE.get().getSource(), 1)),
+			"chlorine must be classified by its gas flag, independent of density");
 
 		// A middle-ring breach is above this shallow liquid charge. The liquid
 		// remains below the hole, while every gas phase escapes the lost enclosure.
 		helper.setBlock(new BlockPos(1, 3, 0), Blocks.AIR.defaultBlockState());
 		helper.assertFalse(be.isAssembled(), "a middle-ring breach must invalidate the sealed vessel");
 		helper.assertTrue(hasFluid(be, Fluids.WATER, 1000), "liquid below the breach must remain contained");
-		helper.assertFalse(hasFluid(be, AllFluids.NITROGEN_DIOXIDE.get().getSource(), 1),
-			"heavy NO2 gas must vent when the sealed pressure boundary is broken");
+		helper.assertFalse(hasFluid(be, AllFluids.CHLORINE.get().getSource(), 1),
+			"chlorine must vent when the sealed pressure boundary is broken");
 		helper.succeed();
 	}
 
@@ -381,7 +381,7 @@ public class VesselLifecycleGameTests {
 	public static void removingSealedVesselLidVentsHeavyGasButRetainsLiquid(GameTestHelper helper) {
 		ReactorControllerBlockEntity be = buildReactor5x5x5(helper);
 		be.getTank().fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
-		be.getTank().fill(new FluidStack(AllFluids.NITROGEN_DIOXIDE.get().getSource(), 1000), FluidAction.EXECUTE);
+		be.getTank().fill(new FluidStack(AllFluids.CHLORINE.get().getSource(), 1000), FluidAction.EXECUTE);
 
 		// Removing a ceiling brick re-adopts the same shell as a valid open vessel,
 		// rather than invalidating it. That transition still loses containment.
@@ -390,8 +390,8 @@ public class VesselLifecycleGameTests {
 			"removing the lid must keep the same vessel assembled but open");
 		helper.assertTrue(hasFluid(be, Fluids.WATER, 1000),
 			"opening the lid must retain the liquid inventory");
-		helper.assertFalse(hasFluid(be, AllFluids.NITROGEN_DIOXIDE.get().getSource(), 1),
-			"heavy NO2 gas must vent on the sealed-to-open transition");
+		helper.assertFalse(hasFluid(be, AllFluids.CHLORINE.get().getSource(), 1),
+			"chlorine must vent on the sealed-to-open transition");
 		helper.succeed();
 	}
 

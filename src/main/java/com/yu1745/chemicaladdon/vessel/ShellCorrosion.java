@@ -25,8 +25,6 @@ public final class ShellCorrosion {
 	static final double AMMONIA_PERMILLE = 5;
 	static final double CHLORINE_PERMILLE = 1;
 	static final double HYPOCHLORITE_PERMILLE = 5;
-	static final double PERMANGANATE_PERMILLE = 1;
-	static final double NITRATE_PERMILLE = 50;
 
 	private ShellCorrosion() {}
 
@@ -51,10 +49,6 @@ public final class ShellCorrosion {
 		if (permille.getOrDefault("Cl2", 0d) > CHLORINE_PERMILLE
 			|| permille.getOrDefault("ClO-1", 0d) > HYPOCHLORITE_PERMILLE) {
 			found.add(Hazard.CHLORINE);
-		}
-		if (permille.getOrDefault("MnO4-1", 0d) > PERMANGANATE_PERMILLE
-			|| (phKnown && ph < 2 && permille.getOrDefault("NO3-1", 0d) > NITRATE_PERMILLE)) {
-			found.add(Hazard.OXIDIZER); // permanganate, or nitric acid
 		}
 		return found;
 	}

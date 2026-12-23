@@ -13,13 +13,13 @@ import java.util.Set;
  * ({@link Profile#of}); glass and shell parts do not contribute.
  */
 public enum ShellMaterial {
-	COPPER("copper", 300, 2.0f, EnumSet.of(Hazard.AMMONIA, Hazard.OXIDIZER, Hazard.CHLORINE)),
+	COPPER("copper", 300, 2.0f, EnumSet.of(Hazard.AMMONIA, Hazard.CHLORINE)),
 	ACID_BRICK("acid_brick", 800, 0.5f, EnumSet.of(Hazard.ALKALI)),
 	STEEL("steel", 600, 1.0f, EnumSet.of(Hazard.ACID, Hazard.CHLORINE));
 
 	/** Media a shell material can be attacked by. */
 	public enum Hazard {
-		ACID, ALKALI, AMMONIA, CHLORINE, OXIDIZER;
+		ACID, ALKALI, AMMONIA, CHLORINE;
 
 		public String langKey() {
 			return "shell.chemicaladdon.hazard." + name().toLowerCase(java.util.Locale.ROOT);

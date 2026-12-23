@@ -219,12 +219,12 @@ tasks.register('engineTest') {
     dependsOn 'engineKernelTest'
 }
 
-tasks.register('industrialReactions', JavaExec) {
+tasks.register('processCheck', JavaExec) {
     group = 'verification'
-    description = 'Screens industrial reactions with the native engine and writes a Markdown report.'
+    description = 'Runs the listed chemical processes on the native engine and checks element balances.'
     classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'com.yu1745.chemicaladdon.composition.parity.IndustrialReactionProbe'
-    workingDir = layout.buildDirectory.dir('reports/industrial-reactions').get().asFile
+    mainClass = 'com.yu1745.chemicaladdon.composition.parity.ProcessCheck'
+    workingDir = layout.buildDirectory.dir('reports/process-check').get().asFile
     doFirst { workingDir.mkdirs() }
 }
 

@@ -3,11 +3,10 @@
 """
 Chemical Addon species/resource generator (M0).
 Single source of truth for the fluid/solid species tables (see the FLUIDS /
-SOLIDS / GRAINS / SOLUTIONS / SLURRIES / BLOCKS tables below and
-plans/08-substance-catalog.md). Generates:
+SOLIDS / GRAINS / SOLUTIONS / SLURRIES / BLOCKS tables below).
+Only substances used by a process in plans/processes.md belong here. Generates:
   - fluid textures   (assets/chemicaladdon/textures/fluid/<id>_still.png + _flow.png)
   - item textures    (assets/chemicaladdon/textures/item/<id>.png, <id>_bucket.png)
-  - block textures   (assets/chemicaladdon/textures/block/*.png)
   - atlas            (assets/minecraft/atlases/blocks.json — stitches fluid sprites
                       into the block atlas; Registrate datagen does NOT emit this)
   - lang             (zh_cn.json fully; lang/default/extra.json = English EXTRA keys
@@ -36,17 +35,12 @@ JAVA = os.path.join(ROOT, "src/main/java/com/yu1745/chemicaladdon/registry")
 # (id, cn, en, color, density, viscosity, temperature_K, is_gas)
 FLUIDS = [
     # --- gases (negative density, low viscosity, translucent) ---
-    ("air",                "空气",     "Air",                 0xC8D8E8, -500, 200, 293, True),
     ("hydrogen",           "氢气",     "Hydrogen",            0xD8E0F0, -100, 200, 293, True),
     ("oxygen",             "氧气",     "Oxygen",              0xB0C8E8, -200, 200, 293, True),
-    ("nitrogen",           "氮气",     "Nitrogen",            0xC0D0E0, -200, 200, 293, True),
     ("chlorine",           "氯气",     "Chlorine",            0x9ED44D, -400, 200, 293, True),
     ("carbon_dioxide",     "二氧化碳", "Carbon Dioxide",      0xB8B8B0, -300, 200, 293, True),
-    ("carbon_monoxide",    "一氧化碳", "Carbon Monoxide",     0xC0C0C8, -250, 200, 293, True),
     ("sulfur_dioxide",     "二氧化硫", "Sulfur Dioxide",      0xE0E0B0, -400, 200, 293, True),
     ("sulfur_trioxide",    "三氧化硫", "Sulfur Trioxide",     0xE8D8C8, -500, 200, 293, True),
-    ("nitric_oxide",       "一氧化氮", "Nitric Oxide",        0xC8A8A8, -350, 200, 293, True),
-    ("nitrogen_dioxide",   "二氧化氮", "Nitrogen Dioxide",    0xB84A2A, -400, 200, 293, True),
     ("ammonia",            "氨气",     "Ammonia",             0xC8E0C8, -350, 200, 293, True),
     ("hydrogen_chloride",  "氯化氢",   "Hydrogen Chloride",   0xD8E8D0, -400, 200, 293, True),
     # --- liquids (pure fluids only; solutions/slurries are species "modes", not fluids) ---
@@ -63,69 +57,31 @@ SOLIDS = [
     ("soda_ash",               "纯碱",   "Soda Ash",        0xF0F0F0),
     ("natron",                 "十水碳酸钠", "Natron",        0xDEE8EA),
     ("sodium_bicarbonate",     "重碱",   "Sodium Bicarbonate", 0xE0E8E0),
-    ("sodium_nitrate", "硝酸钠", "Sodium Nitrate", 0xEEEEE6),
-    ("sodium_nitrite", "亚硝酸钠", "Sodium Nitrite", 0xF0ECD0),
-    ("sodium_sulfite", "亚硫酸钠", "Sodium Sulfite", 0xF0F0EC),
     # --- potassium ---
-    ("plant_ash",              "草木灰", "Plant Ash",       0x9C968C),
     ("potassium_chloride",     "氯化钾", "Potassium Chloride", 0xE8E8E0),
-    ("potassium_nitrate",      "硝酸钾", "Potassium Nitrate", 0xE8E8E8),
-    ("potassium_alum",         "钾明矾", "Potassium Alum",  0xF0F0F8),
     # --- ammonium / nitrogen fertilisers ---
     ("ammonium_chloride",      "氯化铵", "Ammonium Chloride", 0xE8F0E8),
-    ("ammonium_sulfate",       "硫酸铵", "Ammonium Sulfate", 0xE8E8E0),
-    ("ammonium_nitrate",       "硝酸铵", "Ammonium Nitrate", 0xE8E8F0),
-    ("urea",                   "尿素",   "Urea",            0xF0F0F0),
     # --- calcium ---
     ("limestone",              "石灰石", "Limestone",       0xD0D0C0),
     ("quicklime",              "生石灰", "Quicklime",       0xE0E0E0),
     ("slaked_lime",            "熟石灰", "Slaked Lime",     0xE8E8E0),
     ("gypsum",                 "石膏",   "Gypsum",          0xE0E0D0),
-    ("calcium_fluoride", "氟化钙", "Calcium Fluoride", 0xF5F5EF),
     ("calcium_chloride",       "氯化钙", "Calcium Chloride", 0xE0E8F0),
-    ("calcium_sulfite",        "亚硫酸钙", "Calcium Sulfite", 0xE0E8E0),
-    ("crude_niter",            "粗硝",   "Crude Niter",     0xD8D0B8),
-    ("bone_ash",               "骨灰",   "Bone Ash",        0xE6E0D2),
-    ("superphosphate",         "过磷酸钙", "Superphosphate", 0xD8D4C4),
-    ("phosphate_rock",         "磷矿",   "Phosphate Rock",  0xC8B088),
-    ("phosphogypsum",          "磷石膏", "Phosphogypsum",   0xD8D0C0),
     # --- magnesium ---
     ("magnesium_chloride",     "氯化镁", "Magnesium Chloride", 0xE8E8F0),
     ("magnesium_sulfate",      "泻盐",   "Epsom Salt",      0xF0F0F4),
     ("magnesium_hydroxide", "氢氧化镁", "Magnesium Hydroxide", 0xEEEEEE),
     ("magnesium_carbonate", "碳酸镁", "Magnesium Carbonate", 0xF0F0F0),
-    # --- aluminium ---
-    ("bauxite",                "铝土矿", "Bauxite",         0xB85030),
-    ("aluminium_hydroxide",    "氢氧化铝", "Aluminium Hydroxide", 0xE8E8E8),
-    ("alumina",                "氧化铝", "Alumina",         0xF0F0F0),
-    # --- barium ---
-    ("barium_carbonate", "碳酸钡", "Barium Carbonate", 0xF2F2F2),
-    ("barium_sulfate", "硫酸钡", "Barium Sulfate", 0xF6F6F6),
     # --- iron ---
     ("pyrite",                 "黄铁矿", "Pyrite",          0xC8A848),
-    ("ferrous_sulfate", "绿矾", "Green Vitriol", 0x8CC8A0),
-    ("ferric_chloride", "三氯化铁", "Ferric Chloride", 0xC88A2A),
     ("iron_hydroxide", "氢氧化铁", "Ferric Hydroxide", 0xA0522D),
     ("ferrous_hydroxide", "氢氧化亚铁", "Ferrous Hydroxide", 0xB7CDC0),
-    ("nickel_hydroxide", "氢氧化镍", "Nickel Hydroxide", 0x70B76D),
     # --- copper ---
-    ("copper_sulfate",         "硫酸铜", "Copper Sulfate",  0x2285D6),
     ("copper_carbonate",       "碱式碳酸铜", "Basic Copper Carbonate", 0x2FA896),
     ("copper_hydroxide", "氢氧化铜", "Copper Hydroxide", 0x5AA8D8),
-    ("copper_oxide",           "氧化铜", "Copper Oxide",    0x2E2622),
-    # --- zinc ---
-    ("zinc_sulfate", "皓矾", "White Vitriol", 0xF0F0F0),
-    ("zinc_hydroxide", "氢氧化锌", "Zinc Hydroxide", 0xF0F0F0),
-    # --- silver ---
-    ("silver_nitrate", "硝酸银", "Silver Nitrate", 0xECECF0),
-    ("silver_chloride", "氯化银", "Silver Chloride", 0xECECE4),
-    ("silver_carbonate", "碳酸银", "Silver Carbonate", 0xE8E0B0),
     # --- elements, oxides, fuels and process solids ---
     ("sulfur",                 "硫磺",   "Sulfur",          0xD8D838),
-    ("iodine",                 "碘",     "Iodine",          0x343044),
-    ("manganese_dioxide",      "二氧化锰", "Manganese Dioxide", 0x3A342E),
     ("coke",                   "焦炭",   "Coke",            0x4A4A50),
-    ("filter_cake",            "滤渣",   "Filter Cake",     0x908878),
     # B3 catalyst: contact-process vanadium catalyst carrier item (catalysts item tag)
     ("vanadium_pentoxide",      "五氧化二钒催化剂", "Vanadium Pentoxide Catalyst", 0xC8963C),
 ]
@@ -140,51 +96,22 @@ GRAINS = [
     "soda_ash",
     "natron",
     "sodium_bicarbonate",
-    "sodium_nitrate",
-    "sodium_nitrite",
-    "sodium_sulfite",
-    "plant_ash",
     "potassium_chloride",
-    "potassium_nitrate",
-    "potassium_alum",
     "ammonium_chloride",
-    "ammonium_sulfate",
-    "ammonium_nitrate",
     "limestone",
     "quicklime",
     "slaked_lime",
     "gypsum",
-    "calcium_fluoride",
     "calcium_chloride",
-    "calcium_sulfite",
-    "crude_niter",
-    "bone_ash",
-    "superphosphate",
     "magnesium_chloride",
     "magnesium_sulfate",
     "magnesium_hydroxide",
     "magnesium_carbonate",
-    "aluminium_hydroxide",
-    "alumina",
-    "barium_carbonate",
-    "barium_sulfate",
-    "ferrous_sulfate",
-    "ferric_chloride",
     "iron_hydroxide",
     "ferrous_hydroxide",
-    "nickel_hydroxide",
-    "copper_sulfate",
     "copper_carbonate",
     "copper_hydroxide",
-    "copper_oxide",
-    "zinc_sulfate",
-    "zinc_hydroxide",
-    "silver_nitrate",
-    "silver_chloride",
-    "silver_carbonate",
     "sulfur",
-    "iodine",
-    "manganese_dioxide",
 ]
 
 # (id, cn, en, color)
@@ -202,27 +129,16 @@ BLOCKS = [
     ("settling_basin",    "沉淀池控制器", "Settling Basin", 0x5E6E7A),
     ("furnace_controller", "煅烧炉控制器", "Furnace Controller", 0xB05828),
     ("electrolyzer",      "电解槽", "Electrolyzer",     0x5E7A8A),
-    ("heat_exchanger",    "换热器", "Heat Exchanger",   0x7A7A8A),
-    ("compressor",        "压缩机", "Compressor",       0x9A9AA8),
     ("thermometer_panel",  "温度计", "Thermometer", 0x6A6A72),
     ("pressure_gauge_panel", "压力表", "Pressure Gauge", 0x6A7282),
-    ("conductivity_gauge_panel", "电导率计", "Conductivity Gauge", 0x6A8272),
     ("ph_gauge_panel",         "pH 计", "pH Gauge",   0x6A6A82),
     ("baume_gauge_panel",      "波美计", "Baumé Gauge", 0x7E7262),
     ("turbidity_gauge_panel",  "浊度计", "Turbidity Gauge", 0x72786A),
     ("liquid_level_gauge_panel", "液位计", "Liquid Level Gauge", 0x6A7E8E),
-    ("crystallizer_controller", "终点结晶器", "Crystallizer Controller", 0x6E7A6E),
     ("stirring_head",      "搅拌头", "Stirring Head",      0x707880),
     ("gas_distributor",    "气体分布器", "Gas Distributor",  0x68747A),
     ("catalyst_tray",      "催化托盘", "Catalyst Tray",    0x6E5A46),
     ("metering_inlet",     "计量投料口", "Metering Inlet",   0x5E6E8A),
-	("process_state_transmitter", "过程状态发送器", "Process State Transmitter", 0x76695E),
-	("plc_controller",      "化工 PLC", "Chemical PLC",      0xB87333),
-	("plc_io",              "PLC 输入输出模块", "PLC I/O Module", 0x6E6E6E),
-	("test_paper_detector", "试纸检测箱", "Test Paper Detector", 0x6E5A8A),
-	("orp_gauge",           "ORP / pe 计", "ORP / pe Gauge", 0x6A4A7A),
-	("flow_meter",          "流量计", "Flow Meter", 0x4A748A),
-	("solid_bed_gauge",     "固体料层计", "Solid Bed Gauge", 0x7A684A),
 ]
 
 # Consumable test papers / qualitative reagents (U17, plans/12 §2.2): one-time
@@ -234,18 +150,9 @@ TEST_PAPERS = [
     ("wide_ph_paper",              "广泛pH试纸",   "Wide-Range pH Paper",           "WIDE_PH", 0x6BB86B),
     ("silver_nitrate_paper",       "硝酸银试纸",   "Silver Nitrate Paper",          "SILVER_NITRATE", 0xC8C8D8),
     ("barium_chloride_paper",      "氯化钡试纸",   "Barium Chloride Paper",         "BARIUM_CHLORIDE", 0xD8D8C0),
-    ("potassium_thiocyanate_paper", "硫氰酸钾试纸", "Potassium Thiocyanate Paper",  "POTASSIUM_THIOCYANATE", 0xA03030),
-    ("cobalt_glass",               "蓝钴玻璃焰色镜", "Cobalt-Glass Flame Scope",    "COBALT_GLASS", 0x3A5AC8),
-	("hypochlorite_paper",          "有效氯试纸", "Effective Chlorine Paper", "HYPOCHLORITE", 0xD9E67A),
-	("sulfite_paper",               "亚硫酸盐试纸", "Sulfite Paper", "SULFITE", 0xD8D1A8),
-	("ammonium_paper",              "铵离子试纸", "Ammonium Paper", "AMMONIUM", 0x78B7D0),
-	("nitrate_nitrite_paper",       "硝酸盐亚硝酸盐试纸", "Nitrate/Nitrite Paper", "NITRATE_NITRITE", 0xE0B070),
-	("ferrous_ferric_paper",        "亚铁铁离子试纸", "Ferrous/Ferric Paper", "FERROUS_FERRIC", 0xA65A45),
-	("hardness_paper",              "硬度试纸", "Hardness Paper", "HARDNESS", 0x77A8C8),
-	("ammonia_gas_paper",           "氨气检测试纸", "Ammonia Gas Paper", "AMMONIA_GAS", 0x9FCED5),
-	("sulfur_dioxide_gas_paper",    "二氧化硫检测试纸", "Sulfur Dioxide Gas Paper", "SULFUR_DIOXIDE_GAS", 0xD0C777),
-	("chlorine_gas_paper",          "氯气检测试纸", "Chlorine Gas Paper", "CHLORINE_GAS", 0xB6D75B),
-	("nox_gas_paper",               "氮氧化物检测试纸", "NOx Gas Paper", "NOX_GAS", 0xB56B45),
+    ("hypochlorite_paper",          "有效氯试纸", "Effective Chlorine Paper", "HYPOCHLORITE", 0xD9E67A),
+    ("ammonium_paper",              "铵离子试纸", "Ammonium Paper", "AMMONIUM", 0x78B7D0),
+    ("hardness_paper",              "硬度试纸", "Hardness Paper", "HARDNESS", 0x77A8C8),
 ]
 
 # Solution modes ("species = mode", plans/03 §4): NOT registered fluids — only a
@@ -256,33 +163,18 @@ TEST_PAPERS = [
 SOLUTIONS = [
     ("sulfuric_acid",            "硫酸",   "Sulfuric Acid"),
     ("hydrochloric_acid",        "盐酸",   "Hydrochloric Acid"),
-    ("nitric_acid",              "硝酸",   "Nitric Acid"),
     ("brine",                    "饱和盐水", "Saturated Brine"),
     ("caustic_soda_solution",    "烧碱液", "Caustic Soda Solution"),
     ("soda_ash_solution",        "纯碱液", "Soda Ash Solution"),
     ("ammonium_chloride_solution", "氯化铵液", "Ammonium Chloride Solution"),
     ("calcium_chloride_solution",  "氯化钙液", "Calcium Chloride Solution"),
     ("ammonia_water",            "氨水",   "Ammonia Water"),
-    ("ammonium_sulfate_solution", "硫酸铵液", "Ammonium Sulfate Solution"),
-    ("ammonium_nitrate_solution", "硝酸铵液", "Ammonium Nitrate Solution"),
-    ("copper_sulfate_solution",   "硫酸铜液", "Copper Sulfate Solution"),
-    ("potassium_carbonate_solution", "钾碱液", "Potassium Carbonate Solution"),
     ("potassium_chloride_solution", "氯化钾液", "Potassium Chloride Solution"),
-    ("potassium_nitrate_solution", "硝酸钾液", "Potassium Nitrate Solution"),
-    ("potassium_alum_solution", "明矾液", "Alum Solution"),
     ("sodium_bicarbonate_solution", "小苏打液", "Sodium Bicarbonate Solution"),
-    ("sodium_nitrate_solution", "硝酸钠液", "Sodium Nitrate Solution"),
-    ("sodium_nitrite_solution", "亚硝酸钠液", "Sodium Nitrite Solution"),
-    ("sodium_sulphite_solution", "亚硫酸钠液", "Sodium Sulfite Solution"),
     ("sodium_hypochlorite", "次氯酸钠液", "Sodium Hypochlorite Solution"),
-    ("calcium_nitrate_solution", "硝酸钙液", "Calcium Nitrate Solution"),
     ("limewater", "澄清石灰水", "Limewater"),
     ("magnesium_chloride_solution", "氯化镁液", "Magnesium Chloride Solution"),
     ("magnesium_sulfate_solution", "硫酸镁液", "Magnesium Sulfate Solution"),
-    ("ferrous_sulfate_solution", "硫酸亚铁液", "Ferrous Sulfate Solution"),
-    ("ferric_chloride_solution", "三氯化铁液", "Ferric Chloride Solution"),
-    ("zinc_sulfate_solution", "硫酸锌液", "Zinc Sulfate Solution"),
-    ("silver_nitrate_solution", "硝酸银液", "Silver Nitrate Solution"),
 ]
 
 # Slurry modes (plans/03 §12): water + a suspended solid (NOT dissolved ions).
@@ -293,7 +185,6 @@ SLURRIES = [
     ("milk_of_lime",             "石灰乳", "Milk of Lime"),
     ("gypsum_slurry",            "石膏浆", "Gypsum Slurry"),
     ("sodium_bicarbonate_slurry", "重碱浆", "Sodium Bicarbonate Slurry"),
-    ("calcium_sulfite_slurry",   "亚硫酸钙浆", "Calcium Sulfite Slurry"),
 ]
 
 # ---------------------------------------------------------------- png writer
@@ -489,77 +380,6 @@ def make_sack_texture(fill_rgb):
     return rows
 
 
-def make_brush_texture():
-    """16x16 lime brush: wooden handle running up-right, white-dipped bristles at the lower left."""
-    wood = [(0x6B, 0x4A, 0x2A), (0x9A, 0x6E, 0x40)]
-    lime = [(0xD8, 0xD8, 0xD0), (0xF4, 0xF4, 0xEE)]
-    shape = [
-        "...............1",
-        "..............12",
-        ".............12.",
-        "............12..",
-        "...........12...",
-        "..........12....",
-        ".........12.....",
-        "........12......",
-        ".......33.......",
-        "......3333......",
-        ".....LWLW3......",
-        "....WLWLW.......",
-        "...LWLWL........",
-        "...WLWL.........",
-        "....WL..........",
-        "................",
-    ]
-    rows = []
-    for line in shape:
-        row = []
-        for ch in line:
-            if ch in "12":
-                row += [*wood[int(ch) - 1], 255]
-            elif ch == "3":
-                row += [0x50, 0x50, 0x58, 255]
-            elif ch == "L":
-                row += [*lime[0], 255]
-            elif ch == "W":
-                row += [*lime[1], 255]
-            else:
-                row += [0, 0, 0, 0]
-        rows.append(row)
-    return rows
-
-
-def make_whitewash_texture():
-    """16x16 lime-washed surface: off-white with faint brush streaks."""
-    import random
-    rnd = random.Random(7)
-    rows = []
-    for y in range(16):
-        row = []
-        streak = rnd.randint(-4, 3)
-        for x in range(16):
-            v = 236 + streak + rnd.randint(-4, 4)
-            row += [v, v, max(0, v - 6), 255]
-        rows.append(row)
-    return rows
-
-
-def make_plaster_texture(base=0xF0F0EC, jitter=2):
-    """16x16 seamless wall finish: flat light colour, no edges so walls read as one surface
-    (default = troweled lime plaster; gypsum board is cooler and smoother)."""
-    import random
-    rnd = random.Random(11)
-    r, g, b = base >> 16, (base >> 8) & 0xFF, base & 0xFF
-    rows = []
-    for _ in range(16):
-        row = []
-        for _ in range(16):
-            j = rnd.randint(-jitter, jitter)
-            row += [r + j, g + j, b + j, 255]
-        rows.append(row)
-    return rows
-
-
 def make_vial_texture():
     """16x16 glass sample-vial base: a translucent beaker outline (rim + walls +
     floor), transparent interior where the fluid tint shows through. Paired with
@@ -630,23 +450,14 @@ def gen_textures():
         item_art.solid(sid, solid_colors[sid], small=True).save(os.path.join(d, f"{sid}_grain.png"))
     # mixed residue: neutral lump, tinted at runtime by its NBT composition
     write_png(os.path.join(d, "mixed_residue.png"), make_residue_texture(0x9A9A94))
-    # test papers / reagents (U17): paper strip + reagent pad (gas papers in a
-    # holder); the cobalt glass is a lens on a handle
+    # test papers: paper strip + reagent pad
     for pid, _, _, _, color in TEST_PAPERS:
-        img = item_art.cobalt_glass() if pid == "cobalt_glass" \
-            else item_art.paper(pid, color, gas=pid.endswith("_gas_paper"))
-        img.save(os.path.join(d, f"{pid}.png"))
+        item_art.paper(pid, color).save(os.path.join(d, f"{pid}.png"))
     # the generic sample vial (hand-written item, not a species): glass base +
     # fluid mask for the DynamicFluidContainerModel
     write_png(os.path.join(d, "fluid_vial.png"), make_vial_texture())
     # gameplay items (registered in AllGameplayItems, not species)
-    write_png(os.path.join(d, "potash_fertilizer.png"), make_sack_texture(0xE8B8B0))
-    write_png(os.path.join(d, "compound_fertilizer.png"), make_sack_texture(0x9CC870))
-    write_png(os.path.join(d, "lime_brush.png"), make_brush_texture())
     write_png(os.path.join(d, "bleaching_powder.png"), make_sack_texture(0xF2F6E4))
-    write_png(os.path.join(d, "..", "block", "whitewash.png"), make_whitewash_texture())
-    write_png(os.path.join(d, "..", "block", "lime_plaster.png"), make_plaster_texture())
-    write_png(os.path.join(d, "..", "block", "gypsum_board.png"), make_plaster_texture(0xF4F4F0, 1))
     write_png(os.path.join(d, "fluid_vial_mask.png"), make_vial_mask_texture())
 
 def gen_atlas():
@@ -739,442 +550,25 @@ def gen_solution_bucket_models():
             _json.dump(model, f, indent=2)
             f.write("\n")
 
-def make_decant_port_texture(rgb):
-    """Decant port: a brick wall face with a central pipe fitting — a dark
-    circular bore ringed by a metallic flange (and an outer seam), so the block
-    reads as a drain tap on the vessel shell rather than a plain brick."""
-    r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
-    rows = []
-    for y in range(16):
-        row = []
-        for x in range(16):
-            dx = x - 7.5
-            dy = y - 7.5
-            d2 = dx * dx + dy * dy
-            if d2 <= 10.0:
-                row += [24, 26, 30, 255]    # bore (dark opening)
-            elif d2 <= 20.0:
-                row += [118, 124, 134, 255]  # flange (metallic ring)
-            elif d2 <= 28.0:
-                row += [78, 82, 90, 255]     # flange outer seam
-            else:
-                mortar_y = (y % 8) == 7
-                offset = 4 if (y // 8) % 2 else 0
-                mortar = mortar_y or (x + offset) % 8 == 7
-                if mortar:
-                    row += [int(r * 0.55), int(g * 0.55), int(b * 0.55), 255]
-                else:
-                    row += [r, g, b, 255]
-        rows.append(row)
-    return rows
-
-
-def make_panel_texture(rgb):
-    """Machine panel: metal base, dark display strip, status lamp."""
-    r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
-    rows = []
-    for y in range(16):
-        row = []
-        for x in range(16):
-            if y in (0, 15) or x in (0, 15):
-                row += [int(r * 1.2), int(g * 1.2), int(b * 1.2), 255]  # edge highlight
-            elif 7 <= y <= 9 and 3 <= x <= 12:
-                row += [46, 92, 62, 255]  # display strip
-            elif y == 4 and 12 <= x <= 14:
-                row += [200, 60, 60, 255]  # status lamp
-            else:
-                row += [r, g, b, 255]
-        rows.append(row)
-    return rows
-
-
-def make_filter_metal_texture(rgb, ribs=False, seamless=False):
-    """Brushed filter-press steel; optional alternating ribs for plate edges."""
-    r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
-    rows = []
-    for y in range(16):
-        row = []
-        for x in range(16):
-            edge = not seamless and (x in (0, 15) or y in (0, 15))
-            rib = ribs and x % 4 in (0, 1)
-            grain = 10 if (x + y * 3) % 7 == 0 else (-8 if (x * 5 + y) % 11 == 0 else 0)
-            if seamless:
-                grain = (0, 2, 2, 0)[x % 4] + (0, 1, 1, 0)[y % 4]
-            factor = 1.18 if edge else (0.72 if rib else 1.0)
-            row += [max(0, min(255, int(r * factor) + grain)),
-                    max(0, min(255, int(g * factor) + grain)),
-                    max(0, min(255, int(b * factor) + grain)), 255]
-        rows.append(row)
-    return rows
-
-
-def make_filter_port_texture(rgb, port_rgb, symbol):
-    """Bolted flange with a colour-coded world-space port symbol."""
-    base = make_filter_metal_texture(rgb)
-    pr, pg, pb = port_rgb
-    for y in range(16):
-        for x in range(16):
-            dx, dy = x - 7.5, y - 7.5
-            d2 = dx * dx + dy * dy
-            px = [30, 34, 38, 255] if d2 < 10 else ([pr, pg, pb, 255] if d2 < 25 else None)
-            if px is not None:
-                base[y][x * 4:x * 4 + 4] = px
-    # I=input, W=wash, V=filtrate; tiny high-contrast glyphs remain legible at 16 px.
-    glyphs = {
-        "I": ((7,5),(8,5),(7,6),(8,6),(7,7),(8,7),(7,8),(8,8),(7,9),(8,9),(7,10),(8,10)),
-        "W": ((5,5),(10,5),(5,6),(10,6),(5,7),(7,7),(8,7),(10,7),(6,8),(7,8),(8,8),(9,8),(7,9),(8,9),(7,10),(8,10)),
-        "V": ((5,5),(10,5),(5,6),(10,6),(6,7),(9,7),(6,8),(9,8),(7,9),(8,9),(7,10),(8,10))
-        ,"C": ((6,5),(7,5),(8,5),(9,5),(10,5),(5,6),(5,7),(5,8),(5,9),(5,10),(6,11),(7,11),(8,11),(9,11),(10,11))
-    }
-    for x, y in glyphs[symbol]:
-        base[y][x * 4:x * 4 + 4] = [238, 242, 246, 255]
-    return base
-
-
-
-def make_status_port_texture(rgb):
-    """B status port: metal shell face with a dark status window and a four-step
-    indicator bar (the fixed comparator mapping made visible — 0/4/8/12/15)."""
-    r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
-    rows = []
-    for y in range(16):
-        row = []
-        for x in range(16):
-            if y in (0, 15) or x in (0, 15):
-                row += [int(r * 1.2), int(g * 1.2), int(b * 1.2), 255]  # edge highlight
-            elif 5 <= y <= 7 and 3 <= x <= 12:
-                row += [34, 38, 44, 255]  # dark status window
-            elif y == 6 and 4 <= x <= 11:
-                row += [120, 200, 160, 255]  # window text strip
-            elif 10 <= y <= 12 and 4 <= x <= 11:
-                lit = (x - 4) // 2  # 4 lamp segments, left-lit
-                row += ([110, 190, 120, 255] if lit <= 1 else [50, 56, 50, 255])
-            else:
-                row += [r, g, b, 255]
-        rows.append(row)
-    return rows
-
-
-def make_gas_distributor_textures(rgb):
-    """B2 directional gas distributor face set.
-
-    The block's FACING points into the vessel.  Its front face is therefore a
-    porous diffuser plate, while the opposite back face is the external pipe
-    inlet.  The four remaining faces are plain ribbed casing.  Keeping these
-    as separate baked sprites makes the block's process direction legible even
-    before a player checks its blockstate or goggles.
-    """
-    r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
-    side = make_panel_texture(rgb)
-    front = []
-    back = []
-    for y in range(16):
-        front_row = []
-        back_row = []
-        for x in range(16):
-            dx, dy = x - 7.5, y - 7.5
-            d2 = dx * dx + dy * dy
-            # Internal face: bright flange around a dark porous diffuser plate.
-            if d2 <= 49:
-                if d2 <= 36:
-                    if (x in (5, 7, 9, 11) and y in (5, 7, 9, 11)):
-                        front_row += [18, 22, 25, 255]  # diffuser holes
-                    elif d2 <= 30:
-                        front_row += [68, 92, 102, 255]  # perforated plate
-                    else:
-                        front_row += [42, 55, 62, 255]    # plate recess
-                else:
-                    front_row += [156, 166, 174, 255]      # nozzle flange
-            else:
-                front_row += [r, g, b, 255]
-
-            # External face: a pipe coupling with a clearly open central bore.
-            if d2 <= 42:
-                if d2 <= 16:
-                    back_row += [20, 23, 27, 255]         # inlet bore
-                elif d2 <= 28:
-                    back_row += [174, 181, 188, 255]       # coupling ring
-                else:
-                    back_row += [82, 90, 98, 255]          # outer seam
-            else:
-                back_row += [r, g, b, 255]
-        front.append(front_row)
-        back.append(back_row)
-    return front, back, side
-
-
-def make_catalyst_tray_textures(rgb):
-    """B3 catalyst tray face set (see gen_block_textures for orientation)."""
-    r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
-    front = []
-    back = []
-    for y in range(16):
-        front_row = []
-        back_row = []
-        for x in range(16):
-            # Internal face: a shallow grid tray — lattice bars every 4 px with
-            # amber catalyst grains sitting in the cells (deterministic pattern).
-            if (y % 4) == 3 or (x % 4) == 3:
-                front_row += [int(r * 0.6), int(g * 0.6), int(b * 0.6), 255]  # tray bars
-            elif (x * 7 + y * 13) % 5 < 2:
-                front_row += [200, 150, 60, 255]   # catalyst grains (vanadium amber)
-            else:
-                front_row += [34, 30, 26, 255]     # tray recess
-            # External face: flanged access plate with four bolt dots.
-            if x in (2, 13) and y in (2, 13):
-                back_row += [170, 178, 186, 255]   # bolts
-            elif x in (1, 14) or y in (1, 14):
-                back_row += [140, 128, 108, 255]   # flange
-            elif x in (4, 5, 10, 11) and y in (6, 7, 8, 9):
-                back_row += [48, 44, 40, 255]      # slot opening
-            else:
-                back_row += [r, g, b, 255]
-        front.append(front_row)
-        back.append(back_row)
-    return front, back
-
-
-def make_metering_inlet_textures(rgb):
-    """B4 inlet face set: internal nozzle, external valved coupling."""
-    r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
-    front = []
-    back = []
-    for y in range(16):
-        front_row = []
-        back_row = []
-        for x in range(16):
-            if (4 <= x <= 11) and (5 <= y <= 10):
-                front_row += [22, 26, 32, 255] if (6 <= x <= 9 and 7 <= y <= 8) else [150, 158, 168, 255]
-            else:
-                front_row += [r, g, b, 255]
-            dx, dy = x - 7.5, y - 7.5
-            d2 = dx * dx + dy * dy
-            if d2 <= 20:
-                back_row += [20, 23, 27, 255] if d2 <= 9 else [176, 183, 190, 255]
-            elif y in (3, 4) and x in (3, 4, 11, 12):
-                back_row += [235, 200, 60, 255]
-            elif y in (12, 13) and 4 <= x <= 11 and (x - 4) % 2 == 0:
-                back_row += [240, 240, 240, 255]
-            else:
-                back_row += [r, g, b, 255]
-        front.append(front_row)
-        back.append(back_row)
-    return front, back
-
-
-def make_coil_texture(rgb):
-    """Decant hose block placeholder: concentric coil rings of hose on a dark
-    mounting plate (the visible block is mostly the BE renderer's 3D coil;
-    this is the fallback blockitem / world face)."""
-    r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
-    rows = []
-    for y in range(16):
-        row = []
-        for x in range(16):
-            dx = x - 7.5
-            dy = y - 7.5
-            d = (dx * dx + dy * dy) ** 0.5
-            if d <= 1.6:
-                row += [30, 30, 34, 255]          # hose bore
-            elif d <= 6.4 and int(d * 2) % 2 == 0:
-                row += [int(r * 0.8), int(g * 0.8), int(b * 0.8), 255]  # coil shadow side
-            elif d <= 6.4:
-                row += [r, g, b, 255]              # coil lit side
-            else:
-                row += [64, 60, 58, 255]           # mounting plate
-        rows.append(row)
-    return rows
-
-
-def make_stirring_head_textures(rgb):
-    """B1 stirring head (搅拌头): a roof shell block with a shaft coupling on
-    the UP face (dark bore + flange, so a vertical shaft visually docks), a
-    plain underside plate with the shaft stub on the DOWN face (the dynamic
-    shaft + enlarged impeller below it are BE-rendered partials — the static
-    face no longer pretends to be the paddle), and a flanged metal casing on
-    the sides (bolt band + panel)."""
-    r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
-    top = []
-    bottom = []
-    side = []
-    for y in range(16):
-        top_row = []
-        bottom_row = []
-        side_row = []
-        for x in range(16):
-            dx = x - 7.5
-            dy = y - 7.5
-            d2 = dx * dx + dy * dy
-            # UP: shaft coupling
-            if d2 <= 4.0:
-                top_row += [28, 30, 34, 255]        # shaft bore
-            elif d2 <= 14.0:
-                top_row += [122, 128, 138, 255]     # coupling collar
-            elif d2 <= 22.0:
-                top_row += [82, 88, 96, 255]        # collar seam
-            else:
-                top_row += [r, g, b, 255]           # casing plate
-            # DOWN: underside plate with the shaft stub collar (the spinning
-            # shaft itself hangs out of this bore as a rendered partial)
-            if d2 <= 4.0:
-                bottom_row += [40, 42, 48, 255]     # shaft stub bore (4px, the shaft cross-section)
-            elif d2 <= 13.0:
-                bottom_row += [118, 124, 134, 255]  # stub collar
-            elif d2 <= 22.0:
-                bottom_row += [84, 90, 98, 255]     # collar seam ring
-            else:
-                bottom_row += [int(r * 0.72), int(g * 0.72), int(b * 0.72), 255]  # ceiling underside
-            # SIDES: flanged casing with a bolt band
-            if y in (0, 15):
-                side_row += [int(r * 1.15), int(g * 1.15), int(b * 1.15), 255]  # top/bottom edge
-            elif y == 7 or y == 8:
-                side_row += [int(r * 0.55), int(g * 0.55), int(b * 0.55), 255]  # bolt band
-            elif (y == 5 or y == 10) and x % 4 == 2:
-                side_row += [168, 174, 184, 255]    # bolt heads
-            else:
-                side_row += [r, g, b, 255]
-        top.append(top_row)
-        bottom.append(bottom_row)
-        side.append(side_row)
-    return top, bottom, side
-
-
-def make_stir_shaft_texture():
-    """B1 dynamic stirring shaft (BE-rendered partial, 4px column): alternating
-    light/dark uv bands (the classic Create shaft flats) so the kinetic rotation
-    reads, plus a small darker cap region for the segment's lower end face."""
-    rows = []
-    base = 0x8A9099  # polished steel
-    for y in range(16):
-        # subtle vertical machining streaks (rows of the uv band)
-        streak = 1.0 + 0.05 * (((y % 4) - 1.5) / 1.5)
-        row = []
-        for x in range(16):
-            if x < 4:
-                f = 1.08 if x % 4 < 3 else 0.98      # light flat with a soft edge
-            elif x < 8:
-                f = 0.72                              # dark flat
-            else:
-                f = 0.88                              # spare / mid
-            rgb = tuple(max(0, min(255, int(c * f * streak))) for c in
-                        (base >> 16 & 255, base >> 8 & 255, base & 255))
-            row += [rgb[0], rgb[1], rgb[2], 255]
-        rows.append(row)
-    # cap region (uv x 8..11, y 0..3): plate with a darker centre bore
-    for y in range(4):
-        for x in range(8, 12):
-            inner = 9 <= x <= 10 and 1 <= y <= 2
-            c = 0x4E545C if inner else 0x7E848D
-            rows[y][x * 4:x * 4 + 4] = [c >> 16 & 255, c >> 8 & 255, c & 255, 255]
-    return rows
-
-
-def make_stir_impeller_texture():
-    """B1 enlarged impeller (BE-rendered partial): hub column (uv x 0..1,
-    y 0..9), hub caps (uv x 4..5, y 0..1), blade plate with a bright leading
-    edge (uv y 10..15), blade end faces (uv x 2, y 6..11) — uniform along the
-    blade length so the spin does not strobe."""
-    rows = []
-    base = 0x767E88  # brushed steel
-    for y in range(16):
-        row = []
-        for x in range(16):
-            if y < 10 and x < 2:
-                f = 1.0 + 0.04 * ((y % 3) - 1)        # hub: vertical brushing
-            elif y < 2 and 4 <= x < 6:
-                f = 0.62                              # hub cap bore
-            elif x == 2 and 6 <= y < 12:
-                f = 0.66                              # blade end faces
-            elif y >= 10:
-                edge = y - 10                         # blade plate strip
-                f = 1.12 if edge == 0 else 0.92 if edge == 5 else 0.78 if edge == 1 else 1.0
-            else:
-                f = 0.85                              # spare fill
-            rgb = tuple(max(0, min(255, int(c * f))) for c in
-                        (base >> 16 & 255, base >> 8 & 255, base & 255))
-            row += [rgb[0], rgb[1], rgb[2], 255]
-        rows.append(row)
-    return rows
-
-
-def gen_block_textures():
-    d = os.path.join(ASSETS, "textures/block")
-    os.makedirs(d, exist_ok=True)
-    # vessel casings: tools/gen_casing_textures.py (connected texture sets)
-    # reactor_controller: tools/gen_casing_textures.py
-    # Filter press uses Create's copper/brass palette.  These local textures are
-    # reserved for the labelled process flanges and item fallback particles.
-    write_png(os.path.join(d, "filter_press.png"), make_filter_metal_texture(0xB87333))
-    write_png(os.path.join(d, "filter_press_frame.png"), make_filter_metal_texture(0x686874, seamless=True))
-    write_png(os.path.join(d, "filter_press_frame_end.png"), make_filter_metal_texture(0x686874))
-    write_png(os.path.join(d, "filter_press_screen.png"), make_filter_metal_texture(0x8A7658, ribs=True))
-    write_png(os.path.join(d, "filter_press_feed_marker.png"), make_filter_port_texture(0x686874, (222, 139, 42), "I"))
-    write_png(os.path.join(d, "filter_press_wash_marker.png"), make_filter_port_texture(0x686874, (54, 126, 205), "W"))
-    write_png(os.path.join(d, "filter_press_cake_marker.png"), make_filter_port_texture(0x686874, (194, 156, 66), "C"))
-    write_png(os.path.join(d, "filter_press_manifold_front.png"), make_filter_port_texture(0xB87333, (222, 139, 42), "I"))
-    write_png(os.path.join(d, "filter_press_manifold_top.png"), make_filter_port_texture(0xB87333, (54, 126, 205), "W"))
-    write_png(os.path.join(d, "filter_press_manifold_bottom.png"), make_filter_port_texture(0xB87333, (52, 158, 92), "V"))
-    write_png(os.path.join(d, "filter_press_manifold_side.png"), make_filter_metal_texture(0xB87333))
-    write_png(os.path.join(d, "settling_basin.png"), make_panel_texture(0x5E6E7A))
-    write_png(os.path.join(d, "electrolyzer.png"), make_panel_texture(0x5E7A8A))
-    write_png(os.path.join(d, "heat_exchanger.png"), make_panel_texture(0x7A7A8A))
-    write_png(os.path.join(d, "compressor.png"), make_panel_texture(0x9A9AA8))
-
-    # decant_hose was missing from here since D18.5 — runData's blockstate
-    # provider for it failed on the absent texture (U1 fix)
-    write_png(os.path.join(d, "decant_hose.png"), make_coil_texture(0xB87333))
-    # B1 stirring head: coupling / underside stub / casing face set
-    head_top, head_bottom, head_side = make_stirring_head_textures(0x707880)
-    write_png(os.path.join(d, "stirring_head_top.png"), head_top)
-    write_png(os.path.join(d, "stirring_head_bottom.png"), head_bottom)
-    write_png(os.path.join(d, "stirring_head_side.png"), head_side)
-    # B1 stirring head dynamic partials: rotating shaft flats + enlarged impeller
-    write_png(os.path.join(d, "stirring_shaft.png"), make_stir_shaft_texture())
-    write_png(os.path.join(d, "stirring_impeller.png"), make_stir_impeller_texture())
-    # B2 gas distributor: FACING points inward.  The inward face is a porous
-    # diffuser, the opposite face is the sole external pipe inlet, and the
-    # other four faces are ordinary metal casing.
-    gas_front, gas_back, gas_side = make_gas_distributor_textures(0x68747A)
-    # B3 catalyst tray: FACING points into the vessel. The inward face is a
-    # perforated tray bed speckled with catalyst grains, the outward face is a
-    # flanged access plate (the sole item endpoint), the other four are casing.
-    tray_front, tray_back = make_catalyst_tray_textures(0x6E5A46)
-    # B status port: shell casing with status window + step indicator
-    inlet_front, inlet_back = make_metering_inlet_textures(0x5E6E8A)
-
-
 # Extra lang keys added by hand (GUIs, goggles, diagnostics, assemble messages).
 # These survive regeneration; edit them here, never in the generated json.
 EXTRA_LANG_ZH = {
     "itemGroup.chemicaladdon": "化学附属",
     "item.chemicaladdon.fluid_vial": "样品瓶",
     "item.chemicaladdon.temperature_debug": "温度调试棒",
-    "item.chemicaladdon.potash_fertilizer": "钾肥",
-    "item.chemicaladdon.compound_fertilizer": "复合肥",
-    "item.chemicaladdon.lime_brush": "石灰刷",
     "item.chemicaladdon.bleaching_powder": "漂白粉",
     "item.chemicaladdon.bleaching_powder.tooltip": "右键已染色的羊毛、地毯、床、混凝土、陶瓦、玻璃、蜡烛：褪回原色",
-    "item.chemicaladdon.lime_brush.tooltip": "右键石质或木质方块把它刷白；用水瓶右键可洗掉",
-    "block.chemicaladdon.whitewashed": "石灰粉刷面",
-    "block.chemicaladdon.lime_plaster": "石灰抹灰板",
     "block.chemicaladdon.chemical_glass_pane": "化学玻璃板",
-    "block.chemicaladdon.gypsum_board": "石膏板",
     "block.chemicaladdon.tower_controller": "分段塔控制器",
     "block.chemicaladdon.tower_tray": "塔板",
     "block.chemicaladdon.tower_jacket": "夹套冷却壳",
     "goggles.chemicaladdon.tower_stage": "第 %s 段：%s/%s mB，%s°C，pH %s",
     "goggles.chemicaladdon.tower_flooding": "液泛：气量超过塔板通气上限，加大塔截面或减少进气",
-    "item.chemicaladdon.compound_fertilizer.tooltip": "右键作物：周围 7×7 范围直接催熟，甘蔗、仙人掌、下界疣也有效",
     "block.chemicaladdon.salt_ore": "盐矿石",
-    "block.chemicaladdon.niter_bed": "硝石床",
-    "block.chemicaladdon.niter_bed.not_ready": "硝霜还没长满（%s/%s）：继续投喂腐肉、种子等有机物",
-    "item.chemicaladdon.potash_fertilizer.tooltip": "右键作物：催熟周围 5×5 范围，甘蔗、仙人掌、下界疣也有效",
     "item.chemicaladdon.mixed_residue": "混合盐渣",
     "goggles.chemicaladdon.temperature": "温度：%s°C",
     "goggles.chemicaladdon.shell": "壳体：%s",
-    "goggles.chemicaladdon.shell.rating": "耐温 %s°C · %s",
-    "goggles.chemicaladdon.shell.pressure_rated": "可承压",
-    "goggles.chemicaladdon.shell.not_pressure_rated": "不承压",
+    "goggles.chemicaladdon.shell.rating": "耐温 %s°C",
     "goggles.chemicaladdon.shell.weak": "怕：%s",
     "goggles.chemicaladdon.shell.overheated": "超过壳体耐温 %s°C！",
     "goggles.chemicaladdon.boiling": "沸腾中：多余热量在蒸发水分",
@@ -1186,15 +580,6 @@ EXTRA_LANG_ZH = {
     "goggles.chemicaladdon.basin_scoop_empty": "池底沉淀不足一份，铲不出来",
     "goggles.chemicaladdon.basin_sun.spent": "母液已晒到极限：剩下的是富镁苦卤，可抽出另作他用",
     "goggles.chemicaladdon.seawater_intake.ok": "正在取海水",
-    "block.chemicaladdon.effluent_outfall": "排污口",
-    "goggles.chemicaladdon.effluent_outfall.idle": "等待排放（只收 pH 6～9、无固体的清液）",
-    "goggles.chemicaladdon.effluent_outfall.ok": "正在排放",
-    "goggles.chemicaladdon.effluent_outfall.acidic": "拒收：酸性（pH < 6），先用石灰中和",
-    "goggles.chemicaladdon.effluent_outfall.alkaline": "拒收：碱性（pH > 9），先中和",
-    "goggles.chemicaladdon.effluent_outfall.solids": "拒收：含固体，先沉降或压滤",
-    "goggles.chemicaladdon.effluent_outfall.gas": "拒收：气体不能排入",
-    "goggles.chemicaladdon.effluent_outfall.not_aqueous": "拒收：不是水相液体",
-    "goggles.chemicaladdon.effluent_outfall.disposed": "累计排放 %s mB",
     "goggles.chemicaladdon.electrolyzer.plates": "电极板 %s / %s（铁板右键加装，每块多跑一批）",
     "block.chemicaladdon.hydrogen_burner": "氢燃烧器",
     "goggles.chemicaladdon.hydrogen_burner.lit": "燃烧中：超高热",
@@ -1207,7 +592,6 @@ EXTRA_LANG_ZH = {
     "goggles.chemicaladdon.cooling": "降温中：净散热 %s kW",
     "goggles.chemicaladdon.shell.corroding": "壳体腐蚀中：%s 块受损，最重 %s/3 级（%s）",
     "goggles.chemicaladdon.shell.corrosion": "壳体受损：%s 块，最重 %s/3 级（可修补）",
-    "status.chemicaladdon.compressor_shell_not_pressure_rated": "壳体不承压（需钢壳）",
     "shell.chemicaladdon.material.copper": "铜",
     "shell.chemicaladdon.material.acid_brick": "耐酸砖",
     "shell.chemicaladdon.material.steel": "钢",
@@ -1215,7 +599,6 @@ EXTRA_LANG_ZH = {
     "shell.chemicaladdon.hazard.alkali": "碱",
     "shell.chemicaladdon.hazard.ammonia": "氨",
     "shell.chemicaladdon.hazard.chlorine": "氯",
-    "shell.chemicaladdon.hazard.oxidizer": "氧化剂",
     "goggles.chemicaladdon.heat.none": "无热级",
     "goggles.chemicaladdon.heat.heated": "加热",
     "goggles.chemicaladdon.heat.superheated": "超级加热",
@@ -1262,10 +645,6 @@ EXTRA_LANG_ZH = {
     "goggles.chemicaladdon.pressure_gauge_threshold": "报警阈值：%s kPa",
     "goggles.chemicaladdon.pressure_gauge_alarm": "报警：超压",
     "goggles.chemicaladdon.pressure_gauge_no_vessel": "未连接反应釜",
-    "goggles.chemicaladdon.conductivity": "电导率：%s mS",
-    "goggles.chemicaladdon.conductivity_gauge_threshold": "设定点：%s mS",
-    "goggles.chemicaladdon.conductivity_gauge_clean": "达标：电导率已降至设定点",
-    "goggles.chemicaladdon.conductivity_gauge_no_vessel": "未连接反应釜",
     # U17 instrument trio + M08 crystalliser + test papers
     "goggles.chemicaladdon.ph": "pH：%s",
     "goggles.chemicaladdon.ph_gauge_threshold": "阈值：pH %s（%s报警）",
@@ -1290,44 +669,11 @@ EXTRA_LANG_ZH = {
     "goggles.chemicaladdon.liquid_level_gauge_threshold": "报警阈值：%s%%",
     "goggles.chemicaladdon.liquid_level_gauge_no_vessel": "未连接反应釜",
     "goggles.chemicaladdon.liquid_level_gauge_alarm": "报警：高液位",
-	"goggles.chemicaladdon.plc": "PLC：%s / %s",
-	"goggles.chemicaladdon.process_state_transmitter": "过程状态：%s",
-	"goggles.chemicaladdon.process_state_transmitter_progress": "进度：%s%%",
-	"message.chemicaladdon.process_state_transmitter": "过程状态发送器：%s",
-	"process_state_transmitter.chemicaladdon.unbound": "未连接过程设备",
-	"goggles.chemicaladdon.plc_fault": "故障：%s",
-	"goggles.chemicaladdon.plc_io": "PLC 输入输出模块",
-	"goggles.chemicaladdon.test_paper_detector": "试纸检测箱",
-	"detector.chemicaladdon.minimum": "量程下限",
-	"detector.chemicaladdon.maximum": "量程上限",
-	"detector.chemicaladdon.no_paper": "未装试纸",
-	"detector.chemicaladdon.range": "量程：%s‰ ～ %s‰",
-	"detector.chemicaladdon.signal": "输出信号：%s",
-	"screen.chemicaladdon.plc.placeholder": "输入 PLC 指令或 function scan(plc) { ... }",
-	"screen.chemicaladdon.plc.save": "保存",
-	"screen.chemicaladdon.plc.run": "运行",
-	"screen.chemicaladdon.plc.stop": "停止",
-	"screen.chemicaladdon.plc.instruction": "指令模式",
-	"screen.chemicaladdon.plc.javascript": "JS 模式",
-	"paper.chemicaladdon.target_positive": "%s：检出",
-	"paper.chemicaladdon.target_negative": "%s：未检出",
-	"paper.chemicaladdon.target.hypochlorite": "有效氯",
-	"paper.chemicaladdon.target.sulfite": "亚硫酸盐",
-	"paper.chemicaladdon.target.ammonium": "铵离子",
-	"paper.chemicaladdon.target.nitrate_nitrite": "硝酸盐/亚硝酸盐",
-	"paper.chemicaladdon.target.ferrous_ferric": "亚铁/铁离子",
-	"paper.chemicaladdon.target.hardness": "钙镁硬度",
-	"paper.chemicaladdon.target.ammonia_gas": "氨气",
-	"paper.chemicaladdon.target.sulfur_dioxide_gas": "二氧化硫",
-	"paper.chemicaladdon.target.chlorine_gas": "氯气",
-	"paper.chemicaladdon.target.nox_gas": "氮氧化物",
-	"gauge.chemicaladdon.minimum": "量程下限",
-	"gauge.chemicaladdon.maximum": "量程上限",
-	"goggles.chemicaladdon.flow": "流量：%s mB/拍",
-	"goggles.chemicaladdon.solid_bed": "固体料层：%s mB",
-	"orp_gauge.chemicaladdon.maximum": "pe 量程上限",
-	"goggles.chemicaladdon.orp": "pe：%s",
-	"goggles.chemicaladdon.range": "量程：%s ～ %s",
+    "paper.chemicaladdon.target_positive": "%s：检出",
+    "paper.chemicaladdon.target_negative": "%s：未检出",
+    "paper.chemicaladdon.target.hypochlorite": "有效氯",
+    "paper.chemicaladdon.target.ammonium": "铵离子",
+    "paper.chemicaladdon.target.hardness": "钙镁硬度",
     "goggles.chemicaladdon.metering_inlet": "计量投料口",
     "goggles.chemicaladdon.metering_inlet.progress": "本批：%s/%s mB（余 %s mB）",
     "metering_inlet.chemicaladdon.dose": "投料量",
@@ -1338,10 +684,6 @@ EXTRA_LANG_ZH = {
     "metering_inlet.chemicaladdon.status.no_capacity": "反应釜无容量",
     "metering_inlet.chemicaladdon.status.metering": "计量投料中",
     "metering_inlet.chemicaladdon.status.ready": "待投料（空手右键重置批次）",
-    "goggles.chemicaladdon.crystallizer_condensate": "馏出水量：%s mB",
-    "goggles.chemicaladdon.crystallizer_state": "状态：",
-    "goggles.chemicaladdon.crystallizer_endpoint": "已到终点（停热）",
-    "goggles.chemicaladdon.crystallizer_concentrating": "蒸发浓缩中",
     "paper.chemicaladdon.litmus_red": "石蕊试纸：变红（酸性）",
     "paper.chemicaladdon.litmus_blue": "石蕊试纸：变蓝（碱性）",
     "paper.chemicaladdon.litmus_purple": "石蕊试纸：紫色（中性）",
@@ -1352,22 +694,14 @@ EXTRA_LANG_ZH = {
     "paper.chemicaladdon.agno3_negative": "硝酸银试纸：无变化——未检出氯离子",
     "paper.chemicaladdon.bacl2_positive": "氯化钡试纸：白色沉淀——检出硫酸根",
     "paper.chemicaladdon.bacl2_negative": "氯化钡试纸：无变化——未检出硫酸根",
-    "paper.chemicaladdon.kscn_positive": "KSCN 试纸：血红色——检出铁离子",
-    "paper.chemicaladdon.kscn_negative": "KSCN 试纸：无色——未检出铁离子",
-    "paper.chemicaladdon.flame_potassium": "透过蓝钴玻璃：紫色火焰——含钾",
-    "paper.chemicaladdon.flame_sodium": "焰色反应：黄色火焰——含钠",
-    "paper.chemicaladdon.flame_calcium": "焰色反应：砖红色火焰——含钙",
-    "paper.chemicaladdon.flame_none": "焰色反应：无特征焰色",
     "paper.chemicaladdon.hint": "%s：对反应釜控制器或壁砖右键蘸取",
     "goggles.chemicaladdon.saturation": "饱和态：",
     "thermometer.chemicaladdon.threshold": "报警阈值",
     "pressure_gauge.chemicaladdon.threshold": "报警阈值",
-    "conductivity_gauge.chemicaladdon.threshold": "设定点",
     "ph_gauge.chemicaladdon.threshold": "报警阈值",
     "baume_gauge.chemicaladdon.threshold": "设定点",
     "turbidity_gauge.chemicaladdon.threshold": "报警阈值",
     "liquid_level_gauge.chemicaladdon.threshold": "报警阈值",
-    "crystallizer.chemicaladdon.setpoint": "终点设定（°Bé）",
     "status.chemicaladdon.underheated": "欠烧（温度不足）",
     "status.chemicaladdon.calcining": "煅烧中",
     "status.chemicaladdon.overheated": "过热警告",
@@ -1377,14 +711,6 @@ EXTRA_LANG_ZH = {
     "status.chemicaladdon.cell_no_power": "断电",
     "status.chemicaladdon.cell_running": "电解中",
     "status.chemicaladdon.cell_output_full": "输出已满",
-    "goggles.chemicaladdon.hx_hot": "热侧：%s°C / %s mB",
-    "goggles.chemicaladdon.hx_cold": "冷侧：%s°C / %s mB",
-    "goggles.chemicaladdon.hx_recovered": "累计回收：%s J",
-    "goggles.chemicaladdon.hx_delta": "ΔT：%s°C",
-    "status.chemicaladdon.compressor_unbound": "未绑定",
-    "status.chemicaladdon.compressor_vessel_not_sealed": "容器未密闭",
-    "status.chemicaladdon.compressor_no_power": "断电",
-    "status.chemicaladdon.compressor_pressurizing": "保压中",
     "status.chemicaladdon.not_assembled": "未成型",
     "status.chemicaladdon.reacting": "反应中",
     "status.chemicaladdon.temperature": "温度不满足",
@@ -1402,7 +728,6 @@ EXTRA_LANG_ZH = {
     "assemble.chemicaladdon.south_side": "南侧",
     "assemble.chemicaladdon.east_side": "东侧",
     "assemble.chemicaladdon.west_side": "西侧",
-    "gui.chemicaladdon.hint": "状态请戴工程师护目镜查看",
     "goggles.chemicaladdon.gas_distributor": "气体分布器",
     "goggles.chemicaladdon.gas_distributor.rate": "窗口流量：%s/%s mB",
     "gas_distributor.chemicaladdon.status.unbound": "未绑定反应釜",
@@ -1428,9 +753,7 @@ EXTRA_LANG_EN = {
     # The zh name lives in EXTRA_LANG_ZH (zh_cn.json is fully py-generated).
     "goggles.chemicaladdon.temperature": "Temperature: %s°C",
     "goggles.chemicaladdon.shell": "Shell: %s",
-    "goggles.chemicaladdon.shell.rating": "Rated %s°C · %s",
-    "goggles.chemicaladdon.shell.pressure_rated": "pressure rated",
-    "goggles.chemicaladdon.shell.not_pressure_rated": "not pressure rated",
+    "goggles.chemicaladdon.shell.rating": "Rated %s°C",
     "goggles.chemicaladdon.shell.weak": "Vulnerable to: %s",
     "goggles.chemicaladdon.shell.overheated": "Above shell rating %s°C!",
     "goggles.chemicaladdon.boiling": "Boiling: surplus heat is evaporating water",
@@ -1439,24 +762,12 @@ EXTRA_LANG_EN = {
     "goggles.chemicaladdon.basin_sun.rain": "Raining: no evaporation",
     "goggles.chemicaladdon.basin_sun.covered": "Surface covered: no sunlight",
     "goggles.chemicaladdon.basin_sun.dry": "No solution to evaporate",
-    "block.chemicaladdon.niter_bed.not_ready": "The niter crust is not ready (%s/%s): keep feeding rotten flesh, seeds and other organic waste",
     "goggles.chemicaladdon.tower_stage": "Stage %s: %s/%s mB, %s°C, pH %s",
     "goggles.chemicaladdon.tower_flooding": "Flooding: more gas than the trays can pass; widen the tower or cut the gas feed",
     "item.chemicaladdon.bleaching_powder.tooltip": "Use on dyed wool, carpet, beds, concrete, terracotta, glass or candles to strip the dye",
-    "item.chemicaladdon.lime_brush.tooltip": "Use on stone or wooden blocks to whitewash them; a water bottle washes it off",
-    "item.chemicaladdon.compound_fertilizer.tooltip": "Use on crops: brings a 7x7 area to maturity, including sugar cane, cactus and nether wart",
-    "item.chemicaladdon.potash_fertilizer.tooltip": "Use on crops: grows a 5x5 area, including sugar cane, cactus and nether wart",
     "goggles.chemicaladdon.basin_scoop_empty": "Not enough settled solid on the floor to shovel out",
     "goggles.chemicaladdon.basin_sun.spent": "Mother liquor fully concentrated: draw off the magnesium-rich bittern",
     "goggles.chemicaladdon.seawater_intake.ok": "Drawing seawater",
-    "goggles.chemicaladdon.effluent_outfall.idle": "Waiting (takes clear liquor at pH 6-9 only)",
-    "goggles.chemicaladdon.effluent_outfall.ok": "Discharging",
-    "goggles.chemicaladdon.effluent_outfall.acidic": "Refused: acidic (pH < 6) - neutralise with lime first",
-    "goggles.chemicaladdon.effluent_outfall.alkaline": "Refused: alkaline (pH > 9) - neutralise first",
-    "goggles.chemicaladdon.effluent_outfall.solids": "Refused: carries solids - settle or filter first",
-    "goggles.chemicaladdon.effluent_outfall.gas": "Refused: gases cannot be discharged",
-    "goggles.chemicaladdon.effluent_outfall.not_aqueous": "Refused: not an aqueous liquid",
-    "goggles.chemicaladdon.effluent_outfall.disposed": "Discharged %s mB",
     "goggles.chemicaladdon.electrolyzer.plates": "Electrode plates %s / %s (right-click an iron sheet to add; one more batch each)",
     "goggles.chemicaladdon.hydrogen_burner.lit": "Burning: superheated",
     "goggles.chemicaladdon.hydrogen_burner.out": "Out: pipe in hydrogen to keep it lit",
@@ -1468,7 +779,6 @@ EXTRA_LANG_EN = {
     "goggles.chemicaladdon.cooling": "Cooling: losing %s kW",
     "goggles.chemicaladdon.shell.corroding": "Shell corroding: %s casings damaged, worst %s/3 (%s)",
     "goggles.chemicaladdon.shell.corrosion": "Shell damaged: %s casings, worst %s/3 (repairable)",
-    "status.chemicaladdon.compressor_shell_not_pressure_rated": "Shell not pressure rated (needs steel)",
     "shell.chemicaladdon.material.copper": "Copper",
     "shell.chemicaladdon.material.acid_brick": "Acid-proof brick",
     "shell.chemicaladdon.material.steel": "Steel",
@@ -1476,7 +786,6 @@ EXTRA_LANG_EN = {
     "shell.chemicaladdon.hazard.alkali": "alkali",
     "shell.chemicaladdon.hazard.ammonia": "ammonia",
     "shell.chemicaladdon.hazard.chlorine": "chlorine",
-    "shell.chemicaladdon.hazard.oxidizer": "oxidizers",
     "goggles.chemicaladdon.heat.none": "No heat",
     "goggles.chemicaladdon.heat.heated": "Heated",
     "goggles.chemicaladdon.heat.superheated": "Superheated",
@@ -1523,10 +832,6 @@ EXTRA_LANG_EN = {
     "goggles.chemicaladdon.pressure_gauge_threshold": "Threshold: %s kPa",
     "goggles.chemicaladdon.pressure_gauge_alarm": "ALARM",
     "goggles.chemicaladdon.pressure_gauge_no_vessel": "Not attached to a reactor",
-    "goggles.chemicaladdon.conductivity": "Conductivity: %s mS",
-    "goggles.chemicaladdon.conductivity_gauge_threshold": "Setpoint: %s mS",
-    "goggles.chemicaladdon.conductivity_gauge_clean": "CLEAN: conductivity at/below setpoint",
-    "goggles.chemicaladdon.conductivity_gauge_no_vessel": "Not attached to a reactor",
     # U17 instrument trio + M08 crystalliser + test papers
     "goggles.chemicaladdon.ph": "pH: %s",
     "goggles.chemicaladdon.ph_gauge_threshold": "Threshold: pH %s (alarm when reading %s)",
@@ -1551,44 +856,11 @@ EXTRA_LANG_EN = {
     "goggles.chemicaladdon.liquid_level_gauge_threshold": "Threshold: %s%%",
     "goggles.chemicaladdon.liquid_level_gauge_no_vessel": "Not attached to a reactor",
     "goggles.chemicaladdon.liquid_level_gauge_alarm": "ALARM: high level",
-	"goggles.chemicaladdon.plc": "PLC: %s / %s",
-	"goggles.chemicaladdon.process_state_transmitter": "Process state: %s",
-	"goggles.chemicaladdon.process_state_transmitter_progress": "Progress: %s%%",
-	"message.chemicaladdon.process_state_transmitter": "Process state transmitter: %s",
-	"process_state_transmitter.chemicaladdon.unbound": "Not attached to process equipment",
-	"goggles.chemicaladdon.plc_fault": "Fault: %s",
-	"goggles.chemicaladdon.plc_io": "PLC I/O Module",
-	"goggles.chemicaladdon.test_paper_detector": "Test Paper Detector",
-	"detector.chemicaladdon.minimum": "Range minimum",
-	"detector.chemicaladdon.maximum": "Range maximum",
-	"detector.chemicaladdon.no_paper": "No paper installed",
-	"detector.chemicaladdon.range": "Range: %s‰ to %s‰",
-	"detector.chemicaladdon.signal": "Output signal: %s",
-	"screen.chemicaladdon.plc.placeholder": "Enter PLC instructions or function scan(plc) { ... }",
-	"screen.chemicaladdon.plc.save": "Save",
-	"screen.chemicaladdon.plc.run": "Run",
-	"screen.chemicaladdon.plc.stop": "Stop",
-	"screen.chemicaladdon.plc.instruction": "Instruction",
-	"screen.chemicaladdon.plc.javascript": "JavaScript",
-	"paper.chemicaladdon.target_positive": "%s: detected",
-	"paper.chemicaladdon.target_negative": "%s: not detected",
-	"paper.chemicaladdon.target.hypochlorite": "effective chlorine",
-	"paper.chemicaladdon.target.sulfite": "sulfite",
-	"paper.chemicaladdon.target.ammonium": "ammonium",
-	"paper.chemicaladdon.target.nitrate_nitrite": "nitrate/nitrite",
-	"paper.chemicaladdon.target.ferrous_ferric": "ferrous/ferric iron",
-	"paper.chemicaladdon.target.hardness": "calcium/magnesium hardness",
-	"paper.chemicaladdon.target.ammonia_gas": "ammonia gas",
-	"paper.chemicaladdon.target.sulfur_dioxide_gas": "sulfur dioxide",
-	"paper.chemicaladdon.target.chlorine_gas": "chlorine gas",
-	"paper.chemicaladdon.target.nox_gas": "nitrogen oxides",
-	"gauge.chemicaladdon.minimum": "Range minimum",
-	"gauge.chemicaladdon.maximum": "Range maximum",
-	"goggles.chemicaladdon.flow": "Flow: %s mB/scan",
-	"goggles.chemicaladdon.solid_bed": "Solid bed: %s mB",
-	"orp_gauge.chemicaladdon.maximum": "pe range maximum",
-	"goggles.chemicaladdon.orp": "pe: %s",
-	"goggles.chemicaladdon.range": "Range: %s to %s",
+    "paper.chemicaladdon.target_positive": "%s: detected",
+    "paper.chemicaladdon.target_negative": "%s: not detected",
+    "paper.chemicaladdon.target.hypochlorite": "effective chlorine",
+    "paper.chemicaladdon.target.ammonium": "ammonium",
+    "paper.chemicaladdon.target.hardness": "calcium/magnesium hardness",
     "goggles.chemicaladdon.metering_inlet": "Metering Inlet",
     "goggles.chemicaladdon.metering_inlet.progress": "Batch: %s/%s mB (%s mB left)",
     "metering_inlet.chemicaladdon.dose": "Batch Dose",
@@ -1599,10 +871,6 @@ EXTRA_LANG_EN = {
     "metering_inlet.chemicaladdon.status.no_capacity": "Vessel has no capacity",
     "metering_inlet.chemicaladdon.status.metering": "Metering batch",
     "metering_inlet.chemicaladdon.status.ready": "Ready (empty-hand click resets)",
-    "goggles.chemicaladdon.crystallizer_condensate": "Distillate: %s mB",
-    "goggles.chemicaladdon.crystallizer_state": "Status:",
-    "goggles.chemicaladdon.crystallizer_endpoint": "endpoint reached (heat cut)",
-    "goggles.chemicaladdon.crystallizer_concentrating": "evaporating",
     "paper.chemicaladdon.litmus_red": "Litmus paper: red (acidic)",
     "paper.chemicaladdon.litmus_blue": "Litmus paper: blue (alkaline)",
     "paper.chemicaladdon.litmus_purple": "Litmus paper: purple (neutral)",
@@ -1613,22 +881,14 @@ EXTRA_LANG_EN = {
     "paper.chemicaladdon.agno3_negative": "AgNO₃ paper: no change — no chloride",
     "paper.chemicaladdon.bacl2_positive": "BaCl₂ paper: white precipitate — sulfate detected",
     "paper.chemicaladdon.bacl2_negative": "BaCl₂ paper: no change — no sulfate",
-    "paper.chemicaladdon.kscn_positive": "KSCN paper: blood red — ferric iron detected",
-    "paper.chemicaladdon.kscn_negative": "KSCN paper: colourless — no ferric iron",
-    "paper.chemicaladdon.flame_potassium": "Through cobalt glass: lilac flame — potassium",
-    "paper.chemicaladdon.flame_sodium": "Flame test: yellow flame — sodium",
-    "paper.chemicaladdon.flame_calcium": "Flame test: brick-red flame — calcium",
-    "paper.chemicaladdon.flame_none": "Flame test: no characteristic flame",
     "paper.chemicaladdon.hint": "%s: right-click a reactor controller or wall brick to dip",
     "goggles.chemicaladdon.saturation": "Saturation:",
     "thermometer.chemicaladdon.threshold": "Alarm Threshold",
     "pressure_gauge.chemicaladdon.threshold": "Alarm Threshold",
-    "conductivity_gauge.chemicaladdon.threshold": "Setpoint",
     "ph_gauge.chemicaladdon.threshold": "Alarm Threshold",
     "baume_gauge.chemicaladdon.threshold": "Setpoint",
     "turbidity_gauge.chemicaladdon.threshold": "Alarm Threshold",
     "liquid_level_gauge.chemicaladdon.threshold": "Alarm Threshold",
-    "crystallizer.chemicaladdon.setpoint": "Endpoint Setpoint (°Bé)",
     "status.chemicaladdon.underheated": "Underheated (raw charge)",
     "status.chemicaladdon.calcining": "Calcining",
     "status.chemicaladdon.overheated": "Overheated",
@@ -1638,14 +898,6 @@ EXTRA_LANG_EN = {
     "status.chemicaladdon.cell_no_power": "No power",
     "status.chemicaladdon.cell_running": "Running",
     "status.chemicaladdon.cell_output_full": "Output full",
-    "goggles.chemicaladdon.hx_hot": "Hot side: %s°C / %s mB",
-    "goggles.chemicaladdon.hx_cold": "Cold side: %s°C / %s mB",
-    "goggles.chemicaladdon.hx_recovered": "Recovered: %s J",
-    "goggles.chemicaladdon.hx_delta": "ΔT: %s°C",
-    "status.chemicaladdon.compressor_unbound": "Not bound",
-    "status.chemicaladdon.compressor_vessel_not_sealed": "Vessel not sealed",
-    "status.chemicaladdon.compressor_no_power": "No power",
-    "status.chemicaladdon.compressor_pressurizing": "Pressurizing",
     "status.chemicaladdon.not_assembled": "Not assembled",
     "status.chemicaladdon.reacting": "Reacting",
     "status.chemicaladdon.temperature": "Temperature not met",
@@ -1658,7 +910,6 @@ EXTRA_LANG_EN = {
     "assemble.chemicaladdon.ring_gap": "brick missing in the wall",
     "assemble.chemicaladdon.interior_blocked": "interior is blocked",
     "assemble.chemicaladdon.too_short": "need at least 1 wall layer (height 3)",
-    "gui.chemicaladdon.hint": "Wear engineer goggles to see reactor state",
     "goggles.chemicaladdon.gas_distributor": "Gas Distributor",
     "goggles.chemicaladdon.gas_distributor.rate": "Window flow: %s/%s mB",
     "gas_distributor.chemicaladdon.status.unbound": "Not bound to a vessel",
@@ -1885,11 +1136,10 @@ if __name__ == "__main__":
     gen_atlas()
     gen_bucket_models()
     gen_solution_bucket_models()
-    gen_block_textures()
     gen_lang()
     gen_fluids_java()
     gen_fluid_colors_java()
     gen_solid_colors_java()
     gen_items_java()
     gen_grain_crushing_recipes()
-    print(f"OK: {len(FLUIDS)} fluids, {len(SOLIDS)} solids, {len(SOLUTIONS)} solutions, {len(SLURRIES)} slurries, {len(BLOCKS)} blocks -> textures/atlas/lang/Java generated")
+    print(f"OK: {len(FLUIDS)} fluids, {len(SOLIDS)} solids, {len(SOLUTIONS)} solutions, {len(SLURRIES)} slurries, {len(BLOCKS)} blocks -> fluid+item textures/atlas/lang/Java generated")

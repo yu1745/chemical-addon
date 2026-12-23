@@ -126,94 +126,10 @@ public class NativeSeparationGameTests {
 		helper.succeed();
 	}
 
-	/** Native redox products must remain physical ledger entries from precipitation through settling and cake extraction. */
-	@GameTest(template = "empty_15", timeoutTicks = 200)
-	public static void iodineManganeseAndSulfurNativePhasesSurviveSeparation(GameTestHelper helper) {
-		assertNativePhase(helper, "iodine", "I2(cr)");
-		assertNativePhase(helper, "manganese_dioxide", "MnO2(s)");
-		assertNativePhase(helper, "sulfur", "EngineSulfur");
-		List<KernelSolutionState.SolidPhase> products = List.of(
-			new KernelSolutionState.SolidPhase("chemicaladdon:iodine", 3, KernelSolutionState.SolidLocation.SUSPENDED),
-			new KernelSolutionState.SolidPhase("chemicaladdon:manganese_dioxide", 6, KernelSolutionState.SolidLocation.SUSPENDED),
-			new KernelSolutionState.SolidPhase("chemicaladdon:sulfur", 9, KernelSolutionState.SolidLocation.SUSPENDED));
-		FluidStack source = GameTestFixtures.declaredSolid(1, Map.of("NaCl", .1), 3000, products);
-		FluidStack restored = FluidStack.loadFluidStackFromNBT(source.writeToNBT(new net.minecraft.nbt.CompoundTag()).copy());
-		helper.assertTrue(Mixture.engineSolution(restored) != null, "NBT round trip retains the engine-owned state");
-		ReactorTank tank = new ReactorTank(3000, () -> {});
-		helper.assertTrue(tank.fill(restored, FluidAction.EXECUTE) == 3000, "all serialized native product liquor enters the vessel");
-		FluidStack sample = tank.drainSlurryZone(1000, FluidAction.EXECUTE);
-		Map<String, Double> oneThird = Map.of("chemicaladdon:iodine", 1d,
-			"chemicaladdon:manganese_dioxide", 2d, "chemicaladdon:sulfur", 3d);
-		for (var expected : oneThird.entrySet()) {
-			helper.assertTrue(close(expected.getValue(), solidMol(sample, expected.getKey()))
-				&& close(expected.getValue() * 2, solidMol(tank.getFluids().get(0), expected.getKey())),
-				"one-third slurry draw preserves the separate native ledger entry for " + expected.getKey());
-		}
-		helper.assertTrue(tank.settleSuspended(Long.MAX_VALUE, FluidAction.EXECUTE) > 0,
-			"native redox solids settle into the sediment ledger");
-		List<ItemStack> cakes = new ArrayList<>();
-		tank.extractSolids(cakes::add, true);
-		helper.assertTrue(cakes.size() == 1, "settled native redox products form one recoverable cake");
-		List<KernelSolutionState.SolidPhase> extracted = MixedResidueItem.engineSolids(cakes.get(0));
-		helper.assertTrue(extracted.size() == 3
-			&& extracted.stream().allMatch(s -> s.location() == KernelSolutionState.SolidLocation.SEDIMENT)
-			&& extracted.stream().map(KernelSolutionState.SolidPhase::speciesId).collect(java.util.stream.Collectors.toSet())
-				.equals(java.util.Set.of("chemicaladdon:iodine", "chemicaladdon:manganese_dioxide", "chemicaladdon:sulfur")),
-			"cake keeps each native product identity and its sediment location");
-		for (var expected : oneThird.entrySet()) {
-			helper.assertTrue(close(expected.getValue() * 2, extracted.stream().filter(s -> s.speciesId().equals(expected.getKey()))
-				.mapToDouble(KernelSolutionState.SolidPhase::mol).sum()),
-				"filter cake preserves the separate native ledger entry for " + expected.getKey());
-		}
-		helper.succeed();
-	}
-
 	private static void assertNativePhase(GameTestHelper helper, String species, String expectedPhase) {
 		var def = PhaseBridge.def(new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, species));
 		helper.assertTrue(def != null && expectedPhase.equals(def.phaseName()) && def.equation() == null,
 			"species " + species + " uses the database native phase " + expectedPhase);
-	}
-
-	/** A kinetic sulfide oxidation must materialize elemental sulfur in the game-owned native-solid ledger. */
-	@GameTest(template = "empty_15", timeoutTicks = 200)
-	public static void hypochloriteOxidisedSulfideEntersElementalSulfurLedger(GameTestHelper helper) {
-		FluidStack feed = GameTestFixtures.declared(1, Map.of("NaOCl", .005, "Na2S", .010), 1000);
-		TickDriver.Step zero = TickDriver.step(List.of(feed), 0);
-		helper.assertTrue(zero.valid && zero.state != null, "zero-step sulfide charge commits an engine state");
-		Map<String, Double> before = nativeTotals(zero.state, "Hyp", "Sulfide", "Szero");
-		helper.assertTrue(before.get("Hyp") > 0 && before.get("Sulfide") > 0 && before.get("Szero") < 1e-12,
-			"real NaOCl and Na2S ingress creates protected Hyp/Sulfide inventories without spontaneous Szero");
-		// Keep this window short enough that the deliberate excess-Hyp follow-up
-		// channel has not yet oxidised the newly formed Szero inventory.
-		TickDriver.Step step = TickDriver.step(List.of(feed), 0.000001);
-		helper.assertTrue(step.valid && step.state != null, "native sulfide oxidation commits an engine state");
-		Map<String, Double> after = nativeTotals(step.state, "Hyp", "Sulfide", "Szero");
-		double sulfur = solidMol(step.state, "chemicaladdon:sulfur", KernelSolutionState.SolidLocation.SUSPENDED);
-		double sulfurBefore = solidMol(zero.state, "chemicaladdon:sulfur", KernelSolutionState.SolidLocation.SUSPENDED);
-		double sulfideLoss = before.get("Sulfide") - after.get("Sulfide");
-		double zeroGain = after.get("Szero") - before.get("Szero") + sulfur - sulfurBefore;
-		helper.assertTrue(sulfur > 1e-8 && step.phases.getOrDefault("EngineSulfur", 0d) > 1e-8,
-			"Hyp + Sulfide produces EngineSulfur and writes it as suspended chemicaladdon:sulfur");
-		helper.assertTrue(sulfideLoss > 1e-8 && Math.abs(sulfideLoss - zeroGain) < 1e-8,
-			"each consumed protected Sulfide unit becomes dissolved Szero plus exact sulfur-solid ledger inventory");
-		helper.succeed();
-	}
-
-	@GameTest(template = "empty_15", timeoutTicks = 200)
-	public static void permanganateFormulaIngressEntersManganeseDioxideLedger(GameTestHelper helper) {
-		FluidStack feed = GameTestFixtures.declared(1, Map.of("Na2SO3", .010, "KMnO4", .006), 1000);
-		TickDriver.Step zero = TickDriver.step(List.of(feed), 0);
-		helper.assertTrue(zero.valid && zero.state != null, "zero-step permanganate charge commits an engine state");
-		Map<String, Double> before = nativeTotals(zero.state, "Sul", "Mnvii");
-		helper.assertTrue(before.get("Sul") > 0 && before.get("Mnvii") > 0,
-			"real Na2SO3 and KMnO4 ingress create protected Sul/Mnvii inventories");
-		TickDriver.Step step = TickDriver.step(List.of(feed), 0.1);
-		helper.assertTrue(step.valid && step.state != null, "native permanganate step commits an engine state");
-		double manganeseDioxide = solidMol(step.state, "chemicaladdon:manganese_dioxide",
-			KernelSolutionState.SolidLocation.SUSPENDED);
-		helper.assertTrue(manganeseDioxide > 1e-8 && step.phases.getOrDefault("MnO2(s)", 0d) > 1e-8,
-			"neutral KMnO4 + sulfite route writes native MnO2 to the game solid ledger");
-		helper.succeed();
 	}
 
 	private static double solidMol(FluidStack stack) {

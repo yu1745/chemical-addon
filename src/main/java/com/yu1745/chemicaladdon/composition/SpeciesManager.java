@@ -89,36 +89,16 @@ public class SpeciesManager {
 	 * listener re-reads the datapack (which can override them) at world load.
 	 */
 	private static final String[] BUILTIN_SPECIES = {
-		"hydrogen", "nitrogen", "oxygen", "carbon_monoxide", "hydrogen_chloride",
-		"ammonia", "sulfur_dioxide", "sulfur_trioxide", "carbon_dioxide", "chlorine", "ammoniated_brine", "rock_salt", "water", "limestone", "gypsum",
-		"sulfuric_acid", "hydrochloric_acid", "nitric_acid",
-		"caustic_soda_solution", "soda_ash_solution", "ammonium_chloride_solution",
-		"calcium_chloride_solution", "ammonia_water", "milk_of_lime",
-		"ammonium_sulfate_solution", "ammonium_nitrate_solution", "brine",
-		"gypsum_slurry", "sodium_bicarbonate_slurry", "calcium_sulfite_slurry",
-		"copper_sulfate", "copper_sulfate_solution", "copper_carbonate",
-		// U14 engine-data roster (species JSON only — no items/fluids registered)
-		"silver_chloride", "barium_sulfate", "barium_carbonate", "silver_carbonate",
-		"magnesium_hydroxide", "magnesium_carbonate", "copper_hydroxide", "zinc_hydroxide",
-		"iron_hydroxide", "ferrous_hydroxide", "aluminium_hydroxide", "nickel_hydroxide", "calcium_fluoride",
-		"silver_nitrate_solution", "ferric_chloride_solution", "zinc_sulfate_solution",
-		"potassium_nitrate_solution", "potassium_chloride_solution", "potassium_alum_solution",
-		"ferrous_sulfate_solution", "potassium_thiocyanate_solution",
-		// U15 bittern salts (bittern-salt curves: the dry-out residue of brine)
-		"magnesium_chloride_solution",
-		// P4b 伪池宿主（species JSON only）：次氯酸钠/亚硫酸钠溶液——
-		// ChemicalBasis converts these public neutral formulae at the KSS engine boundary.
-		"sodium_hypochlorite", "sodium_sulphite_solution",
-		"sodium_nitrate_solution", "sodium_nitrite_solution",
-		// every engine-phase solid with an item, and the buckets that complete the solution roster
-		"quicklime", "slaked_lime", "sodium_bicarbonate", "sulfur", "iodine", "manganese_dioxide",
-		"alumina", "bone_ash", "superphosphate", "copper_oxide", "plant_ash", "crude_niter",
-		"potassium_nitrate", "potassium_chloride", "magnesium_chloride", "magnesium_sulfate", "potassium_alum",
-		"soda_ash", "natron", "calcium_chloride", "ammonium_chloride", "ammonium_sulfate", "ammonium_nitrate",
-		"calcium_sulfite", "caustic_soda", "sodium_nitrate", "sodium_nitrite", "sodium_sulfite",
-		"ferrous_sulfate", "ferric_chloride", "zinc_sulfate", "silver_nitrate",
-		"sodium_bicarbonate_solution", "potassium_carbonate_solution", "magnesium_sulfate_solution",
-		"calcium_nitrate_solution", "limewater"
+		"ammonia", "ammonia_water", "ammoniated_brine", "ammonium_chloride", "ammonium_chloride_solution",
+		"brine", "calcium_chloride", "calcium_chloride_solution", "carbon_dioxide", "caustic_soda",
+		"caustic_soda_solution", "chlorine", "copper_carbonate", "copper_hydroxide", "ferrous_hydroxide",
+		"gypsum", "gypsum_slurry", "hydrochloric_acid", "hydrogen", "hydrogen_chloride", "iron_hydroxide",
+		"limestone", "limewater", "magnesium_carbonate", "magnesium_chloride", "magnesium_chloride_solution",
+		"magnesium_hydroxide", "magnesium_sulfate", "magnesium_sulfate_solution", "milk_of_lime", "natron",
+		"oxygen", "potassium_chloride", "potassium_chloride_solution", "quicklime", "rock_salt", "slaked_lime",
+		"soda_ash", "soda_ash_solution", "sodium_bicarbonate", "sodium_bicarbonate_slurry",
+		"sodium_bicarbonate_solution", "sodium_hypochlorite", "sulfur", "sulfur_dioxide", "sulfur_trioxide",
+		"sulfuric_acid", "thermal_oil"
 	};
 
 	/** Register a species programmatically — JUnit kinetics tests injecting rate-bearing entries. */
@@ -127,7 +107,8 @@ public class SpeciesManager {
 	}
 
 	/** Eagerly load the built-in species so startup consumers (creative tab, JEI) see them. */
-	public static void loadBuiltin() {		int loaded = 0;
+	public static void loadBuiltin() {
+		int loaded = 0;
 		for (String name : BUILTIN_SPECIES) {
 			ResourceLocation key = new ResourceLocation(Chemistry.MOD_ID, name);
 			if (REGISTRY.containsKey(key)) {

@@ -313,7 +313,7 @@ public class ChemicalAddonGameTests {
 		ReactorControllerBlockEntity reactor = reactor(helper);
 
 		// an acid chloride liquor (HCl): litmus red, phenolphthalein colourless,
-		// AgNO₃ positive, no sulfate, no iron, no flame colours
+		// AgNO₃ positive, no sulfate, no hardness
 		reactor.getTank().fill(GameTestFixtures.declared(.5, Map.of("HCl", .1), 700),
 			FluidAction.EXECUTE);
 		helper.assertTrue(TestPaperItem.verdictKey(TestPaperItem.Kind.LITMUS, reactor).equals("paper.chemicaladdon.litmus_red"),
@@ -326,30 +326,25 @@ public class ChemicalAddonGameTests {
 			.equals("paper.chemicaladdon.agno3_positive"), "AgNO₃ detects chloride");
 		helper.assertTrue(TestPaperItem.verdictKey(TestPaperItem.Kind.BARIUM_CHLORIDE, reactor)
 			.equals("paper.chemicaladdon.bacl2_negative"), "no sulfate to find");
-		helper.assertTrue(TestPaperItem.verdictKey(TestPaperItem.Kind.POTASSIUM_THIOCYANATE, reactor)
-			.equals("paper.chemicaladdon.kscn_negative"), "no ferric iron to find");
-		helper.assertTrue(TestPaperItem.verdictKey(TestPaperItem.Kind.COBALT_GLASS, reactor)
-			.equals("paper.chemicaladdon.flame_none"), "no flame colours");
+		helper.assertTrue(TestPaperItem.verdictKey(TestPaperItem.Kind.HARDNESS, reactor)
+			.equals("paper.chemicaladdon.target_negative"), "no calcium or magnesium to find");
 
-		// a caustic potash feed: litmus blue, phenolphthalein pink, and through
-		// the cobalt glass potassium's lilac wins over sodium's yellow
+		// a caustic feed: litmus blue, phenolphthalein pink
 		reactor.getTank().clear();
 		reactor.getTank().fill(
-			GameTestFixtures.declared(.5, Map.of("NaOH", .06, "KCl", .04), 700),
+			GameTestFixtures.declared(.5, Map.of("NaOH", .06, "NaCl", .04), 700),
 			FluidAction.EXECUTE);
 		helper.assertTrue(TestPaperItem.verdictKey(TestPaperItem.Kind.LITMUS, reactor).equals("paper.chemicaladdon.litmus_blue"),
 			"litmus on alkali reads blue");
 		helper.assertTrue(TestPaperItem.verdictKey(TestPaperItem.Kind.PHENOLPHTHALEIN, reactor)
 			.equals("paper.chemicaladdon.phenolphthalein_pink"), "phenolphthalein turns pink at pH ≥ 8");
-		helper.assertTrue(TestPaperItem.verdictKey(TestPaperItem.Kind.COBALT_GLASS, reactor)
-			.equals("paper.chemicaladdon.flame_potassium"), "through cobalt glass potassium's lilac shows");
 
-		// ferric contamination: the KSCN spot test runs blood red
+		// crude brine: calcium shows on the hardness paper
 		reactor.getTank().clear();
-		reactor.getTank().fill(GameTestFixtures.declared(.5, Map.of("FeCl3", .03), 620),
+		reactor.getTank().fill(GameTestFixtures.declared(.5, Map.of("CaCl2", .03), 620),
 			FluidAction.EXECUTE);
-		helper.assertTrue(TestPaperItem.verdictKey(TestPaperItem.Kind.POTASSIUM_THIOCYANATE, reactor)
-			.equals("paper.chemicaladdon.kscn_positive"), "KSCN detects ferric iron");
+		helper.assertTrue(TestPaperItem.verdictKey(TestPaperItem.Kind.HARDNESS, reactor)
+			.equals("paper.chemicaladdon.target_positive"), "the hardness paper detects calcium");
 		helper.succeed();
 	}
 

@@ -2,14 +2,6 @@
   "sources": [
     {
       "type": "single",
-      "resource": "chemicaladdon:fluid/air_still"
-    },
-    {
-      "type": "single",
-      "resource": "chemicaladdon:fluid/air_flow"
-    },
-    {
-      "type": "single",
       "resource": "chemicaladdon:fluid/hydrogen_still"
     },
     {
@@ -23,14 +15,6 @@
     {
       "type": "single",
       "resource": "chemicaladdon:fluid/oxygen_flow"
-    },
-    {
-      "type": "single",
-      "resource": "chemicaladdon:fluid/nitrogen_still"
-    },
-    {
-      "type": "single",
-      "resource": "chemicaladdon:fluid/nitrogen_flow"
     },
     {
       "type": "single",
@@ -50,14 +34,6 @@
     },
     {
       "type": "single",
-      "resource": "chemicaladdon:fluid/carbon_monoxide_still"
-    },
-    {
-      "type": "single",
-      "resource": "chemicaladdon:fluid/carbon_monoxide_flow"
-    },
-    {
-      "type": "single",
       "resource": "chemicaladdon:fluid/sulfur_dioxide_still"
     },
     {
@@ -71,22 +47,6 @@
     {
       "type": "single",
       "resource": "chemicaladdon:fluid/sulfur_trioxide_flow"
-    },
-    {
-      "type": "single",
-      "resource": "chemicaladdon:fluid/nitric_oxide_still"
-    },
-    {
-      "type": "single",
-      "resource": "chemicaladdon:fluid/nitric_oxide_flow"
-    },
-    {
-      "type": "single",
-      "resource": "chemicaladdon:fluid/nitrogen_dioxide_still"
-    },
-    {
-      "type": "single",
-      "resource": "chemicaladdon:fluid/nitrogen_dioxide_flow"
     },
     {
       "type": "single",

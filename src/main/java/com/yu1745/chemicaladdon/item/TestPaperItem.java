@@ -31,7 +31,7 @@ import net.minecraftforge.fluids.FluidStack;
  * gauges deliberately never answer. Dip (right-click a reactor controller or
  * any of its wall blocks), read the colour, lose the paper. The upgrade curve
  * runs paper → continuous gauge: litmus/phenolphthalein give way to the S16
- * pH gauge, AgNO₃/KSCN spot tests stay manual forever (specificity is
+ * pH gauge, AgNO₃/BaCl₂ spot tests stay manual forever (specificity is
  * chemistry, not instrumentation — plans/03 §6 measurement honesty).
  *
  * <p>Usage hint is in the tooltip; the result is shown on the action bar so
@@ -51,20 +51,11 @@ public class TestPaperItem extends Item {
 		SILVER_NITRATE,
 		/** BaCl₂: white precipitate = sulfate present (brine sulfate removal check). */
 		BARIUM_CHLORIDE,
-		/** KSCN: blood red = ferric iron present (product iron contamination). */
-		POTASSIUM_THIOCYANATE,
-		/** Cobalt-glass flame scope: K lilac (Na yellow filtered out) / Na yellow / Ca brick red. */
-		COBALT_GLASS,
+		/** Effective chlorine: hypochlorite present (bleach check). */
 		HYPOCHLORITE,
-		SULFITE,
 		AMMONIUM,
-		NITRATE_NITRITE,
-		FERROUS_FERRIC,
-		HARDNESS,
-		AMMONIA_GAS,
-		SULFUR_DIOXIDE_GAS,
-		CHLORINE_GAS,
-		NOX_GAS
+		/** Ca + Mg: brine purification check. */
+		HARDNESS
 	}
 
 	private final Kind kind;
@@ -102,8 +93,6 @@ public class TestPaperItem extends Item {
 				player.displayClientMessage(result, true);
 			}
 			level.playSound(null, pos, SoundEvents.AZALEA_LEAVES_STEP, SoundSource.PLAYERS, 0.8f, 1.4f);
-			// Reward papers are reusable field probes. Automation still requires the
-			// detector box, which turns their qualitative chemistry into a signal.
 		}
 		return InteractionResult.sidedSuccess(level.isClientSide);
 	}
@@ -149,36 +138,12 @@ public class TestPaperItem extends Item {
 				return ionUnits(tank, "Cl-1") >= 1 ? "paper.chemicaladdon.agno3_positive" : "paper.chemicaladdon.agno3_negative";
 			case BARIUM_CHLORIDE:
 				return ionUnits(tank, "SO4-2") >= 1 ? "paper.chemicaladdon.bacl2_positive" : "paper.chemicaladdon.bacl2_negative";
-			case POTASSIUM_THIOCYANATE:
-				return ionUnits(tank, "Fe+3") >= 1 ? "paper.chemicaladdon.kscn_positive" : "paper.chemicaladdon.kscn_negative";
-			case COBALT_GLASS: {
-				// through the cobalt glass sodium's yellow is absorbed: potassium's
-				// lilac becomes visible in its presence; otherwise report Na / Ca
-				if (ionUnits(tank, "K+1") >= 1) {
-					return "paper.chemicaladdon.flame_potassium";
-				}
-				if (ionUnits(tank, "Na+1") >= 1) {
-					return "paper.chemicaladdon.flame_sodium";
-				}
-				if (ionUnits(tank, "Ca+2") >= 1) {
-					return "paper.chemicaladdon.flame_calcium";
-				}
-				return "paper.chemicaladdon.flame_none";
-			}
 			case HYPOCHLORITE:
 				return qualitative(tank, "ClO-1");
-			case SULFITE:
-				return qualitative(tank, "SO3-2");
 			case AMMONIUM:
 				return qualitative(tank, "NH4+1");
-			case NITRATE_NITRITE:
-				return ionUnits(tank, "NO3-1") + ionUnits(tank, "NO2-1") >= 1 ? "paper.chemicaladdon.target_positive" : "paper.chemicaladdon.target_negative";
-			case FERROUS_FERRIC:
-				return ionUnits(tank, "Fe+2") + ionUnits(tank, "Fe+3") >= 1 ? "paper.chemicaladdon.target_positive" : "paper.chemicaladdon.target_negative";
 			case HARDNESS:
 				return ionUnits(tank, "Ca+2") + ionUnits(tank, "Mg+2") >= 1 ? "paper.chemicaladdon.target_positive" : "paper.chemicaladdon.target_negative";
-			case AMMONIA_GAS, SULFUR_DIOXIDE_GAS, CHLORINE_GAS, NOX_GAS:
-				return "paper.chemicaladdon.target_negative"; // handheld dipping samples liquid only
 		}
 		throw new IllegalArgumentException("unknown kind " + kind);
 	}
@@ -199,10 +164,8 @@ public class TestPaperItem extends Item {
 			case "paper.chemicaladdon.litmus_red" -> ChatFormatting.RED;
 			case "paper.chemicaladdon.litmus_blue" -> ChatFormatting.BLUE;
 			case "paper.chemicaladdon.litmus_purple" -> ChatFormatting.DARK_PURPLE;
-			case "paper.chemicaladdon.phenolphthalein_pink", "paper.chemicaladdon.flame_potassium" -> ChatFormatting.LIGHT_PURPLE;
-			case "paper.chemicaladdon.flame_sodium" -> ChatFormatting.YELLOW;
-			case "paper.chemicaladdon.flame_calcium" -> ChatFormatting.GOLD;
-			case "paper.chemicaladdon.agno3_positive", "paper.chemicaladdon.bacl2_positive", "paper.chemicaladdon.kscn_positive" -> ChatFormatting.GREEN;
+			case "paper.chemicaladdon.phenolphthalein_pink" -> ChatFormatting.LIGHT_PURPLE;
+			case "paper.chemicaladdon.agno3_positive", "paper.chemicaladdon.bacl2_positive" -> ChatFormatting.GREEN;
 			default -> ChatFormatting.GRAY;
 		};
 	}

@@ -11,19 +11,6 @@ public class AllFluids {
 	public static final CreateRegistrate REGISTRATE = ChemicalAddon.registrate();
 
 
-	public static final FluidEntry<ForgeFlowingFluid.Flowing> AIR = REGISTRATE.standardFluid("air",
-			(props, still, flow) -> new ChemFluidType(props, still, flow, true))
-		.lang("Air")
-		.properties(b -> b.density(-500)
-			.viscosity(200)
-			.temperature(293))
-		.source(ForgeFlowingFluid.Source::new)
-		.block()
-		.lang("Air")
-		.build()
-		.bucket().lang("Air Bucket").model((ctx, prov) -> {}).build()
-		.register();
-
 	public static final FluidEntry<ForgeFlowingFluid.Flowing> HYDROGEN = REGISTRATE.standardFluid("hydrogen",
 			(props, still, flow) -> new ChemFluidType(props, still, flow, true))
 		.lang("Hydrogen")
@@ -48,19 +35,6 @@ public class AllFluids {
 		.lang("Oxygen")
 		.build()
 		.bucket().lang("Oxygen Bucket").model((ctx, prov) -> {}).build()
-		.register();
-
-	public static final FluidEntry<ForgeFlowingFluid.Flowing> NITROGEN = REGISTRATE.standardFluid("nitrogen",
-			(props, still, flow) -> new ChemFluidType(props, still, flow, true))
-		.lang("Nitrogen")
-		.properties(b -> b.density(-200)
-			.viscosity(200)
-			.temperature(293))
-		.source(ForgeFlowingFluid.Source::new)
-		.block()
-		.lang("Nitrogen")
-		.build()
-		.bucket().lang("Nitrogen Bucket").model((ctx, prov) -> {}).build()
 		.register();
 
 	public static final FluidEntry<ForgeFlowingFluid.Flowing> CHLORINE = REGISTRATE.standardFluid("chlorine",
@@ -89,19 +63,6 @@ public class AllFluids {
 		.bucket().lang("Carbon Dioxide Bucket").model((ctx, prov) -> {}).build()
 		.register();
 
-	public static final FluidEntry<ForgeFlowingFluid.Flowing> CARBON_MONOXIDE = REGISTRATE.standardFluid("carbon_monoxide",
-			(props, still, flow) -> new ChemFluidType(props, still, flow, true))
-		.lang("Carbon Monoxide")
-		.properties(b -> b.density(-250)
-			.viscosity(200)
-			.temperature(293))
-		.source(ForgeFlowingFluid.Source::new)
-		.block()
-		.lang("Carbon Monoxide")
-		.build()
-		.bucket().lang("Carbon Monoxide Bucket").model((ctx, prov) -> {}).build()
-		.register();
-
 	public static final FluidEntry<ForgeFlowingFluid.Flowing> SULFUR_DIOXIDE = REGISTRATE.standardFluid("sulfur_dioxide",
 			(props, still, flow) -> new ChemFluidType(props, still, flow, true))
 		.lang("Sulfur Dioxide")
@@ -126,32 +87,6 @@ public class AllFluids {
 		.lang("Sulfur Trioxide")
 		.build()
 		.bucket().lang("Sulfur Trioxide Bucket").model((ctx, prov) -> {}).build()
-		.register();
-
-	public static final FluidEntry<ForgeFlowingFluid.Flowing> NITRIC_OXIDE = REGISTRATE.standardFluid("nitric_oxide",
-			(props, still, flow) -> new ChemFluidType(props, still, flow, true))
-		.lang("Nitric Oxide")
-		.properties(b -> b.density(-350)
-			.viscosity(200)
-			.temperature(293))
-		.source(ForgeFlowingFluid.Source::new)
-		.block()
-		.lang("Nitric Oxide")
-		.build()
-		.bucket().lang("Nitric Oxide Bucket").model((ctx, prov) -> {}).build()
-		.register();
-
-	public static final FluidEntry<ForgeFlowingFluid.Flowing> NITROGEN_DIOXIDE = REGISTRATE.standardFluid("nitrogen_dioxide",
-			(props, still, flow) -> new ChemFluidType(props, still, flow, true))
-		.lang("Nitrogen Dioxide")
-		.properties(b -> b.density(-400)
-			.viscosity(200)
-			.temperature(293))
-		.source(ForgeFlowingFluid.Source::new)
-		.block()
-		.lang("Nitrogen Dioxide")
-		.build()
-		.bucket().lang("Nitrogen Dioxide Bucket").model((ctx, prov) -> {}).build()
 		.register();
 
 	public static final FluidEntry<ForgeFlowingFluid.Flowing> AMMONIA = REGISTRATE.standardFluid("ammonia",

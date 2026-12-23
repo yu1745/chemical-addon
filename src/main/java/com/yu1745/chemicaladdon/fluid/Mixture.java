@@ -63,7 +63,7 @@ import net.minecraftforge.fluids.FluidStack;
  *   Molecules: { "chemicaladdon:water": 10, ... }  // neutral molecular species → GCD-reduced parts
  *   Ions:      { "H+1": 2, "SO4-2": 1, ... }       // charge-neutral ion multiset → parts
  *   Suspended: { "chemicaladdon:gypsum": 5, ... }  // suspended solid species → parts (slurries)
- *   Sediment:  { "chemicaladdon:ammonium_nitrate": 3, ... } // settled solid species → parts (crystals)
+ *   Sediment:  { "chemicaladdon:rock_salt": 3, ... } // settled solid species → parts (crystals)
  *   Color:  &lt;int ARGB&gt;          // cached blend of the fluid tint (molecules+ions+suspended), recomputed on write
  * </pre>
  */
@@ -410,8 +410,6 @@ public final class Mixture {
 	 *  ammonium salt gives up next to carbonate); the shell-corrosion check reads them too. */
 	private static final Map<String, ResourceLocation> DISPLAY_MOLECULES = Map.of(
 		BASIS.internalFormula("H2"), new ResourceLocation(ChemicalAddon.MODID, "hydrogen"),
-		BASIS.internalFormula("N2"), new ResourceLocation(ChemicalAddon.MODID, "nitrogen"),
-		BASIS.internalFormula("CO"), new ResourceLocation(ChemicalAddon.MODID, "carbon_monoxide"),
 		"O2", new ResourceLocation(ChemicalAddon.MODID, "oxygen"),
 		"NH3", new ResourceLocation(ChemicalAddon.MODID, "ammonia"),
 		"CO2", new ResourceLocation(ChemicalAddon.MODID, "carbon_dioxide"),

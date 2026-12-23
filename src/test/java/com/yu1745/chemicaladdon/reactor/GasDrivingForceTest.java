@@ -43,7 +43,7 @@ class GasDrivingForceTest {
 				assertTrue(GasExchange.supported(species.engineFormula()), species.id().toString());
 				gases.put(species.engineFormula(), 0);
 			}
-			var feed = List.of("N2", "H2", "CO", "O2", "HCl");
+			var feed = List.of("H2", "O2", "HCl");
 			assertTrue(gases.keySet().containsAll(feed));
 			for (String formula : feed) gases.put(formula, 100);
 			var water = KernelSolutionState.fromDeclaredFeed(kernel, 1, Map.of(), 1000);
@@ -52,7 +52,7 @@ class GasDrivingForceTest {
 			assertEquals(.1, EngineBridge.derive(kernel, loaded.liquid(), List.of("Cl"), List.of()).totalMol().get("Cl"), 1e-8);
 			gases.replaceAll((formula, amount) -> 0);
 			var stripped = GasExchange.solve(kernel, loaded.liquid(), gases, 100, 25, 1000);
-			for (String formula : List.of("N2", "H2", "CO", "O2")) {
+			for (String formula : List.of("H2", "O2")) {
 				int amount = loaded.absorbedMb().getOrDefault(formula, 0);
 				assertTrue(amount > 0 && amount < 100, formula);
 				assertEquals(-amount, stripped.absorbedMb().get(formula), formula);

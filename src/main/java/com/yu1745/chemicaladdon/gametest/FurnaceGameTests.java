@@ -135,17 +135,14 @@ public class FurnaceGameTests {
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 40)
-	public static void furnaceCalcinesSodaAndAlumina(GameTestHelper helper) {
-		// 重碱煅烧（索尔维闭环的煅烧步）与氢氧化铝脱水：两条 KINDLED 级煅烧线
+	public static void furnaceCalcinesBicarbonate(GameTestHelper helper) {
+		// 重碱煅烧（索尔维闭环的煅烧步）
 		FurnaceControllerBlockEntity soda = buildFurnace(helper, 5);
 		soda.getItems().setStackInSlot(0, new ItemStack(AllItems.SODIUM_BICARBONATE.get(), 3));
 		soda.setPinnedTemperature(500);
-		FurnaceControllerBlockEntity alumina = buildFurnace(helper, 10);
-		alumina.getItems().setStackInSlot(0, new ItemStack(AllItems.ALUMINIUM_HYDROXIDE.get(), 2));
-		alumina.setPinnedTemperature(500);
 		waitFor(helper.startSequence()
 				.thenIdle(TICKS),
-			() -> !soda.getItems().getStackInSlot(1).isEmpty() && !alumina.getItems().getStackInSlot(1).isEmpty())
+			() -> !soda.getItems().getStackInSlot(1).isEmpty())
 			.thenExecute(() -> {
 				helper.assertTrue(soda.getItems().getStackInSlot(1).is(AllItems.SODA_ASH.get()),
 					"bicarbonate calcines into soda ash (the Solvay loop's calcination step)");
@@ -153,11 +150,6 @@ public class FurnaceGameTests {
 					&& soda.getItems().getStackInSlot(1).getCount() == 1, "one batch consumes two bicarbonates");
 				helper.assertTrue(soda.getTank().getTotalAmount() == 1018 && hasWater(soda.getTank(), 18),
 					"soda calcination vents CO2 + steam into the gas tank (got " + soda.getTank().getTotalAmount() + ")");
-				helper.assertTrue(alumina.getItems().getStackInSlot(1).is(AllItems.ALUMINA.get()),
-					"aluminium hydroxide dehydrates into alumina");
-				helper.assertTrue(alumina.getItems().getStackInSlot(0).isEmpty()
-					&& alumina.getTank().getTotalAmount() == 54 && hasWater(alumina.getTank(), 54),
-					"two hydroxides release three moles of water");
 			})
 			.thenIdle(120)
 			.thenExecute(() -> helper.assertTrue(soda.getItems().getStackInSlot(0).getCount() == 1

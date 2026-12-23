@@ -3,6 +3,13 @@
   "dissolutionHalfLifeSeconds": 60,
   "phase": "SOLID",
   "equilibria": [
-    { "reaction": "copper_hydroxide(s) = Cu+2 + 2 OH-1", "log_k": -19.2 }
+    {
+      "reaction": "Cu+2 + 4 chemicaladdon:ammonia = [Cu(NH3)4]+2",
+      "log_k": 12.6
+    },
+    {
+      "reaction": "copper_hydroxide(s) = Cu+2 + 2 OH-1",
+      "log_k": -19.2
+    }
   ]
 }

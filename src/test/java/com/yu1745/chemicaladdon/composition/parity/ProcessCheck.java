@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -16,6 +17,7 @@ import java.util.function.Consumer;
 
 import com.google.gson.JsonParser;
 import com.yu1745.chemengine.kernel.ChemState;
+import com.yu1745.chemengine.kernel.Curation;
 import com.yu1745.chemengine.kernel.ElementInventory;
 import com.yu1745.chemengine.kernel.IPhreeqc;
 import com.yu1745.chemicaladdon.composition.SpeciesManager;
@@ -25,7 +27,13 @@ import com.yu1745.chemicaladdon.reactor.MaterialUnits;
 
 import net.minecraft.resources.ResourceLocation;
 
-final class IndustrialProcessProbe {
+/**
+ * Kernel-level acceptance of the processes in plans/processes.md: every route runs two
+ * rounds on its real inventory and must close its element balance. No game is started.
+ * Run with {@code ./gradlew processCheck}.
+ */
+public final class ProcessCheck {
+	private static final Curation CURATION = Curation.load();
 	private final IPhreeqc kernel;
 	private final double waterWeight;
 	private final ElementInventory fresh = new ElementInventory();
@@ -38,18 +46,39 @@ final class IndustrialProcessProbe {
 	private int cycle;
 	private int steamBatches;
 
-	private IndustrialProcessProbe(IPhreeqc kernel) {
+	private ProcessCheck(IPhreeqc kernel) {
 		this.kernel = kernel;
 		waterWeight = kernel.formulaWeight("H2O");
+	}
+
+	public static void main(String[] args) throws IOException {
+		SpeciesManager.loadBuiltin();
+		try (var kernel = IPhreeqc.create()) {
+			boolean flows = run(kernel, Path.of("flows.md").toAbsolutePath());
+			boolean recipes = RecipeBalanceCheck.run(kernel, Path.of("recipes.md").toAbsolutePath());
+			if (!flows || !recipes) throw new IllegalStateException("Process check failed, see flows.md and recipes.md");
+		}
+	}
+
+	static KernelSolutionState advance(IPhreeqc kernel, KernelSolutionState state, double duration) {
+		var feed = new EngineBridge.Feed();
+		feed.totals.putAll(ChemState.fromDump(state.raw()).totals());
+		feed.phaseInitial.putAll(PhaseBridge.initialMoles(state));
+		kernel.clearReactants();
+		var result = kernel.runRestored(state.raw(), feed.restoredScriptWithKinetics(CURATION, null, null, duration));
+		var last = result.row(result.rowCount() - 1);
+		var phases = new LinkedHashMap<String, Double>();
+		for (var phase : PhaseBridge.all()) phases.put(phase.phaseName(), last.d(phase.phaseName()));
+		return new KernelSolutionState(kernel.runDump(1), state.referenceMb(), PhaseBridge.finalSolids(state, phases));
 	}
 
 	static boolean run(IPhreeqc kernel, Path file) throws IOException {
 		var passed = new ArrayList<String>();
 		var failed = new ArrayList<String>();
-		record Route(String name, Consumer<IndustrialProcessProbe> run) {}
+		record Route(String name, Consumer<ProcessCheck> run) {}
 		for (var route : List.of(new Route("索尔维法", probe -> probe.soda(false)),
-				new Route("侯氏制碱法", probe -> probe.soda(true)), new Route("食盐精炼", IndustrialProcessProbe::salt))) {
-			var probe = new IndustrialProcessProbe(kernel);
+				new Route("侯氏制碱法", probe -> probe.soda(true)), new Route("食盐精炼", ProcessCheck::salt))) {
+			var probe = new ProcessCheck(kernel);
 			try {
 				route.run.accept(probe);
 			} catch (RuntimeException error) {
@@ -277,7 +306,7 @@ final class IndustrialProcessProbe {
 	}
 
 	private void step(int temperature) {
-		liquid = IndustrialReactionProbe.advance(kernel, liquid.atTemperature(temperature), .5);
+		liquid = advance(kernel, liquid.atTemperature(temperature), .5);
 	}
 
 	private ChemState composition() {
