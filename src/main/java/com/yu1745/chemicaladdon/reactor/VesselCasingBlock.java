@@ -38,7 +38,7 @@ public class VesselCasingBlock extends ChemicalBrickBlock implements ShellMateri
 
 	public static final IntegerProperty CORROSION = IntegerProperty.create("corrosion", 0, 3);
 	/**
-	 * Chamfered corner of an assembled shell (plans/near-term.md, 倒角成类圆柱): 0 = plain cube,
+	 * Chamfered corner of an assembled shell: 0 = plain cube,
 	 * 1..4 = the outer corner is south-east, south-west, north-west, north-east. Set by the
 	 * vessel on assembly for its four vertical corner columns, cleared when it comes apart.
 	 */

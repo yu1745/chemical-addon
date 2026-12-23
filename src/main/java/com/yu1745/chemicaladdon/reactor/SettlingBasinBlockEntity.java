@@ -383,7 +383,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	}
 
 	/**
-	 * L1 solar pond (plans/near-term.md, 核心产线 L1): an open basin under the
+	 * solar pond (plans/processes.md P1): an open basin under the
 	 * daytime sky loses water in proportion to its sunlit surface and the biome's
 	 * warmth. The kernel decides what crystallises as the brine concentrates
 	 * (gypsum first, then halite, leaving a Mg/K bittern); new crystals form

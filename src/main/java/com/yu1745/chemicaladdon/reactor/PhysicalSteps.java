@@ -199,7 +199,7 @@ public final class PhysicalSteps {
 	/**
 	 * Heat released when a gas dissolves (J per mol, positive = warms the liquid).
 	 * SO3 hydrating to sulfuric acid is the big one: a bucket's worth heats a
-	 * bucket of water by over 50 °C (plans/near-term.md L2 放热控制).
+	 * bucket of water by over 50 °C (plans/processes.md P6).
 	 */
 	public static final java.util.Map<String, Double> ABSORPTION_HEAT_J_PER_MOL = java.util.Map.of(
 		"SO3", 227_800.0, "NH3", 34_180.0, "SO2", 26_000.0, "CO2", 19_400.0, "Cl2", 23_000.0, "HCl", 74_800.0);

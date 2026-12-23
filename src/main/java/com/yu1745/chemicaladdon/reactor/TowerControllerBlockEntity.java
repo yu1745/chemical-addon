@@ -21,7 +21,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
 /**
- * L4 segmented tower (plans/near-term.md, L4 积木式分段塔): a tall sealed vessel
+ * segmented tower (plans/processes.md P5): a tall sealed vessel
  * whose interior the player divides with full layers of {@link AllBlocks#TOWER_TRAY}
  * into up to {@link #MAX_STAGES} stages. Each stage keeps its own native liquor and
  * temperature. Liquid fed from outside enters the top stage and overflows stage by

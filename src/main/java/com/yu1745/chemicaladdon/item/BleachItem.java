@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Bleaching powder (L5 chlorine product, plans/near-term.md 产品的独有优势): strips the dye
+ * Bleaching powder (plans/processes.md P4): strips the dye
  * from a block, which vanilla can never undo. Wool, carpet, beds and concrete go white,
  * terracotta back to plain terracotta, stained glass (and panes) back to clear glass,
  * candles back to plain candles. One powder per block.

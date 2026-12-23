@@ -1,6 +1,8 @@
 # AGENTS.md - chemical-addon（Create 化学附属）
 
-本仓库是 **Create Forge 6.0.8 的工业化学附属**（Forge 1.20.1，Java 17）。计划在 `plans/`：`README.md`（原则与架构约束）、`near-term.md`（近期，按顺序执行）、`long-term.md`（远期候选）。**`docs/progress.md` 是代码完成状态的正本，计划不代表已实现**。判断实际行为仍须检查源码和测试；发现登记与实现不一致时报告差异。改代码前先读 `plans/README.md` 与 `plans/near-term.md`。
+本仓库是 **Create Forge 6.0.8 的工业化学附属**（Forge 1.20.1，Java 17）。**开发由流程清单驱动**：`plans/processes.md` 是预先定义的化工流程清单和唯一开发入口，`plans/README.md` 是开发方式、完成标准与架构约束。**`docs/progress.md` 是代码完成状态的正本，计划不代表已实现**。判断实际行为仍须检查源码和测试；发现登记与实现不一致时报告差异。改代码前先读这两份计划。
+
+> **范围规则**：一次只做清单里的当前流程。新方块、物品、物质、仪表或机制必须能指出当前流程的哪一步需要它，否则不加，点子记进候选池。增删流程由用户决定。2026-12-23 清洗掉的内容在 tag `archive/pre-process-reset-2026-12-23`，需要时取回，不重写。
 
 ## 核心架构
 
@@ -8,7 +10,7 @@
 - **物种 = 模式**：species JSON 是「命名组成模式」，只用于配方匹配/名字/颜色/创造栏桶默认配比，**不参与釜内存储与显示**。浓/稀是**连续浓度**（离子单位/水单位，运行时算），不是身份、不做二值判断。
 - **化学权威 = IPhreeqc 内核**：`TickDriver` 从原生状态续接 KINETICS/相平衡，`WriteBack` 提交完整终态，`EngineReadings` 与显示缓存只读原生观测。`MIX_SOLUTION` 负责不反应的比例运输与混合；新进料声明水量与中性化学式。`PhaseBridge` 使用数据库 `enginePhase` 或数据包相定义，新增沉淀入悬浮账本；固相回溶、过滤、母液夹带与洗涤均保留精确库存。`PhysicalSteps` 处理原生投料、蒸水和数据限制的气体传递，不恢复旧曲线/四域求解。反应覆盖仍受数据库与策展动力学限制；完整双向气液与热耦合的完成态只看 progress。
 - **引擎优先、无旧档兼容**：模组尚未上线；允许破坏接口，由游戏适配引擎。不得新增旧存档迁移、dominant-ion 编码、旧四域回退或按物质重建纯水的修补路径。失败事务不得吞料。
-- **2026-10 方向：玩法优先、引擎冻结**（`plans/README.md`）。化学引擎只接受缺陷修复、性能、核心产线必需的最小数据；不再做感知不到的精度工作。新工作先对照 `plans/near-term.md`。
+- **2026-10 方向：玩法优先、引擎冻结**（`plans/README.md`）。化学引擎只接受缺陷修复、性能、当前流程必需的最小数据；不再做感知不到的精度工作。
 - 自研多方块模板（釜/池/炉）共用结构层基类 `vessel/VesselBlockEntity`。
 
 ## 构建
@@ -17,8 +19,9 @@
 ./gradlew build          # 编译 + 打包（Gradle 8.14 跑在默认 JDK 21 上，编译经 toolchain 用 JDK 17）
 ./gradlew modTest        # 方块/资源/玩法改动的快速 JUnit（composition + reactor + recipe，串行）
 ./gradlew engineTest     # 引擎 JUnit：IPhreeqc 内核与 parity，串行
+./gradlew processCheck   # 清单流程的内核层连续运行与配方守恒核算
 ./gradlew test           # 完整、串行的 release-equivalent JUnit（兼容 Gradle 约定）
-./gradlew runData        # 未来 datagen（配方/模型 provider 接入后使用）
+./gradlew runData        # datagen：方块状态、模型、战利品表等，输出 src/generated/resources
 ./run-server.sh          # 冒烟测试：启动 dev 服务器、输出透传，识别到 "Done (" 后
                          # 三级关闭（组 SIGTERM → 轮询 → SIGKILL）并退出 0；
                          # 环境变量 WAIT_DONE_TIMEOUT / SHUTDOWN_GRACE_SECONDS
@@ -54,7 +57,7 @@ GameTest 失败后可用 `python tools/run_gametest_failures.py --log build/nati
 | **Tinkers Construct（匠魂）** | `../TinkersConstructForge/` | JSON 修饰器组合机制（数据驱动+可组合+可扩展，化学组合系统架构来源）；熔炼炉多流体罐（SmelteryTank List<FluidStack>）；多方块主仆（ServantTileEntity masterPos 模式，注意其结构件不代理能力，代理参考 Create）；通透玻璃连接纹理（贴图已拷贝至 chemical_glass，归属见 THIRD_PARTY.md） |
 | **Mantle** | `../mantle-1.20.1/`（本地 clone，1.20 分支） | 连接纹理模型加载器（`ConnectedModel`：烘焙期按 6 bit 邻居连通位换后缀贴图、64 组合缓存）——精简版 vendor 在 `client/connected/`，MIT 归属见 THIRD_PARTY.md |
 | **Create TFMG** | `../create-tfmg-forge_1.20.1/` | 蒸馏塔/钢储罐/工业机器多方块结构参考 |
-| **IPhreeqc / PHREEQC**（USGS，公有领域） | 内核 vendor 并入本仓库（commit c988ea9，原 chem-engine 仓库封存） | **运行时化学唯一权威（U19）**：质量作用/SI 语义与 sit.dat（ThermoChimie）数据库；红氧经伪元素池 + KINETICS 速率方程解禁。旧自研 RulesEngine 退役出运行时（保留物流常量与回归锁）。归属见 THIRD_PARTY.md（sit.dat 许可证核实待办见 progress P6） |
+| **IPhreeqc / PHREEQC**（USGS，公有领域） | 内核 vendor 并入本仓库（commit c988ea9，原 chem-engine 仓库封存） | **运行时化学唯一权威（U19）**：质量作用/SI 语义与 sit.dat（ThermoChimie）数据库；红氧经伪元素池 + KINETICS 速率方程解禁。归属见 THIRD_PARTY.md（sit.dat 许可证核实待办见 progress P6） |
 
 > 规则：新增机制按上述规则优先检查表中最相关的实现；若参考了新的 mod 实现，把参考源追加到本表。
 
@@ -66,7 +69,7 @@ GameTest 失败后可用 `python tools/run_gametest_failures.py --log build/nati
 
 ## 物种资源生成（重要）
 
-**不要手写** 流体/固体注册代码、纹理、语言文件——单一数据源在 `tools/gen_species.py`（15 纯流体 + 18 固体 + 5 方块），修改物种先改该脚本的数据表，再运行：
+**不要手写** 流体/固体注册代码、纹理、语言文件——单一数据源在 `tools/gen_species.py`（9 流体、24 固体、14 溶液、3 浆料、8 试纸；方块贴图不由它生成），修改物种先改该脚本的数据表，再运行：
 
 ```bash
 python3 tools/gen_species.py
@@ -89,9 +92,9 @@ python3 tools/gen_species.py
 
 > 任何新机制/新方块在动手前先过一遍下面四条。
 
-1. **状态展示 = 世界内仪表，不是 GUI 面板**。温度/容量/进度/压力等状态用贴面仪表方块展示（参照 Create Gauge 转速/应力表、createaddition EnergyMeter、TFMG VoltMeter 模式：贴面连接结构、读内部状态、可红石输出/阈值报警，如 S02 温度计/S03 压力表/S04 浓度计）。机械信息同步走护目镜 HUD（Create `IHaveGoggleInformation` 标准通道，实现接口即自动获得）。GUI 不承担信息面板职责。
+1. **状态展示 = 世界内仪表，不是 GUI 面板**。温度/容量/进度/压力等状态用贴面仪表方块展示（参照 Create Gauge 转速/应力表、createaddition EnergyMeter、TFMG VoltMeter 模式：贴面连接结构、读内部状态、可红石输出/阈值报警，如温度计/压力表/波美计）。机械信息同步走护目镜 HUD（Create `IHaveGoggleInformation` 标准通道，实现接口即自动获得）。GUI 不承担信息面板职责。
 2. **无配方选择**。反应引擎保持自动匹配（匹配到什么就是什么）；玩家通过控制输入（投什么料、加热到多少度、加压多少）定向反应。匹配失败必须可诊断：用状态渲染（仪表/指示灯/粒子）表达「为什么没反应」（缺料/温度不足/无匹配配方/产物满），不做配方选择列表。
-3. **控制 = 世界内/物理表达，不做 GUI 数字输入**。连续物理量（温度/转速/应力/功率）由物理装置决定（热源数量与燃烧等级、压缩机/冷却管道、电位器式方块）；离散数值参数（阈值/时序）用 Create `ValueSettingsBehaviour`/`ScrollValueBehaviour` 世界内滚动调值（对准方块滚动+右键，浮层显示数值），不写 GUI 数字输入框/slider。
+3. **控制 = 世界内/物理表达，不做 GUI 数字输入**。连续物理量（温度/转速/应力/功率）由物理装置决定（热源数量与燃烧等级、冷却管道、电位器式方块）；离散数值参数（阈值/时序）用 Create `ValueSettingsBehaviour`/`ScrollValueBehaviour` 世界内滚动调值（对准方块滚动+右键，浮层显示数值），不写 GUI 数字输入框/slider。
 4. **例外仅三类，均有功能理由**：①无物理表达手段的精确数值（如引信延迟秒数）允许 ScrollInput 滑条；②物品存取槽位（Create 风格槽位交互）；③创建期一次性选型界面。
 
 > 不恢复已废止计划中的控制面板或配方选择设计。

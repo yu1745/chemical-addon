@@ -393,7 +393,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 	// ------------------------------------------------------------- capability
 
 	/**
-	 * The three product outlets (plans/near-term.md L5, 三产物出口): hydrogen, the lightest,
+	 * The three product outlets (plans/processes.md P2): hydrogen, the lightest,
 	 * leaves through the top; the cell liquor (caustic soda with unconverted brine) through
 	 * the bottom; the sides take feed and release chlorine or oxygen. A null side is
 	 * the whole tank (internal access).

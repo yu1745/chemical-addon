@@ -1,7 +1,7 @@
 package com.yu1745.chemicaladdon.vessel;
 
 /**
- * Coarse lumped heat balance of a vessel (plans/near-term.md, 热与气液粗模型).
+ * Coarse lumped heat balance of a vessel.
  * One body: contents of {@code mB} with water's heat capacity (1 mB ≈ 1 g).
  * Heat in from burners, out through the shell to ambient, and above the boiling
  * point of an open vessel the surplus boils water off instead of heating.

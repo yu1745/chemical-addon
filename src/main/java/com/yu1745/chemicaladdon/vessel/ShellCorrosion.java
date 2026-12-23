@@ -8,7 +8,7 @@ import com.yu1745.chemicaladdon.vessel.ShellMaterial.Hazard;
 
 /**
  * Which corrosive media a vessel's contents present, and how far its shell has
- * been attacked (plans/near-term.md, 壳体材质). Detection reads only derived display
+ * been attacked. Detection reads only derived display
  * concentrations and the published pH — it never feeds back into chemistry.
  * Thresholds are game-tuned, not literature values.
  */

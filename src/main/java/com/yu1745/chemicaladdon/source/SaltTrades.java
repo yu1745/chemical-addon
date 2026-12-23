@@ -11,7 +11,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraftforge.event.village.VillagerTradesEvent;
 
-/** L1 early salt (plans/near-term.md 原料来源): novice fishermen sell rock salt for curing their catch. */
+/** early salt (plans/processes.md P1): novice fishermen sell rock salt for curing their catch. */
 public final class SaltTrades {
 
 	private SaltTrades() {

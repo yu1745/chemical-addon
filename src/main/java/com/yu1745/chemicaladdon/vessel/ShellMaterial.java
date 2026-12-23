@@ -6,7 +6,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * Shell material of a vessel casing block (plans/near-term.md, 壳体材质). Each material
+ * Shell material of a vessel casing block. Each material
  * carries only three gameplay properties — a temperature ceiling, whether it is
  * pressure rated, and the media it is vulnerable to — plus a heat-transfer factor
  * that distinguishes copper. A mixed shell is rated by its weakest block

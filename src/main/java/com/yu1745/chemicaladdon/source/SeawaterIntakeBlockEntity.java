@@ -25,7 +25,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
 /**
- * L1 seawater source (plans/near-term.md, 核心产线 L1). Submerged next to water
+ * seawater source (plans/processes.md P1). Submerged next to water
  * in an ocean or beach biome, the intake is an endless, rate-limited source a
  * Create pump can draw seawater from. Nothing comes out anywhere else, and the
  * goggles say why.

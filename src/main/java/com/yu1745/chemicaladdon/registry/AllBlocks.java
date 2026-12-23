@@ -43,8 +43,8 @@ public class AllBlocks {
 	public static final CreateRegistrate REGISTRATE = ChemicalAddon.registrate();
 
 	/**
-	 * Opaque casing blocks of the vessel shell, one per {@link ShellMaterial}
-	 * (plans/near-term.md, 壳体材质). Copper and brick casings are what vanilla copper
+	 * Opaque casing blocks of the vessel shell, one per {@link ShellMaterial}.
+	 * Copper and brick casings are what vanilla copper
 	 * blocks and bricks turn into when a shell validates ({@link ShellConversion});
 	 * steel has no vanilla source. Each casing shows its plain base texture (no frame,
 	 * so the shell reads as one continuous surface).
