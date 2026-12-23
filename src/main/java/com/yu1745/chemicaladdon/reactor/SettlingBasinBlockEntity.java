@@ -67,7 +67,7 @@ import net.minecraftforge.registries.ForgeRegistries;
  * {@link #clearLayer} of fixed composition, the only thing the overflow then gives,
  * while new feed goes to the liquor below. The bottom face is the <b>underflow</b>
  * (thickened sludge at ~50% solids, reslurried so the filter press downstream
- * splits it again). The basin deliberately does not output dry cake
+ * splits it again), handed out in {@link #sludge} batches. The basin deliberately does not output dry cake
  * (plans/05 §1) — the item slot is vestigial.
  */
 public class SettlingBasinBlockEntity extends VesselBlockEntity
@@ -119,6 +119,13 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	private int clearCreditMb = 0;
 	/** finished batch waiting to be drawn; shares the pond's volume but neither evaporates nor mixes with feed */
 	private FluidStack clearLayer = FluidStack.EMPTY;
+	/** thickened sludge scraped together for the bottom outlet; one fixed composition until it is used up */
+	private FluidStack sludge = FluidStack.EMPTY;
+	/** largest sludge batch (mB): one filter press load */
+	private static final int SLUDGE_BATCH_MB = 4000;
+	/** ticks without a pump before a leftover sludge batch goes back to the bed */
+	private static final int SLUDGE_HOLD_TICKS = 40;
+	private long lastSludgeTime;
 	/** °Bé at which liquor is released, from the Baumé gauge on the wall; only meaningful while {@link #gaugeTtl} runs */
 	private int releaseBaume;
 	private int gaugeTtl;
@@ -184,8 +191,8 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 
 			@Override
 			public FluidStack getFluidInTank(int tank) {
-				return SettlingBasinBlockEntity.this.tank.drainThickenedUnderflow(1000,
-					UNDERFLOW_SOLIDS_FRACTION, FluidAction.SIMULATE);
+				return sludge.isEmpty() ? SettlingBasinBlockEntity.this.tank.drainThickenedUnderflow(1000,
+					UNDERFLOW_SOLIDS_FRACTION, FluidAction.SIMULATE) : sludge.copy();
 			}
 
 			@Override
@@ -208,19 +215,16 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 				if (resource.isEmpty()) {
 					return FluidStack.EMPTY;
 				}
-				FluidStack available = SettlingBasinBlockEntity.this.tank.drainThickenedUnderflow(
-					resource.getAmount(), UNDERFLOW_SOLIDS_FRACTION, FluidAction.SIMULATE);
+				FluidStack available = underflowDrain(resource.getAmount(), FluidAction.SIMULATE);
 				if (available.isEmpty() || !available.isFluidEqual(resource)) {
 					return FluidStack.EMPTY;
 				}
-				return SettlingBasinBlockEntity.this.tank.drainThickenedUnderflow(resource.getAmount(),
-					UNDERFLOW_SOLIDS_FRACTION, action);
+				return underflowDrain(resource.getAmount(), action);
 			}
 
 			@Override
 			public FluidStack drain(int maxDrain, FluidAction action) {
-				return SettlingBasinBlockEntity.this.tank.drainThickenedUnderflow(maxDrain,
-					UNDERFLOW_SOLIDS_FRACTION, action);
+				return underflowDrain(maxDrain, action);
 			}
 		};
 		this.overflowCap = LazyOptional.of(() -> overflow);
@@ -261,12 +265,12 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 
 	@Override
 	protected void onAssembled() {
-		mergeClearLayer();
+		mergeBatches();
 	}
 
 	@Override
 	protected void onStructureInvalidated() {
-		mergeClearLayer();
+		mergeBatches();
 		clearCreditMb = 0;
 		unclarifiedMb = 0;
 		observedTankMb = tank.getTotalAmount();
@@ -317,14 +321,69 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		return clearLayer;
 	}
 
-	/** Everything in the pond: liquor, bed and the finished clear layer (mB). */
+	/** Everything in the pond: liquor, bed and the batches set aside (mB). */
 	public int getContentsMb() {
-		return tank.getTotalAmount() + clearLayer.getAmount();
+		return tank.getTotalAmount() + clearLayer.getAmount() + sludge.getAmount();
+	}
+
+	/** The batches set aside take up pond volume. */
+	private void updateCapacity() {
+		tank.setCapacity(capacityFor(size, height) - clearLayer.getAmount() - sludge.getAmount());
 	}
 
 	private void setClearLayer(FluidStack layer) {
 		clearLayer = layer.isEmpty() ? FluidStack.EMPTY : layer;
-		tank.setCapacity(capacityFor(size, height) - clearLayer.getAmount());
+		updateCapacity();
+	}
+
+	private void setSludge(FluidStack batch) {
+		sludge = batch.isEmpty() ? FluidStack.EMPTY : batch;
+		updateCapacity();
+		observedTankMb = tank.getTotalAmount(); // set aside, not fed or drawn
+		setChanged();
+		sync();
+	}
+
+	/**
+	 * The bottom outlet. A pump asking for sludge gets a batch scraped together from the
+	 * bed first and then draws that batch down: pipes only carry a liquid whose
+	 * composition stays the same from one tick to the next.
+	 */
+	private FluidStack underflowDrain(int maxDrain, FluidAction action) {
+		if (maxDrain <= 0) {
+			return FluidStack.EMPTY;
+		}
+		lastSludgeTime = level.getGameTime();
+		if (sludge.isEmpty()) {
+			FluidStack batch = tank.drainThickenedUnderflow(SLUDGE_BATCH_MB, UNDERFLOW_SOLIDS_FRACTION, FluidAction.EXECUTE);
+			if (batch.isEmpty()) {
+				return FluidStack.EMPTY;
+			}
+			setSludge(batch);
+		}
+		FluidStack out = sludge.copy();
+		out.setAmount(Math.min(maxDrain, sludge.getAmount()));
+		if (action.execute()) {
+			FluidStack left = sludge.copy();
+			left.shrink(out.getAmount());
+			setSludge(left);
+		}
+		return out;
+	}
+
+	/** The pump stopped: put the rest of the batch back so it settles and can be shovelled. */
+	private void returnIdleSludge() {
+		if (sludge.isEmpty() || level.getGameTime() - lastSludgeTime < SLUDGE_HOLD_TICKS) {
+			return;
+		}
+		FluidStack rest = sludge;
+		sludge = FluidStack.EMPTY;
+		updateCapacity();
+		int returned = tank.fill(rest, FluidAction.EXECUTE); // the tank tick sees it as fresh slurry
+		if (returned < rest.getAmount()) {
+			rest.shrink(returned);
+			setSludge(rest);
+		}
 	}
 
 	/** Split off all drawable liquor once it is settled and strong enough. */
@@ -340,13 +399,14 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		return true;
 	}
 
-	/** The structure changed: the layer is ordinary contents again, so spilling and resizing see all of it. */
-	private void mergeClearLayer() {
-		if (clearLayer.isEmpty()) return;
-		FluidStack layer = clearLayer;
+	/** The structure changed: batches are ordinary contents again, so spilling and resizing see all of it. */
+	private void mergeBatches() {
+		if (clearLayer.isEmpty() && sludge.isEmpty()) return;
+		List<FluidStack> batches = List.of(clearLayer, sludge);
+		tank.setCapacity(getContentsMb());
 		clearLayer = FluidStack.EMPTY;
-		tank.setCapacity(tank.getTotalAmount() + layer.getAmount());
-		tank.fill(layer, FluidAction.EXECUTE);
+		sludge = FluidStack.EMPTY;
+		for (FluidStack batch : batches) tank.fill(batch, FluidAction.EXECUTE);
 	}
 
 	/** A running pump probes its source every tick, even before the first drop arrives. */
@@ -398,6 +458,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		if (++tickCounter % SETTLE_INTERVAL != 0) {
 			return;
 		}
+		returnIdleSludge();
 		if (tickCounter % SOLAR_INTERVAL == 0) {
 			solarEvaporate();
 		}
@@ -687,6 +748,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		super.write(tag, clientPacket);
 		tag.putInt("clearCredit", clearCreditMb);
 		tag.put("clearLayer", clearLayer.writeToNBT(new CompoundTag()));
+		tag.put("sludge", sludge.writeToNBT(new CompoundTag()));
 		tag.putInt("releaseBaume", releaseBaume);
 		tag.putInt("gaugeTtl", gaugeTtl);
 		tag.putInt("unclarified", unclarifiedMb);
@@ -702,6 +764,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		super.read(tag, clientPacket);
 		clearCreditMb = Math.max(0, tag.getInt("clearCredit"));
 		clearLayer = FluidStack.loadFluidStackFromNBT(tag.getCompound("clearLayer"));
+		sludge = FluidStack.loadFluidStackFromNBT(tag.getCompound("sludge"));
 		releaseBaume = tag.getInt("releaseBaume");
 		gaugeTtl = tag.getInt("gaugeTtl");
 		unclarifiedMb = Math.max(0, tag.getInt("unclarified"));

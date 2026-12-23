@@ -40,7 +40,7 @@ public class SettlingBasinRenderer extends SmartBlockEntityRenderer<SettlingBasi
 		ms.pushPose();
 		ms.translate(0, basin.getInteriorBottomRelY(), 0);
 		float top = basin.getRenderedLevel(partialTicks);
-		float workingTop = top * basin.getTank().getTotalAmount() / basin.getContentsMb();
+		float workingTop = top * (basin.getContentsMb() - basin.getClearLayer().getAmount()) / basin.getContentsMb();
 		VesselFluidRenderer.render(basin, x1, z1, x2, z2, workingTop, ms, buffer, light);
 		if (!basin.getClearLayer().isEmpty() && top > workingTop) { // the finished batch floats on top
 			VesselFluidRenderer.renderFluid(basin.getClearLayer(), x1 + 1 / 32f, workingTop, z1 + 1 / 32f,

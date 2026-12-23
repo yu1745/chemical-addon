@@ -21,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.fluids.FluidStack;
@@ -203,6 +204,53 @@ public class BasinGameTests {
 				helper.setBlock(new BlockPos(1, 3, 1), Blocks.AIR.defaultBlockState());
 				helper.setBlock(new BlockPos(1, 2, 2), Blocks.AIR.defaultBlockState());
 				helper.assertTrue(!be.isAssembled() && be.getClearLayer().isEmpty() && total > 0, "a broken pond spills the batch with the rest");
+			})
+			.thenSucceed();
+	}
+
+	/** A real pump under the floor empties the sludge bed into a pot standing beside it. */
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 60)
+	public static void pumpDrawsSludgeFromThePondFloor(GameTestHelper helper) {
+		SettlingBasinBlockEntity be = GameTestFixtures.buildBasin(helper, new BlockPos(0, 3, 0), 5, 1);
+		be.getTank().fill(GameTestFixtures.declaredSolid(4.5, Map.of(), 9000, "chemicaladdon:limestone", 4.5,
+			com.yu1745.chemicaladdon.composition.parity.KernelSolutionState.SolidLocation.SUSPENDED), FluidAction.EXECUTE);
+		var pot = GameTestFixtures.buildReactor5x5x5(helper, 6, 1, false);
+		BlockPos pump = new BlockPos(3, 3, 3);
+		helper.setBlock(pump.below(), com.simibubi.create.AllBlocks.FLUID_PIPE.getDefaultState()
+			.setValue(BlockStateProperties.UP, true).setValue(BlockStateProperties.EAST, true)
+			.setValue(BlockStateProperties.DOWN, false).setValue(BlockStateProperties.WEST, false)
+			.setValue(BlockStateProperties.NORTH, false).setValue(BlockStateProperties.SOUTH, false));
+		for (int x = 1; x <= 2; x++) {
+			helper.setBlock(pump.below().east(x), com.simibubi.create.AllBlocks.GLASS_FLUID_PIPE.getDefaultState()
+				.setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+		}
+		helper.setBlock(pump, com.simibubi.create.AllBlocks.MECHANICAL_PUMP.getDefaultState()
+			.setValue(BlockStateProperties.FACING, Direction.DOWN));
+		helper.setBlock(pump.north(), com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState()
+			.setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
+		helper.setBlock(pump.north().below(), com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState()
+			.setValue(BlockStateProperties.FACING, Direction.UP));
+		helper.startSequence()
+			.thenWaitUntil(() -> {
+				long arrived = pot.getTank().suspendedUnits() + pot.getTank().sedimentUnits();
+				helper.assertTrue(arrived >= 3000L * com.yu1745.chemicaladdon.composition.Chemistry.UNIT_PER_MB,
+					"sludge in the pot: " + arrived / com.yu1745.chemicaladdon.composition.Chemistry.UNIT_PER_MB
+						+ " mB, bed left " + be.sedimentMb() + " mB, pot " + pot.getTank().getTotalAmount() + " mB");
+			})
+			.thenExecute(() -> {
+				int total = be.getContentsMb() + pot.getTank().getTotalAmount();
+				helper.assertTrue(Math.abs(total - 9000) <= 5, "pumping keeps the volume: " + total);
+				// stop the pump: whatever is still set aside returns to the bed
+				helper.setBlock(pump.north().below(), Blocks.AIR.defaultBlockState());
+			})
+			.thenIdle(TICKS * 5)
+			.thenExecute(() -> {
+				helper.assertTrue(be.getTank().getTotalAmount() == be.getContentsMb(),
+					"no sludge batch is left hanging: " + be.getTank().getTotalAmount() + " of " + be.getContentsMb());
+				long solids = (pot.getTank().suspendedUnits() + pot.getTank().sedimentUnits()
+					+ be.getTank().suspendedUnits() + be.getTank().sedimentUnits()) / com.yu1745.chemicaladdon.composition.Chemistry.UNIT_PER_MB;
+				helper.assertTrue(Math.abs(solids - 4500) <= 10 && be.sedimentMb() > 0, "no solid is lost: " + solids
+					+ " mB, bed " + be.sedimentMb() + " mB");
 			})
 			.thenSucceed();
 	}
