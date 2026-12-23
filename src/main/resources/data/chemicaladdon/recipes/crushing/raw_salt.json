@@ -1,0 +1,10 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "chemicaladdon:raw_salt" }
+  ],
+  "processingTime": 50,
+  "results": [
+    { "item": "chemicaladdon:rock_salt_grain" }
+  ]
+}

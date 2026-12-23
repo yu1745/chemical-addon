@@ -91,7 +91,13 @@ public class SaltRakeBlock extends HorizontalDirectionalBlock {
 			Vec3 ahead = context.rotation.apply(Vec3.atLowerCornerOf(context.state.getValue(FACING).getNormal()));
 			Direction heading = Direction.getNearest(ahead.x, ahead.y, ahead.z);
 			SettlingBasinBlockEntity pond = pondAt(context.world, pos, heading);
-			if (pond != null) pond.rakeCell(pos, heading);
+			if (pond == null) return;
+			if (context.firstMovement) {
+				// a fast beam is past its parked cell before the first visit is reported
+				BlockPos parked = BlockPos.containing(context.position.subtract(ahead.scale(.45)).subtract(context.motion));
+				if (!parked.equals(pos)) pond.rakeCell(parked, heading);
+			}
+			pond.rakeCell(pos, heading);
 		}
 	}
 }

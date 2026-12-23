@@ -118,7 +118,7 @@ public abstract class AbstractBaumeGaugeBlockEntity extends AbstractVesselGaugeB
 		for (FluidStack stack : tank.getFluids()) {
 			if (Mixture.isMixture(stack)) {
 				dissolved += Mixture.dissolvedUnits(stack);
-				water += (long) Mixture.deriveUnitAmounts(stack).getOrDefault(Chemistry.WATER, 0);
+				water += Mixture.waterUnits(stack);
 			} else if (stack.getFluid() == Fluids.WATER) {
 				water += (long) stack.getAmount() * Chemistry.UNIT_PER_MB;
 			}

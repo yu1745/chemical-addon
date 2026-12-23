@@ -143,8 +143,9 @@ public final class PhysicalSteps {
 		if (state == null) return 0;
 		int ventedMb = Math.min(mb, stack.getAmount() - 1);
 		RuntimeException last = null;
-		// very concentrated brines (bittern) may not converge in one big step; halve until it does
-		for (; ventedMb >= 1; ventedMb /= 2) {
+		// very concentrated brines (bittern) may not converge in one big step; try smaller ones
+		// a failed solve is slow, so back off quickly instead of trying every size down to 1 mB
+		for (int tries = 0; ventedMb >= 1 && tries < 4; tries++, ventedMb /= 4) {
 			try {
 				var q = com.yu1745.chemicaladdon.composition.parity.Kernel.get();
 				synchronized (q) {

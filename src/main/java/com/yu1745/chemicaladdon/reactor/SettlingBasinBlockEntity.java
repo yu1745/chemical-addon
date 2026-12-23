@@ -87,6 +87,11 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	/** mB of water the sun lifts per open interior block per solar step, at a biome temperature of 1.0 */
 	public static final double SOLAR_MB_PER_BLOCK = 8;
 
+	/** mB of liquor that turns cloudy per mB of water the sun lifts, once salts crystallise */
+	private static final int CRYSTAL_LAYER_PER_LIFTED_MB = 10;
+	/** ticks before a pond that gave up almost no water is tried again, even if its volume changed */
+	private static final int SPENT_RETRY_TICKS = 400;
+
 	/** Why a pond is or is not evaporating in the sun (goggles). */
 	public enum Sun {
 		SUNNY("sunny"), NIGHT("night"), RAIN("rain"), COVERED("covered"), DRY("dry"),
@@ -111,6 +116,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	private long lastDrawTime = Long.MIN_VALUE;
 	/** tank volume at which solar evaporation last stalled (-1 = not stalled) */
 	private int spentAtMb = -1;
+	private long spentSince;
 	/** GameTest arenas are underground and share one clock and weather with ~100 parallel tests;
 	 *  a test pool declares a clear noon sky (never saved) */
 	private boolean openSkyForTest;
@@ -502,7 +508,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 			clearCreditMb = tank.clearLiquidAvailable();
 			changed = true;
 		}
-		var bed = tank.dominantSediment(HARVEST_PURITY);
+		var bed = rakeableBed();
 		changed |= updateCrust(bed == null ? 0 : bed.getValue());
 		if (changed) sync();
 	}
@@ -533,7 +539,10 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 			: isBeingDrawn() ? Sun.DRAWING
 			: Sun.SUNNY;
 		int lifted = 0;
-		if (next == Sun.SUNNY && tank.getTotalAmount() == spentAtMb) {
+		// a trickle of feed changes the volume at every step, and each failed solve near dryness is expensive
+		boolean littleChanged = spentAtMb >= 0 && Math.abs(tank.getTotalAmount() - spentAtMb) * 20 <= spentAtMb;
+		if (next == Sun.SUNNY && (tank.getTotalAmount() == spentAtMb
+			|| littleChanged && level.getGameTime() - spentSince < SPENT_RETRY_TICKS)) {
 			next = Sun.SPENT; // nothing has changed since the liquor stopped giving up water
 		} else if (next == Sun.SUNNY) {
 			solarBudgetMb += sky[0] * SOLAR_MB_PER_BLOCK * warmth * solarBoostForTest;
@@ -547,6 +556,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 			if (want > 0 && lifted * 4 < reachable) {
 				// the native solve only manages a trickle: the bittern is spent until someone changes it
 				spentAtMb = tank.getTotalAmount();
+				spentSince = level.getGameTime();
 				next = Sun.SPENT;
 			}
 			if (lifted > 0) {
@@ -558,7 +568,9 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 				}
 			}
 			if (tank.suspendedUnits() > suspendedBefore) {
-				unclarifiedMb = tank.getTotalAmount(); // fresh crystals form throughout the liquid
+				// crystals form at the surface the water left from, not throughout the pond: marking all of it
+				// cloudy at every step kept a full pond from ever settling between two steps
+				unclarifiedMb = Math.min(tank.getTotalAmount(), unclarifiedMb + CRYSTAL_LAYER_PER_LIFTED_MB * lifted);
 			}
 			observedTankMb = tank.getTotalAmount();
 		} else {
@@ -613,7 +625,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 
 	/** A rake blade enters {@code pos}: push its salt into the next cell, or over the wall from the last one. */
 	public void rakeCell(BlockPos pos, Direction heading) {
-		var bed = tank.dominantSediment(HARVEST_PURITY);
+		var bed = rakeableBed();
 		int from = crustIndex(pos);
 		if (from < 0 || bed == null) return;
 		updateCrust(bed.getValue());
@@ -649,7 +661,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		int count = (int) Math.floor(heap / molPerItem + 1e-4);
 		if (count <= 0) return 0;
 		double thrown = Math.min(bedMol, count * molPerItem);
-		tank.removeSediment(speciesId, thrown / bedMol);
+		tank.removeSediment(speciesId.equals(ROCK_SALT) ? null : speciesId, thrown / bedMol); // minor salts go with the raw salt
 		observedTankMb = tank.getTotalAmount();
 		spentAtMb = -1;
 		((net.minecraft.server.level.ServerLevel) level).sendParticles(new net.minecraft.core.particles.ItemParticleOption(
@@ -668,6 +680,22 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		}
 		return thrown;
 	}
+
+	/**
+	 * Share of rock salt from which a rake takes the whole bed as raw salt: the gypsum and
+	 * bittern salts in it wash out later. Without this a full bed just short of
+	 * {@link #HARVEST_PURITY} could neither be raked nor take up more salt.
+	 */
+	public static final double RAW_SALT_PURITY = 0.8;
+
+	/** What a rake can move: a nearly pure bed of anything, or a mostly rock salt bed. */
+	@Nullable
+	private Map.Entry<String, Double> rakeableBed() {
+		var bed = tank.dominantSediment(RAW_SALT_PURITY);
+		return bed != null && bed.getKey().equals(ROCK_SALT) ? bed : tank.dominantSediment(HARVEST_PURITY);
+	}
+
+	private static final String ROCK_SALT = ChemicalAddon.MODID + ":rock_salt";
 
 	/** Share of the bed one crystal must make up to be raked out as clean product. */
 	public static final double HARVEST_PURITY = 0.95;

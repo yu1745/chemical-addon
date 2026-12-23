@@ -1215,8 +1215,8 @@ public class ReactorTank implements IFluidHandler {
 		return top == null || top.getValue() <= 0 || top.getValue() < purity * total ? null : top;
 	}
 
-	/** Remove {@code share} (0..1) of one settled solid. */
-	public void removeSediment(String speciesId, double share) {
+	/** Remove {@code share} (0..1) of one settled solid, or of the whole bed when {@code speciesId} is null. */
+	public void removeSediment(@Nullable String speciesId, double share) {
 		IPhreeqc q = Kernel.get();
 		synchronized (q) {
 			for (FluidStack stack : fluids) if (Mixture.isMixture(stack)) {
@@ -1226,7 +1226,7 @@ public class ReactorTank implements IFluidHandler {
 				List<KernelSolutionState.SolidPhase> remain = new ArrayList<>();
 				for (var solid : actual.solids()) {
 					boolean taken = solid.location() == KernelSolutionState.SolidLocation.SEDIMENT
-						&& solid.speciesId().equals(speciesId);
+						&& (speciesId == null || solid.speciesId().equals(speciesId));
 					double left = taken ? solid.mol() * (1 - share) : solid.mol();
 					if (left > 1e-9) remain.add(new KernelSolutionState.SolidPhase(solid.speciesId(), left, solid.location()));
 				}

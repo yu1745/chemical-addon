@@ -279,18 +279,23 @@ public final class Mixture {
 
 	/** All dissolved units: ions plus non-water molecules. */
 	public static long dissolvedUnits(FluidStack stack) {
+		// long all the way: a large pond holds more fine-grid units than an int
+		Views view = deriveLongView(stack, Chemistry.UNIT_PER_MB);
 		long dissolved = 0;
-		for (Map.Entry<ResourceLocation, Integer> e : deriveUnitAmounts(stack).entrySet()) {
-			if (!e.getKey().equals(Chemistry.WATER)) dissolved += e.getValue();
-		}
-		for (int v : deriveUnitIonAmounts(stack).values()) dissolved += v;
+		for (var e : view.molecules.entrySet()) if (!e.getKey().equals(Chemistry.WATER)) dissolved += e.getValue();
+		for (long v : view.ions.values()) dissolved += v;
 		return dissolved;
+	}
+
+	/** Water in fine-grid units. */
+	public static long waterUnits(FluidStack stack) {
+		return deriveLongView(stack, Chemistry.UNIT_PER_MB).molecules.getOrDefault(Chemistry.WATER, 0L);
 	}
 
 	/** °Bé of one mixture stack. */
 	public static int baume(FluidStack stack) {
 		return com.yu1745.chemicaladdon.composition.Analyte.baume(dissolvedUnits(stack),
-			deriveUnitAmounts(stack).getOrDefault(Chemistry.WATER, 0));
+			waterUnits(stack));
 	}
 
 	/** Derive absolute per-component mB of the <b>ion</b> domain (see {@link #deriveAmounts}). */
