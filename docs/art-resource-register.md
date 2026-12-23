@@ -72,6 +72,8 @@
 | 岩盐 `rock_salt` | `textures/item/rock_salt.png`；固体通用模板按物种着色 | 临时站位 |
 | 粗海盐 `raw_salt`、洗涤海盐 `washed_salt` | `textures/item/`；由岩盐贴图调色 | 临时站位 |
 | 转鼓刮片机 `drum_flaker` | `models/block/drum_flaker*.json`、`textures/block/drum_flaker_drum.png`，其余借用 Create 与原版贴图 | 临时站位 |
+| 旋转喷淋器 `sprayer` | `models/block/sprayer*.json`，贴图全部借用 Create 与原版 | 临时站位 |
+| 盐酸合成炉 `acid_synthesizer` | `textures/block/acid_synthesizer.png`、`acid_synthesizer_lit.png` | 临时站位 |
 | 盐耙 `salt_rake` | `models/block/salt_rake.json`，借用 Create 与原版贴图 | 临时站位 |
 | 岩盐晶粒 `rock_salt_grain` | `textures/item/rock_salt_grain.png`；晶粒模板按物种着色 | 临时站位 |
 | 硝酸银试纸 `silver_nitrate_paper` | `textures/item/silver_nitrate_paper.png`；试纸模板 / 指示色 | 临时站位 |
@@ -149,13 +151,13 @@
 
 | 类目 | 临时站位 | 已经采用正式实现 |
 |---|---:|---:|
-| 方块贴图 | 24 | 0 |
+| 方块贴图 | 26 | 0 |
 | 物品贴图 | 31 | 0 |
 | 物品外观补充（动态桶与方块物品） | 22 | 0 |
 | 多方块结构渲染 | 4 | 0 |
 | 部件动态渲染（配合整机验收） | 4 | 0 |
 | 流体贴图（补充范围） | 10 | 0 |
-| 合计 | 95 | 0 |
+| 合计 | 97 | 0 |
 
 ## 维护与边界
 
