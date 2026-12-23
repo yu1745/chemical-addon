@@ -11,7 +11,6 @@ import javax.annotation.Nullable;
 import com.simibubi.create.foundation.fluid.FluidIngredient;
 import com.yu1745.chemicaladdon.ChemicalAddon;
 import com.yu1745.chemicaladdon.composition.Chemistry;
-import com.yu1745.chemicaladdon.composition.Solution;
 import com.yu1745.chemicaladdon.composition.Species;
 import com.yu1745.chemicaladdon.composition.SpeciesManager;
 import com.yu1745.chemicaladdon.composition.parity.EngineBridge;
@@ -157,7 +156,7 @@ public class ReactorTank implements IFluidHandler {
 		}
 		if (!Mixture.isMixture(resource) && Miscibility.AQUEOUS.equals(Miscibility.groupOf(resource))) {
 			ResourceLocation id = ForgeRegistries.FLUIDS.getKey(sourceOf(resource.getFluid()));
-			if (id == null || (!Solution.WATER.equals(id)
+			if (id == null || (!Chemistry.WATER.equals(id)
 				&& (SpeciesManager.get(id) == null || !SpeciesManager.get(id).isElectrolyte()))) {
 				ChemicalAddon.LOGGER.warn("Rejected external aqueous feed without a declared engine model: {}", id);
 				return 0;
@@ -308,7 +307,7 @@ public class ReactorTank implements IFluidHandler {
 
 	/**
 	 * U16.5 settled-bed retention: a settled/suspended solid mass holds its
-	 * pore liquor ({@link RulesEngine#CAKE_LIQUOR_FRACTION} of its volume) —
+	 * pore liquor ({@link MaterialUnits#CAKE_LIQUOR_FRACTION} of its volume) —
 	 * clear-liquid ports (decant spout, hose) may draw the free liquid but
 	 * never the pore fraction.
 	 *
@@ -321,7 +320,7 @@ public class ReactorTank implements IFluidHandler {
 			for (FluidStack stack : fluids) if (Mixture.isMixture(stack)) liquid += stack.getAmount();
 			long pore = Math.round((engineSolidUnits(KernelSolutionState.SolidLocation.SEDIMENT)
 					+ engineSolidUnits(KernelSolutionState.SolidLocation.SUSPENDED))
-					* RulesEngine.CAKE_LIQUOR_FRACTION);
+					* MaterialUnits.CAKE_LIQUOR_FRACTION);
 			return (int) Math.max(0, liquid - pore / Chemistry.UNIT_PER_MB);
 		}
 		// Separation is defined only for an engine-owned aqueous ledger. Oil/gas
@@ -574,7 +573,7 @@ public class ReactorTank implements IFluidHandler {
 					weightedTemp += (long) Temperature.get(member) * member.getAmount();
 				}
 				KernelSolutionState merged = KernelSolutionState.merge(q, states);
-				FluidStack target = Mixture.create(Map.of(Solution.WATER, merged.referenceMb()), merged.referenceMb());
+				FluidStack target = Mixture.create(Map.of(Chemistry.WATER, merged.referenceMb()), merged.referenceMb());
 				Mixture.setEngineSolution(target, merged);
 				Temperature.set(target, Temperature.fromWeightedSum(weightedTemp, merged.referenceMb()));
 				return target;
@@ -646,7 +645,7 @@ public class ReactorTank implements IFluidHandler {
 		}
 		ResourceLocation id = ForgeRegistries.FLUIDS.getKey(sourceOf(stack.getFluid()));
 		if (id == null) throw new IllegalArgumentException("unregistered external fluid");
-		if (Solution.WATER.equals(id)) {
+		if (Chemistry.WATER.equals(id)) {
 			return KernelSolutionState.fromDeclaredFeed(q, stack.getAmount() / 1000d, Map.of(), stack.getAmount());
 		}
 		Species species = SpeciesManager.get(id);
@@ -1064,7 +1063,7 @@ public class ReactorTank implements IFluidHandler {
 	 *       {@link MixedResidueItem} stacks whose NBT carries the GCD-reduced
 	 *       composition (equal tags stack; the deterministic engine makes the
 	 *       same feed yield the same residue);</li>
-	 *   <li>denomination is whole items only ({@link RulesEngine#MB_PER_ITEM}
+	 *   <li>denomination is whole items only ({@link MaterialUnits#MB_PER_ITEM}
 	 *       per item) — the sub-item remainder <b>stays in the domain</b>, which
 	 *       is exactly the heirloom seed: a pot that keeps &lt;1000 mB of
 	 *       settled crystal re-seeds every later supersaturation for free.</li>
@@ -1101,7 +1100,7 @@ public class ReactorTank implements IFluidHandler {
 		KernelSolutionState.SolidLocation location = sedimentDomain
 			? KernelSolutionState.SolidLocation.SEDIMENT : KernelSolutionState.SolidLocation.SUSPENDED;
 		long units = engineSolidUnits(location);
-		long itemUnits = (long) RulesEngine.MB_PER_ITEM * Chemistry.UNIT_PER_MB;
+		long itemUnits = (long) MaterialUnits.MB_PER_ITEM * Chemistry.UNIT_PER_MB;
 		long items = units / itemUnits;
 		if (items <= 0) return 0;
 		double fraction = (double) (items * itemUnits) / units;
@@ -1133,7 +1132,7 @@ public class ReactorTank implements IFluidHandler {
 					}
 					if (extracted.isEmpty()) continue;
 					liquorMb = Math.min(stack.getAmount() - 1, Math.max(0,
-						(int) Math.round(stack.getAmount() * fraction * RulesEngine.CAKE_LIQUOR_FRACTION)));
+						(int) Math.round(stack.getAmount() * fraction * MaterialUnits.CAKE_LIQUOR_FRACTION)));
 					if (liquorMb > 0) {
 						KernelSolutionState.ProportionalRemoval split = actual.removeProportionally(q, liquorMb);
 						liquor = split.removed().withSolids(List.of());
@@ -1223,7 +1222,7 @@ public class ReactorTank implements IFluidHandler {
 		if (dominant == null || dominant.getValue() < purity * total) return 0;
 		ResourceLocation id = ResourceLocation.tryParse(dominant.getKey());
 		Item item = id == null ? null : ForgeRegistries.ITEMS.getValue(id);
-		double molPerItem = RulesEngine.MB_PER_ITEM / 1000d;
+		double molPerItem = MaterialUnits.MB_PER_ITEM / 1000d;
 		int items = (int) Math.floor(dominant.getValue() / molPerItem + 1e-9);
 		if (item == null || item == Items.AIR || items <= 0) return 0;
 		double share = items * molPerItem / dominant.getValue();
@@ -1434,7 +1433,7 @@ public class ReactorTank implements IFluidHandler {
 				KernelSolutionState remainder = remainderRaw == null ? null : new KernelSolutionState(remainderRaw.raw(),
 					source.getAmount() - totalVolume, remainSolids);
 				FluidStack out = new FluidStack(Mixture.fluid(), totalVolume);
-				Mixture.setMolecules(out, Map.of(Solution.WATER, (long) liquorVolume));
+				Mixture.setMolecules(out, Map.of(Chemistry.WATER, (long) liquorVolume));
 				Mixture.setEngineSolution(out, liquor);
 				Temperature.set(out, Temperature.get(source));
 				if (action.execute()) {
@@ -1456,7 +1455,7 @@ public class ReactorTank implements IFluidHandler {
 				/**
 	 * Replace the entire contents with the given molecular + ionic amounts
 	 * (mole-equivalents). A single pure molecular species becomes a pure stack;
-	 * anything else becomes one {@link Mixture}. Used by the rules engine to write
+	 * anything else becomes one {@link Mixture}. Used to write
 	 * its solved composition back in one canonical step.
 	 */
 	public void setContents(Map<ResourceLocation, Integer> molecules, Map<String, Integer> ions, int temperature) {
@@ -1466,7 +1465,7 @@ public class ReactorTank implements IFluidHandler {
 	/**
 	 * Replace the entire contents with the given molecular + ionic + suspended
 	 * amounts (mole-equivalents). A single pure molecular species becomes a pure
-	 * stack; anything else becomes one {@link Mixture}. Used by the rules engine to
+	 * stack; anything else becomes one {@link Mixture}. Used to
 	 * write its solved composition back in one canonical step.
 	 */
 	public void setContents(Map<ResourceLocation, Integer> molecules, Map<String, Integer> ions,
@@ -1486,7 +1485,7 @@ public class ReactorTank implements IFluidHandler {
 	}
 
 	/**
-	 * Unit-aware write-back (the rules engine's path): {@code scale = 1} means
+	 * Unit-aware write-back (solver-unit path): {@code scale = 1} means
 	 * the maps are in mB; {@code Chemistry#UNIT_PER_MB} means the solver's
 	 * 1/10000 mB grid. The GCD-reduced ratio parts are scale-free either way —
 	 * only the stack's mB amount is the scaled-down sum (rounded to the
@@ -1530,58 +1529,6 @@ public class ReactorTank implements IFluidHandler {
 			}
 			int totalMb = (int) Math.round((double) totalUnits / scale);
 			target = Mixture.create(molecules, ions, suspended, sediment, Math.max(1, totalMb));
-		}
-		Temperature.set(target, temperature);
-		fluids.add(target);
-		onChanged.run();
-	}
-
-	/**
-	 * The unit-grid write-back can arrive a few units off neutral: the mB→unit
-	 * re-derivation's integer remainder distribution is not charge-balanced
-	 * (equal Na⁺/Cl⁻ parts can differ by one unit). The mixture's neutrality
-	 * invariant is exact and would REJECT the whole ion set — silently
-	 * dropping every ion — so shave the trace imbalance off the most abundant
-	 * ion of the excess sign (a few units in millions: invisible). A real
-	 * solver bug (large imbalance) is still left for the invariant to reject
-	 * loudly.
-	 */
-	/**
-	 * Fine-grid write-back (U18, the rules engine's path): same contract as the
-	 * unit-aware {@link #setContents} overload but on the quanta scale (mB ×
-	 * {@link Chemistry#QUANTA_PER_MB}) in long maps — sub-unit equilibrium
-	 * residuals survive the round trip in the ratio tag instead of being
-	 * truncated at every solve.
-	 */
-	public void setContentsLong(Map<ResourceLocation, Long> molecules, Map<String, Long> ions,
-		Map<ResourceLocation, Long> suspended, Map<ResourceLocation, Long> sediment, int temperature, long scale) {
-		fluids.clear();
-		molecules.values().removeIf(v -> v <= 0);
-		ions.values().removeIf(v -> v <= 0);
-		suspended.values().removeIf(v -> v <= 0);
-		sediment.values().removeIf(v -> v <= 0);
-		repairTraceChargeImbalanceLong(ions);
-		if (molecules.isEmpty() && ions.isEmpty() && suspended.isEmpty() && sediment.isEmpty()) {
-			onChanged.run();
-			return;
-		}
-		FluidStack target;
-		if (molecules.size() == 1 && ions.isEmpty() && suspended.isEmpty() && sediment.isEmpty()) {
-			Map.Entry<ResourceLocation, Long> only = molecules.entrySet().iterator().next();
-			Fluid pf = ForgeRegistries.FLUIDS.getValue(only.getKey());
-			if (pf == null || pf == Fluids.EMPTY) {
-				onChanged.run();
-				return;
-			}
-			target = new FluidStack(pf, (int) Math.max(1, only.getValue() / scale));
-		} else {
-			long totalUnits = 0;
-			for (long v : molecules.values()) totalUnits += v;
-			for (long v : ions.values()) totalUnits += v;
-			for (long v : suspended.values()) totalUnits += v;
-			for (long v : sediment.values()) totalUnits += v;
-			int totalMb = (int) Math.round((double) totalUnits / scale);
-			target = Mixture.createLong(molecules, ions, suspended, sediment, Math.max(1, totalMb));
 		}
 		Temperature.set(target, temperature);
 		fluids.add(target);

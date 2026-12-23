@@ -4,7 +4,7 @@ import com.yu1745.chemicaladdon.ChemicalAddon;
 import com.yu1745.chemicaladdon.composition.parity.EngineBridge;
 import com.yu1745.chemicaladdon.composition.parity.Kernel;
 import com.yu1745.chemicaladdon.composition.parity.KernelSolutionState;
-import com.yu1745.chemicaladdon.composition.Solution;
+import com.yu1745.chemicaladdon.composition.Chemistry;
 import com.yu1745.chemicaladdon.fluid.FluidColors;
 import com.yu1745.chemicaladdon.fluid.IonColors;
 import com.yu1745.chemicaladdon.fluid.Mixture;
@@ -61,7 +61,7 @@ public class CompositionGameTests {
 	public static void solventWaterContributesNoColor(GameTestHelper helper) {
 		// water is the colourless solvent: it must not tint a mixture. The old
 		// saturated blue would dominate any blend and hide the solute's colour.
-		ResourceLocation water = Solution.WATER;
+		ResourceLocation water = Chemistry.WATER;
 		ResourceLocation co2 = new ResourceLocation(ChemicalAddon.MODID, "carbon_dioxide");
 		FluidStack mix = Mixture.create(Map.of(water, 900, co2, 100), 1000);
 		int color = Mixture.getColor(mix);
@@ -85,7 +85,7 @@ public class CompositionGameTests {
 		// concentration must read visually: same coloured solute, more water → same
 		// hue but lower alpha (faint when dilute, full at the canonical 10:1
 		// solventRatio concentration). Colourless solvent still contributes no hue.
-		ResourceLocation water = Solution.WATER;
+		ResourceLocation water = Chemistry.WATER;
 		ResourceLocation no2 = new ResourceLocation(ChemicalAddon.MODID, "nitrogen_dioxide");
 		int full = FluidColors.of(no2);
 
@@ -115,7 +115,7 @@ public class CompositionGameTests {
 		// CuSO4 dissolves into Cu+2 (blue) + SO4-2 (colourless): the mixture must
 		// render the ion blue at full depth when saturated, fade when diluted, and
 		// the colourless counter-ion must not wash the blue out.
-		ResourceLocation water = Solution.WATER;
+		ResourceLocation water = Chemistry.WATER;
 		int blue = IonColors.of("Cu+2");
 
 		// canonical solventRatio 10:1 — Cu+2 fraction 1/11 → full depth, pure hue
@@ -268,7 +268,7 @@ public class CompositionGameTests {
 				entry.getId() + " should hold 1000 mB of engine-backed mixture");
 			String id = entry.getId().getPath();
 			if (!required.remove(id)) continue;
-			double water = Mixture.deriveAmounts(fluid).getOrDefault(Solution.WATER, 0);
+			double water = Mixture.deriveAmounts(fluid).getOrDefault(Chemistry.WATER, 0);
 			helper.assertTrue(water > 0, id + " must contain solvent water");
 			var ions = Mixture.deriveIonAmounts(fluid);
 			if (id.equals("brine_bucket")) {

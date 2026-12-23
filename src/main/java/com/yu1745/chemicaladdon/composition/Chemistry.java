@@ -1,5 +1,7 @@
 package com.yu1745.chemicaladdon.composition;
 
+import net.minecraft.resources.ResourceLocation;
+
 import com.mojang.logging.LogUtils;
 
 import org.slf4j.Logger;
@@ -8,13 +10,16 @@ import org.slf4j.Logger;
  * Composition-layer constants + logger, deliberately independent of the mod
  * root class ({@code ChemicalAddon}) — whose static initialiser touches
  * registries and therefore explodes outside a bootstrapped Minecraft. The
- * engine (Solution / Equilibrium / Species / SpeciesManager) must stay
+ * layer (Equilibrium / Species / SpeciesManager) must stay
  * runnable under plain JUnit with no Forge bootstrap (see src/test/java).
  */
 public final class Chemistry {
 
 	/** The mod's namespace (mirrors ChemicalAddon.MODID; kept a literal so no class-init chain). */
 	public static final String MOD_ID = "chemicaladdon";
+
+	/** The aqueous solvent. */
+	public static final ResourceLocation WATER = new ResourceLocation("minecraft", "water");
 
 	/**
 	 * Internal solver units per mB (plans/03 §5 unit convention): the solver,
@@ -46,31 +51,6 @@ public final class Chemistry {
 
 	/** Slf4j logger under the same name the mod uses; safe headless. */
 	public static final Logger LOGGER = LogUtils.getLogger();
-
-	// ------------------------------------------------------------- U16 energy
-	// ledger (plans/03 §12). Declared dimension convention: 1 unit ≡ 1 g (the
-	// same declared-convention philosophy as the solubility curves), so the
-	// whole vessel is one lumped body with water's specific heat.
-
-	/** Specific heat of the vessel contents: J per unit per °C (water, 4.18 J/g·°C). */
-	public static final double HEAT_CAPACITY_PER_UNIT = 4.18;
-
-	/**
-	 * Strong-acid/strong-base neutralisation enthalpy per H/OH pair:
-	 * 57.1 kJ/mol ÷ 18 g/mol (per unit ≡ g of water formed). A 1:1:1
-	 * water:H⁺:OH⁻ feed releases Q = N/3 × 3172 J over a body of N units —
-	 * ΔT = 3172/(3 × 4.18) ≈ 253 °C: concentrated neutralisation self-boils.
-	 */
-	public static final double NEUTRALISATION_J_PER_PAIR = 3172.0;
-
-	/**
-	 * Water's latent heat of vaporisation per unit (2260 J/g). Every unit of
-	 * steam an open boiling vessel vents takes this much energy with it —
-	 * evaporation cools the remaining body, the self-limiting negative
-	 * feedback that keeps a boiling pot at ~100 °C and quenches exotherm-driven
-	 * flashes once the reaction heat is spent.
-	 */
-	public static final double VAPORISATION_J_PER_UNIT = 2260.0;
 
 	/**
 	 * The ionic product of water Kw = [H⁺]·[OH⁻] = 1e-14, in the engine's own

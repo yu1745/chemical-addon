@@ -493,7 +493,7 @@ public final class Species {
 		}
 		int water = (int) Math.round(actualIon / concentration);
 		if (water > 0) {
-			molecules.merge(Solution.WATER, water, Integer::sum);
+			molecules.merge(Chemistry.WATER, water, Integer::sum);
 		}
 	}
 
@@ -521,7 +521,7 @@ public final class Species {
 			for (IonComponent comp : this.ions) {
 				ions.merge(comp.ion().id(), formulaUnits * comp.count(), Integer::sum);
 			}
-			molecules.merge(Solution.WATER, (int) Math.round(waterKg * 1000), Integer::sum);
+			molecules.merge(Chemistry.WATER, (int) Math.round(waterKg * 1000), Integer::sum);
 			return;
 		}
 		double c = defaultConcentration();
@@ -536,7 +536,7 @@ public final class Species {
 		}
 		int water = totalMb - actualIon;
 		if (water > 0) {
-			molecules.merge(Solution.WATER, water, Integer::sum);
+			molecules.merge(Chemistry.WATER, water, Integer::sum);
 		}
 	}
 
@@ -565,7 +565,7 @@ public final class Species {
 		}
 		int water = totalMb - solidMb;
 		if (water > 0) {
-			molecules.merge(Solution.WATER, water, Integer::sum);
+			molecules.merge(Chemistry.WATER, water, Integer::sum);
 		}
 	}
 

@@ -8,7 +8,6 @@ import java.util.Map;
 import com.yu1745.chemicaladdon.ChemicalAddon;
 import com.yu1745.chemicaladdon.composition.Chemistry;
 import com.yu1745.chemicaladdon.composition.Ion;
-import com.yu1745.chemicaladdon.composition.Solution;
 import com.yu1745.chemicaladdon.composition.parity.KernelSolutionState;
 import com.yu1745.chemicaladdon.composition.parity.Kernel;
 import com.yu1745.chemicaladdon.composition.parity.EngineBridge;
@@ -89,7 +88,7 @@ public final class Mixture {
 	public static final String KEY_DISPLAY_REFERENCE_MB = "EngineDisplayReferenceMb";
 
 	/** The aqueous solvent (water) species id — contributes no colour (see {@link #blendColor}). */
-	public static final ResourceLocation SOLVENT = Solution.WATER;
+	public static final ResourceLocation SOLVENT = Chemistry.WATER;
 
 	private static final String MOLECULE_PREFIX = "M:";
 	private static final String ION_PREFIX = "I:";
@@ -278,13 +277,6 @@ public final class Mixture {
 		return narrowMol(deriveLongView(stack, Chemistry.UNIT_PER_MB).molecules);
 	}
 
-	/** The fixed-point fraction view (U18): amounts in quanta (mB × {@link Chemistry#QUANTA_PER_MB}).
-	 * The rules engine's round trip runs on this view so sub-unit equilibrium
-	 * residuals persist in the ratio tag instead of being truncated each solve. */
-	public static Map<ResourceLocation, Long> deriveQuantaAmounts(FluidStack stack) {
-		return deriveLongView(stack, Chemistry.QUANTA_PER_MB).molecules;
-	}
-
 	/** Derive absolute per-component mB of the <b>ion</b> domain (see {@link #deriveAmounts}). */
 	public static Map<String, Integer> deriveIonAmounts(FluidStack stack) {
 		return narrowIon(deriveLongView(stack, 1).ions);
@@ -293,11 +285,6 @@ public final class Mixture {
 	/** The solver-resolution view: amounts in internal units (mB × {@link Chemistry#UNIT_PER_MB}). */
 	public static Map<String, Integer> deriveUnitIonAmounts(FluidStack stack) {
 		return narrowIon(deriveLongView(stack, Chemistry.UNIT_PER_MB).ions);
-	}
-
-	/** The fixed-point fraction view (U18, see {@link #deriveQuantaAmounts}). */
-	public static Map<String, Long> deriveQuantaIonAmounts(FluidStack stack) {
-		return deriveLongView(stack, Chemistry.QUANTA_PER_MB).ions;
 	}
 
 	/** Derive absolute per-component mB of the <b>suspended-solid</b> domain (see {@link #deriveAmounts}). */
@@ -310,11 +297,6 @@ public final class Mixture {
 		return narrowMol(deriveLongView(stack, Chemistry.UNIT_PER_MB).suspended);
 	}
 
-	/** The fixed-point fraction view (U18, see {@link #deriveQuantaAmounts}). */
-	public static Map<ResourceLocation, Long> deriveQuantaSuspendedAmounts(FluidStack stack) {
-		return deriveLongView(stack, Chemistry.QUANTA_PER_MB).suspended;
-	}
-
 	/** Derive absolute per-component mB of the <b>settled-solid</b> domain (see {@link #deriveAmounts}). */
 	public static Map<ResourceLocation, Integer> deriveSedimentAmounts(FluidStack stack) {
 		return narrowMol(deriveLongView(stack, 1).sediment);
@@ -323,11 +305,6 @@ public final class Mixture {
 	/** The solver-resolution view: amounts in internal units (mB × {@link Chemistry#UNIT_PER_MB}). */
 	public static Map<ResourceLocation, Integer> deriveUnitSedimentAmounts(FluidStack stack) {
 		return narrowMol(deriveLongView(stack, Chemistry.UNIT_PER_MB).sediment);
-	}
-
-	/** The fixed-point fraction view (U18, see {@link #deriveQuantaAmounts}). */
-	public static Map<ResourceLocation, Long> deriveQuantaSedimentAmounts(FluidStack stack) {
-		return deriveLongView(stack, Chemistry.QUANTA_PER_MB).sediment;
 	}
 
 	/** The four long-domain views of one derive pass (typed holder). */

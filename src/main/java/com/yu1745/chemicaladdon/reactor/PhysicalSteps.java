@@ -126,7 +126,7 @@ public final class PhysicalSteps {
 	public static void apply(ReactorTank tank, boolean openVessel, @Nullable IItemHandler items,
 			double stirring, @Nullable long[] ventedQuanta, int temperature) {
 		apply(tank, openVessel, items, stirring, ventedQuanta, temperature,
-			openVessel && temperature >= RulesEngine.WATER_BOILING_C ? RulesEngine.EVAPORATION_RATE_MB : 0,
+			openVessel && temperature >= MaterialUnits.WATER_BOILING_C ? MaterialUnits.EVAPORATION_RATE_MB : 0,
 			gasTransferCapMb(stirring, 0));
 	}
 
@@ -290,12 +290,12 @@ public final class PhysicalSteps {
 							var actual = state.scale(q, liquid.getAmount());
 							var nextSolids = new ArrayList<>(actual.solids());
 							nextSolids.add(new com.yu1745.chemicaladdon.composition.parity.KernelSolutionState.SolidPhase(
-								solid.toString(), item.getItem() == grain ? 1d / RulesEngine.GRAINS_PER_ITEM : 1d,
+								solid.toString(), item.getItem() == grain ? 1d / MaterialUnits.GRAINS_PER_ITEM : 1d,
 								com.yu1745.chemicaladdon.composition.parity.KernelSolutionState.SolidLocation.SEDIMENT));
 							Mixture.setEngineSolution(liquid, actual.withSolids(nextSolids));
 							items.extractItem(slot, 1, false);
 							if (heatJ != null) {
-								heatJ[0] += (item.getItem() == grain ? 1d / RulesEngine.GRAINS_PER_ITEM : 1d)
+								heatJ[0] += (item.getItem() == grain ? 1d / MaterialUnits.GRAINS_PER_ITEM : 1d)
 									* SOLID_FEED_HEAT_J_PER_MOL.getOrDefault(solid.toString(), 0d);
 							}
 						}

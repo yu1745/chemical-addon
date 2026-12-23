@@ -12,7 +12,7 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.yu1745.chemicaladdon.ChemicalAddon;
 import com.yu1745.chemicaladdon.composition.Chemistry;
-import com.yu1745.chemicaladdon.composition.Solution;
+import com.yu1745.chemicaladdon.composition.Speciation;
 import com.yu1745.chemicaladdon.composition.parity.GasExchange;
 import com.yu1745.chemicaladdon.fluid.Miscibility;
 import com.yu1745.chemicaladdon.fluid.Mixture;
@@ -85,7 +85,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 	/** Debug temperature pin (-1 = unpinned; when ≥0 the vessel is held at this °C regardless of the burner). */
 	private int pinnedTemperature = -1;
 	/** Last solve's speciation report (per-solid saturation indices) — goggles diagnostics. */
-	private List<Solution.Speciation> speciation = List.of();
+	private List<Speciation> speciation = List.of();
 
 	public ReactorControllerBlockEntity(BlockPos pos, BlockState state) {
 		this(AllBlockEntities.REACTOR_CONTROLLER.get(), pos, state);
@@ -272,7 +272,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 			// point keeps boiling at the fixed rate (50 mB per reaction step)
 			boolean pinBoils = isOpen() && pinnedTemperature >= com.yu1745.chemicaladdon.vessel.VesselThermal.BOILING_C;
 			if (pinBoils) {
-				boilOffMb = Math.min(1000, boilOffMb + RulesEngine.EVAPORATION_RATE_MB * (double) HEAT_TICK / REACTION_TICK);
+				boilOffMb = Math.min(1000, boilOffMb + MaterialUnits.EVAPORATION_RATE_MB * (double) HEAT_TICK / REACTION_TICK);
 			}
 			if (pinBoils != boiling) {
 				boiling = pinBoils;
@@ -492,12 +492,12 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 	}
 
 	/** Store the last solve's speciation report — shared by the reactor and M08 solve loops. */
-	protected void recordSpeciation(List<Solution.Speciation> report) {
+	protected void recordSpeciation(List<Speciation> report) {
 		speciation = report;
 	}
 
 	/** Last kernel step's assay lines (per-solid SI / moved; goggles dev-assay + tests). */
-	public List<Solution.Speciation> getSpeciation() {
+	public List<Speciation> getSpeciation() {
 		return speciation;
 	}
 
@@ -719,7 +719,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 			if (!Mixture.isMixture(stack)) {
 				continue;
 			}
-			water += Mixture.deriveUnitAmounts(stack).getOrDefault(Solution.WATER, 0);
+			water += Mixture.deriveUnitAmounts(stack).getOrDefault(Chemistry.WATER, 0);
 			Mixture.deriveUnitIonAmounts(stack).forEach((k, v) -> raw.merge(k, (long) v, Long::sum));
 			Mixture.deriveUnitAmounts(stack).forEach((k, v) -> {
 				if (k.getPath().equals("ammonia")) raw.merge("NH3", (long) v, Long::sum);
@@ -743,9 +743,9 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 	}
 
 	/** 内核步进 → 化验行（有事件的相才进报告；SI 单位无、moved 单位 = 旧解算单位制）。 */
-	private static List<Solution.Speciation> speciationOf(
+	private static List<Speciation> speciationOf(
 			com.yu1745.chemicaladdon.composition.parity.TickDriver.Step step) {
-		List<Solution.Speciation> out = new ArrayList<>();
+		List<Speciation> out = new ArrayList<>();
 		for (com.yu1745.chemicaladdon.composition.parity.PhaseBridge.PhaseDef d
 				: com.yu1745.chemicaladdon.composition.parity.PhaseBridge.all()) {
 			Double si = step.phaseSi.get(d.phaseName());
@@ -756,7 +756,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 			double s = si != null ? si : 0;
 			long moved = movedMol != null ? Math.round(movedMol * 1.0e7) : 0; // mol → 旧解算单位制（1e7/mol）
 			if (si != null && (moved != 0 || s >= -3)) {
-				out.add(Solution.Speciation.of(d.species(), s, moved, false));
+				out.add(new Speciation(d.species(), s, moved));
 			}
 		}
 		return out;
@@ -975,7 +975,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		// indices (plans/03 §6, plans/04 §9.5).
 		if (ChemicalAddon.ASSAY_ON && !speciation.isEmpty()) {
 			List<Component> satLines = new ArrayList<>();
-			for (Solution.Speciation s : speciation) {
+			for (Speciation s : speciation) {
 				boolean relevant = s.moved() != 0 || s.si() >= -3;
 				if (!relevant) {
 					continue;

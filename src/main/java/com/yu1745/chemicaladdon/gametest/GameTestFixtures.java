@@ -3,7 +3,7 @@ package com.yu1745.chemicaladdon.gametest;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.yu1745.chemicaladdon.ChemicalAddon;
-import com.yu1745.chemicaladdon.composition.Solution;
+import com.yu1745.chemicaladdon.composition.Chemistry;
 import com.yu1745.chemicaladdon.fluid.Mixture;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ReactorTank;
@@ -294,7 +294,7 @@ final class GameTestFixtures {
 	}
 
 	static int speciesAmount(FluidStack stack, String species) {
-		ResourceLocation id = "water".equals(species) ? Solution.WATER : new ResourceLocation(ChemicalAddon.MODID, species);
+		ResourceLocation id = "water".equals(species) ? Chemistry.WATER : new ResourceLocation(ChemicalAddon.MODID, species);
 		return Mixture.isMixture(stack) ? Mixture.deriveAmounts(stack).getOrDefault(id, 0)
 			: id.equals(ForgeRegistries.FLUIDS.getKey(stack.getFluid())) ? stack.getAmount() : 0;
 	}

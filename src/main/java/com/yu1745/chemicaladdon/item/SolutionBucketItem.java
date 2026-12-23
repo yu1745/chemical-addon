@@ -6,7 +6,7 @@ import java.util.Map;
 
 import com.yu1745.chemicaladdon.composition.Species;
 import com.yu1745.chemicaladdon.composition.SpeciesManager;
-import com.yu1745.chemicaladdon.composition.Solution;
+import com.yu1745.chemicaladdon.composition.Chemistry;
 import com.yu1745.chemicaladdon.composition.parity.EngineBridge;
 import com.yu1745.chemicaladdon.composition.parity.KernelSolutionState;
 import com.yu1745.chemicaladdon.fluid.Mixture;
@@ -65,7 +65,7 @@ public class SolutionBucketItem extends Item {
 			// sufficient to construct one fresh native state; unknown models leave
 			// the bucket empty rather than placing an unverifiable mixture.
 			try {
-				double waterKg = molecules.getOrDefault(Solution.WATER, 0) / 1000d;
+				double waterKg = molecules.getOrDefault(Chemistry.WATER, 0) / 1000d;
 				if (!(waterKg > 0)) throw new IllegalArgumentException("bucket has no water");
 				Map<String, Double> declared = species.isSolution()
 					? EngineBridge.declaredFeedForSpecies(speciesId,

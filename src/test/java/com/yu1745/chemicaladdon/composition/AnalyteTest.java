@@ -1,10 +1,7 @@
 package com.yu1745.chemicaladdon.composition;
 
-import static com.yu1745.chemicaladdon.composition.EngineHarness.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -15,22 +12,9 @@ import org.junit.jupiter.api.Test;
  */
 class AnalyteTest {
 
-	@BeforeAll
-	static void load() {
-		EngineHarness.load();
-	}
-
 	@Test
 	void pureWaterAndNeutralSaltsReadPh7() {
 		assertEquals(7, Analyte.ph(0, 0, 10_000_000), "pure water is pH 7 by definition");
-		// a fully neutralised salt solution: the solver's fixed point has neither
-		// bulk ion — the free pH-7 the Kw reading layer promised (plans/04 §9.5)
-		Solution s = solve(mol(Solution.WATER, 10_000_000L),
-			ions("H+1", 1000L, "Cl-1", 1000L, "Na+1", 1000L, "OH-1", 1000L), 20);
-		assertEquals(0L, s.ions().getOrDefault("H+1", 0L));
-		assertEquals(0L, s.ions().getOrDefault("OH-1", 0L));
-		assertEquals(7, Analyte.ph(s.ions().getOrDefault("H+1", 0L),
-			s.ions().getOrDefault("OH-1", 0L), s.molecular().get(Solution.WATER)));
 	}
 
 	@Test
@@ -44,33 +28,6 @@ class AnalyteTest {
 		assertEquals(14, Analyte.ph(0, 10_000_000, 10_000_000));
 		assertEquals(12, Analyte.ph(0, 100_000, 10_000_000));
 		assertEquals(7, Analyte.ph(0, 1, 10_000_000));
-	}
-
-	@Test
-	void titrationJumpsAcrossEquivalence() {
-		// 1000 mB water; 1 mB of base beyond equivalence: [OH⁻]=1e-3 → pH ≈ 11
-		Solution alkaline = solve(mol(Solution.WATER, 10_000_000L),
-			ions("Na+1", 30_000L, "Cl-1", 30_000L, "H+1", 10_000L, "OH-1", 20_000L), 20);
-		long oh = alkaline.ions().getOrDefault("OH-1", 0L);
-		assertEquals(10_000L, oh, "excess base survives neutralisation");
-		assertEquals(11, Analyte.ph(0, oh, 10_000_000));
-		// 1 mB of acid beyond equivalence: [H⁺]=1e-3 → pH ≈ 3 — the endpoint jump
-		Solution acidic = solve(mol(Solution.WATER, 10_000_000L),
-			ions("Na+1", 20_000L, "Cl-1", 20_000L, "H+1", 30_000L, "OH-1", 10_000L), 20);
-		long h = acidic.ions().getOrDefault("H+1", 0L);
-		assertEquals(20_000L, h);
-		assertEquals(3, Analyte.ph(h, 0, 10_000_000));
-	}
-
-	@Test
-	void weakBaseReadsMildlyAlkaline() {
-		// ammonia at c=2e-3 ionises x=sqrt(Kb·c)≈1.9e-4 → pH ≈ 10.3 — the
-		// weak-electrolyte channel feeds the electrode the same OH⁻ it always did
-		Solution s = solve(mol(Solution.WATER, 10_000_000L, "ammonia", 20_000L), ions(), 20);
-		long oh = s.ions().getOrDefault("OH-1", 0L);
-		assertTrue(oh > 100, "ammonia sheds measurable hydroxide (got " + oh + ")");
-		int ph = Analyte.ph(0, oh, 10_000_000);
-		assertTrue(ph >= 9 && ph <= 11, "dilute ammonia reads mildly alkaline, got " + ph);
 	}
 
 	@Test

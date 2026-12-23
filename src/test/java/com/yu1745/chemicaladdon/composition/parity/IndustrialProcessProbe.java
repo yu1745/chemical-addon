@@ -21,7 +21,7 @@ import com.yu1745.chemengine.kernel.IPhreeqc;
 import com.yu1745.chemicaladdon.composition.SpeciesManager;
 import com.yu1745.chemicaladdon.composition.parity.KernelSolutionState.SolidLocation;
 import com.yu1745.chemicaladdon.composition.parity.KernelSolutionState.SolidPhase;
-import com.yu1745.chemicaladdon.reactor.RulesEngine;
+import com.yu1745.chemicaladdon.reactor.MaterialUnits;
 
 import net.minecraft.resources.ResourceLocation;
 
@@ -174,7 +174,7 @@ final class IndustrialProcessProbe {
 		addSolid("rock_salt", bicarbonate);
 		step(5);
 		double soluble = Math.max(0, bicarbonate - solid("NaCl"));
-		double salt = Math.floor(soluble * RulesEngine.GRAINS_PER_ITEM) / RulesEngine.GRAINS_PER_ITEM;
+		double salt = Math.floor(soluble * MaterialUnits.GRAINS_PER_ITEM) / MaterialUnits.GRAINS_PER_ITEM;
 		liquid = coldMother;
 		fresh.add("NaCl", salt);
 		addSolid("rock_salt", salt);

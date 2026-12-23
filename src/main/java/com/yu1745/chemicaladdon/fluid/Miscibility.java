@@ -1,6 +1,6 @@
 package com.yu1745.chemicaladdon.fluid;
 
-import com.yu1745.chemicaladdon.composition.Solution;
+import com.yu1745.chemicaladdon.composition.Chemistry;
 import com.yu1745.chemicaladdon.composition.Species;
 import com.yu1745.chemicaladdon.composition.SpeciesManager;
 
@@ -49,7 +49,7 @@ public final class Miscibility {
 		if (id == null) {
 			return UNKNOWN;
 		}
-		if (id.equals(Solution.WATER)) {
+		if (id.equals(Chemistry.WATER)) {
 			return AQUEOUS; // vanilla water is the aqueous solvent
 		}
 		Species species = SpeciesManager.get(id);

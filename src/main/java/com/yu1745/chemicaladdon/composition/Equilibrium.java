@@ -243,7 +243,7 @@ public final class Equilibrium {
 				out.add(new Term(id.toString(), TermPhase.SOLID, count, id));
 			} else if (token.equals("water")) {
 				// bare "water" = the solvent (minecraft:water, unit activity)
-				out.add(new Term(Solution.WATER.toString(), TermPhase.MOLECULE, count, Solution.WATER));
+				out.add(new Term(Chemistry.WATER.toString(), TermPhase.MOLECULE, count, Chemistry.WATER));
 			} else {
 				out.add(new Term(token, TermPhase.ION, count, null));
 			}

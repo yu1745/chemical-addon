@@ -419,7 +419,7 @@ public class FilterPressBlockEntity extends KineticBlockEntity implements IHaveG
         tooltip.add(Component.translatable("goggles.chemicaladdon.filter_press_filtrate", output.getTotalAmount(), OUTPUT_CAPACITY * getFilterArea()));
         String warning = isOverStressed() ? "overstressed" : (pinnedSpeed >= 0 ? pinnedSpeed : Math.abs(getSpeed())) == 0 ? "no_power"
             : phase == Phase.DISCHARGING && phaseProgress >= 1 ? "cake_blocked"
-            : phase == Phase.IDLE && input.suspendedUnits() < (long) RulesEngine.MB_PER_ITEM * Chemistry.UNIT_PER_MB ? "no_slurry" : null;
+            : phase == Phase.IDLE && input.suspendedUnits() < (long) MaterialUnits.MB_PER_ITEM * Chemistry.UNIT_PER_MB ? "no_slurry" : null;
         if (warning != null) tooltip.add(Component.translatable("goggles.chemicaladdon.filter_press_" + warning).withStyle(ChatFormatting.RED));
         if ((phase == Phase.IDLE || phase == Phase.HOLD_FILTERING) && output.getTankCapacity(0) - output.getTotalAmount() < input.getTotalAmount() + wash.getTotalAmount())
             tooltip.add(Component.translatable("goggles.chemicaladdon.filter_press_filtrate_blocked", input.getTotalAmount() + wash.getTotalAmount(), output.getTankCapacity(0) - output.getTotalAmount()).withStyle(ChatFormatting.RED));

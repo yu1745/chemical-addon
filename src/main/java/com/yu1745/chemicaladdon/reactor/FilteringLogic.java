@@ -108,7 +108,7 @@ public class FilteringLogic {
 			}
 			ItemHandlerHelper.insertItemStacked(trialItems, s, false);
 		}, false, trialWash, trialOutput);
-		long itemUnits = (long) RulesEngine.MB_PER_ITEM * com.yu1745.chemicaladdon.composition.Chemistry.UNIT_PER_MB;
+		long itemUnits = (long) MaterialUnits.MB_PER_ITEM * com.yu1745.chemicaladdon.composition.Chemistry.UNIT_PER_MB;
 		if (failed[0] || extracted <= 0 || extracted + 32 < suspendedBefore / itemUnits * itemUnits) return false;
 		if (!moveLiquid(trialInput, trialOutput)) return false;
 		trialOutput.collapseIfNeeded();
@@ -136,7 +136,7 @@ public class FilteringLogic {
 	 */
 	private static boolean canFitSuspendedOutputs(ReactorTank input, ReactorTank output,
 		ReactorTank washTank, ItemStackHandler items) {
-		long itemUnits = (long) RulesEngine.MB_PER_ITEM
+		long itemUnits = (long) MaterialUnits.MB_PER_ITEM
 			* com.yu1745.chemicaladdon.composition.Chemistry.UNIT_PER_MB;
 		long cakeCount = input.suspendedUnits() / itemUnits;
 		if (cakeCount <= 0) {

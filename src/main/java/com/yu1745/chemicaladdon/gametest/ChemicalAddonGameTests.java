@@ -5,7 +5,8 @@ import static com.yu1745.chemicaladdon.gametest.GameTestFixtures.waitFor;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.yu1745.chemicaladdon.ChemicalAddon;
-import com.yu1745.chemicaladdon.composition.Solution;
+import com.yu1745.chemicaladdon.composition.Chemistry;
+import com.yu1745.chemicaladdon.composition.Speciation;
 import com.yu1745.chemicaladdon.composition.Species;
 import com.yu1745.chemicaladdon.composition.SpeciesManager;
 import com.yu1745.chemicaladdon.composition.parity.EngineBridge;
@@ -363,8 +364,8 @@ public class ChemicalAddonGameTests {
 		helper.startSequence()
 			.thenIdle(TICKS * 2)
 			.thenExecute(() -> {
-				List<Solution.Speciation> report = be.getSpeciation();
-				Solution.Speciation limestone = report.stream()
+				List<Speciation> report = be.getSpeciation();
+				Speciation limestone = report.stream()
 					.filter(s -> s.target().getPath().equals("limestone"))
 					.findFirst().orElse(null);
 				helper.assertTrue(limestone != null,
@@ -413,13 +414,13 @@ public class ChemicalAddonGameTests {
 		sulfuric.expand(600, 1.0, molecules, ions); // 600 ion mB at C=1.0 → 200 FU + 600 water
 		helper.assertTrue(ions.getOrDefault("H+1", 0) == 400 && ions.getOrDefault("SO4-2", 0) == 200,
 			"expand should give 400 H+ + 200 SO4-- (got " + ions + ")");
-		helper.assertTrue(molecules.getOrDefault(Solution.WATER, 0) == 600,
+		helper.assertTrue(molecules.getOrDefault(Chemistry.WATER, 0) == 600,
 			"expand should pack 600 water at C=1.0 (got " + molecules + ")");
 
 		molecules.clear();
 		ions.clear();
 		sulfuric.expand(600, 0.15, molecules, ions); // dilute: water = 600/0.15 = 4000
-		helper.assertTrue(molecules.getOrDefault(Solution.WATER, 0) == 4000,
+		helper.assertTrue(molecules.getOrDefault(Chemistry.WATER, 0) == 4000,
 			"expand should pack 4000 water at C=0.15 (got " + molecules + ")");
 		helper.assertTrue(Mixture.isChargeNeutral(ions), "expanded ions must stay neutral");
 		helper.succeed();
@@ -993,7 +994,7 @@ public class ChemicalAddonGameTests {
 
 	/** mB of a species in a stack: mixture components by ratio, or a pure stack by id. */
 	private static int speciesAmount(FluidStack stack, String species) {
-		ResourceLocation id = "water".equals(species) ? Solution.WATER : new ResourceLocation(ChemicalAddon.MODID, species);
+		ResourceLocation id = "water".equals(species) ? Chemistry.WATER : new ResourceLocation(ChemicalAddon.MODID, species);
 		if (Mixture.isMixture(stack)) {
 			return Mixture.deriveAmounts(stack).getOrDefault(id, 0);
 		}

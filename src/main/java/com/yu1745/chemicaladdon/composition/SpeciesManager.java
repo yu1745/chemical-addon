@@ -56,22 +56,6 @@ public class SpeciesManager {
 		return REGISTRY.get(id);
 	}
 
-	/**
-	 * The solution species that crystallises into the given solid solute
-	 * (reverse lookup of {@link Species#solute()} — the grain/seeding and
-	 * mixed-residue paths map an extracted solid back to the ions it dissolves
-	 * into). Nullable when no curve species targets this solute.
-	 */
-	@Nullable
-	public static Species bySolute(ResourceLocation solute) {
-		for (Species s : REGISTRY.values()) {
-			if (s.isCrystallisable() && solute.equals(s.solute())) {
-				return s;
-			}
-		}
-		return null;
-	}
-
 	public static Collection<Species> all() {
 		return List.copyOf(REGISTRY.values());
 	}

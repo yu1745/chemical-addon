@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 
 import com.yu1745.chemicaladdon.composition.Analyte;
 import com.yu1745.chemicaladdon.composition.Chemistry;
-import com.yu1745.chemicaladdon.composition.Solution;
 import com.yu1745.chemicaladdon.fluid.Mixture;
 
 import net.minecraft.core.BlockPos;
@@ -127,7 +126,7 @@ public abstract class AbstractTurbidityGaugeBlockEntity extends AbstractVesselGa
 				for (int v : Mixture.deriveUnitSuspendedAmounts(stack).values()) {
 					suspended += v;
 				}
-				water += (long) Mixture.deriveUnitAmounts(stack).getOrDefault(Solution.WATER, 0);
+				water += (long) Mixture.deriveUnitAmounts(stack).getOrDefault(Chemistry.WATER, 0);
 			} else if (stack.getFluid() == Fluids.WATER) {
 				water += (long) stack.getAmount() * Chemistry.UNIT_PER_MB;
 			}

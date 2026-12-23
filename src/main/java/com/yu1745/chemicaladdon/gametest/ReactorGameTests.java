@@ -11,7 +11,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** Native RAW-state reactor regressions; RulesEngine's display-ion chemistry is retired. */
+/** Native RAW-state reactor regressions. */
 @GameTestHolder(ChemicalAddon.MODID)
 @PrefixGameTestTemplate(false)
 public class ReactorGameTests {
