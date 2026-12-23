@@ -72,8 +72,8 @@
 | 岩盐 `rock_salt` | `textures/item/rock_salt.png`；固体通用模板按物种着色 | 临时站位 |
 | 粗海盐 `raw_salt`、洗涤海盐 `washed_salt` | `textures/item/`；由岩盐贴图调色 | 临时站位 |
 | 转鼓刮片机 `drum_flaker` | `models/block/drum_flaker*.json`、`textures/block/drum_flaker_drum.png`，其余借用 Create 与原版贴图 | 临时站位 |
-| 旋转喷淋器 `sprayer` | `models/block/sprayer*.json`，贴图全部借用 Create 与原版 | 临时站位 |
-| 盐酸合成炉 `acid_synthesizer` | `textures/block/acid_synthesizer.png`、`acid_synthesizer_lit.png` | 临时站位 |
+| 旋转喷淋器 `sprayer` | `models/block/sprayer*.json`、`textures/block/sprayer_*.png`、`pipe_flange_face.png`，由 `tools/gen_machine_textures.py` 生成 | 重做稿（2026-12-23，待用户验收） |
+| 盐酸合成炉 `acid_synthesizer` | `models/block/acid_synthesizer_*.json`、`textures/block/acid_*.png`、`chlorine_flame*.png`、`copper_band.png`，同上脚本 | 重做稿（2026-12-23，待用户验收） |
 | 盐耙 `salt_rake` | `models/block/salt_rake.json`，借用 Create 与原版贴图 | 临时站位 |
 | 岩盐晶粒 `rock_salt_grain` | `textures/item/rock_salt_grain.png`；晶粒模板按物种着色 | 临时站位 |
 | 硝酸银试纸 `silver_nitrate_paper` | `textures/item/silver_nitrate_paper.png`；试纸模板 / 指示色 | 临时站位 |

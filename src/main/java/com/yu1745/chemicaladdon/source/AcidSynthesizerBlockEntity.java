@@ -223,6 +223,8 @@ public class AcidSynthesizerBlockEntity extends BlockEntity implements IHaveGogg
 	/** Two blocks tall: absorber below, combustion chamber with windows above; LIT while it burns. */
 	public static class AcidSynthesizerBlock extends Block implements net.minecraft.world.level.block.EntityBlock {
 
+		private static final net.minecraft.world.phys.shapes.VoxelShape UPPER_SHAPE = Block.box(1, 0, 1, 15, 16, 15);
+
 		public AcidSynthesizerBlock(Properties properties) {
 			super(properties);
 			registerDefaultState(defaultBlockState().setValue(BlockStateProperties.LIT, false)
@@ -232,6 +234,12 @@ public class AcidSynthesizerBlockEntity extends BlockEntity implements IHaveGogg
 		@Override
 		protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
 			builder.add(BlockStateProperties.LIT, BlockStateProperties.DOUBLE_BLOCK_HALF);
+		}
+
+		@Override
+		public net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
+			net.minecraft.world.phys.shapes.CollisionContext context) {
+			return half(state) == DoubleBlockHalf.UPPER ? UPPER_SHAPE : net.minecraft.world.phys.shapes.Shapes.block();
 		}
 
 		private static DoubleBlockHalf half(BlockState state) {

@@ -25,6 +25,12 @@ public class SprayerRenderer extends SafeBlockEntityRenderer<SprayerBlockEntity>
 
 	public SprayerRenderer(BlockEntityRendererProvider.Context context) {}
 
+	/** Turn of the first arm from +X towards +Z; neighbours are half a step apart so that their arms mesh. */
+	static float armAngle(SprayerBlockEntity be) {
+		int offset = (be.getBlockPos().getX() + be.getBlockPos().getZ() & 1) * 45;
+		return (float) Math.toRadians((AnimationTickHolder.getRenderTime(be.getLevel()) * be.getSpeed() * .3f + offset) % 360);
+	}
+
 	@Override
 	protected void renderSafe(SprayerBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
 			int light, int overlay) {
@@ -37,9 +43,8 @@ public class SprayerRenderer extends SafeBlockEntityRenderer<SprayerBlockEntity>
 		var solid = buffer.getBuffer(RenderType.solid());
 		KineticBlockEntityRenderer.renderRotatingKineticBlock(be, com.simibubi.create.AllBlocks.SHAFT.getDefaultState()
 			.setValue(BlockStateProperties.AXIS, be.getBlockState().getValue(SprayerBlock.HORIZONTAL_AXIS)), ms, solid, light);
-		float angle = -(float) Math.toRadians(AnimationTickHolder.getRenderTime(be.getLevel()) * be.getSpeed() * .3f % 360);
 		var arms = CachedBuffers.partial(ARMS, be.getBlockState());
-		arms.rotateCentered(angle, Direction.UP);
+		arms.rotateCentered(-armAngle(be), Direction.UP);
 		arms.light(light).renderInto(ms, solid);
 	}
 }

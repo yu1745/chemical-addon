@@ -46,6 +46,9 @@ import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
  */
 public class SprayerBlockEntity extends KineticBlockEntity {
 
+	/** nozzles along each arm, as modelled in sprayer_arms.json */
+	private static final double[] NOZZLE_RADIUS = {.3, .5875, .8, .878};
+	private static final double[] NOZZLE_Y = {-.066, -.097, -.128, -.195};
 	public static final int TANK_CAPACITY = 2000;
 	/** mol of active chlorine or free acid each item uses up */
 	private static final double MOL_PER_ITEM = 0.02;
@@ -165,11 +168,12 @@ public class SprayerBlockEntity extends KineticBlockEntity {
 		FluidStack liquor = liquor();
 		if (spraying <= 0 || liquor.isEmpty()) return;
 		var drop = FluidFX.getFluidParticle(liquor);
-		float angle = (float) Math.toRadians(level.getGameTime() * getSpeed() * .3f);
-		for (int arm = 0; arm < 4; arm++) for (float r = .3f; r < 1.2f; r += .4f) {
-			double a = angle + arm * Math.PI / 2;
-			level.addParticle(drop, worldPosition.getX() + .5 + Math.cos(a) * r, worldPosition.getY() - .1,
-				worldPosition.getZ() + .5 + Math.sin(a) * r, -Math.sin(a) * .06, -.25, Math.cos(a) * .06);
+		float angle = SprayerRenderer.armAngle(this);
+		double swing = .05 * Math.signum(getSpeed());
+		for (int arm = 0; arm < 4; arm++) for (int i = 0; i < NOZZLE_RADIUS.length; i++) {
+			double a = angle + arm * Math.PI / 2, r = NOZZLE_RADIUS[i];
+			level.addParticle(drop, worldPosition.getX() + .5 + Math.cos(a) * r, worldPosition.getY() + NOZZLE_Y[i],
+				worldPosition.getZ() + .5 + Math.sin(a) * r, -Math.sin(a) * swing, -.25, Math.cos(a) * swing);
 		}
 	}
 
