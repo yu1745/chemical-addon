@@ -1,0 +1,5 @@
+newmtl dark
+map_Kd #dark
+
+newmtl brass
+map_Kd #brass

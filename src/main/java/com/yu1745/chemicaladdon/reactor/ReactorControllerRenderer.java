@@ -59,7 +59,10 @@ public class ReactorControllerRenderer extends SmartBlockEntityRenderer<ReactorC
 	private static final PartialModel HOOP_SEGMENT = hardware("hoop_segment");
 	private static final PartialModel BASE_SKIRT = hardware("base_skirt");
 	private static final PartialModel CORNER_STRAP = hardware("corner_strap");
-	private static final PartialModel REACTOR_LID = hardware("reactor_lid");
+	private static final PartialModel LID_SLAB = hardware("lid_slab");
+	private static final PartialModel LID_CHAMFER = hardware("lid_chamfer");
+	private static final PartialModel LID_HUB = hardware("lid_hub");
+	private static final PartialModel LID_EDGE = hardware("lid_edge");
 	private static final PartialModel RELIEF_VENT = hardware("relief_vent");
 	private static final PartialModel REACTOR_CONSOLE = hardware("reactor_console");
 
@@ -466,12 +469,46 @@ public class ReactorControllerRenderer extends SmartBlockEntityRenderer<ReactorC
 			}
 		}
 
-		// Closed / sealed vessel: single-piece bolted ribbed industrial lid + oversized decorative locking handwheel
+		// Closed / sealed vessel: exact octagonal chamfered lid matching the 45° shell + Create flywheel
 		if (!reactor.isOpen()) {
-			float lidW = size - 0.18f;
-			CachedBuffers.partial(REACTOR_LID, state)
-				.translate(cx - lidW * 0.5f, topY - 0.02f, cz - lidW * 0.5f)
-				.scale(lidW, 0.65f, lidW).light(light).renderInto(ms, solid);
+			float lidY = topY - 0.02f;
+			float lidSy = 0.65f;
+			// Non-overlapping center square + 4 cardinal wings filling the octagonal flat interior
+			CachedBuffers.partial(LID_SLAB, state)
+				.translate(cx - flatLen * 0.5f, lidY, cz - flatLen * 0.5f)
+				.scale(flatLen, lidSy, flatLen).light(light).renderInto(ms, solid);
+			for (int i = 0; i < 4; i++) {
+				float yaw = i * Mth.HALF_PI;
+				CachedBuffers.partial(LID_SLAB, state)
+					.translate(cx, lidY, cz).rotateY(yaw)
+					.translate(-flatLen * 0.5f, 0f, half - 1.0f)
+					.scale(flatLen, lidSy, 1.0f).light(light).renderInto(ms, solid);
+				// Exact 45° triangular lid corner matching vessel_chamfer.obj
+				float cyaw = yaw;
+				float ox = (i == 0 || i == 1) ? (half - 1.0f) : -half;
+				float oz = (i == 0 || i == 3) ? (half - 1.0f) : -half;
+				// Rotate each SE (+X,+Z) corner triangle into its matching quadrant
+				CachedBuffers.partial(LID_CHAMFER, state)
+					.translate(cx + ox + 0.5f, lidY, cz + oz + 0.5f)
+					.rotateY(cyaw)
+					.translate(-0.5f, 0f, -0.5f)
+					.scale(1.0f, lidSy, 1.0f).light(light).renderInto(ms, solid);
+				// Flush dark-bronze outer lip on both flat & chamfered top edges
+				CachedBuffers.partial(LID_EDGE, state)
+					.translate(cx, lidY, cz).rotateY(yaw)
+					.translate(-flatLen * 0.5f, 0f, half - 0.0875f)
+					.scale(flatLen, lidSy, 1.0f).light(light).renderInto(ms, solid);
+				float edgeCyaw = yaw + Mth.HALF_PI * 0.5f;
+				CachedBuffers.partial(LID_EDGE, state)
+					.translate(cx, lidY, cz).rotateY(edgeCyaw)
+					.translate(-chamferLen * 0.5f, 0f, chamferRadius - 0.0875f)
+					.scale(chamferLen, lidSy, 1.0f).light(light).renderInto(ms, solid);
+			}
+			// Central radial ribs & stuffing-box collar
+			float hubW = size - 0.40f;
+			CachedBuffers.partial(LID_HUB, state)
+				.translate(cx - hubW * 0.5f, lidY, cz - hubW * 0.5f)
+				.scale(hubW, lidSy, hubW).light(light).renderInto(ms, solid);
 
 			// Create's built-in brass flywheel raised cleanly above the lid, connected by Create's shaft
 			float wheelScale = size == 3 ? 0.62f : size == 5 ? 0.96f : 1.28f;

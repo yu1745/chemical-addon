@@ -152,24 +152,73 @@ def main():
         box((6.7, 15.0, 6.7), (9.3, 16.0, 9.3), "brass"),
     ])
 
-    # 5. Sealed Vessel Single-Piece Bolted Industrial Lid (low-profile ribbed head, NO double tier)
-    write("reactor_lid", [
-        # Single heavy dark-bronze cover plate sitting flush on top flange
+    # 5. Sealed Vessel Octagonal Chamfered Lid (exact flush match to the 45° chamfered shell!)
+    # Reusable slab for center (flatLen x flatLen) + 4 cardinal wings (flatLen x 1) — zero overlap
+    write("lid_slab", [
         box((0.0, 0.0, 0.0), (16.0, 2.8, 16.0), "dark"),
-        # Crisp slightly inset brass bevel trim plate
-        box((0.5, 2.8, 0.5), (15.5, 3.5, 15.5), "brass"),
-        # Four subtle radial stiffening ribs converging on center
-        box((1.0, 3.5, 7.1), (15.0, 4.4, 8.9), "dark"),
-        box((7.1, 3.5, 1.0), (8.9, 4.4, 15.0), "dark"),
-        # Single central bolted stuffing-box / manway collar (clean & low profile)
-        box((5.6, 3.5, 5.6), (10.4, 5.8, 10.4), "dark"),
-        box((6.2, 5.8, 6.2), (9.8, 6.8, 9.8), "brass"),
-        # Perimeter flange bolts matching the outer rim
-        box((1.2, 3.5, 1.2), (2.2, 4.3, 2.2), "dark"),
-        box((13.8, 3.5, 1.2), (14.8, 4.3, 2.2), "dark"),
-        box((1.2, 3.5, 13.8), (2.2, 4.3, 14.8), "dark"),
-        box((13.8, 3.5, 13.8), (14.8, 4.3, 14.8), "dark"),
+        box((0.0, 2.8, 0.0), (16.0, 3.6, 16.0), "brass"),
     ])
+    # Central bolted stuffing-box collar & 4 radial stiffening ribs sitting cleanly on top of the brass plate
+    write("lid_hub", [
+        box((1.0, 3.6, 7.1), (15.0, 4.4, 8.9), "dark"),
+        box((7.1, 3.6, 1.0), (8.9, 4.4, 15.0), "dark"),
+        box((5.6, 3.6, 5.6), (10.4, 5.8, 10.4), "dark"),
+        box((6.2, 5.8, 6.2), (9.8, 6.8, 9.8), "brass"),
+    ])
+    # Outer edge raised dark-bronze bevel lip segment for flat & chamfered sides
+    write("lid_edge", [
+        box((0.0, 0.0, 0.0), (16.0, 3.8, 1.4), "dark"),
+    ])
+    # Exact 1x1 right-triangle lid corner (SE +X/+Z corner; rotated 90° for the other 3 corners)
+    def write_lid_chamfer_obj():
+        r = 0.7071067811865476
+        # Dark-bronze outer triangular prism (y: 0 -> 2.8/16) + brass top triangular deck (y: 2.8/16 -> 3.6/16)
+        def prism_faces(y0, y1):
+            a0, b0, c0 = (0.0, y0, 0.0), (1.0, y0, 0.0), (0.0, y0, 1.0)
+            a1, b1, c1 = (0.0, y1, 0.0), (1.0, y1, 0.0), (0.0, y1, 1.0)
+            return [
+                ((0, 0, -1), [(b0, (0, 1)), (a0, (1, 1)), (a1, (1, 0)), (b1, (0, 0))]),
+                ((-1, 0, 0), [(a0, (0, 1)), (c0, (1, 1)), (c1, (1, 0)), (a1, (0, 0))]),
+                ((r, 0, r),  [(c0, (0, 1)), (b0, (1, 1)), (b1, (1, 0)), (c1, (0, 0))]),
+                ((0, 1, 0),  [(a1, (0, 0)), (c1, (0, 1)), (b1, (1, 0))]),
+                ((0, -1, 0), [(a0, (0, 1)), (b0, (1, 1)), (c0, (0, 0))]),
+            ]
+        verts, uvs, normals = [], [], []
+        def idx(tbl, item):
+            if item not in tbl:
+                tbl.append(item)
+            return tbl.index(item) + 1
+        body = []
+        for mat, y0, y1 in (("dark", 0.0, 2.8 / 16.0), ("brass", 2.8 / 16.0, 3.6 / 16.0)):
+            body += [f"o {mat}", f"usemtl {mat}"]
+            for nrm, corners in prism_faces(y0, y1):
+                ni = idx(normals, nrm)
+                body.append("f " + " ".join(f"{idx(verts, v)}/{idx(uvs, uv)}/{ni}" for v, uv in corners))
+        lines = ["mtllib lid_chamfer.mtl"]
+        lines += [f"v {x:.6f} {y:.6f} {z:.6f}" for x, y, z in verts]
+        lines += [f"vt {u:.6f} {v:.6f}" for u, v in uvs]
+        lines += [f"vn {x:.6f} {y:.6f} {z:.6f}" for x, y, z in normals]
+        (MODELS / "lid_chamfer.obj").write_text("\n".join(lines + body) + "\n", encoding="utf-8")
+        (MODELS / "lid_chamfer.mtl").write_text(
+            "newmtl dark\nmap_Kd #dark\n\nnewmtl brass\nmap_Kd #brass\n",
+            encoding="utf-8",
+        )
+        (MODELS / "lid_chamfer.json").write_text(json.dumps({
+            "loader": "forge:obj",
+            "model": "chemicaladdon:models/block/vessel_hardware/lid_chamfer.obj",
+            "flip_v": False,
+            "textures": {
+                "particle": "chemicaladdon:block/filter_press/brass_dark",
+                "dark": "chemicaladdon:block/filter_press/brass_dark",
+                "brass": "chemicaladdon:block/filter_press/brass_plate",
+            },
+        }, indent=2) + "\n", encoding="utf-8")
+
+    write_lid_chamfer_obj()
+    # Keep legacy reactor_lid name unused/clean if removed, or regenerate minimal stub? Remove unused square model.
+    legacy_lid = MODELS / "reactor_lid.json"
+    if legacy_lid.exists():
+        legacy_lid.unlink()
     write("relief_vent", [
         # Base brass mounting flange
         box((5.8, 0.0, 5.8), (10.2, 1.6, 10.2), "brass"),

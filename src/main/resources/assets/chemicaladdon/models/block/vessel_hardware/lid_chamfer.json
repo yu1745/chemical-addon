@@ -1,0 +1,10 @@
+{
+  "loader": "forge:obj",
+  "model": "chemicaladdon:models/block/vessel_hardware/lid_chamfer.obj",
+  "flip_v": false,
+  "textures": {
+    "particle": "chemicaladdon:block/filter_press/brass_dark",
+    "dark": "chemicaladdon:block/filter_press/brass_dark",
+    "brass": "chemicaladdon:block/filter_press/brass_plate"
+  }
+}

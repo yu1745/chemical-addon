@@ -1,0 +1,45 @@
+{
+  "textures": {
+    "particle": "chemicaladdon:block/filter_press/brass_plate",
+    "brass": "chemicaladdon:block/filter_press/brass_plate",
+    "dark": "chemicaladdon:block/filter_press/brass_dark",
+    "bar": "chemicaladdon:block/filter_press/brass_bar",
+    "screen": "chemicaladdon:block/vessel_hardware/console_screen",
+    "keypad": "chemicaladdon:block/vessel_hardware/console_keypad",
+    "chassis": "chemicaladdon:block/vessel_hardware/console_chassis"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        3.8,
+        1.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}
