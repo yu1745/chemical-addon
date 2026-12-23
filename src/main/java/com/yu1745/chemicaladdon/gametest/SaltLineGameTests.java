@@ -7,14 +7,19 @@ import java.util.Map;
 import com.yu1745.chemicaladdon.ChemicalAddon;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.SettlingBasinBlockEntity;
+import com.yu1745.chemicaladdon.registry.AllBlocks;
 import com.yu1745.chemicaladdon.registry.AllItems;
 import com.yu1745.chemicaladdon.source.SeawaterIntakeBlockEntity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -48,6 +53,9 @@ public class SaltLineGameTests {
 		GameTestFixtures.waitFor(helper.startSequence(), () -> concentrator.getTank().getTotalAmount() <= 1200)
 			.thenExecute(() -> {
 				var solids = GameTestFixtures.solids(concentrator.getTank());
+				ChemicalAddon.LOGGER.info("[salt-line] concentrated to {} °Bé, {}", concentrator.getBaume(), solids);
+				helper.assertTrue(concentrator.getBaume() >= 8 && concentrator.getBaume() < 26,
+					"the hydrometer tells gypsum brine from salt brine: " + concentrator.getBaume());
 				helper.assertTrue(concentrator.getSun() == SettlingBasinBlockEntity.Sun.SUNNY,
 					"the open concentrator receives sunlight");
 				helper.assertTrue(solids.getOrDefault(GYPSUM, 0) > 0 && !solids.containsKey(ROCK_SALT),
@@ -61,6 +69,9 @@ public class SaltLineGameTests {
 					+ crystalliser.getBaume() + " °Bé");
 			})
 			.thenExecute(() -> {
+				ChemicalAddon.LOGGER.info("[salt-line] salt harvested at {} °Bé", crystalliser.getBaume());
+				helper.assertTrue(crystalliser.getBaume() >= 26 && crystalliser.getBaume() < 40,
+					"rock salt grows above 26 °Bé: " + crystalliser.getBaume());
 				helper.assertFalse(GameTestFixtures.solids(crystalliser.getTank()).containsKey(POTASH),
 					"rock salt is harvested before the bittern stage: " + GameTestFixtures.solids(crystalliser.getTank()));
 				// draw off the bittern through the side overflow, then let the bed settle
@@ -81,6 +92,71 @@ public class SaltLineGameTests {
 	private static void moveClearLiquor(SettlingBasinBlockEntity from, SettlingBasinBlockEntity to) {
 		var brine = from.getTank().decantClear(Integer.MAX_VALUE, FluidAction.EXECUTE);
 		to.getTank().fill(brine, FluidAction.EXECUTE);
+	}
+
+	/** Everything the sea salt line needs beyond vanilla and Create can be crafted. */
+	@GameTest(template = "empty_15")
+	public static void seaSaltEquipmentIsCraftable(GameTestHelper helper) {
+		var recipes = helper.getLevel().getRecipeManager();
+		for (String id : List.of("settling_basin", "seawater_intake", "baume_gauge_panel")) {
+			var recipe = recipes.byKey(new ResourceLocation(ChemicalAddon.MODID, "crafting/" + id));
+			helper.assertTrue(recipe.isPresent(), "recipe for " + id + " loads");
+			ItemStack out = recipe.get().getResultItem(helper.getLevel().registryAccess());
+			helper.assertTrue(ForgeRegistries.ITEMS.getKey(out.getItem()).getPath().equals(id), "it makes " + id + ": " + out);
+		}
+		helper.succeed();
+	}
+
+	/** A real mechanical pump between an intake in the sea and the pond wall fills the pond. */
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)
+	public static void pumpFeedsSeawaterFromIntakeIntoPond(GameTestHelper helper) {
+		SettlingBasinBlockEntity pond = GameTestFixtures.buildBasin(helper, new BlockPos(3, 0, 0), 5, 1);
+		BlockPos intake = new BlockPos(2, 2, 3);
+		for (BlockPos p : List.of(intake.offset(-1, -1, 0), intake.offset(1, -1, 0), intake.offset(0, -1, -1), intake.offset(0, -1, 1))) {
+			helper.setBlock(p, Blocks.STONE.defaultBlockState());
+		}
+		helper.setBlock(intake.below(), Blocks.WATER.defaultBlockState());
+		BlockPos at = helper.absolutePos(intake);
+		String pos = at.getX() + " " + at.getY() + " " + at.getZ();
+		var server = helper.getLevel().getServer();
+		server.getCommands().performPrefixedCommand(
+			server.createCommandSourceStack().withLevel(helper.getLevel()).withSuppressedOutput(),
+			"fillbiome " + pos + " " + pos + " minecraft:ocean");
+		helper.setBlock(intake, AllBlocks.SEAWATER_INTAKE.get().defaultBlockState());
+		placeDrivenPump(helper, intake.east());
+		GameTestFixtures.waitFor(helper.startSequence(), () -> pond.getTank().getTotalAmount() >= 1000)
+			.thenExecute(() -> helper.assertTrue(pond.getTank().containsEngineBackedMixture(), "the pond holds seawater"))
+			.thenSucceed();
+	}
+
+	/** The same pump moves clear brine out of one pond's wall and into the next one's. */
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)
+	public static void pumpMovesClearBrineBetweenPonds(GameTestHelper helper) {
+		SettlingBasinBlockEntity from = GameTestFixtures.buildBasin(helper, BlockPos.ZERO, 5, 1);
+		SettlingBasinBlockEntity to = GameTestFixtures.buildBasin(helper, new BlockPos(9, 0, 0), 5, 1);
+		from.openSkyForTest(); // the sun keeps changing the brine while it is pumped
+		from.getTank().fill(SeawaterIntakeBlockEntity.seawater(3000), FluidAction.EXECUTE);
+		placeDrivenPump(helper, new BlockPos(6, 2, 3));
+		for (int x = 7; x <= 9; x++) {
+			helper.setBlock(new BlockPos(x, 2, 3), com.simibubi.create.AllBlocks.GLASS_FLUID_PIPE.getDefaultState()
+				.setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+		}
+		GameTestFixtures.waitFor(helper.startSequence(), () -> to.getTank().getTotalAmount() >= 1500)
+			.thenExecute(() -> {
+				int total = from.getTank().getTotalAmount() + to.getTank().getTotalAmount();
+				helper.assertTrue(total <= 3000 && total >= 2000, "only the sun takes water: " + total);
+			})
+			.thenSucceed();
+	}
+
+	/** An eastward mechanical pump turned by a cogwheel and creative motor on top of it. */
+	private static void placeDrivenPump(GameTestHelper helper, BlockPos pos) {
+		helper.setBlock(pos, com.simibubi.create.AllBlocks.MECHANICAL_PUMP.getDefaultState()
+			.setValue(BlockStateProperties.FACING, Direction.EAST));
+		helper.setBlock(pos.above(), com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState()
+			.setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+		helper.setBlock(pos.above().east(), com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState()
+			.setValue(BlockStateProperties.FACING, Direction.WEST));
 	}
 
 	/** Every salt line product has a vanilla-facing consumer (plans/processes.md P1: 产物都有消费端). */

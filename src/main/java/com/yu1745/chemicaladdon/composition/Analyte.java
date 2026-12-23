@@ -41,26 +41,24 @@ public final class Analyte {
 	// ------------------------------------------------------------------ °Bé
 
 	/**
-	 * Declared Baumé scale anchor: a <b>curve-saturated NaCl brine</b> reads
-	 * 30 °Bé — the hydrometer float the salt works have always aimed at. In
-	 * engine units saturated brine carries 0.36 formula units of NaCl per
-	 * water unit, each splitting into one Na⁺ + one Cl⁻ unit, so the dissolved
-	 * (Σ ion + solute) / water ratio is 0.72 — that is the anchor. Linear in
-	 * total dissolved concentration above it: same concentration of a
-	 * different salt reads (almost) the same, which is the instrument's
-	 * honesty, not a defect.
+	 * Baumé scale anchor: saturated NaCl brine (6.15 mol per kg of water, both
+	 * ions counted) reads 26 °Bé, as on a salt works' hydrometer. Linear in total
+	 * dissolved concentration: the same concentration of a different salt reads
+	 * (almost) the same. The bittern left after the rock salt reads higher.
 	 */
-	public static final double BAUME_AT_SATURATED_BRINE = 30.0;
-	public static final double SATURATED_BRINE_CONCENTRATION = 0.72;
+	public static final double BAUME_AT_SATURATED_BRINE = 26.0;
+	public static final double SATURATED_BRINE_CONCENTRATION = 12.3;
 
-	/** °Bé 0–30 of an aqueous phase (dissolved = all ion units + non-water molecular solute units). */
+	public static final int BAUME_MAX = 40;
+
+	/** °Bé 0–40 of an aqueous phase (dissolved = all ion units + non-water molecular solute units). */
 	public static int baume(long dissolvedUnits, long waterUnits) {
 		if (waterUnits <= 0) {
 			return 0;
 		}
 		double concentration = (double) dissolvedUnits / waterUnits;
 		double be = concentration * BAUME_AT_SATURATED_BRINE / SATURATED_BRINE_CONCENTRATION;
-		return clamp(Math.round(be), 0, 30);
+		return clamp(Math.round(be), 0, BAUME_MAX);
 	}
 
 	// -------------------------------------------------------------- turbidity

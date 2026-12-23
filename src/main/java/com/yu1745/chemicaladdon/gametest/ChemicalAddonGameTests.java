@@ -174,24 +174,24 @@ public class ChemicalAddonGameTests {
 	public static void baumeGaugeReadsDissolvedSolids(GameTestHelper helper) {
 		// S04 (U17, redefined as the Baumé hydrometer): °Bé = declared linear
 		// function of total dissolved units / water units — species-blind. The
-		// curve-saturated brine (2 × 0.36 f.u./water) anchors 30 °Bé.
+		// saturated brine (2 × 6.15 mol/kg) anchors 26 °Bé.
 		ReactorControllerBlockEntity reactor = buildReactorWithGauge(helper, AllBlocks.BAUME_GAUGE_PANEL.get());
 		com.yu1745.chemicaladdon.reactor.AbstractBaumeGaugeBlockEntity gauge = (com.yu1745.chemicaladdon.reactor.AbstractBaumeGaugeBlockEntity) helper.getBlockEntity(GAUGE_AT);
 
-		// exactly saturated NaCl brine: (144 + 144)/400 = 0.72 → 30 °Bé
-		reactor.getTank().fill(GameTestFixtures.declared(.4, Map.of("NaCl", .144), 688),
+		// saturated NaCl brine: 2 × 2.46 mol in 0.4 kg = 12.3 → 26 °Bé
+		reactor.getTank().fill(GameTestFixtures.declared(.4, Map.of("NaCl", 2.46), 688),
 			FluidAction.EXECUTE);
 		gauge.tick();
-		helper.assertTrue(gauge.isAttached() && gauge.getBaume() == 30,
-			"saturated brine anchors 30°Bé (got " + gauge.getBaume() + ")");
-		helper.assertTrue(gauge.isAlarm(), "30°Bé vs setpoint 24: the concentration endpoint fires");
+		helper.assertTrue(gauge.isAttached() && gauge.getBaume() == 26,
+			"saturated brine anchors 26°Bé (got " + gauge.getBaume() + ")");
+		helper.assertTrue(gauge.isAlarm(), "26°Bé vs setpoint 24: the concentration endpoint fires");
 
 		reactor.getTank().clear();
-		reactor.getTank().fill(GameTestFixtures.declared(.4, Map.of("NaCl", .072), 544),
+		reactor.getTank().fill(GameTestFixtures.declared(.4, Map.of("NaCl", 1.23), 544),
 			FluidAction.EXECUTE);
 		gauge.tick();
-		helper.assertTrue(gauge.getBaume() == 15, "half concentration reads 15°Bé (got " + gauge.getBaume() + ")");
-		helper.assertTrue(!gauge.isAlarm(), "15°Bé is below the setpoint");
+		helper.assertTrue(gauge.getBaume() == 13, "half concentration reads 13°Bé (got " + gauge.getBaume() + ")");
+		helper.assertTrue(!gauge.isAlarm(), "13°Bé is below the setpoint");
 		helper.succeed();
 	}
 

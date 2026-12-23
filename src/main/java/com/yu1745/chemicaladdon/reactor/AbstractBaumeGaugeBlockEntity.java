@@ -32,9 +32,9 @@ import net.minecraft.ChatFormatting;
 public abstract class AbstractBaumeGaugeBlockEntity extends AbstractVesselGaugeBlockEntity {
 
 	public static final int THRESHOLD_STEP = 2;        // °Bé per scroll unit (1 级 = 2°Bé)
-	public static final int THRESHOLD_MAX_STEPS = 15;  // 0–30 °Bé
+	public static final int THRESHOLD_MAX_STEPS = 20;  // 0–40 °Bé
 	public static final int THRESHOLD_MILESTONE = 5;   // a tick every 10 °Bé on the board
-	public static final int DEFAULT_THRESHOLD_STEPS = 12; // 24 °Bé: near-saturated brine
+	public static final int DEFAULT_THRESHOLD_STEPS = 12; // 24 °Bé: just before rock salt drops
 
 	protected AbstractBaumeGaugeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);

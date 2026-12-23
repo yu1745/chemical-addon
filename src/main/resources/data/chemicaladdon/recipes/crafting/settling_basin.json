@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "create:copper_casing" },
+    { "item": "create:fluid_tank" },
+    { "item": "create:copper_sheet" }
+  ],
+  "result": { "item": "chemicaladdon:settling_basin" }
+}

@@ -32,13 +32,12 @@ class AnalyteTest {
 
 	@Test
 	void baumeAnchorAndLinearity() {
-		// the anchor: a curve-saturated NaCl brine (2 × 0.36 formula units per
-		// water unit, both ions counted) reads exactly 30 °Bé
-		assertEquals(30, Analyte.baume(7_200_000, 10_000_000));
-		assertEquals(15, Analyte.baume(3_600_000, 10_000_000), "half concentration, half scale");
-		assertEquals(3, Analyte.baume(720_000, 10_000_000), "a molecular solute raises density too");
+		// the anchor: saturated NaCl brine (2 × 6.15 per kg of water) reads 26 °Bé
+		assertEquals(26, Analyte.baume(123_000_000, 10_000_000));
+		assertEquals(13, Analyte.baume(61_500_000, 10_000_000), "half concentration, half scale");
+		assertEquals(2, Analyte.baume(11_000_000, 10_000_000), "seawater barely lifts the hydrometer");
 		assertEquals(0, Analyte.baume(0, 10_000_000));
-		assertEquals(30, Analyte.baume(100_000_000, 10_000_000), "clamped at full scale");
+		assertEquals(40, Analyte.baume(1_000_000_000, 10_000_000), "clamped at full scale");
 	}
 
 	@Test

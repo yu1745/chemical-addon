@@ -342,10 +342,10 @@ public class BasinGameTests {
 		helper.setBlock(at, AllBlocks.BAUME_GAUGE_PANEL.get().defaultBlockState()
 			.setValue(net.minecraft.world.level.block.DirectionalBlock.FACING, net.minecraft.core.Direction.NORTH));
 		var gauge = (com.yu1745.chemicaladdon.reactor.AbstractBaumeGaugeBlockEntity) helper.getBlockEntity(at);
-		be.getTank().fill(GameTestFixtures.declared(.4, java.util.Map.of("NaCl", .144), 688), FluidAction.EXECUTE);
+		be.getTank().fill(GameTestFixtures.declared(.4, java.util.Map.of("NaCl", 2.46), 688), FluidAction.EXECUTE);
 		gauge.tick();
-		helper.assertTrue(gauge.isAttached() && gauge.getBaume() == 30,
-			"saturated brine in a pool reads 30°Bé (got " + gauge.getBaume() + ", attached " + gauge.isAttached() + ")");
+		helper.assertTrue(gauge.isAttached() && gauge.getBaume() == 26,
+			"saturated brine in a pool reads 26°Bé (got " + gauge.getBaume() + ", attached " + gauge.isAttached() + ")");
 		helper.succeed();
 	}
 

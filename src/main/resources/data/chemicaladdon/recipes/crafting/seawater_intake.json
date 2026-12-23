@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "create:copper_casing" },
+    { "item": "create:fluid_pipe" },
+    { "item": "minecraft:iron_bars" }
+  ],
+  "result": { "item": "chemicaladdon:seawater_intake" }
+}

@@ -1348,6 +1348,33 @@ public class ReactorTank implements IFluidHandler {
 	}
 
 	/** Native aqueous split plus an optional independent solid-location transfer. */
+	/**
+	 * Draw solid-free liquor. Only amounts change: the archived solution and its
+	 * reference volume stay as they are, so every draw from an unchanged vessel
+	 * carries identical NBT. Create's pipes compare NBT between ticks and between
+	 * differently sized probes, and never move a liquid whose tag keeps changing.
+	 */
+	private FluidStack drawLiquor(FluidStack source, KernelSolutionState state, int volume, FluidAction action) {
+		FluidStack out = source.copy();
+		if (!state.solids().isEmpty()) Mixture.setEngineSolution(out, state.withSolids(List.of()));
+		out.setAmount(volume);
+		if (action.execute()) {
+			int left = source.getAmount() - volume;
+			if (left <= 0) fluids.remove(source);
+			else {
+				// solids are stored per reference volume: the same crystals now sit in less liquor
+				double concentrate = (double) source.getAmount() / left;
+				List<KernelSolutionState.SolidPhase> kept = new ArrayList<>();
+				for (var solid : state.solids())
+					kept.add(new KernelSolutionState.SolidPhase(solid.speciesId(), solid.mol() * concentrate, solid.location()));
+				source.setAmount(left);
+				if (!kept.isEmpty()) Mixture.setEngineSolution(source, state.withSolids(kept));
+			}
+			onChanged.run();
+		}
+		return out;
+	}
+
 	private FluidStack engineDraw(int requestedMb, FluidAction action, boolean suspended, boolean sediment,
 			boolean protectPore, double targetSolidsFraction) {
 		FluidStack source = null;
@@ -1400,6 +1427,7 @@ public class ReactorTank implements IFluidHandler {
 		// A mixture FluidStack must never carry a copied full RAW state with zero
 		// mother liquor. Pure solids leave through extractEngineSolids instead.
 		if (totalVolume <= 0 || liquorVolume <= 0) return FluidStack.EMPTY;
+		if (!sediment && solidMoveUnits == 0) return drawLiquor(source, state, totalVolume, action);
 		try {
 			IPhreeqc q = Kernel.get();
 			synchronized (q) {

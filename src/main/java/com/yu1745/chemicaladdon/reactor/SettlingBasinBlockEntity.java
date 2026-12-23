@@ -64,7 +64,7 @@ import net.minecraftforge.registries.ForgeRegistries;
  * </ol>
  *
  * <p>Two ports (plans/05 §2 进料/溢流/底泥分工), by pipe face: a horizontal side
- * face is the <b>overflow</b> (skims clear supernatant; an overdrawn pull
+ * face takes feed and is the <b>overflow</b> (skims clear supernatant; an overdrawn pull
  * entrains suspended solids — 夹带), the bottom face is the <b>underflow</b>
  * (thickened sludge at ~50% solids, reslurried so the filter press downstream
  * splits it again). The basin deliberately does not output dry cake
@@ -95,7 +95,9 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	public enum Sun {
 		SUNNY("sunny"), NIGHT("night"), RAIN("rain"), COVERED("covered"), DRY("dry"),
 		/** the mother liquor is as concentrated as the sun will make it (final bittern) */
-		SPENT("spent");
+		SPENT("spent"),
+		/** a pump is drawing liquor: concentrating it meanwhile would keep breaking the flow */
+		DRAWING("drawing");
 
 		public final String key;
 
@@ -109,6 +111,8 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	/** mB lifted by the last solar step (goggles) */
 	private int solarMbPerStep;
 	private double solarBudgetMb;
+	/** game time of the last pump draw or probe on a side face */
+	private long lastDrawTime = Long.MIN_VALUE;
 	/** tank volume at which solar evaporation last stalled (-1 = not stalled) */
 	private int spentAtMb = -1;
 	/** GameTest arenas are underground and share one clock and weather with ~100 parallel tests;
@@ -152,7 +156,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 
 			@Override
 			public int fill(FluidStack resource, FluidAction action) {
-				return 0; // overflow is outlet-only; filling uses the controller's side-less interaction
+				return SettlingBasinBlockEntity.this.tank.fill(resource, action); // a pump pushing at the rim feeds the pond
 			}
 
 			@Override
@@ -160,6 +164,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 				if (resource.isEmpty()) {
 					return FluidStack.EMPTY;
 				}
+				markDrawn();
 				FluidStack available = overflowDrain(resource.getAmount(), FluidAction.SIMULATE);
 				if (available.isEmpty() || !available.isFluidEqual(resource)) {
 					return FluidStack.EMPTY;
@@ -169,6 +174,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 
 			@Override
 			public FluidStack drain(int maxDrain, FluidAction action) {
+				markDrawn();
 				return overflowDrain(maxDrain, action);
 			}
 		};
@@ -295,6 +301,15 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		underflowCap.invalidate();
 	}
 
+	private void markDrawn() {
+		if (level != null) lastDrawTime = level.getGameTime();
+	}
+
+	/** A running pump probes its source every tick, even before the first drop arrives. */
+	private boolean isBeingDrawn() {
+		return lastDrawTime != Long.MIN_VALUE && level.getGameTime() - lastDrawTime < SOLAR_INTERVAL;
+	}
+
 	/**
 	 * The surface overflow: skims the clear supernatant (liquid only, the settled
 	 * bed's pore liquor protected — same floor as the decant spout). A draw larger
@@ -405,6 +420,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 			: sky[0] == 0 ? Sun.COVERED
 			: rain[0] && !openSkyForTest ? Sun.RAIN
 			: !level.isDay() && !openSkyForTest ? Sun.NIGHT
+			: isBeingDrawn() ? Sun.DRAWING
 			: Sun.SUNNY;
 		int lifted = 0;
 		if (next == Sun.SUNNY && tank.getTotalAmount() == spentAtMb) {
@@ -413,10 +429,12 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 			solarBudgetMb += sky[0] * SOLAR_MB_PER_BLOCK * warmth * solarBoostForTest;
 			int want = (int) Math.floor(solarBudgetMb);
 			long suspendedBefore = tank.suspendedUnits();
+			// a wide pond in a hot biome can want more than a shallow layer holds
+			int reachable = Math.min(want, tank.getTotalAmount());
 			lifted = PhysicalSteps.evaporate(tank, want);
-			solarBudgetMb = lifted > 0 ? solarBudgetMb - lifted : 0;
+			solarBudgetMb = lifted == want ? solarBudgetMb - lifted : 0;
 			spentAtMb = -1;
-			if (want > 0 && lifted * 4 < want) {
+			if (want > 0 && lifted * 4 < reachable) {
 				// the native solve only manages a trickle: the bittern is spent until someone changes it
 				spentAtMb = tank.getTotalAmount();
 				next = Sun.SPENT;
@@ -493,7 +511,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		return AbstractTurbidityGaugeBlockEntity.turbidityOf(tank);
 	}
 
-	/** Brine density: the salt-works cue (gypsum from ~15 °Bé, rock salt from ~25, bittern past ~30). */
+	/** Brine density: the salt-works cue (gypsum from ~8 °Bé, rock salt from ~26, magnesium and potassium salts past ~36). */
 	@Override
 	public int getBaume() {
 		return AbstractBaumeGaugeBlockEntity.baumeOf(tank);
@@ -667,7 +685,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 					boolean ok = basin.tryAssemble().ok();
 					player.displayClientMessage(Component.literal(ok
 						? "§a沉淀池成型！"
-						: "§c结构不完整：需要化工砖池底 + 一圈以上池壁（3×3 ~ 15×15，深 1~4），控制器嵌在壁中"),
+						: "§c结构不完整：需要铜块或红砖池底 + 一圈以上池壁（3×3 ~ 15×15，深 1~4），控制器嵌在壁中"),
 						false);
 				} else {
 					ItemStack held = player.getItemInHand(hand);
