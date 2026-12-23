@@ -14,7 +14,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** L3 lime and coking (plans/near-term.md, 核心产线 L3): coal → coke + coal gas, quicklime slakes hot. */
+/** lime and coking (plans/processes.md P4): coal → coke + coal gas, quicklime slakes hot. */
 @GameTestHolder(ChemicalAddon.MODID)
 @PrefixGameTestTemplate(false)
 public class LimeGameTests {

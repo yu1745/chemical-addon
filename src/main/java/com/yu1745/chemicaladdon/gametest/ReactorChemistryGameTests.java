@@ -94,7 +94,7 @@ public final class ReactorChemistryGameTests {
             }
             fed++;
         }
-        helper.assertTrue(fed >= 40, "only " + fed + " engine-phase solids have items");
+        helper.assertTrue(fed >= 21, "only " + fed + " engine-phase solids have items");
         helper.succeed();
     }
 

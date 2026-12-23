@@ -1,24 +1,334 @@
 {
-  "multipart": [
-    {
-      "when": { "assembled": "true" },
-      "apply": { "model": "chemicaladdon:block/filter_press_screen_assembled" }
+  "variants": {
+    "assembled=false,facing=east,role=bottom_left": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
     },
-    {
-      "when": { "assembled": "false", "facing": "south" },
-      "apply": { "model": "chemicaladdon:block/filter_press_screen" }
+    "assembled=false,facing=east,role=bottom_right": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
     },
-    {
-      "when": { "assembled": "false", "facing": "west" },
-      "apply": { "model": "chemicaladdon:block/filter_press_screen", "y": 90 }
+    "assembled=false,facing=east,role=cake": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
     },
-    {
-      "when": { "assembled": "false", "facing": "north" },
-      "apply": { "model": "chemicaladdon:block/filter_press_screen", "y": 180 }
+    "assembled=false,facing=east,role=feed": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
     },
-    {
-      "when": { "assembled": "false", "facing": "east" },
-      "apply": { "model": "chemicaladdon:block/filter_press_screen", "y": 270 }
+    "assembled=false,facing=east,role=filtrate": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=false,facing=east,role=horizontal": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=false,facing=east,role=plain": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=false,facing=east,role=top_left": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=false,facing=east,role=top_right": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=false,facing=east,role=vertical": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=false,facing=east,role=wash": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=false,facing=north,role=bottom_left": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=false,facing=north,role=bottom_right": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=false,facing=north,role=cake": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=false,facing=north,role=feed": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=false,facing=north,role=filtrate": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=false,facing=north,role=horizontal": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=false,facing=north,role=plain": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=false,facing=north,role=top_left": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=false,facing=north,role=top_right": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=false,facing=north,role=vertical": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=false,facing=north,role=wash": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=false,facing=south,role=bottom_left": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=false,facing=south,role=bottom_right": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=false,facing=south,role=cake": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=false,facing=south,role=feed": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=false,facing=south,role=filtrate": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=false,facing=south,role=horizontal": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=false,facing=south,role=plain": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=false,facing=south,role=top_left": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=false,facing=south,role=top_right": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=false,facing=south,role=vertical": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=false,facing=south,role=wash": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=false,facing=west,role=bottom_left": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=false,facing=west,role=bottom_right": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=false,facing=west,role=cake": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=false,facing=west,role=feed": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=false,facing=west,role=filtrate": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=false,facing=west,role=horizontal": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=false,facing=west,role=plain": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=false,facing=west,role=top_left": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=false,facing=west,role=top_right": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=false,facing=west,role=vertical": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=false,facing=west,role=wash": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=true,facing=east,role=bottom_left": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=true,facing=east,role=bottom_right": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=true,facing=east,role=cake": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=true,facing=east,role=feed": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=true,facing=east,role=filtrate": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=true,facing=east,role=horizontal": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=true,facing=east,role=plain": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=true,facing=east,role=top_left": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=true,facing=east,role=top_right": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=true,facing=east,role=vertical": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=true,facing=east,role=wash": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 270
+    },
+    "assembled=true,facing=north,role=bottom_left": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=true,facing=north,role=bottom_right": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=true,facing=north,role=cake": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=true,facing=north,role=feed": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=true,facing=north,role=filtrate": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=true,facing=north,role=horizontal": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=true,facing=north,role=plain": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=true,facing=north,role=top_left": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=true,facing=north,role=top_right": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=true,facing=north,role=vertical": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=true,facing=north,role=wash": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 180
+    },
+    "assembled=true,facing=south,role=bottom_left": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=true,facing=south,role=bottom_right": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=true,facing=south,role=cake": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=true,facing=south,role=feed": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=true,facing=south,role=filtrate": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=true,facing=south,role=horizontal": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=true,facing=south,role=plain": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=true,facing=south,role=top_left": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=true,facing=south,role=top_right": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=true,facing=south,role=vertical": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=true,facing=south,role=wash": {
+      "model": "chemicaladdon:block/filter_press_screen"
+    },
+    "assembled=true,facing=west,role=bottom_left": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=true,facing=west,role=bottom_right": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=true,facing=west,role=cake": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=true,facing=west,role=feed": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=true,facing=west,role=filtrate": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=true,facing=west,role=horizontal": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=true,facing=west,role=plain": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=true,facing=west,role=top_left": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=true,facing=west,role=top_right": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=true,facing=west,role=vertical": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
+    },
+    "assembled=true,facing=west,role=wash": {
+      "model": "chemicaladdon:block/filter_press_screen",
+      "y": 90
     }
-  ]
+  }
 }

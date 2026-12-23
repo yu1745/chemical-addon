@@ -22,7 +22,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** L2 sulfuric acid (plans/near-term.md, 核心产线 L2): sulfur → SO₂ / SO₃ in the kiln, SO₃ into water. */
+/** sulfuric acid (plans/processes.md P6): sulfur → SO₂ / SO₃ in the kiln, SO₃ into water. */
 @GameTestHolder(ChemicalAddon.MODID)
 @PrefixGameTestTemplate(false)
 public class SulfuricAcidGameTests {

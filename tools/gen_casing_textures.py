@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vessel shell textures (plans/near-term.md, 壳体材质): corrosion overlays, gauge dials,
+"""Vessel shell textures: corrosion overlays, gauge dials,
 shell-part and instrument faces. Controllers come from tools/blender/controllers.py. Casing bases are plain vanilla textures (no frame).
 
 Original pixel art drawn from code in the Create brass/metal idiom -- no Create or
@@ -140,18 +140,6 @@ def salt_ore():
 	return to_image(px)
 
 
-def niter_crust(stage):
-	"""Niter bed overlay: white efflorescence spreading over coarse dirt as the crust grows (0 = bare)."""
-	import random
-	px = grid(CLEAR)
-	rnd = random.Random(23)
-	cells = [(x, y) for y in range(16) for x in range(16)]
-	rnd.shuffle(cells)
-	for x, y in cells[:stage * 34]:
-		px[y][x] = SALT[3] if rnd.random() < 0.35 else SALT[2] if rnd.random() < 0.6 else SALT[1]
-	return to_image(px)
-
-
 STEEL = [(60, 64, 72), (96, 102, 112), (140, 146, 156), (180, 186, 194)]
 
 
@@ -202,42 +190,12 @@ def instrument(kind):
 		box(x0 - 1, y0 - 1, x0 - 1, y1 + 1, BRASS[3])
 		box(x0, y0, x1, y1, DARK)
 
-	if kind == "plc_io":                    # terminal block: two rows of screw terminals
-		bezel(4, 5, 11, 10)
-		for x in (5, 7, 9):
-			for y in (6, 9):
-				box(x, y, x + 1, y, BRASS[4]); px[y][x + 1] = BRASS[2]
-		px[7][10] = SCREEN[2]; px[8][10] = RED[1]
-	elif kind == "process_state_transmitter":  # three status lamps
-		bezel(4, 6, 11, 9)
-		for x, c in ((5, RED[1]), (7, (220, 180, 40)), (9, SCREEN[2])):
-			box(x, 7, x + 1, 8, c)
-	elif kind == "test_paper_detector":       # paper slot with a test strip
-		bezel(4, 4, 11, 6)
-		box(7, 2, 8, 5, PAPER[1]); box(7, 5, 8, 5, (200, 60, 120))
-		bezel(5, 10, 10, 11); box(6, 10, 9, 10, SCREEN[1])
-	elif kind == "flow_meter":                # turbine window + flow arrow
-		bezel(5, 4, 10, 9)
-		for y in range(4, 10):
-			px[y][7 + (y % 2)] = BRASS[3]
-		box(4, 12, 10, 12, BRASS[4]); px[11][10] = BRASS[4]; px[13][10] = BRASS[4]; px[12][11] = BRASS[4]
-	elif kind == "solid_bed_gauge":           # sight glass with settled layers
-		bezel(6, 3, 9, 12)
-		box(6, 3, 9, 6, GLASS[1]); box(6, 7, 9, 9, (150, 130, 100)); box(6, 10, 9, 12, (100, 84, 64))
-		for y in (5, 8, 11):
-			px[y][11] = BRASS[4]
-	elif kind == "seawater_intake":           # intake grille over a dark throat
+	if kind == "seawater_intake":           # intake grille over a dark throat
 		bezel(4, 4, 11, 11)
 		for y in (5, 7, 9):
 			box(5, y, 10, y, BRASS[3])
 		for y in (6, 8, 10):
 			box(5, y, 10, y, (30, 70, 110, 255))
-	elif kind == "effluent_outfall":          # open pipe mouth with a drip
-		bezel(4, 4, 11, 11)
-		for y in range(4, 12):
-			for x in range(4, 12):
-				d = math.hypot(x - 7.5, y - 7.5)
-				px[y][x] = BRASS[3] if d > 3.2 else (40, 60, 70) if d > 1.5 else (90, 140, 160)
 	elif kind.startswith("hydrogen_burner"):  # burner throat; lit = pale blue hydrogen flame
 		bezel(4, 4, 11, 11)
 		lit = kind.endswith("_lit")
@@ -254,8 +212,8 @@ def instrument(kind):
 DIAL = [(214, 206, 184), (238, 232, 214)]
 GAUGES = {
 	"thermometer": (196, 44, 44), "pressure_gauge": (72, 108, 188), "ph_gauge": (170, 60, 120),
-	"baume_gauge": (196, 124, 44), "conductivity_gauge": (62, 158, 110),
-	"turbidity_gauge": (150, 133, 78), "liquid_level_gauge": (60, 160, 190), "orp_gauge": (160, 80, 192),
+	"baume_gauge": (196, 124, 44),
+	"turbidity_gauge": (150, 133, 78), "liquid_level_gauge": (60, 160, 190),
 }
 
 
@@ -350,8 +308,7 @@ PARTS = {
 }
 
 
-INSTRUMENTS = ("seawater_intake", "plc_io", "process_state_transmitter",
-			   "test_paper_detector", "flow_meter", "solid_bed_gauge", "hydrogen_burner", "hydrogen_burner_lit", "effluent_outfall")
+INSTRUMENTS = ("seawater_intake", "hydrogen_burner", "hydrogen_burner_lit")
 
 
 if __name__ == "__main__":
@@ -370,5 +327,3 @@ if __name__ == "__main__":
 	salt_ore().save(TEX / "salt_ore.png")
 	tower_tray().save(TEX / "tower_tray.png")
 	tower_jacket().save(TEX / "tower_jacket.png")
-	for stage in range(5):
-		niter_crust(stage).save(TEX / f"niter_crust_{stage}.png")

@@ -1,7 +1,6 @@
 """Unified Create brass/bronze/steel/copper pixel-art generator for Step 2:
   - tower_jacket (transparent overlay on steel/iron casing)
   - tower_tray (riveted sieve tray cube_all)
-  - plc_io (brass-bezel industrial I/O terminal face)
   - stirring_impeller (machined steel/bronze impeller blade)
   - stirring_shaft (machined cylindrical drive shaft)
   - decant_hose (copper/brass suction hose flange face)
@@ -134,48 +133,6 @@ def make_tower_tray():
     save("tower_tray.png", img)
 
 
-def make_plc_io():
-    """Create brass-bezel industrial PLC I/O terminal block with copper screw strips & status LEDs."""
-    n = 16
-    img = Image.new("RGBA", (n, n))
-    px = img.load()
-    for y in range(n):
-        for x in range(n):
-            b = min(x, y, n - 1 - x, n - 1 - y)
-            if b == 0:
-                px[x, y] = BR_DEEP if (x == n - 1 or y == n - 1) else BR_DARK
-            elif b == 1:
-                px[x, y] = BR_SPEC if (x == 1 or y == 1) and (x < n - 2 and y < n - 2) else BR_MID
-                if x == n - 2 or y == n - 2:
-                    px[x, y] = BR_DARK
-            elif b == 2:
-                px[x, y] = BZ_DEEP
-            else:
-                v = (hash2(x, y, 23) - 0.5) * 0.12
-                px[x, y] = mix(hex_rgba("#232924"), hex_rgba("#303832"), 0.5 + v)
-    for rx, ry in ((1, 1), (14, 1), (1, 14), (14, 14)):
-        px[rx, ry] = BR_SPEC
-
-    # Upper & lower copper/brass screw terminal bars
-    for x in range(3, 13):
-        is_screw = x % 2 == 1
-        px[x, 4] = BR_SPEC if is_screw else BZ_DARK
-        px[x, 5] = CU_MID if is_screw else BZ_DEEP
-        px[x, 10] = CU_MID if is_screw else BZ_DEEP
-        px[x, 11] = BR_SPEC if is_screw else BZ_DARK
-
-    # Center status busbar + LED bank (green RUN, amber TX, red FAULT, cyan LINK)
-    for x in range(4, 12):
-        px[x, 7] = ST_DARK
-        px[x, 8] = ST_DEEP
-    px[4, 7] = hex_rgba("#4ad674")
-    px[5, 7] = hex_rgba("#a8f5be")
-    px[7, 7] = hex_rgba("#f0b53e")
-    px[9, 7] = hex_rgba("#e05246")
-    px[11, 7] = hex_rgba("#52c6e8")
-    save("plc_io.png", img)
-
-
 def make_stirring_impeller():
     """Machined brushed-steel/dark-bronze impeller blade with beveled leading edge and rivets."""
     n = 16
@@ -255,7 +212,6 @@ def make_decant_hose():
 def main():
     make_tower_jacket()
     make_tower_tray()
-    make_plc_io()
     make_stirring_impeller()
     make_stirring_shaft()
     make_decant_hose()

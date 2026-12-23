@@ -19,7 +19,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** L1 sea salt (plans/near-term.md, 核心产线 L1): crude brine purification. */
+/** sea salt (plans/processes.md P1): crude brine purification. */
 @GameTestHolder(ChemicalAddon.MODID)
 @PrefixGameTestTemplate(false)
 public class SaltLineGameTests {
@@ -83,7 +83,7 @@ public class SaltLineGameTests {
 		to.getTank().fill(brine, FluidAction.EXECUTE);
 	}
 
-	/** Every L1 product has a vanilla-facing consumer (plans/near-term.md: 产物都有消费端). */
+	/** Every salt line product has a vanilla-facing consumer (plans/processes.md P1: 产物都有消费端). */
 	@GameTest(template = "empty_15")
 	public static void saltLineProductsHaveConsumers(GameTestHelper helper) {
 		var recipes = helper.getLevel().getRecipeManager();

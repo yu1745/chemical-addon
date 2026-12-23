@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chamfered corner-column model for assembled vessel shells (plans/near-term.md, 倒角成类圆柱).
+"""Chamfered corner-column model for assembled vessel shells.
 
 Writes Forge OBJ models (loader "forge:obj", block units 0..1, flip_v false so v=0 is
 the top of the texture) for the outer corner at south-east (+X +Z); the blockstate turns

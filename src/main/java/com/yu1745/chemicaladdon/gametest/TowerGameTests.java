@@ -21,7 +21,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** L4 segmented tower (plans/near-term.md, L4 积木式分段塔). */
+/** segmented tower (plans/processes.md P5). */
 @GameTestHolder(ChemicalAddon.MODID)
 @PrefixGameTestTemplate(false)
 public class TowerGameTests {

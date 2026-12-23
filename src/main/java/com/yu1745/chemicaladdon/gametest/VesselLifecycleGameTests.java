@@ -30,6 +30,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 
 
+import static com.yu1745.chemicaladdon.gametest.GameTestFixtures.waitFor;
 import static com.yu1745.chemicaladdon.gametest.GameTestFixtures.buildReactor;
 import static com.yu1745.chemicaladdon.gametest.GameTestFixtures.buildReactor3x3x5HighController;
 import static com.yu1745.chemicaladdon.gametest.GameTestFixtures.buildReactor5x5x5;
@@ -260,8 +261,9 @@ public class VesselLifecycleGameTests {
 		// 2) pour a water source into the interior -> absorbed into the tank
 		helper.setBlock(new BlockPos(2, 2, 2), Fluids.WATER.defaultFluidState().createLegacyBlock());
 
-		helper.startSequence()
-			.thenIdle(3)
+		// poll: the thrown entity only becomes visible once its chunk's entity section is loaded
+		waitFor(helper.startSequence(),
+			() -> !be.getItems().getStackInSlot(0).isEmpty() && hasFluid(be, Fluids.WATER, 900))
 			.thenExecute(() -> {
 				helper.assertTrue(!be.getItems().getStackInSlot(0).isEmpty()
 					&& be.getItems().getStackInSlot(0).is(AllItems.SULFUR.get()),

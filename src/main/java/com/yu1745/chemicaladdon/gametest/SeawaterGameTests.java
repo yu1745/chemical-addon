@@ -16,7 +16,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** L1 seawater intake (plans/near-term.md, 核心产线 L1). */
+/** seawater intake (plans/processes.md P1). */
 @GameTestHolder(ChemicalAddon.MODID)
 @PrefixGameTestTemplate(false)
 public class SeawaterGameTests {

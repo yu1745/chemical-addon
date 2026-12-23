@@ -17,7 +17,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** L4 Solvay loop (plans/near-term.md, 核心产线 L4): ammonia recovery and the soda ash / CaCl2 consumers. */
+/** Solvay loop (plans/processes.md P5): ammonia recovery and the soda ash / CaCl2 consumers. */
 @GameTestHolder(ChemicalAddon.MODID)
 @PrefixGameTestTemplate(false)
 public class SolvayGameTests {

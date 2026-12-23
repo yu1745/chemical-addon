@@ -1,9 +1,9 @@
 """Unified Create brass/bronze pixel-art generator for all vessel-mounted gauges & wall-embedded shell parts.
 
 Redraws:
-  - 8 surface-mounted gauge panel faces (thermometer, pressure, conductivity, pH, baume, turbidity, liquid_level, orp)
+  - 6 surface-mounted gauge panel faces (thermometer, pressure, pH, baume, turbidity, liquid_level)
   - 4 directional wall-embedded shell parts (gas_distributor, metering_inlet, catalyst_tray, stirring_head)
-  - 5 instrument faces (decant_port, process_state_transmitter, flow_meter, solid_bed_gauge, test_paper_detector)
+  - 1 instrument face (decant_port)
 """
 import math
 from pathlib import Path
@@ -121,9 +121,6 @@ def gen_gauges():
     ))
 
     # 3. Conductivity gauge: emerald -> teal -> cyan
-    draw_gauge("conductivity_gauge.png", lambda t, d: (
-        hex_rgba("#2f9e6b") if t < 0.35 else hex_rgba("#32a8a4") if t < 0.70 else hex_rgba("#4ec9e6")
-    ) if d >= 4.0 else (INK if abs((t * 5) % 1 - 0.5) < 0.15 else None))
 
     # 4. pH gauge: acid red -> neutral green -> alkali blue (center-zero)
     draw_gauge("ph_gauge.png", lambda t, d: (
@@ -146,9 +143,6 @@ def gen_gauges():
     ) if d >= 3.9 else (INK if abs((t * 4) % 1 - 0.5) < 0.15 else None))
 
     # 8. ORP / pe gauge: reducing violet -> neutral cream -> oxidizing gold
-    draw_gauge("orp_gauge.png", lambda t, d: (
-        hex_rgba("#7946ad") if t < 0.38 else hex_rgba("#8fa088") if t < 0.62 else hex_rgba("#d49b2c")
-    ) if d >= 3.9 else (INK if abs(t - 0.5) < 0.08 else None))
 
 
 def gen_shell_parts():
@@ -247,7 +241,7 @@ def gen_shell_parts():
         px[x, 5] = BR_MID; px[x, 10] = BR_MID
     save("stirring_head_side.png", img)
 
-    # --- Instruments (decant_port, process_state_transmitter, flow_meter, solid_bed_gauge, test_paper_detector) ---
+    # --- Instruments (decant_port) ---
     def inst(name, accent_fn):
         im = Image.new("RGBA", (16, 16)); p = im.load()
         draw_brass_panel(p)
@@ -255,10 +249,6 @@ def gen_shell_parts():
         save(name, im)
 
     inst("decant_port.png", lambda p: [p.__setitem__((x, y), hex_rgba("#4fa3c7") if 5 <= x <= 10 and 6 <= y <= 9 else BZ_DEEP) for y in range(4, 12) for x in range(4, 12)])
-    inst("process_state_transmitter.png", lambda p: [p.__setitem__((x, y), hex_rgba("#59bf68") if y == 6 and 5 <= x <= 6 else hex_rgba("#e6a235") if y == 6 and 9 <= x <= 10 else hex_rgba("#c93d2e") if y == 9 and 5 <= x <= 6 else BZ_DEEP) for y in range(4, 12) for x in range(4, 12)])
-    inst("flow_meter.png", lambda p: [p.__setitem__((x, y), hex_rgba("#60c4e8") if y in (7, 8) and 4 <= x <= 11 else BR_MID if x == 7 and 5 <= y <= 10 else BZ_DEEP) for y in range(4, 12) for x in range(4, 12)])
-    inst("solid_bed_gauge.png", lambda p: [p.__setitem__((x, y), hex_rgba("#c7a26b") if y >= 8 and 4 <= x <= 11 else hex_rgba("#4a8ab0") if y in (5, 6, 7) and 4 <= x <= 11 else BZ_DEEP) for y in range(4, 12) for x in range(4, 12)])
-    inst("test_paper_detector.png", lambda p: [p.__setitem__((x, y), hex_rgba("#e8d46b") if 6 <= x <= 9 and 4 <= y <= 11 else BZ_DEEP) for y in range(4, 12) for x in range(4, 12)])
 
 
 if __name__ == "__main__":

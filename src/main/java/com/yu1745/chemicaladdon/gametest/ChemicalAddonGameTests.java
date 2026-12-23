@@ -18,6 +18,7 @@ import com.yu1745.chemicaladdon.item.MixedResidueItem;
 import com.yu1745.chemicaladdon.item.TestPaperItem;
 import com.yu1745.chemicaladdon.reactor.AbstractBaumeGaugeBlockEntity;
 import com.yu1745.chemicaladdon.reactor.FilterPressBlockEntity;
+import com.yu1745.chemicaladdon.reactor.FilterPressStructure;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ReactorTank;
 import com.yu1745.chemicaladdon.reactor.LiquidLevelGaugePanelBlockEntity;
@@ -589,15 +590,21 @@ public class ChemicalAddonGameTests {
 	public static void filterPressFiltersSlurry(GameTestHelper helper) {
 		// a slurry = mixture with a Suspended solid; the filter press separates it:
 		// the solid becomes a cake item, the liquid (water) passes to the output
-        FilterPressBlockEntity be = FilterPressGameTests.build(helper, new BlockPos(2, 2, 2), 1, Direction.EAST);
-        IFluidHandler feed = FilterPressGameTests.fluidPort(helper, new BlockPos(2, 3, 2), Direction.UP);
-        IFluidHandler washPort = FilterPressGameTests.fluidPort(helper, new BlockPos(3, 3, 2), Direction.UP);
-        IFluidHandler filtratePort = FilterPressGameTests.fluidPort(helper, new BlockPos(4, 2, 2), Direction.EAST);
+        BlockPos drive = new BlockPos(4, 5, 4);
+        Direction facing = Direction.EAST;
+        int lower = FilterPressStructure.height(1) - 2; // the ring just above the bottom carries the fluid ports
+        FilterPressBlockEntity be = FilterPressGameTests.build(helper, drive, 1, facing);
+        IFluidHandler feed = FilterPressGameTests.fluidPort(helper,
+            FilterPressStructure.at(drive, facing, -1, 0, lower), facing.getClockWise());
+        IFluidHandler washPort = FilterPressGameTests.fluidPort(helper,
+            FilterPressStructure.at(drive, facing, 1, 0, lower), facing.getCounterClockWise());
+        IFluidHandler filtratePort = FilterPressGameTests.fluidPort(helper,
+            FilterPressStructure.at(drive, facing, 0, -1, lower), facing.getOpposite());
         helper.assertTrue(washPort.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.SIMULATE) == 1000,
             "external wash port accepts water without consuming it during simulation");
         helper.assertTrue(filtratePort.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.SIMULATE) == 0,
             "filtrate port is drain-only");
-        helper.assertTrue(helper.getBlockEntity(new BlockPos(3, 1, 2))
+        helper.assertTrue(helper.getBlockEntity(drive.below(lower + 1))
             .getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).isPresent(), "external bottom cake outlet");
 		ResourceLocation bicarbonate = new ResourceLocation(ChemicalAddon.MODID, "sodium_bicarbonate");
 		FluidStack slurry = GameTestFixtures.declaredSolid(1, Map.of(), 2000,

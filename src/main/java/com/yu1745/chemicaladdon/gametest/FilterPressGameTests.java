@@ -82,7 +82,7 @@ public class FilterPressGameTests {
     }
     @GameTest(template = "empty_15", timeoutTicks = 300)
     public static void screwPressSizesOrientationsAndReachablePorts(GameTestHelper h) {
-        BlockPos origin = new BlockPos(7, 5, 7);
+        BlockPos origin = new BlockPos(7, 9, 7);
         for (Direction facing : Direction.Plane.HORIZONTAL) for (int size : new int[] {1, 3, 5}) {
             var press = build(h, origin, size, facing);
             int r = (size + 1) / 2;
@@ -124,7 +124,7 @@ public class FilterPressGameTests {
     }
     @GameTest(template = "empty_15", timeoutTicks = 300)
     public static void screwPressAreaScalesBatchNotStroke(GameTestHelper h) {
-        BlockPos origin = new BlockPos(7, 5, 7);
+        BlockPos origin = new BlockPos(7, 9, 7);
         for (int size : new int[] {1, 3, 5}) {
             var press = build(h, origin, size, Direction.EAST);
             int area = size * size;
@@ -176,7 +176,7 @@ public class FilterPressGameTests {
 
     @GameTest(template = "empty_15", timeoutTicks = 300)
     public static void screwPressLargerAreaFiltersEqualChargeFaster(GameTestHelper h) {
-        var origin = new BlockPos(7, 5, 7);
+        var origin = new BlockPos(7, 9, 7);
         int previousHoldTicks = Integer.MAX_VALUE;
         for (int size : new int[] {1, 3, 5}) {
             var press = build(h, origin, size, Direction.SOUTH);

@@ -1,8 +1,8 @@
 """Unified Create brass/bronze/steel/copper pixel-art generator for the 8 core process machine blocks.
 
 Redraws:
-  - cube_all casings: compressor, electrolyzer, heat_exchanger, settling_basin
-  - instrument faces: hydrogen_burner, hydrogen_burner_lit, seawater_intake, effluent_outfall
+  - cube_all casings: electrolyzer, settling_basin
+  - instrument faces: hydrogen_burner, hydrogen_burner_lit, seawater_intake
 """
 import math
 from pathlib import Path
@@ -111,45 +111,6 @@ def draw_casing_frame(px, outer_dark, outer_mid, outer_hi, n=16):
         px[rx, ry] = BR_SPEC
 
 
-def make_compressor():
-    """Steel & brass gas compressor with horizontal cooling fins and micro pressure gauge."""
-    n = 16
-    img = Image.new("RGBA", (n, n))
-    px = img.load()
-    draw_casing_frame(px, ST_DEEP, ST_MID, ST_HI, n)
-
-    # Horizontal cooling fins across middle
-    for y in range(4, 13):
-        for x in range(3, 13):
-            if y in (5, 7, 9, 11):
-                px[x, y] = BZ_DEEP
-            elif y in (6, 8, 10):
-                px[x, y] = mix(ST_MID, ST_HI, 0.45 + (hash2(x, y, 3) - 0.5) * 0.2)
-            else:
-                px[x, y] = ST_DARK
-
-    # Vertical brass clamping ribs on both sides of the fin stack
-    for y in range(3, 13):
-        px[3, y] = BR_DARK
-        px[4, y] = BR_MID if y not in (3, 12) else BR_SPEC
-        px[11, y] = BR_MID if y not in (3, 12) else BR_SPEC
-        px[12, y] = BR_DARK
-
-    # Top-right micro dial gauge (brass rim + cream face + red high-pressure tick)
-    px[11, 3] = BR_SPEC
-    px[12, 3] = hex_rgba("#d9483b")
-    px[11, 4] = hex_rgba("#f0e6ce")
-    px[12, 4] = BR_DEEP
-
-    # Center nameplate groove
-    for x in range(6, 10):
-        px[x, 3] = BZ_DEEP
-        px[x, 12] = BZ_DEEP
-    px[7, 3] = hex_rgba("#4fa36b")
-    px[8, 3] = hex_rgba("#4fa36b")
-    save("compressor.png", img)
-
-
 def make_electrolyzer():
     """Slate-steel electrolyzer housing with twin sight chambers, copper/graphite electrodes & busbars."""
     n = 16
@@ -197,42 +158,6 @@ def make_electrolyzer():
         px[x, 12] = BZ_DEEP
         px[x, 13] = BR_DARK if x % 3 == 0 else ST_DARK
     save("electrolyzer.png", img)
-
-
-def make_heat_exchanger():
-    """Shell-and-tube heat exchanger with bold copper tube bundle and vertical brass tube sheets."""
-    n = 16
-    img = Image.new("RGBA", (n, n))
-    px = img.load()
-    draw_casing_frame(px, ST_DEEP, ST_DARK, ST_HI, n)
-
-    # Dark interior recess behind the copper coil tubes
-    for y in range(3, 13):
-        for x in range(3, 13):
-            px[x, y] = BZ_DEEP
-
-    # Horizontal copper tube bundle (3 bold rounded tubes with specular highlights)
-    for ty in (4, 7, 10):
-        for x in range(4, 12):
-            sh = (hash2(x, ty, 9) - 0.5) * 0.08
-            px[x, ty] = mix(CU_HI, CU_SPEC, max(0, 0.55 + sh))
-            px[x, ty + 1] = mix(CU_DEEP, CU_DARK, max(0, 0.6 + sh))
-        # Subtle bend highlight near left/right manifolds
-        px[4, ty] = CU_MID
-        px[11, ty] = CU_MID
-
-    # Vertical brass tube-sheet baffle plates
-    for y in range(3, 13):
-        px[3, y] = BR_HI if y in (4, 7, 10) else BR_MID
-        px[7, y] = BR_DARK if y in (6, 9) else BR_MID
-        px[8, y] = BR_DEEP if y in (6, 9) else BR_DARK
-        px[12, y] = BR_HI if y in (4, 7, 10) else BR_MID
-
-    # Top/bottom header bolt strips
-    for x in (4, 6, 9, 11):
-        px[x, 2] = BR_SPEC
-        px[x, 13] = BR_DARK
-    save("heat_exchanger.png", img)
 
 
 def make_settling_basin():
@@ -335,41 +260,12 @@ def make_seawater_intake():
     save("seawater_intake.png", img)
 
 
-def make_effluent_outfall():
-    """Brass-bezel discharge port with dark riveted pipe flange and clear neutral effluent ring."""
-    n = 16
-    img = Image.new("RGBA", (n, n))
-    px = img.load()
-    draw_brass_bezel(px, n, rivet_corners=True)
-    cx = cy = 7.5
-    for y in range(3, 13):
-        for x in range(3, 13):
-            dist = math.hypot(x - cx, y - cy)
-            if dist < 1.6:
-                px[x, y] = hex_rgba("#122630")
-            elif dist < 2.6:
-                px[x, y] = SEA_MID
-            elif dist < 3.6:
-                px[x, y] = ST_MID if y < cy else ST_DEEP
-            elif dist < 4.55:
-                px[x, y] = BR_MID if (x < cx and y < cy) else BR_DARK
-            else:
-                px[x, y] = mix(BZ_DEEP, BZ_DARK, 0.5 + (hash2(x, y, 41) - 0.5) * 0.2)
-    # Four flange bolts around the circular collar
-    for bx, by in ((5, 4), (10, 4), (5, 11), (10, 11)):
-        px[bx, by] = BR_SPEC
-    save("effluent_outfall.png", img)
-
-
 def main():
-    make_compressor()
     make_electrolyzer()
-    make_heat_exchanger()
     make_settling_basin()
     make_hydrogen_burner(lit=False)
     make_hydrogen_burner(lit=True)
     make_seawater_intake()
-    make_effluent_outfall()
     print("Generated 8 core process machine textures in", TEX)
 
 

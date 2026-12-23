@@ -1,8 +1,6 @@
-"""Generate unified 3D CRT console models & themed phosphor screen textures for the 4 remaining controllers:
+"""Generate unified 3D CRT console models & themed phosphor screen textures for the tower and furnace controllers:
   - tower_controller
   - furnace_controller
-  - crystallizer_controller
-  - plc_controller
 
 Matches the slim wall-mounted reactor_console style (1.8px CRT monitor + projecting mechanical keypad desk)
 with front facing NORTH (-Z) per blockstates.
@@ -94,53 +92,6 @@ def draw_furnace(px, w, h):
             px[19 + dx, y + 1] = col
 
 
-def draw_crystallizer(px, w, h):
-    ice = hex_rgba("#9ff0ff")
-    cyan = hex_rgba("#38b8e0")
-    blue = hex_rgba("#2468a8")
-    # Cooling curve descending left-to-right
-    curve = [4, 4, 5, 6, 8, 10, 11, 12, 13, 13, 14, 14]
-    for i, y in enumerate(curve):
-        x = 3 + i
-        px[x, y] = ice
-        if y + 1 < 15:
-            px[x, y + 1] = cyan
-    # Crisp crystal diamond icon on right
-    cx, cy = 23, 8
-    for d in range(-4, 5):
-        for e in range(-4, 5):
-            if abs(d) + abs(e) == 4:
-                px[cx + d, cy + e] = ice
-            elif abs(d) + abs(e) < 3:
-                px[cx + d, cy + e] = cyan if abs(d) + abs(e) <= 1 else blue
-    px[cx, cy] = hex_rgba("#ffffff")
-
-
-def draw_plc(px, w, h):
-    green = hex_rgba("#52f088")
-    dim = hex_rgba("#1e5e36")
-    amber = hex_rgba("#f0c048")
-    # 3 ladder logic rungs
-    for ry in (4, 8, 12):
-        for x in range(3, 21):
-            px[x, ry] = dim if x % 5 in (2, 3) else green
-        px[4, ry - 1] = green
-        px[4, ry + 1] = green
-        px[18, ry - 1] = green
-        px[18, ry + 1] = green
-    # Right-side I/O status LED matrix
-    leds = [
-        (24, 4, green), (27, 4, green),
-        (24, 8, amber), (27, 8, green),
-        (24, 12, green), (27, 12, hex_rgba("#e05246")),
-    ]
-    for lx, ly, c in leds:
-        px[lx, ly] = c
-        px[lx + 1, ly] = c
-        px[lx, ly + 1] = c
-        px[lx + 1, ly + 1] = c
-
-
 def make_console_block_model(model_name, body_tex, screen_tex):
     """Build a block model: solid flush casing + north-facing (-Z) slim 3D CRT console."""
     def face_uv(tx, f):
@@ -206,13 +157,9 @@ def make_console_block_model(model_name, body_tex, screen_tex):
 def main():
     make_screen("screen_tower", hex_rgba("#0d2226"), hex_rgba("#2b7a85"), draw_tower)
     make_screen("screen_furnace", hex_rgba("#24120c"), hex_rgba("#8a4220"), draw_furnace)
-    make_screen("screen_crystallizer", hex_rgba("#0d1c2b"), hex_rgba("#2f74a8"), draw_crystallizer)
-    make_screen("screen_plc", hex_rgba("#0c1f12"), hex_rgba("#287a42"), draw_plc)
 
     make_console_block_model("tower_controller", "chemicaladdon:block/vessel_steel", "screen_tower")
     make_console_block_model("furnace_controller", "chemicaladdon:block/vessel_acid_brick", "screen_furnace")
-    make_console_block_model("crystallizer_controller", "chemicaladdon:block/vessel_steel", "screen_crystallizer")
-    make_console_block_model("plc_controller", "chemicaladdon:block/filter_press/brass_dark", "screen_plc")
     print("Generated 4 unified 3D CRT controller consoles & themed phosphor screens.")
 
 

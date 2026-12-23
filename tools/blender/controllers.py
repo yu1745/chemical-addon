@@ -1,4 +1,4 @@
-"""Vessel controller models (reactor / furnace / crystallizer / tower / PLC).
+"""Vessel controller models (reactor / furnace / tower).
 
     blender -b -P tools/blender/controllers.py [-- --preview DIR]
 
@@ -290,22 +290,6 @@ def furnace():
 	]
 
 
-def crystallizer():
-	def frost(s, t, w, h):
-		shards = {(1, 5), (1, 4), (2, 3), (2, 4), (2, 5), (2, 2), (4, 5), (4, 4), (4, 3), (3, 5)}
-		if (s, t) in shards:
-			return (CRYSTAL, 3 if t <= 3 else 2)
-		if t == h - 1:
-			return (CRYSTAL, 1)
-		return (GLASS, 1 if (s + t) % 5 else 2)
-	clamp = lambda s, t, w, h: (BRASS, 2) if t in (2, h - 3) else None
-	return housing() + [
-		window((6, 4, 0), (13, 13, 1), frost),
-		Box((3, 3, 0), (5, 13, 1), "copper", {"north": clamp}),  # cooling-water riser with clamps
-		lamp(8, 2, "lamp_g"), lamp(10, 2, "lamp_a"),
-	]
-
-
 def tower():
 	def stages(s, t, w, h):
 		if t in (3, 7):
@@ -322,24 +306,10 @@ def tower():
 	]
 
 
-def plc():
-	def screen(s, t, w, h):
-		if s == 0 or t == 0 or s == w - 1 or t == h - 1:
-			return (DARK, 1)
-		if t in (2, 4) and 1 <= s <= (w - 3 if t == 2 else w - 5):
-			return (SCREEN, 3)
-		return (SCREEN, 1 if (s + t) % 7 else 2)
-	keys = [lamp(x, y, m) for y, row in ((5, "brass brass brass lamp_g"), (3, "brass brass brass lamp_r"))
-			for x, m in zip((4, 6, 8, 11), row.split())]
-	return housing() + [Box((3, 7, 0), (13, 13, 1), "dark", {"north": screen})] + keys
-
-
 DESIGNS = {
 	"reactor_controller": reactor,
 	"furnace_controller": furnace,
-	"crystallizer_controller": crystallizer,
 	"tower_controller": tower,
-	"plc_controller": plc,
 }
 
 

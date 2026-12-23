@@ -1,7 +1,0 @@
-{
-  "parent": "chemicaladdon:block/ore_overlay",
-  "textures": {
-    "base": "minecraft:block/coarse_dirt",
-    "ore": "chemicaladdon:block/niter_crust_4"
-  }
-}
