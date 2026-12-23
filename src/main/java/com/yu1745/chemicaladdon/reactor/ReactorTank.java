@@ -1368,11 +1368,24 @@ public class ReactorTank implements IFluidHandler {
 				for (var solid : state.solids())
 					kept.add(new KernelSolutionState.SolidPhase(solid.speciesId(), solid.mol() * concentrate, solid.location()));
 				source.setAmount(left);
-				if (!kept.isEmpty()) Mixture.setEngineSolution(source, state.withSolids(kept));
+				if (!kept.isEmpty()) Mixture.setEngineSolution(source, rebased(state.withSolids(kept), left));
 			}
 			onChanged.run();
 		}
 		return out;
+	}
+
+	/** Re-express a state at its actual amount once little of the reference volume is left; rare, so pipes rarely notice. */
+	private static KernelSolutionState rebased(KernelSolutionState state, int amountMb) {
+		if ((long) amountMb * 4 >= state.referenceMb()) return state;
+		try {
+			IPhreeqc q = Kernel.get();
+			synchronized (q) {
+				return state.scale(q, amountMb);
+			}
+		} catch (RuntimeException ex) {
+			return state; // same chemistry, only a larger reference volume
+		}
 	}
 
 	private FluidStack engineDraw(int requestedMb, FluidAction action, boolean suspended, boolean sediment,

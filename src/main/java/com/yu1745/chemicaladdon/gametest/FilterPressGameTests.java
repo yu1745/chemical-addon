@@ -209,8 +209,10 @@ public class FilterPressGameTests {
         h.assertTrue(press.getCyclePhase() == Phase.IDLE && input.equals(press.getInput().serializeNBT()), "full filtrate stops before clamping without consuming feed");
         press.getOutput().drain(Integer.MAX_VALUE, FluidAction.EXECUTE);
         until(h, press, Phase.OPENING); until(h, press, Phase.IDLE);
-        double remaining = press.getInput().getFluids().stream().map(Mixture::engineSolution)
-            .flatMap(s -> s.solids().stream()).mapToDouble(KernelSolutionState.SolidPhase::mol).sum();
+        double remaining = press.getInput().getFluids().stream().mapToDouble(f -> { // solids are stored per reference volume
+            var state = Mixture.engineSolution(f);
+            return state.solids().stream().mapToDouble(KernelSolutionState.SolidPhase::mol).sum() * f.getAmount() / state.referenceMb();
+        }).sum();
         double cake = MixedResidueItem.engineSolids(press.getItems().getStackInSlot(0)).stream().mapToDouble(KernelSolutionState.SolidPhase::mol).sum();
         h.assertTrue(Math.abs(remaining - .5) < 1e-8 && Math.abs(cake - 2) < 1e-8, "fractional cake stays in chamber, whole cake discharged");
         h.assertTrue(press.getOutput().getFluids().stream().allMatch(s -> Mixture.engineSolution(s).solids().isEmpty()), "filtrate excludes all suspended solids");
