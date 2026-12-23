@@ -19,6 +19,17 @@ public class AllGameplayItems {
 			.lang("Bleaching Powder")
 			.register();
 
+	/** Salt as the rake throws it out of the pond, still wet with bittern (1/8 rock salt). */
+	public static final ItemEntry<net.minecraft.world.item.Item> RAW_SALT =
+		REGISTRATE.item("raw_salt", net.minecraft.world.item.Item::new)
+			.lang("Raw Sea Salt")
+			.register();
+	/** Raw salt after fan washing; crushing makes 2 rock salt grains of it. */
+	public static final ItemEntry<net.minecraft.world.item.Item> WASHED_SALT =
+		REGISTRATE.item("washed_salt", net.minecraft.world.item.Item::new)
+			.lang("Washed Sea Salt")
+			.register();
+
 	public static void register() {
 	}
 }

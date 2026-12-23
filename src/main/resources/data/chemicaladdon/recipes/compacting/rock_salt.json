@@ -1,0 +1,58 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    },
+    {
+      "item": "chemicaladdon:rock_salt_grain"
+    }
+  ],
+  "results": [
+    {
+      "item": "chemicaladdon:rock_salt"
+    }
+  ]
+}

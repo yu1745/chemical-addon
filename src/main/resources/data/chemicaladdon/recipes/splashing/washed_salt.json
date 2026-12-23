@@ -1,0 +1,13 @@
+{
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "item": "chemicaladdon:raw_salt"
+    }
+  ],
+  "results": [
+    {
+      "item": "chemicaladdon:washed_salt"
+    }
+  ]
+}

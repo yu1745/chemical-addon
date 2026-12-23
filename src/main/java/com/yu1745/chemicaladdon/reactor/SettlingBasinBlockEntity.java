@@ -502,6 +502,8 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 			clearCreditMb = tank.clearLiquidAvailable();
 			changed = true;
 		}
+		var bed = tank.dominantSediment(HARVEST_PURITY);
+		changed |= updateCrust(bed == null ? 0 : bed.getValue());
 		if (changed) sync();
 	}
 
@@ -568,6 +570,103 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 			setChanged();
 			sync();
 		}
+	}
+
+	// ------------------------------------------------------------ raked salt bed
+
+	/** mol of the bed lying on each interior cell, row by row from the minimum corner */
+	private float[] crust = new float[0];
+	/** renderer-side smoothed copy of {@link #crust} */
+	float[] shownCrust = new float[0];
+
+	public float[] getCrust() {
+		return crust;
+	}
+
+	private BlockPos interiorCorner() {
+		BlockPos[] min = new BlockPos[1];
+		forEachInteriorTop(p -> min[0] = min[0] == null ? p.immutable()
+			: new BlockPos(Math.min(min[0].getX(), p.getX()), p.getY(), Math.min(min[0].getZ(), p.getZ())));
+		return min[0];
+	}
+
+	/** Interior cell index of a position, or -1 outside the pond. */
+	private int crustIndex(BlockPos pos) {
+		BlockPos corner = interiorCorner();
+		if (corner == null || pos.getY() >= corner.getY() || pos.getY() < corner.getY() - height) return -1;
+		int x = pos.getX() - corner.getX(), z = pos.getZ() - corner.getZ(), w = size - 2;
+		return x < 0 || z < 0 || x >= w || z >= w ? -1 : x + z * w;
+	}
+
+	/** New salt settles evenly over the floor; losses thin every heap alike. */
+	private boolean updateCrust(double bedMol) {
+		if (crust.length != interiorArea()) crust = new float[interiorArea()];
+		if (crust.length == 0) return false;
+		double lying = 0;
+		for (float mol : crust) lying += mol;
+		double delta = bedMol - lying;
+		if (Math.abs(delta) < 1e-3) return false;
+		for (int i = 0; i < crust.length; i++)
+			crust[i] = delta > 0 ? crust[i] + (float) (delta / crust.length) : (float) (crust[i] * bedMol / lying);
+		return true;
+	}
+
+	/** A rake blade enters {@code pos}: push its salt into the next cell, or over the wall from the last one. */
+	public void rakeCell(BlockPos pos, Direction heading) {
+		var bed = tank.dominantSediment(HARVEST_PURITY);
+		int from = crustIndex(pos);
+		if (from < 0 || bed == null) return;
+		updateCrust(bed.getValue());
+		float heap = crust[from];
+		if (heap < 1e-3) return;
+		int to = crustIndex(pos.relative(heading));
+		var serverLevel = (net.minecraft.server.level.ServerLevel) level;
+		var dust = new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
+			net.minecraft.world.level.block.Blocks.CALCITE.defaultBlockState());
+		double x = pos.getX() + .5 + heading.getStepX() * .5, z = pos.getZ() + .5 + heading.getStepZ() * .5;
+		serverLevel.sendParticles(dust, x, pos.getY() + .5, z, 12, .25, .2, .25, .05);
+		level.playSound(null, pos, net.minecraft.sounds.SoundEvents.GRAVEL_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, .5f, .8f);
+		if (to >= 0) {
+			crust[from] = 0;
+			crust[to] += heap;
+		} else {
+			crust[from] = heap - (float) throwOverWall(pos, heading, bed.getKey(), bed.getValue(), heap);
+		}
+		setChanged();
+		sync();
+	}
+
+	/** Throw all whole items in the last cell's heap over the wall. @return mol thrown; the rest stays in the cell */
+	private double throwOverWall(BlockPos pos, Direction heading, String speciesId, double bedMol, double heap) {
+		ResourceLocation id = ResourceLocation.tryParse(speciesId);
+		var item = id == null ? null : ForgeRegistries.ITEMS.getValue(id);
+		if (item == null || item == Items.AIR) return 0;
+		double molPerItem = MaterialUnits.MB_PER_ITEM / 1000d;
+		if (item == com.yu1745.chemicaladdon.registry.AllItems.ROCK_SALT.get()) {
+			item = com.yu1745.chemicaladdon.registry.AllGameplayItems.RAW_SALT.get();
+			molPerItem /= MaterialUnits.RAW_SALT_PER_ITEM;
+		}
+		int count = (int) Math.floor(heap / molPerItem + 1e-4);
+		if (count <= 0) return 0;
+		double thrown = Math.min(bedMol, count * molPerItem);
+		tank.removeSediment(speciesId, thrown / bedMol);
+		observedTankMb = tank.getTotalAmount();
+		spentAtMb = -1;
+		((net.minecraft.server.level.ServerLevel) level).sendParticles(new net.minecraft.core.particles.ItemParticleOption(
+			net.minecraft.core.particles.ParticleTypes.ITEM, new ItemStack(item)), pos.getX() + .5 + heading.getStepX() * .5,
+			pos.getY() + height + .3, pos.getZ() + .5 + heading.getStepZ() * .5, 25, .3, .15, .3, .12);
+		int lumps = Math.min(count, 3);
+		for (int i = 0; i < lumps; i++) {
+			ItemStack lump = new ItemStack(item, count / lumps + (i < count % lumps ? 1 : 0));
+			double aside = (level.random.nextDouble() - .5) * .7;
+			var entity = new net.minecraft.world.entity.item.ItemEntity(level,
+				pos.getX() + .5 + heading.getStepX() * .45 + heading.getStepZ() * aside, pos.getY() + height + .3,
+				pos.getZ() + .5 + heading.getStepZ() * .45 + heading.getStepX() * aside, lump);
+			entity.setDeltaMovement(heading.getStepX() * .13, .22 + level.random.nextDouble() * .1, heading.getStepZ() * .13);
+			entity.setDefaultPickUpDelay();
+			level.addFreshEntity(entity);
+		}
+		return thrown;
 	}
 
 	/** Share of the bed one crystal must make up to be raked out as clean product. */
@@ -757,6 +856,9 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		tag.putInt("solarMb", solarMbPerStep);
 		tag.putDouble("solarBudget", solarBudgetMb);
 		tag.putInt("spentAt", spentAtMb);
+		int[] bits = new int[crust.length];
+		for (int i = 0; i < bits.length; i++) bits[i] = Float.floatToRawIntBits(crust[i]);
+		tag.putIntArray("crust", bits);
 	}
 
 	@Override
@@ -772,6 +874,9 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		sun = Sun.values()[Math.min(Sun.values().length - 1, tag.getInt("sun"))];
 		solarMbPerStep = tag.getInt("solarMb");
 		solarBudgetMb = tag.getDouble("solarBudget");
+		int[] bits = tag.getIntArray("crust");
+		crust = new float[bits.length];
+		for (int i = 0; i < bits.length; i++) crust[i] = Float.intBitsToFloat(bits[i]);
 		spentAtMb = tag.contains("spentAt") ? tag.getInt("spentAt") : -1;
 	}
 

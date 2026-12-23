@@ -1199,15 +1199,8 @@ public class ReactorTank implements IFluidHandler {
 		return extractedUnits;
 	}
 
-	/**
-	 * Harvest a dry crystal bed (L1 solar pans): when one species makes up at
-	 * least {@code purity} of the settled solids, whole items of it are taken
-	 * and everything else — trace solids, pore liquor — stays in the vessel, so
-	 * the native inventory remains exact. Returns the items handed out (0 when
-	 * the bed is mixed, under one item, or the crystal has no item).
-	 */
-	public int harvestDominantSediment(Consumer<ItemStack> sink, double purity) {
-		if (!containsEngineBackedMixture()) return 0;
+	/** The bed's dominant solid and its mol, or null when the bed is empty or mixed. */
+	public Map.Entry<String, Double> dominantSediment(double purity) {
 		Map<String, Double> bed = new LinkedHashMap<>();
 		for (FluidStack stack : fluids) if (Mixture.isMixture(stack)) {
 			KernelSolutionState state = Mixture.engineSolution(stack);
@@ -1218,14 +1211,12 @@ public class ReactorTank implements IFluidHandler {
 					bed.merge(solid.speciesId(), solid.mol() * factor, Double::sum);
 		}
 		double total = bed.values().stream().mapToDouble(Double::doubleValue).sum();
-		var dominant = bed.entrySet().stream().max(Map.Entry.comparingByValue()).orElse(null);
-		if (dominant == null || dominant.getValue() < purity * total) return 0;
-		ResourceLocation id = ResourceLocation.tryParse(dominant.getKey());
-		Item item = id == null ? null : ForgeRegistries.ITEMS.getValue(id);
-		double molPerItem = MaterialUnits.MB_PER_ITEM / 1000d;
-		int items = (int) Math.floor(dominant.getValue() / molPerItem + 1e-9);
-		if (item == null || item == Items.AIR || items <= 0) return 0;
-		double share = items * molPerItem / dominant.getValue();
+		var top = bed.entrySet().stream().max(Map.Entry.comparingByValue()).orElse(null);
+		return top == null || top.getValue() <= 0 || top.getValue() < purity * total ? null : top;
+	}
+
+	/** Remove {@code share} (0..1) of one settled solid. */
+	public void removeSediment(String speciesId, double share) {
 		IPhreeqc q = Kernel.get();
 		synchronized (q) {
 			for (FluidStack stack : fluids) if (Mixture.isMixture(stack)) {
@@ -1235,15 +1226,33 @@ public class ReactorTank implements IFluidHandler {
 				List<KernelSolutionState.SolidPhase> remain = new ArrayList<>();
 				for (var solid : actual.solids()) {
 					boolean taken = solid.location() == KernelSolutionState.SolidLocation.SEDIMENT
-						&& solid.speciesId().equals(dominant.getKey());
+						&& solid.speciesId().equals(speciesId);
 					double left = taken ? solid.mol() * (1 - share) : solid.mol();
-					if (left > 0) remain.add(new KernelSolutionState.SolidPhase(solid.speciesId(), left, solid.location()));
+					if (left > 1e-9) remain.add(new KernelSolutionState.SolidPhase(solid.speciesId(), left, solid.location()));
 				}
 				Mixture.setEngineSolution(stack, actual.withSolids(remain));
 			}
 		}
-		sink.accept(new ItemStack(item, items));
 		onChanged.run();
+	}
+
+	/**
+	 * Harvest a dry crystal bed (L1 solar pans): when one species makes up at
+	 * least {@code purity} of the settled solids, whole items of it are taken
+	 * and everything else — trace solids, pore liquor — stays in the vessel, so
+	 * the native inventory remains exact. Returns the items handed out (0 when
+	 * the bed is mixed, under one item, or the crystal has no item).
+	 */
+	public int harvestDominantSediment(Consumer<ItemStack> sink, double purity) {
+		var dominant = dominantSediment(purity);
+		if (dominant == null) return 0;
+		ResourceLocation id = ResourceLocation.tryParse(dominant.getKey());
+		Item item = id == null ? null : ForgeRegistries.ITEMS.getValue(id);
+		double molPerItem = MaterialUnits.MB_PER_ITEM / 1000d;
+		int items = (int) Math.floor(dominant.getValue() / molPerItem + 1e-9);
+		if (item == null || item == Items.AIR || items <= 0) return 0;
+		removeSediment(dominant.getKey(), items * molPerItem / dominant.getValue());
+		sink.accept(new ItemStack(item, items));
 		return items;
 	}
 

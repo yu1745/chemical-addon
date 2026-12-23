@@ -9,6 +9,9 @@ public final class MaterialUnits {
 	/** Grains per item: the small denomination for seeding and dosing (Create crushing makes 1 item into 16). */
 	public static final int GRAINS_PER_ITEM = 16;
 
+	/** Raw salt lumps per item: what a rake breaks the bed into. Washing keeps the size, crushing makes 2 grains of each. */
+	public static final int RAW_SALT_PER_ITEM = 8;
+
 	/** Pore fraction of a settled or filtered solid mass that stays full of mother liquor. */
 	public static final double CAKE_LIQUOR_FRACTION = 0.3;
 

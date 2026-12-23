@@ -281,6 +281,20 @@ public class AllBlocks {
 			.simpleItem()
 			.register();
 
+	/** Salt rake, hangs under a contraption beam. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.SaltRakeBlock> SALT_RAKE =
+		REGISTRATE.block("salt_rake", com.yu1745.chemicaladdon.reactor.SaltRakeBlock::new)
+			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 6.0f).noOcclusion().forceSolidOn())
+			.lang("Salt Rake")
+			.onRegister(com.simibubi.create.api.behaviour.movement.MovementBehaviour.movementBehaviour(
+				new com.yu1745.chemicaladdon.reactor.SaltRakeBlock.Movement()))
+			.blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
+				prov.models().getExistingFile(prov.modLoc("block/salt_rake"))))
+			.item()
+			.tag(com.simibubi.create.AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag)
+			.build()
+			.register();
+
 	/** 施工包 D：煅烧炉控制器（炉式拓扑）。 */
 	public static final BlockEntry<FurnaceControllerBlockEntity.FurnaceControllerBlock> FURNACE_CONTROLLER =
 		REGISTRATE.block("furnace_controller", FurnaceControllerBlockEntity.FurnaceControllerBlock::new)

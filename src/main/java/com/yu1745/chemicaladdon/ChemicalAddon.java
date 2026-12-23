@@ -80,6 +80,8 @@ public class ChemicalAddon {
 
 		// client: block entity renderers (runs after registries are populated)
 		modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(() ->
+			com.yu1745.chemicaladdon.reactor.SaltRakeBlock.registerContraptionRules(AllBlocks.SALT_RAKE.get())));
+		modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(() ->
 			com.simibubi.create.api.boiler.BoilerHeater.REGISTRY.register(AllBlocks.HYDROGEN_BURNER.get(),
 				com.simibubi.create.api.boiler.BoilerHeater.BLAZE_BURNER)));
 		modBus.addListener((FMLClientSetupEvent event) -> ChemicalAddonClient.init());

@@ -28,6 +28,12 @@ public final class VesselFluidRenderer {
 	/** One tank's contents (a tower stage) in the given interior box, from its floor up to {@code levelHeight}. */
 	public static float render(ReactorTank tank, float x1, float z1, float x2, float z2,
 			float levelHeight, PoseStack ms, MultiBufferSource buffer, int light) {
+		return render(tank, x1, z1, x2, z2, levelHeight, true, ms, buffer, light);
+	}
+
+	/** {@code flatBed} false: the caller draws the settled solids itself. */
+	static float render(ReactorTank tank, float x1, float z1, float x2, float z2,
+			float levelHeight, boolean flatBed, PoseStack ms, MultiBufferSource buffer, int light) {
 		var fluids = tank.getFluids();
 		int total = tank.getTotalAmount();
 		if (fluids.isEmpty() || total <= 0) return 0;
@@ -42,7 +48,7 @@ public final class VesselFluidRenderer {
 				sediment.merge(entry.getKey(), entry.getValue(), Long::sum);
 			for (int amount : Mixture.deriveSedimentAmounts(fluid).values()) sedimentAmount += amount;
 		}
-		float sedimentHeight = levelHeight * sedimentAmount / total;
+		float sedimentHeight = flatBed ? levelHeight * sedimentAmount / total : 0;
 		if (sedimentHeight > 1 / 1024f) {
 			renderTinted(Mixture.blendColorLong(Map.of(), Map.of(), sediment),
 				ix1, 0, iz1, ix2, sedimentHeight, iz2, ms, buffer, light);

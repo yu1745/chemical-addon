@@ -98,7 +98,7 @@ public class SaltLineGameTests {
 	@GameTest(template = "empty_15")
 	public static void seaSaltEquipmentIsCraftable(GameTestHelper helper) {
 		var recipes = helper.getLevel().getRecipeManager();
-		for (String id : List.of("settling_basin", "seawater_intake", "baume_gauge_panel")) {
+		for (String id : List.of("settling_basin", "seawater_intake", "baume_gauge_panel", "salt_rake")) {
 			var recipe = recipes.byKey(new ResourceLocation(ChemicalAddon.MODID, "crafting/" + id));
 			helper.assertTrue(recipe.isPresent(), "recipe for " + id + " loads");
 			ItemStack out = recipe.get().getResultItem(helper.getLevel().registryAccess());
@@ -164,11 +164,60 @@ public class SaltLineGameTests {
 			.setValue(BlockStateProperties.FACING, Direction.WEST));
 	}
 
+	/** A piston-driven beam of rakes sweeps the pond floor and throws the salt over the far wall. */
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)
+	public static void pistonRakeThrowsSaltOverTheWall(GameTestHelper helper) {
+		SettlingBasinBlockEntity pond = GameTestFixtures.buildBasin(helper, new BlockPos(5, 0, 0), 7, 1);
+		pond.getTank().fill(GameTestFixtures.declaredSolid(1.0, Map.of("NaCl", 6.0), 1000, ROCK_SALT.toString(), 5,
+			com.yu1745.chemicaladdon.composition.parity.KernelSolutionState.SolidLocation.SEDIMENT), FluidAction.EXECUTE);
+		for (int z = 2; z <= 6; z++) {
+			helper.setBlock(new BlockPos(7, 3, z), com.simibubi.create.AllBlocks.ANDESITE_CASING.getDefaultState());
+			helper.setBlock(new BlockPos(7, 2, z), AllBlocks.SALT_RAKE.getDefaultState()
+				.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+		}
+		var beam = new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(7, 3, 2)))
+			.minmax(new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(7, 3, 6))));
+		helper.getLevel().addFreshEntity(new com.simibubi.create.content.contraptions.glue.SuperGlueEntity(helper.getLevel(), beam));
+		for (int x = 2; x <= 5; x++) {
+			helper.setBlock(new BlockPos(x, 3, 4), com.simibubi.create.AllBlocks.PISTON_EXTENSION_POLE.getDefaultState()
+				.setValue(BlockStateProperties.FACING, Direction.EAST));
+		}
+		var piston = com.simibubi.create.AllBlocks.STICKY_MECHANICAL_PISTON.getDefaultState()
+			.setValue(BlockStateProperties.FACING, Direction.EAST);
+		for (boolean along : new boolean[] {true, false}) {
+			var tried = piston.setValue(com.simibubi.create.content.kinetics.base.DirectionalAxisKineticBlock.AXIS_ALONG_FIRST_COORDINATE, along);
+			if (((com.simibubi.create.content.kinetics.base.IRotate) tried.getBlock()).getRotationAxis(tried) == Direction.Axis.Z) piston = tried;
+		}
+		helper.setBlock(new BlockPos(6, 3, 4), piston);
+		helper.setBlock(new BlockPos(6, 3, 5), com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState()
+			.setValue(BlockStateProperties.FACING, Direction.NORTH));
+		var area = new net.minecraft.world.phys.AABB(helper.absolutePos(BlockPos.ZERO)).expandTowards(15, 8, 15);
+		helper.startSequence()
+			.thenWaitUntil(() -> {
+				int items = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area).stream()
+					.filter(e -> e.getItem().is(com.yu1745.chemicaladdon.registry.AllGameplayItems.RAW_SALT.get()))
+					.mapToInt(e -> e.getItem().getCount()).sum();
+				helper.assertTrue(items >= 36, "raked " + items + " raw salt, bed " + pond.sedimentMb()
+					+ " mB, crust " + java.util.Arrays.toString(pond.getCrust()) + ", piston "
+					+ helper.getBlockState(new BlockPos(6, 3, 4)));
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(pond.isAssembled(), "the rake does not break the pond");
+				int items = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area).stream()
+					.filter(e -> e.getItem().is(com.yu1745.chemicaladdon.registry.AllGameplayItems.RAW_SALT.get()))
+					.mapToInt(e -> e.getItem().getCount()).sum();
+				double mol = items / 8d + pond.sedimentMb() / 1000d;
+				helper.assertTrue(Math.abs(mol - 5) < 0.02, "raking neither makes nor loses salt: " + mol + " mol");
+			})
+			.thenSucceed();
+	}
+
 	/** Every salt line product has a vanilla-facing consumer (plans/processes.md P1: 产物都有消费端). */
 	@GameTest(template = "empty_15")
 	public static void saltLineProductsHaveConsumers(GameTestHelper helper) {
 		var recipes = helper.getLevel().getRecipeManager();
-		for (String id : List.of("mixing/salt_cured_leather", "mixing/gypsum_plaster")) {
+		for (String id : List.of("mixing/salt_cured_leather", "mixing/gypsum_plaster",
+			"splashing/washed_salt", "crushing/washed_salt", "compacting/rock_salt")) {
 			helper.assertTrue(recipes.byKey(new ResourceLocation(ChemicalAddon.MODID, id)).isPresent(), "recipe " + id + " loads");
 		}
 		helper.succeed();

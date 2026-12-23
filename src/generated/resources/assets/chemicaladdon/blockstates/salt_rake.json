@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "chemicaladdon:block/salt_rake",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "chemicaladdon:block/salt_rake"
+    },
+    "facing=south": {
+      "model": "chemicaladdon:block/salt_rake",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "chemicaladdon:block/salt_rake",
+      "y": 270
+    }
+  }
+}
