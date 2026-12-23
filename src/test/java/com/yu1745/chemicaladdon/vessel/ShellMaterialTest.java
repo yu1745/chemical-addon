@@ -23,7 +23,6 @@ class ShellMaterialTest {
 	void singleMaterialKeepsItsOwnRating() {
 		Profile steel = Profile.of(List.of(ShellMaterial.STEEL, ShellMaterial.STEEL));
 		assertEquals(600, steel.maxTemperatureC());
-		assertTrue(steel.pressureRated());
 		assertTrue(steel.vulnerableTo(Hazard.ACID));
 		assertFalse(steel.vulnerableTo(Hazard.AMMONIA));
 	}
@@ -32,7 +31,6 @@ class ShellMaterialTest {
 	void mixedShellTakesTheWeakestOfEveryProperty() {
 		Profile mixed = Profile.of(List.of(ShellMaterial.STEEL, ShellMaterial.COPPER));
 		assertEquals(300, mixed.maxTemperatureC());          // copper ceiling
-		assertFalse(mixed.pressureRated());                  // one unrated block breaks the rating
 		assertEquals(1.0f, mixed.heatTransfer());            // slowest casing limits heat transfer
 		assertTrue(mixed.vulnerableTo(Hazard.ACID));         // steel weakness
 		assertTrue(mixed.vulnerableTo(Hazard.AMMONIA));      // copper weakness

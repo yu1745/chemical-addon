@@ -5,7 +5,6 @@ import java.util.function.Consumer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidType;
 
 /**
  * Fluid type for the generic mixture fluid (chemicaladdon:mixture). Unlike the

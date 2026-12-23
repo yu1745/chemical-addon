@@ -16,7 +16,6 @@ public enum ProcessCapability {
 	MIXED_VOLUME,
 	OPEN_TOP,
 	SEALED,
-	PRESSURIZED,
 	AGITATED,
 	GAS_DISPERSED,
 	CATALYST_BED,
@@ -38,7 +37,6 @@ public enum ProcessCapability {
 		case MIXED_VOLUME -> "mixed_volume";
 		case OPEN_TOP -> "open_top";
 		case SEALED -> "sealed";
-		case PRESSURIZED -> "pressurized";
 		case AGITATED -> "agitated";
 		case GAS_DISPERSED -> "gas_dispersed";
 		case CATALYST_BED -> "catalyst_bed";

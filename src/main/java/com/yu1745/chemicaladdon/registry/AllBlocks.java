@@ -8,8 +8,6 @@ import com.yu1745.chemicaladdon.item.GaugeBlockItem;
 import com.yu1745.chemicaladdon.reactor.MeteringInletBlock;
 import com.yu1745.chemicaladdon.reactor.FurnaceControllerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ElectrolyzerBlockEntity;
-import com.yu1745.chemicaladdon.reactor.HeatExchangerBlockEntity;
-import com.yu1745.chemicaladdon.reactor.CompressorBlock;
 import com.yu1745.chemicaladdon.reactor.BaumeGaugePanelBlock;
 import com.yu1745.chemicaladdon.reactor.LiquidLevelGaugePanelBlock;
 import com.yu1745.chemicaladdon.reactor.VesselCasingBlock;
@@ -18,7 +16,6 @@ import com.yu1745.chemicaladdon.reactor.ShellConversion;
 import com.yu1745.chemicaladdon.vessel.ShellMaterial;
 import com.yu1745.chemicaladdon.reactor.ChemicalGlassBlock;
 import com.yu1745.chemicaladdon.reactor.CatalystTrayBlock;
-import com.yu1745.chemicaladdon.reactor.CrystallizerControllerBlock;
 import com.yu1745.chemicaladdon.reactor.DecantHoseBlock;
 import com.yu1745.chemicaladdon.reactor.DecantPortBlock;
 import com.yu1745.chemicaladdon.reactor.FilterPressBlock;
@@ -293,26 +290,6 @@ public class AllBlocks {
 			.simpleItem()
 			.register();
 
-	/** 施工包 F：压缩机（壁挂壳件，FE 保压发布 pressurized 能力）。 */
-	public static final BlockEntry<CompressorBlock> COMPRESSOR =
-		REGISTRATE.block("compressor", CompressorBlock::new)
-			.properties(p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(3.0f, 6.0f))
-			.lang("Compressor")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/" + ctx.getName()))))
-			.simpleItem()
-			.register();
-
-	/** 施工包 F：换热器（两股只交换能量不交换组成）。 */
-	public static final BlockEntry<HeatExchangerBlockEntity.HeatExchangerBlock> HEAT_EXCHANGER =
-		REGISTRATE.block("heat_exchanger", HeatExchangerBlockEntity.HeatExchangerBlock::new)
-			.properties(p -> p.mapColor(MapColor.COLOR_GRAY).strength(3.0f, 6.0f))
-			.lang("Heat Exchanger")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-				.cubeAll(ctx.getName(), prov.modLoc("block/" + ctx.getName()))))
-			.simpleItem()
-			.register();
-
 	/** 施工包 F：电解槽（专用单方块，FE 驱动的氯碱/水电解）。 */
 	public static final BlockEntry<ElectrolyzerBlockEntity.ElectrolyzerBlock> ELECTROLYZER =
 		REGISTRATE.block("electrolyzer", ElectrolyzerBlockEntity.ElectrolyzerBlock::new)
@@ -422,15 +399,6 @@ public class AllBlocks {
 				.build()
 				.register();
 
-	/** M08 endpoint crystalliser (终点结晶器, U17): reactor multiblock + Baumé setpoint + condensate recovery. */
-	public static final BlockEntry<CrystallizerControllerBlock> CRYSTALLIZER_CONTROLLER =
-			REGISTRATE.block("crystallizer_controller", CrystallizerControllerBlock::new)
-				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
-				.lang("Crystallizer Controller")
-				.blockstate((ctx, prov) -> controllerBlockstate(prov, ctx.get(), ctx.getName()))
-				.simpleItem()
-				.register();
-
 	/** L4 segmented tower: controller, tray layers that divide it into stages, cooling jacket casing. */
 	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.TowerControllerBlock> TOWER_CONTROLLER =
 			REGISTRATE.block("tower_controller", com.yu1745.chemicaladdon.reactor.TowerControllerBlock::new)
@@ -473,59 +441,6 @@ public class AllBlocks {
 			.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
 			.register();
 
-	/** Saltpeter source: feed organic waste, scrape crude niter off the crust with a shovel. */
-	public static final BlockEntry<com.yu1745.chemicaladdon.source.NiterBedBlock> NITER_BED =
-			REGISTRATE.block("niter_bed", com.yu1745.chemicaladdon.source.NiterBedBlock::new)
-				.initialProperties(() -> net.minecraft.world.level.block.Blocks.COARSE_DIRT)
-				.properties(p -> p.randomTicks())
-				.lang("Niter Bed")
-				.addLayer(() -> net.minecraft.client.renderer.RenderType::cutoutMipped)
-				.blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStates(state -> {
-					int crust = state.getValue(com.yu1745.chemicaladdon.source.NiterBedBlock.CRUST);
-					return net.minecraftforge.client.model.generators.ConfiguredModel.builder()
-						.modelFile(prov.models().withExistingParent(ctx.getName() + "_" + crust, prov.modLoc("block/ore_overlay"))
-							.texture("base", prov.mcLoc("block/coarse_dirt"))
-							.texture("ore", prov.modLoc("block/niter_crust_" + crust)))
-						.build();
-				}))
-				.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_SHOVEL)
-				.item()
-				.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/niter_bed_0")))
-				.build()
-				.register();
-
-	/** L1 salt ore: rock salt veins in stone (worldgen: data/chemicaladdon/worldgen, more under arid land and beaches). */
-	public static final BlockEntry<com.yu1745.chemicaladdon.item.WhitewashedBlock> WHITEWASHED =
-			REGISTRATE.block("whitewashed", com.yu1745.chemicaladdon.item.WhitewashedBlock::new)
-				.initialProperties(() -> net.minecraft.world.level.block.Blocks.CALCITE)
-				.lang("Whitewash")
-				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeAll(ctx.getName(), prov.modLoc("block/whitewash"))))
-				.loot((lt, b) -> lt.add(b, net.minecraft.world.level.storage.loot.LootTable.lootTable()))
-				.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE, net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE)
-				.register();
-
-	/** L3: seamless smooth lime plaster for large flat walls. */
-	public static final BlockEntry<net.minecraft.world.level.block.Block> LIME_PLASTER =
-			REGISTRATE.block("lime_plaster", net.minecraft.world.level.block.Block::new)
-				.initialProperties(() -> net.minecraft.world.level.block.Blocks.CALCITE)
-				.lang("Lime Plaster")
-				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeAll(ctx.getName(), prov.modLoc("block/lime_plaster"))))
-				.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
-				.simpleItem()
-				.register();
-
-	/** L6 gypsum board: thin panel on whatever face it is placed against. */
-	public static final BlockEntry<com.yu1745.chemicaladdon.item.GypsumBoardBlock> GYPSUM_BOARD =
-			REGISTRATE.block("gypsum_board", com.yu1745.chemicaladdon.item.GypsumBoardBlock::new)
-				.initialProperties(() -> net.minecraft.world.level.block.Blocks.CALCITE)
-				.properties(p -> p.strength(0.6f).noOcclusion())
-				.lang("Gypsum Board")
-				.blockstate((ctx, prov) -> prov.directionalBlock(ctx.get(),
-					prov.models().getExistingFile(prov.modLoc("block/gypsum_board"))))
-				.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
-				.item().model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/gypsum_board"))).build()
-				.register();
-
 	public static final BlockEntry<net.minecraft.world.level.block.Block> SALT_ORE =
 			REGISTRATE.block("salt_ore", net.minecraft.world.level.block.Block::new)
 				.initialProperties(() -> net.minecraft.world.level.block.Blocks.STONE)
@@ -551,15 +466,6 @@ public class AllBlocks {
 			REGISTRATE.block("seawater_intake", com.yu1745.chemicaladdon.source.SeawaterIntakeBlock::new)
 				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 				.lang("Seawater Intake")
-				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
-				.simpleItem()
-				.register();
-
-	/** L6 effluent outfall: voids clear, near-neutral liquor; refuses the rest with a reason. */
-	public static final BlockEntry<com.yu1745.chemicaladdon.source.EffluentOutfallBlock> EFFLUENT_OUTFALL =
-			REGISTRATE.block("effluent_outfall", com.yu1745.chemicaladdon.source.EffluentOutfallBlock::new)
-				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
-				.lang("Effluent Outfall")
 				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
 				.simpleItem()
 				.register();

@@ -108,11 +108,7 @@ public class ChemicalAddon {
 		// /chemicaladdon assay (and /ca assay) — creative/op only, toggles the assay overlay
 		MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> registerAssayCommand(event.getDispatcher()));
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.source.SaltTrades::onVillagerTrades);
-		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.item.CopperPatina::onRightClickBlock);
-		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.item.DeIcingSalt::onRightClickBlock);
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.reactor.ShellGlazing::onRightClickBlock);
-		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.item.DeIcingSalt::onLevelTick);
-		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.source.VillageNiterYards::onServerAboutToStart);
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.dev.Showcase::onServerStarted);
 		// coke burns three times as long as coal (furnaces, Blaze Burners)
 		MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent event) -> {

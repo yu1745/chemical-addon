@@ -53,7 +53,6 @@ public class ChemicalAddonClient {
 			com.yu1745.chemicaladdon.registry.AllBlocks.LIQUID_LEVEL_GAUGE_PANEL.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.REACTOR_CONTROLLER.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.FURNACE_CONTROLLER.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.CRYSTALLIZER_CONTROLLER.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.TOWER_CONTROLLER.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.TOWER_JACKET.get(),
 		};

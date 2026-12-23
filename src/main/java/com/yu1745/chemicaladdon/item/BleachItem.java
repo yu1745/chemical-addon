@@ -22,7 +22,6 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BedPart;
 
 /**
  * Bleaching powder (L5 chlorine product, plans/near-term.md 产品的独有优势): strips the dye

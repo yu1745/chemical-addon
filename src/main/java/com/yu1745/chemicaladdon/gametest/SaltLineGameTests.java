@@ -87,21 +87,9 @@ public class SaltLineGameTests {
 	@GameTest(template = "empty_15")
 	public static void saltLineProductsHaveConsumers(GameTestHelper helper) {
 		var recipes = helper.getLevel().getRecipeManager();
-		for (String id : List.of("mixing/salt_cured_leather", "mixing/gypsum_plaster", "mixing/potash_fertilizer", "mixing/compound_fertilizer")) {
+		for (String id : List.of("mixing/salt_cured_leather", "mixing/gypsum_plaster")) {
 			helper.assertTrue(recipes.byKey(new ResourceLocation(ChemicalAddon.MODID, id)).isPresent(), "recipe " + id + " loads");
 		}
-		helper.succeed();
-	}
-
-	@GameTest(template = "empty_15")
-	public static void potashFertilizerGrowsSugarCaneThatBoneMealCannot(GameTestHelper helper) {
-		BlockPos sand = new BlockPos(2, 1, 2);
-		helper.setBlock(sand, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
-		helper.setBlock(sand.east(), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
-		helper.setBlock(sand.above(), net.minecraft.world.level.block.Blocks.SUGAR_CANE.defaultBlockState());
-		boolean grew = com.yu1745.chemicaladdon.item.PotashFertilizerItem.grow(helper.getLevel(), helper.absolutePos(sand.above()));
-		helper.assertTrue(grew, "potash fertilizer works on sugar cane");
-		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.SUGAR_CANE, sand.above(2));
 		helper.succeed();
 	}
 

@@ -978,8 +978,7 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 			.withStyle(net.minecraft.ChatFormatting.GRAY));
 		tooltip.add(net.minecraft.network.chat.Component.literal(spacing + " ")
 			.append(net.minecraft.network.chat.Component.translatable("goggles.chemicaladdon.shell.rating",
-				profile.maxTemperatureC(), net.minecraft.network.chat.Component.translatable(profile.pressureRated()
-					? "goggles.chemicaladdon.shell.pressure_rated" : "goggles.chemicaladdon.shell.not_pressure_rated")))
+				profile.maxTemperatureC()))
 			.withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
 		if (!profile.weaknesses().isEmpty()) {
 			net.minecraft.network.chat.MutableComponent weak = net.minecraft.network.chat.Component.empty();

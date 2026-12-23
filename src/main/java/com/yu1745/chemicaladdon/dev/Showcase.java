@@ -5,7 +5,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
@@ -16,7 +15,6 @@ import com.yu1745.chemicaladdon.reactor.FilterPressStructure;
 import com.yu1745.chemicaladdon.registry.AllBlocks;
 import com.yu1745.chemicaladdon.registry.AllFluids;
 import com.yu1745.chemicaladdon.registry.AllItems;
-import com.yu1745.chemicaladdon.source.NiterBedBlock;
 import com.yu1745.chemicaladdon.vessel.VesselBlockEntity;
 
 import net.minecraft.core.BlockPos;
@@ -95,24 +93,18 @@ public final class Showcase {
 		report.add(s.station(x, "Brick reactor", "open, acid, gauges", () -> s.reactor(9, Blocks.BRICKS.defaultBlockState(), false,
 			water(6000, Map.of("H2SO4", 3.0)))));
 		x += 9;
-		report.add(s.station(x, "Steel reactor", "sealed + compressor", () -> s.reactor(18, AllBlocks.VESSEL_STEEL.get().defaultBlockState(), true,
+		report.add(s.station(x, "Steel reactor", "sealed, stirred", () -> s.reactor(18, AllBlocks.VESSEL_STEEL.get().defaultBlockState(), true,
 			water(8000, Map.of("NaCl", 4.0)))));
 		x += 9;
 		report.add(s.station(x, "Kiln", "burner, V2O5 tray", () -> s.kiln(27)));
 		x += 7;
-		report.add(s.station(x, "Crystallizer", "brine", () -> s.crystallizer(34)));
-		x += 7;
-		report.add(s.station(x, "Settling basin", "7x7 seawater", () -> s.basin(41)));
+		report.add(s.station(x, "Settling basin", "7x7 seawater", () -> s.basin(34)));
 		x += 10;
-		report.add(s.station(x, "Segmented tower", "3 stages, jacket", () -> s.tower(51)));
+		report.add(s.station(x, "Segmented tower", "3 stages, jacket", () -> s.tower(44)));
 		x += 9;
-		report.add(s.station(x, "Filter press", "3x3 screw press", () -> s.filterPress(60)));
+		report.add(s.station(x, "Filter press", "3x3 screw press", () -> s.filterPress(53)));
 		x += 7;
-		report.add(s.station(x, "Machines", "cell, exchanger, compressor", () -> s.machines(67)));
-		x += 9;
-		report.add(s.station(x, "Sources & products", "niter, salt, lime", () -> s.sources(76)));
-		x += 9;
-		report.add(s.station(x, "L5/L6", "burner, outfall, panes, gypsum board", () -> s.chlorAlkaliAndWaste(85)));
+		report.add(s.station(x, "Machines", "burner, cell, intake, ore, glass", () -> s.machines(60)));
 		for (VesselBlockEntity v : s.vessels) {
 			var r = v.tryAssemble();
 			report.add(v.getBlockState().getBlock().getName().getString() + " @" + v.getBlockPos().toShortString()
@@ -175,7 +167,6 @@ public final class Showcase {
 			panel(x0 + 1, 2, AllBlocks.BAUME_GAUGE_PANEL.get());
 			set(x0 + 2, 0, 2, AllBlocks.GAS_DISTRIBUTOR.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
 		} else if (wall.is(AllBlocks.VESSEL_STEEL.get())) {
-			set(x0, 2, 2, AllBlocks.COMPRESSOR.get().defaultBlockState());
 			set(x0 + 2, 4, 2, AllBlocks.STIRRING_HEAD.get().defaultBlockState());
 			panel(x0 + 3, 1, AllBlocks.PRESSURE_GAUGE_PANEL.get());
 		}
@@ -217,22 +208,6 @@ public final class Showcase {
 				.insertItem(0, new ItemStack(AllItems.VANADIUM_PENTOXIDE.get()), false);
 			kiln.getItems().setStackInSlot(0, new ItemStack(AllItems.SULFUR.get(), 8));
 		});
-	}
-
-	/** Open 3x3x4 crystallizer (controller on ring 1), filled with brine. */
-	private void crystallizer(int x0) {
-		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
-		for (int x = 0; x <= 2; x++) for (int z = 1; z <= 3; z++) {
-			set(x0 + x, 0, z, brick);
-			for (int y = 1; y <= 3; y++) {
-				if (x != 1 || z != 2) {
-					set(x0 + x, y, z, x == 1 && z == 1 && y == 2 ? AllBlocks.CRYSTALLIZER_CONTROLLER.get().defaultBlockState() : brick);
-				}
-			}
-		}
-		VesselBlockEntity v = be(x0 + 1, 2, 1, VesselBlockEntity.class);
-		vessels.add(v);
-		fillLater(v, water(3000, Map.of("NaCl", 15.0)));
 	}
 
 	/** 7x7 one-ring copper settling basin with seawater, Baumé and turbidity panels on the north wall. */
@@ -299,23 +274,16 @@ public final class Showcase {
 		}
 	}
 
+	/** Lit hydrogen burner under a basin, 8-plate electrolyzer, seawater intake, salt ore, glass panes. */
 	private void machines(int x0) {
-		set(x0, 0, 2, AllBlocks.ELECTROLYZER.get().defaultBlockState());
-		set(x0 + 2, 0, 2, AllBlocks.HEAT_EXCHANGER.get().defaultBlockState());
-		set(x0 + 4, 0, 2, AllBlocks.COMPRESSOR.get().defaultBlockState());
-		set(x0 + 6, 0, 2, AllBlocks.SEAWATER_INTAKE.get().defaultBlockState());
-	}
-
-	/** Lit hydrogen burner under a basin, 8-plate electrolyzer, outfall, glass panes, a gypsum-boarded wall. */
-	private void chlorAlkaliAndWaste(int x0) {
 		set(x0, 0, 1, AllBlocks.HYDROGEN_BURNER.get().defaultBlockState());
 		set(x0, 1, 1, com.simibubi.create.AllBlocks.BASIN.getDefaultState());
 		set(x0 + 2, 0, 1, AllBlocks.ELECTROLYZER.get().defaultBlockState());
-		set(x0 + 4, 0, 1, AllBlocks.EFFLUENT_OUTFALL.get().defaultBlockState());
+		set(x0 + 4, 0, 1, AllBlocks.SEAWATER_INTAKE.get().defaultBlockState());
+		set(x0 + 6, 0, 1, AllBlocks.SALT_ORE.get().defaultBlockState());
 		fillPending.add(() -> {
 			if (level.getBlockEntity(origin.offset(x0, 0, 1)) instanceof com.yu1745.chemicaladdon.source.HydrogenBurnerBlockEntity b) {
-				b.getTank().fill(new net.minecraftforge.fluids.FluidStack(AllFluids.HYDROGEN.get().getSource(), 1000),
-					net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+				b.getTank().fill(new FluidStack(AllFluids.HYDROGEN.get().getSource(), 1000), FluidAction.EXECUTE);
 			}
 			if (level.getBlockEntity(origin.offset(x0 + 2, 0, 1)) instanceof com.yu1745.chemicaladdon.reactor.ElectrolyzerBlockEntity cell) {
 				while (cell.addPlate()) { }
@@ -326,26 +294,6 @@ public final class Showcase {
 				set(x0 + c, y, 3, AllBlocks.CHEMICAL_GLASS_PANE.get().defaultBlockState()
 					.setValue(net.minecraft.world.level.block.IronBarsBlock.EAST, c < 3)
 					.setValue(net.minecraft.world.level.block.IronBarsBlock.WEST, c > 0));
-				set(x0 + c, y, 6, Blocks.STONE_BRICKS.defaultBlockState());
-				set(x0 + c, y, 5, AllBlocks.GYPSUM_BOARD.get().defaultBlockState()
-					.setValue(com.yu1745.chemicaladdon.item.GypsumBoardBlock.FACING, net.minecraft.core.Direction.NORTH));
-			}
-		}
-	}
-
-	/** Niter bed at every crust stage, salt ore, whitewash and lime plaster samples. */
-	private void sources(int x0) {
-		for (int c = 0; c <= 4; c++) {
-			set(x0 + c, 0, 1, AllBlocks.NITER_BED.get().defaultBlockState().setValue(NiterBedBlock.CRUST, c));
-		}
-		set(x0, 0, 3, AllBlocks.SALT_ORE.get().defaultBlockState());
-		set(x0 + 1, 0, 3, AllBlocks.TOWER_TRAY.get().defaultBlockState());
-		Consumer<BlockPos> wash = p -> com.yu1745.chemicaladdon.item.WhitewashedBlock.coat(level, p);
-		for (int y = 0; y <= 2; y++) {
-			for (int c = 0; c < 3; c++) {
-				set(x0 + c, y, 5, (c == 0 ? Blocks.STONE_BRICKS : c == 1 ? Blocks.OAK_PLANKS : Blocks.COBBLESTONE).defaultBlockState());
-				wash.accept(origin.offset(x0 + c, y, 5));
-				set(x0 + 3 + c, y, 5, AllBlocks.LIME_PLASTER.get().defaultBlockState());
 			}
 		}
 	}

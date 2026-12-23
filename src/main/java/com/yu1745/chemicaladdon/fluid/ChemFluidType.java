@@ -2,7 +2,6 @@ package com.yu1745.chemicaladdon.fluid;
 
 import java.util.function.Consumer;
 
-import com.yu1745.chemicaladdon.ChemicalAddon;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;

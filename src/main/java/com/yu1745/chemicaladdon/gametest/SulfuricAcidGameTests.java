@@ -6,7 +6,6 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.yu1745.chemicaladdon.ChemicalAddon;
 import com.yu1745.chemicaladdon.reactor.CatalystTrayBlockEntity;
 import com.yu1745.chemicaladdon.reactor.FurnaceControllerBlockEntity;
-import com.yu1745.chemicaladdon.reactor.ReactorControllerBlockEntity;
 import com.yu1745.chemicaladdon.registry.AllBlocks;
 import com.yu1745.chemicaladdon.registry.AllFluids;
 import com.yu1745.chemicaladdon.registry.AllItems;
@@ -20,7 +19,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -48,113 +46,12 @@ public class SulfuricAcidGameTests {
 			.thenSucceed();
 	}
 
-	/** Roasted copper (CuO) dissolves in sulfuric acid: the start of the copper sulfate route. */
-	@GameTest(template = "empty_15", timeoutTicks = 20 * 30)
-	public static void copperOxideDissolvesInSulfuricAcid(GameTestHelper helper) {
-		ReactorControllerBlockEntity be = GameTestFixtures.buildReactor5x5x5(helper);
-		be.getTank().fill(GameTestFixtures.declared(1.0, java.util.Map.of("H2SO4", 1.0), 1000), FluidAction.EXECUTE);
-		be.getItems().setStackInSlot(0, new ItemStack(AllItems.COPPER_OXIDE.get()));
-		var cuo = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "copper_oxide");
-		boolean[] fed = new boolean[1];
-		GameTestFixtures.waitFor(helper.startSequence(), () -> {
-				fed[0] |= GameTestFixtures.solids(be.getTank()).containsKey(cuo);
-				return be.getItems().getStackInSlot(0).isEmpty() && !GameTestFixtures.solids(be.getTank()).containsKey(cuo);
-			})
-			.thenSucceed();
-	}
-
-	@GameTest(template = "empty_15", timeoutTicks = 20 * 60)
-	public static void copperSulfateCrystallisesFromAnEvaporatingPool(GameTestHelper helper) {
-		helper.getLevel().setDayTime(1000);
-		helper.getLevel().setWeatherParameters(6000, 0, false, false);
-		var pool = GameTestFixtures.buildBasin(helper, BlockPos.ZERO, 7, 1);
-		pool.openSkyForTest(4);
-		pool.getTank().fill(GameTestFixtures.declared(1.0, java.util.Map.of("CuSO4", 1.0), 1000), FluidAction.EXECUTE);
-		var blue = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "copper_sulfate");
-		GameTestFixtures.waitFor(helper.startSequence(), () -> GameTestFixtures.solids(pool.getTank()).containsKey(blue))
-			.thenSucceed();
-	}
-
-	@GameTest(template = "empty_15")
-	public static void copperSulfateAgesCopperOneStage(GameTestHelper helper) {
-		BlockPos pos = new BlockPos(2, 2, 2);
-		helper.setBlock(pos, net.minecraft.world.level.block.Blocks.COPPER_BLOCK.defaultBlockState());
-		helper.assertTrue(com.yu1745.chemicaladdon.item.CopperPatina.age(helper.getLevel(), helper.absolutePos(pos)), "fresh copper ages");
-		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.EXPOSED_COPPER, pos);
-		helper.setBlock(pos, net.minecraft.world.level.block.Blocks.WAXED_COPPER_BLOCK.defaultBlockState());
-		helper.assertFalse(com.yu1745.chemicaladdon.item.CopperPatina.age(helper.getLevel(), helper.absolutePos(pos)), "wax protects copper");
-		helper.succeed();
-	}
-
-	@GameTest(template = "empty_15", timeoutTicks = 20 * 60)
-	public static void boneAshAcidulatesToGypsumAndSuperphosphate(GameTestHelper helper) {
-		ReactorControllerBlockEntity be = GameTestFixtures.buildReactor5x5x5(helper);
-		be.getTank().fill(GameTestFixtures.declared(1.0, java.util.Map.of("H2SO4", 1.0), 1000), FluidAction.EXECUTE);
-		be.getItems().setStackInSlot(0, new ItemStack(AllItems.BONE_ASH.get()));
-		var gypsum = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "gypsum");
-		var superphosphate = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "superphosphate");
-		GameTestFixtures.waitFor(helper.startSequence(), () -> {
-				var solids = GameTestFixtures.solids(be.getTank());
-				ChemicalAddon.LOGGER.info("[superphosphate] pH {} solids {}", be.getPh(), solids);
-				return solids.containsKey(gypsum) && solids.containsKey(superphosphate);
-			})
-			.thenSucceed();
-	}
-
-	/**
-	 * Wet process: excess acid takes the bone ash apart and only gypsum drops; the
-	 * clear phosphoric liquor, limed in a second pool, gives superphosphate pure
-	 * enough to rake out as items.
-	 */
-	@GameTest(template = "empty_15", timeoutTicks = 20 * 120)
-	public static void wetProcessGivesPureSuperphosphate(GameTestHelper helper) {
-		var gypsum = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "gypsum");
-		var superphosphate = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "superphosphate");
-		var ashId = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "bone_ash");
-		ReactorControllerBlockEntity be = GameTestFixtures.buildReactor5x5x5(helper);
-		be.getTank().fill(GameTestFixtures.declared(5.0, java.util.Map.of("H2SO4", 4.9), 5000), FluidAction.EXECUTE);
-		be.getItems().setStackInSlot(0, new ItemStack(AllItems.BONE_ASH.get()));
-		FluidStack[] liquor = new FluidStack[1];
-		GameTestFixtures.waitFor(helper.startSequence(), () -> {
-				var solids = GameTestFixtures.solids(be.getTank());
-				return be.getItems().getStackInSlot(0).isEmpty() && solids.containsKey(gypsum) && !solids.containsKey(ashId);
-			})
-			.thenIdle(40)
-			.thenExecute(() -> {
-				var solids = GameTestFixtures.solids(be.getTank());
-				ChemicalAddon.LOGGER.info("[wet] digest pH {} solids {}", be.getPh(), solids);
-				helper.assertFalse(solids.containsKey(superphosphate), "excess acid keeps the phosphate dissolved: " + solids);
-				// settle and decant (a settling pool or filter press in the world): the clear
-				// phosphoric liquor goes on, the gypsum stays
-				be.getTank().settleSuspended(Long.MAX_VALUE, FluidAction.EXECUTE);
-				liquor[0] = be.getTank().decantClear(Integer.MAX_VALUE, FluidAction.EXECUTE);
-				ChemicalAddon.LOGGER.info("[wet] liquor {} mB, clear available {}", liquor[0].getAmount(), be.getTank().clearLiquidAvailable());
-				be.getTank().clear();
-				be.getTank().fill(liquor[0], FluidAction.EXECUTE);
-				be.getTank().fill(GameTestFixtures.declared(0.5, java.util.Map.of("Ca(OH)2", 2.0), 500), FluidAction.EXECUTE);
-			})
-			.thenWaitUntil(() -> {
-				var solids = GameTestFixtures.solids(be.getTank());
-				helper.assertTrue(solids.getOrDefault(superphosphate, 0) > 0, "liming drops superphosphate: " + solids);
-			})
-			.thenIdle(40)
-			.thenExecute(() -> {
-				var solids = GameTestFixtures.solids(be.getTank());
-				ChemicalAddon.LOGGER.info("[wet] limed pH {} solids {}", be.getPh(), solids);
-				int total = solids.values().stream().mapToInt(Integer::intValue).sum();
-				helper.assertTrue(solids.getOrDefault(superphosphate, 0) >= 0.95 * total,
-					"near-stoichiometric acid and lime give rakeable superphosphate: " + solids);
-			})
-			.thenSucceed();
-	}
-
 	/** Sulfur from coal and magma, pyrite from iron ore (crushing wheels), pyrite roasting back to iron. */
 	@GameTest(template = "empty_15")
 	public static void sulfurSourceRecipesLoad(GameTestHelper helper) {
 		var recipes = helper.getLevel().getRecipeManager();
 		for (String id : java.util.List.of("chemicaladdon:crushing/coal_sulfur", "chemicaladdon:crushing/magma_sulfur",
-			"chemicaladdon:calcination/pyrite_roasting", "chemicaladdon:calcination/sulfur_contact",
-			"chemicaladdon:calcination/copper_roasting", "chemicaladdon:mixing/black_powder")) {
+			"chemicaladdon:calcination/pyrite_roasting", "chemicaladdon:calcination/sulfur_contact")) {
 			helper.assertTrue(recipes.byKey(new net.minecraft.resources.ResourceLocation(id)).isPresent(), "recipe " + id + " loads");
 		}
 		var ironOre = recipes.byKey(new net.minecraft.resources.ResourceLocation("create:crushing/iron_ore")).orElseThrow();

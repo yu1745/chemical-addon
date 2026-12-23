@@ -5,10 +5,7 @@ import com.yu1745.chemicaladdon.reactor.BaumeGaugePanelBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ChemicalBrickBlockEntity;
 import com.yu1745.chemicaladdon.reactor.FurnaceControllerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ElectrolyzerBlockEntity;
-import com.yu1745.chemicaladdon.reactor.HeatExchangerBlockEntity;
-import com.yu1745.chemicaladdon.reactor.CompressorBlockEntity;
 import com.yu1745.chemicaladdon.reactor.CatalystTrayBlockEntity;
-import com.yu1745.chemicaladdon.reactor.CrystallizerControllerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.DecantHoseBlockEntity;
 import com.yu1745.chemicaladdon.reactor.DecantPortBlockEntity;
 import com.yu1745.chemicaladdon.reactor.FilterPressBlockEntity;
@@ -82,16 +79,6 @@ public class AllBlockEntities {
 			() -> BlockEntityType.Builder.of(ElectrolyzerBlockEntity::new, AllBlocks.ELECTROLYZER.get())
 				.build(null));
 
-	public static final RegistryObject<BlockEntityType<HeatExchangerBlockEntity>> HEAT_EXCHANGER =
-		REGISTER.register("heat_exchanger",
-			() -> BlockEntityType.Builder.of(HeatExchangerBlockEntity::new, AllBlocks.HEAT_EXCHANGER.get())
-				.build(null));
-
-	public static final RegistryObject<BlockEntityType<CompressorBlockEntity>> COMPRESSOR =
-		REGISTER.register("compressor",
-			() -> BlockEntityType.Builder.of(CompressorBlockEntity::new, AllBlocks.COMPRESSOR.get())
-				.build(null));
-
 
 	public static final RegistryObject<BlockEntityType<ThermometerPanelBlockEntity>> THERMOMETER_PANEL =
 		REGISTER.register("thermometer_panel",
@@ -129,31 +116,15 @@ public class AllBlockEntities {
 			() -> BlockEntityType.Builder.of(LiquidLevelGaugePanelBlockEntity::new, AllBlocks.LIQUID_LEVEL_GAUGE_PANEL.get())
 				.build(null));
 
-	public static final RegistryObject<BlockEntityType<CrystallizerControllerBlockEntity>> CRYSTALLIZER_CONTROLLER =
-		REGISTER.register("crystallizer_controller",
-			() -> BlockEntityType.Builder.of(CrystallizerControllerBlockEntity::new,
-				AllBlocks.CRYSTALLIZER_CONTROLLER.get())
-				.build(null));
-
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.TowerControllerBlockEntity>> TOWER_CONTROLLER =
 			REGISTER.register("tower_controller",
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.TowerControllerBlockEntity::new,
 					AllBlocks.TOWER_CONTROLLER.get()).build(null));
 
-	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.item.WhitewashedBlockEntity>> WHITEWASHED =
-			REGISTER.register("whitewashed",
-				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.item.WhitewashedBlockEntity::new,
-					AllBlocks.WHITEWASHED.get()).build(null));
-
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.source.SeawaterIntakeBlockEntity>> SEAWATER_INTAKE =
 			REGISTER.register("seawater_intake",
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.source.SeawaterIntakeBlockEntity::new,
 					AllBlocks.SEAWATER_INTAKE.get()).build(null));
-
-	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.source.EffluentOutfallBlockEntity>> EFFLUENT_OUTFALL =
-			REGISTER.register("effluent_outfall",
-				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.source.EffluentOutfallBlockEntity::new,
-					AllBlocks.EFFLUENT_OUTFALL.get()).build(null));
 
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.source.HydrogenBurnerBlockEntity>> HYDROGEN_BURNER =
 			REGISTER.register("hydrogen_burner",

@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_shaped",
-  "pattern": ["GGG", "PPP"],
-  "key": {
-    "G": { "item": "chemicaladdon:gypsum" },
-    "P": { "item": "minecraft:paper" }
-  },
-  "result": { "item": "chemicaladdon:gypsum_board", "count": 24 }
-}

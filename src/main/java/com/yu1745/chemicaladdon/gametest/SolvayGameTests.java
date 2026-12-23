@@ -8,7 +8,6 @@ import com.yu1745.chemicaladdon.registry.AllBlocks;
 import com.yu1745.chemicaladdon.registry.AllFluids;
 import com.yu1745.chemicaladdon.registry.AllItems;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
@@ -36,27 +35,6 @@ public class SolvayGameTests {
 			collected[0] += still.getTank().drain(ammonia, FluidAction.EXECUTE).getAmount();
 			return collected[0] >= 500;
 		}).thenSucceed();
-	}
-
-	@GameTest(template = "empty_15")
-	public static void calciumChlorideThawsSnowAndIce(GameTestHelper helper) {
-		helper.setBlock(new BlockPos(3, 1, 3), Blocks.ICE);
-		helper.setBlock(new BlockPos(4, 1, 3), Blocks.SNOW_BLOCK);
-		helper.setBlock(new BlockPos(5, 2, 3), Blocks.SNOW);
-		int thawed = com.yu1745.chemicaladdon.item.DeIcingSalt.melt(helper.getLevel(), helper.absolutePos(new BlockPos(4, 1, 3)));
-		helper.assertTrue(thawed == 3, "ice, snow block and snow layer all thaw (got " + thawed + ")");
-		helper.assertBlockPresent(Blocks.WATER, new BlockPos(3, 1, 3));
-		helper.succeed();
-	}
-
-	@GameTest(template = "empty_15", timeoutTicks = 400)
-	public static void saltedPatchStaysIceFree(GameTestHelper helper) {
-		BlockPos centre = new BlockPos(4, 1, 4);
-		var salted = com.yu1745.chemicaladdon.item.DeIcingSalt.Salted.of(helper.getLevel());
-		salted.add(helper.absolutePos(centre), helper.getLevel().getGameTime() + 1000);
-		helper.setBlock(new BlockPos(5, 1, 4), Blocks.ICE);
-		GameTestFixtures.waitFor(helper.startSequence(), () -> helper.getBlockState(new BlockPos(5, 1, 4)).is(Blocks.WATER))
-			.thenSucceed();
 	}
 
 	/** L5 alkali pulping: logs cooked in hot caustic liquor come out as paper. */

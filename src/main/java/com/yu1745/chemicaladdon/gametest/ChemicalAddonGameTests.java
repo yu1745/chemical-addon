@@ -13,11 +13,9 @@ import com.yu1745.chemicaladdon.composition.parity.Kernel;
 import com.yu1745.chemicaladdon.composition.parity.KernelSolutionState;
 import com.yu1745.chemicaladdon.composition.parity.TickDriver;
 import com.yu1745.chemicaladdon.fluid.Mixture;
-import com.yu1745.chemicaladdon.fluid.Temperature;
 import com.yu1745.chemicaladdon.item.MixedResidueItem;
 import com.yu1745.chemicaladdon.item.TestPaperItem;
 import com.yu1745.chemicaladdon.reactor.AbstractBaumeGaugeBlockEntity;
-import com.yu1745.chemicaladdon.reactor.CrystallizerControllerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.FilterPressBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlockEntity;
 import com.yu1745.chemicaladdon.reactor.ReactorTank;
@@ -85,10 +83,9 @@ public class ChemicalAddonGameTests {
 		var recipes = helper.getLevel().getRecipeManager();
 		for (String path : List.of(
 			"crafting/tower_controller", "crafting/tower_tray", "crafting/tower_jacket",
-			"crafting/gypsum_board", "crafting/effluent_outfall", "crafting/gypsum_board_from_phosphogypsum",
-			"crafting/chemical_glass_pane", "mixing/epsom_fertilizer", "mixing/soda_glass", "mixing/steel_casing",
+			"crafting/chemical_glass_pane", "mixing/soda_glass", "mixing/steel_casing",
 			"crushing/calcite_limestone", "crushing/dripstone_limestone", "crushing/create_limestone",
-			"calcination/coal_coking", "calcination/limestone", "lime_brush", "lime_plaster")) {
+			"calcination/coal_coking", "calcination/limestone")) {
 			helper.assertTrue(recipes.byKey(new ResourceLocation(ChemicalAddon.MODID, path)).isPresent(),
 				"missing recipe " + path);
 		}
@@ -353,89 +350,6 @@ public class ChemicalAddonGameTests {
 		helper.assertTrue(TestPaperItem.verdictKey(TestPaperItem.Kind.POTASSIUM_THIOCYANATE, reactor)
 			.equals("paper.chemicaladdon.kscn_positive"), "KSCN detects ferric iron");
 		helper.succeed();
-	}
-
-	@GameTest(template = "empty_15", timeoutTicks = TICKS * 95)
-	public static void crystallizerMultiblockEndpointsAndCondenses(GameTestHelper helper) {
-		// M08 block-level: the reactor multiblock with the crystalliser
-		// controller — setpoint scroll, the endpoint redstone event, the heat
-		// cut, the condensate tank, all on the open 3×3×5 template. The pin
-		// plays the burner BELOW the endpoint; the moment the endpoint fires
-		// the pin is dropped so the real heatTarget() gating (ambient) runs.
-		//
-		// 【P7.2/7.3 恢复】蒸发浓缩/冷凝回收/投种析晶走 PhysicalSteps（内核主循环
-		// 之后的 mod 侧物理拍）——2026-08 切换期间曾 required=false 悬置。
-		BlockState brick = AllBlocks.VESSEL_COPPER.get().defaultBlockState();
-		BlockState controller = AllBlocks.CRYSTALLIZER_CONTROLLER.get().defaultBlockState();
-		for (int x = 1; x <= 3; x++) {
-			for (int z = 1; z <= 3; z++) {
-				helper.setBlock(new BlockPos(x, 1, z), brick); // floor
-			}
-		}
-		for (int y = 2; y <= 4; y++) {
-			for (int x = 1; x <= 3; x++) {
-				for (int z = 1; z <= 3; z++) {
-					if (x == 2 && z == 2) {
-						continue; // interior column
-					}
-					helper.setBlock(new BlockPos(x, y, z), x == 2 && z == 1 && y == 3 ? controller : brick);
-				}
-			}
-		}
-		CrystallizerControllerBlockEntity be =
-			(CrystallizerControllerBlockEntity) helper.getBlockEntity(new BlockPos(2, 3, 1));
-		helper.assertTrue(be.tryAssemble().ok(), "the crystalliser multiblock should assemble");
-		helper.assertTrue(be.getSetpoint() == 24, "the default setpoint is 24°Bé (got " + be.getSetpoint() + ")");
-		be.setSetpointBe(30); // this run aims at full scale (see the engine-level test)
-
-		// Halite is a database-backed PHREEQC phase whose amount comes directly
-		// from the native equilibrium state.
-		ResourceLocation halite = new ResourceLocation(ChemicalAddon.MODID, "rock_salt");
-		FluidStack liquor = GameTestFixtures.declared(2, Map.of("NaCl", 8d), 2504);
-		double initialNa = nativeTotal(liquor, "Na");
-		double initialWater = nativeWater(liquor);
-		Temperature.set(liquor, 100);
-		be.getTank().fill(liquor, FluidAction.EXECUTE);
-		be.setPinnedTemperature(100); // the burner's job during concentration
-
-		// poll for the endpoint tick-by-tick; at the first endpoint tick drop the
-		// pin — the unpinned heatTarget() override returns ambient (the real heat
-		// cut). Polling continues at the first valid state instead of parking
-		// through ten fixed 5 s stages; the timeoutTicks bound is unchanged.
-		GameTestSequence seq = waitFor(helper.startSequence(),
-				() -> be.atEndpoint() && be.getPinnedTemperature() == 100
-					&& be.getCondensateMb() >= 1000);
-		seq.thenExecute(() -> {
-				be.setPinnedTemperature(-1); // cut the burner
-				helper.assertTrue(be.atEndpoint(), "the endpoint event fires at the °Bé setpoint");
-				helper.assertTrue(be.getCondensateMb() >= 1000,
-					"the vented steam condenses as the distillate product (got " + be.getCondensateMb() + " mB)");
-				BlockState state = helper.getBlockState(new BlockPos(2, 3, 1));
-				BlockPos absolute = helper.absolutePos(new BlockPos(2, 3, 1)); // Level reads need world coords
-				helper.assertTrue(AllBlocks.CRYSTALLIZER_CONTROLLER.get()
-					.getAnalogOutputSignal(state, helper.getLevel(), absolute) == 15,
-					"the endpoint drives the redstone output to 15");
-			})
-			// Cooling after the heat cut leaves the endpoint through the same native
-			// continuation; halite phase inventory is written into the solid ledger.
-			.thenWaitUntil(() -> helper.assertTrue(be.getTemperature() < 100,
-				"the endpoint cut the heat — the vessel is cooling (got " + be.getTemperature() + "°C)"))
-			.thenExecute(() -> be.setPinnedTemperature(20))
-			.thenIdle(TICKS)
-			.thenExecute(() -> {
-				FluidStack terminal = be.getTank().getFluids().get(0);
-				double lostWaterMb = 1000 * (initialWater - nativeWater(terminal));
-				helper.assertTrue(Math.abs(lostWaterMb - be.getCondensateMb()) < 1,
-					"native water loss " + lostWaterMb + " mB must match condensate " + be.getCondensateMb());
-				double haliteMol = Mixture.engineSolution(terminal).solids().stream()
-					.filter(s -> s.speciesId().equals(halite.toString()))
-					.mapToDouble(KernelSolutionState.SolidPhase::mol).sum();
-				helper.assertTrue(haliteMol > 0,
-					"native evaporative concentration precipitates Halite into the solid ledger");
-				helper.assertTrue(Math.abs(initialNa - nativeTotal(terminal, "Na") - haliteMol) < 1e-6,
-					"nonvolatile sodium is conserved between native mother liquor and Halite");
-			})
-			.thenSucceed();
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 20)

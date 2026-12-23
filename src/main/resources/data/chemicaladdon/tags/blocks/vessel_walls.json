@@ -19,7 +19,6 @@
     "chemicaladdon:stirring_head",
     "chemicaladdon:gas_distributor",
     "chemicaladdon:catalyst_tray",
-    "chemicaladdon:metering_inlet",
-    "chemicaladdon:compressor"
+    "chemicaladdon:metering_inlet"
   ]
 }
