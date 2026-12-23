@@ -2,7 +2,6 @@ package com.yu1745.chemicaladdon.reactor;
 
 import javax.annotation.Nullable;
 
-import com.yu1745.chemicaladdon.registry.AllBlockEntities;
 import com.yu1745.chemicaladdon.vessel.IMasterBound;
 import com.yu1745.chemicaladdon.vessel.VesselBlockEntity;
 

@@ -14,7 +14,6 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatt
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.yu1745.chemicaladdon.vessel.IMasterBound;
 import com.yu1745.chemicaladdon.vessel.ProcessReadings;
-import com.yu1745.chemicaladdon.control.ControlSignal;
 
 import net.createmod.catnip.animation.LerpedFloat;
 import net.minecraft.core.BlockPos;

@@ -17,7 +17,6 @@ public interface ProcessReadings {
 
 	int getBaume();
 
-	int getConductivity();
 
 	/** Stable diagnostic identifier, e.g. {@code REACTING} or {@code NO_RECIPE}. */
 	String getProcessStatus();

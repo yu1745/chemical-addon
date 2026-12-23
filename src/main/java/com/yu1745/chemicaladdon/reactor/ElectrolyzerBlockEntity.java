@@ -379,11 +379,6 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 		return 0;
 	}
 
-	@Override
-	public int getConductivity() {
-		return 0;
-	}
-
 	@Override public boolean isAssembled() { return true; }
 	@Override public boolean isOpen() { return false; }
 	@Override public int getSize() { return 1; }

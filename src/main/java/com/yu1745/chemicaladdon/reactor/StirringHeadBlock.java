@@ -1,6 +1,5 @@
 package com.yu1745.chemicaladdon.reactor;
 
-import javax.annotation.Nullable;
 
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.content.kinetics.base.KineticBlock;

@@ -11,8 +11,6 @@ import com.yu1745.chemicaladdon.reactor.VesselGaugeRenderer;
 import com.yu1745.chemicaladdon.registry.AllBlockEntities;
 import com.yu1745.chemicaladdon.registry.AllContainers;
 import com.yu1745.chemicaladdon.registry.AllItems;
-import com.yu1745.chemicaladdon.registry.AllMenus;
-import com.yu1745.chemicaladdon.control.PlcScreen;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
@@ -42,21 +40,13 @@ public class ChemicalAddonClient {
 	private static net.minecraft.world.level.block.Block[] steelTinted() {
 		return new net.minecraft.world.level.block.Block[] {
 			com.yu1745.chemicaladdon.registry.AllBlocks.VESSEL_STEEL.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.STATUS_PORT.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.PLC_CONTROLLER.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.PLC_IO.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.TEST_PAPER_DETECTOR.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.SEAWATER_INTAKE.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.FLOW_METER.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.SOLID_BED_GAUGE.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.ORP_GAUGE.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.GAS_DISTRIBUTOR.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.METERING_INLET.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.CATALYST_TRAY.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.DECANT_PORT.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.THERMOMETER_PANEL.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.PRESSURE_GAUGE_PANEL.get(),
-			com.yu1745.chemicaladdon.registry.AllBlocks.CONDUCTIVITY_GAUGE_PANEL.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.PH_GAUGE_PANEL.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.BAUME_GAUGE_PANEL.get(),
 			com.yu1745.chemicaladdon.registry.AllBlocks.TURBIDITY_GAUGE_PANEL.get(),
@@ -74,7 +64,6 @@ public class ChemicalAddonClient {
 	}
 
 	public static void init() {
-		net.minecraft.client.gui.screens.MenuScreens.register(AllMenus.PLC.get(), PlcScreen::new);
 		// render the vessel's item buffer + fluid surface inside the hollow interior
 		ReactorControllerRenderer.init();
 		BlockEntityRenderers.register(AllBlockEntities.REACTOR_CONTROLLER.get(), ReactorControllerRenderer::new);
@@ -101,7 +90,6 @@ public class ChemicalAddonClient {
 		VesselGaugeRenderer.init();
 		BlockEntityRenderers.register(AllBlockEntities.THERMOMETER_PANEL.get(), VesselGaugeRenderer::new);
 		BlockEntityRenderers.register(AllBlockEntities.PRESSURE_GAUGE_PANEL.get(), VesselGaugeRenderer::new);
-		BlockEntityRenderers.register(AllBlockEntities.CONDUCTIVITY_GAUGE_PANEL.get(), VesselGaugeRenderer::new);
 		// U17 gauge trio: pH (S16, fixed center-zero dial), Baumé (S04), turbidity (S17, 4-bin)
 		BlockEntityRenderers.register(AllBlockEntities.PH_GAUGE_PANEL.get(), VesselGaugeRenderer::new);
 		BlockEntityRenderers.register(AllBlockEntities.BAUME_GAUGE_PANEL.get(), VesselGaugeRenderer::new);
@@ -110,11 +98,6 @@ public class ChemicalAddonClient {
 		// B4 metering inlet: plain SmartBlockEntityRenderer — renders the
 		// world-scroll dose value box on the outward face (no other visuals)
 		BlockEntityRenderers.register(AllBlockEntities.METERING_INLET.get(),
-			com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer::new);
-		BlockEntityRenderers.register(AllBlockEntities.TEST_PAPER_DETECTOR.get(),
-			com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer::new);
-		BlockEntityRenderers.register(AllBlockEntities.ORP_GAUGE.get(), VesselGaugeRenderer::new);
-		BlockEntityRenderers.register(AllBlockEntities.PROCESS_SENSOR.get(),
 			com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer::new);
 
 		// per-stack fluid tint for every DynamicFluidContainerModel item: the sample

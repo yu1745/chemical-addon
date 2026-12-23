@@ -13,7 +13,6 @@ import com.yu1745.chemicaladdon.vessel.IMasterBound;
 import com.yu1745.chemicaladdon.vessel.ProcessCapability;
 import com.yu1745.chemicaladdon.vessel.IShellPartEntity;
 import com.yu1745.chemicaladdon.vessel.VesselBlockEntity;
-import com.yu1745.chemicaladdon.vessel.StructureCapabilities;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -24,7 +23,6 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;

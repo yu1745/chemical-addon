@@ -5,8 +5,6 @@ import java.util.List;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import com.yu1745.chemicaladdon.composition.Chemistry;
-import com.yu1745.chemicaladdon.composition.Solution;
 import com.yu1745.chemicaladdon.registry.AllBlockEntities;
 
 import net.minecraft.ChatFormatting;

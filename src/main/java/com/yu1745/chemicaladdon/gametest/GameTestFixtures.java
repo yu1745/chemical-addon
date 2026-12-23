@@ -177,12 +177,6 @@ final class GameTestFixtures {
 		return build5x5x5WithPart(helper, x0, z0, ix, iy, iz, inlet, "5x5x5 B4 reactor should assemble");
 	}
 
-	static ReactorControllerBlockEntity buildReactor5x5x5WithStatusPortAt(GameTestHelper helper, int x0, int z0,
-		int px, int py, int pz) {
-		return build5x5x5WithPart(helper, x0, z0, px, py, pz, AllBlocks.STATUS_PORT.get().defaultBlockState(),
-			"5x5x5 reactor with a status port wall should assemble");
-	}
-
 	static ReactorControllerBlockEntity buildReactor5x5x5WithHeadAt(GameTestHelper helper, int x0, int z0,
 		int hx, int hy, int hz) {
 		return build5x5x5WithPart(helper, x0, z0, hx, hy, hz, AllBlocks.STIRRING_HEAD.get().defaultBlockState(),

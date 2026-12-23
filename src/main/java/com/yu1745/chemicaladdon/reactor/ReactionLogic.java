@@ -1,7 +1,5 @@
 package com.yu1745.chemicaladdon.reactor;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import javax.annotation.Nullable;
 
@@ -9,7 +7,6 @@ import com.simibubi.create.content.processing.recipe.HeatCondition;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.foundation.fluid.FluidIngredient;
 import com.yu1745.chemicaladdon.ChemicalAddon;
-import com.yu1745.chemicaladdon.composition.Chemistry;
 import com.yu1745.chemicaladdon.composition.Species;
 import com.yu1745.chemicaladdon.composition.SpeciesManager;
 import com.yu1745.chemicaladdon.fluid.Mixture;
@@ -21,7 +18,6 @@ import com.yu1745.chemicaladdon.vessel.ProcessReadings;
 import com.yu1745.chemicaladdon.vessel.StructureAccess;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;

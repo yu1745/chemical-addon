@@ -9,7 +9,6 @@ import com.mojang.logging.LogUtils;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.yu1745.chemicaladdon.composition.SpeciesManager;
 import com.yu1745.chemicaladdon.network.AssaySyncPacket;
-import com.yu1745.chemicaladdon.network.PlcEditPacket;
 import com.yu1745.chemicaladdon.reactor.DecantHoseBlockEntity;
 import com.yu1745.chemicaladdon.recipe.AllRecipeTypes;
 import com.yu1745.chemicaladdon.registry.AllBlockEntities;
@@ -20,7 +19,6 @@ import com.yu1745.chemicaladdon.registry.AllDebugItems;
 import com.yu1745.chemicaladdon.registry.AllGameplayItems;
 import com.yu1745.chemicaladdon.registry.AllFluids;
 import com.yu1745.chemicaladdon.registry.AllItems;
-import com.yu1745.chemicaladdon.registry.AllMenus;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -38,8 +36,6 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.MissingMappingsEvent;
 
 import org.slf4j.Logger;
 
@@ -71,7 +67,6 @@ public class ChemicalAddon {
 		AllCreativeModeTabs.register(modBus);
 		AllRecipeTypes.register(modBus);
 		AllBlockEntities.register(modBus);
-		AllMenus.register(modBus);
 		AllFluids.register();
 		AllItems.register();
 		AllBlocks.register();
@@ -109,13 +104,9 @@ public class ChemicalAddon {
 			.decoder(AssaySyncPacket::decode)
 			.consumerMainThread(AssaySyncPacket::handle)
 			.add();
-		NETWORK_CHANNEL.messageBuilder(PlcEditPacket.class, 1, NetworkDirection.PLAY_TO_SERVER)
-			.encoder(PlcEditPacket::encode).decoder(PlcEditPacket::decode)
-			.consumerMainThread(PlcEditPacket::handle).add();
 
 		// /chemicaladdon assay (and /ca assay) — creative/op only, toggles the assay overlay
 		MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> registerAssayCommand(event.getDispatcher()));
-		MinecraftForge.EVENT_BUS.addListener(ChemicalAddon::remapRenamedBlocks);
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.source.SaltTrades::onVillagerTrades);
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.item.CopperPatina::onRightClickBlock);
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.item.DeIcingSalt::onRightClickBlock);
@@ -200,19 +191,4 @@ public class ChemicalAddon {
 		return REGISTRATE;
 	}
 
-	/** Preserve worlds made before status_port was renamed to describe its broader role. */
-	private static void remapRenamedBlocks(MissingMappingsEvent event) {
-		for (MissingMappingsEvent.Mapping<net.minecraft.world.level.block.Block> mapping
-			: event.getMappings(ForgeRegistries.Keys.BLOCKS, MODID)) {
-			if (mapping.getKey().getPath().equals("status_port")) mapping.remap(AllBlocks.STATUS_PORT.get());
-		}
-		for (MissingMappingsEvent.Mapping<net.minecraft.world.item.Item> mapping
-			: event.getMappings(ForgeRegistries.Keys.ITEMS, MODID)) {
-			if (mapping.getKey().getPath().equals("status_port")) mapping.remap(AllBlocks.STATUS_PORT.get().asItem());
-		}
-	}
-
-	public static void sendToServer(Object packet) {
-		NETWORK_CHANNEL.sendToServer(packet);
-	}
 }

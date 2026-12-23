@@ -1,6 +1,5 @@
 package com.yu1745.chemicaladdon.gametest;
 
-import javax.annotation.Nullable;
 
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;

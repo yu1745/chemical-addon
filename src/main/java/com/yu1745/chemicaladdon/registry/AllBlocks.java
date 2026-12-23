@@ -18,7 +18,6 @@ import com.yu1745.chemicaladdon.reactor.ShellConversion;
 import com.yu1745.chemicaladdon.vessel.ShellMaterial;
 import com.yu1745.chemicaladdon.reactor.ChemicalGlassBlock;
 import com.yu1745.chemicaladdon.reactor.CatalystTrayBlock;
-import com.yu1745.chemicaladdon.reactor.ConductivityGaugePanelBlock;
 import com.yu1745.chemicaladdon.reactor.CrystallizerControllerBlock;
 import com.yu1745.chemicaladdon.reactor.DecantHoseBlock;
 import com.yu1745.chemicaladdon.reactor.DecantPortBlock;
@@ -31,22 +30,14 @@ import com.yu1745.chemicaladdon.reactor.PressureGaugePanelBlock;
 import com.yu1745.chemicaladdon.reactor.ReactorControllerBlock;
 import com.yu1745.chemicaladdon.reactor.SettlingBasinBlockEntity.SettlingBasinBlock;
 import com.yu1745.chemicaladdon.reactor.StirringHeadBlock;
-import com.yu1745.chemicaladdon.reactor.StatusPortBlock;
 import com.yu1745.chemicaladdon.reactor.ThermometerPanelBlock;
 import com.yu1745.chemicaladdon.reactor.TurbidityGaugePanelBlock;
-import com.yu1745.chemicaladdon.reactor.OrpGaugeBlock;
 
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.model.generators.ModelFile;
-import net.minecraft.world.level.block.state.BlockBehaviour;
-import com.yu1745.chemicaladdon.vessel.VesselBlockEntity;
-import com.yu1745.chemicaladdon.control.PlcControllerBlock;
-import com.yu1745.chemicaladdon.control.PlcIoBlock;
-import com.yu1745.chemicaladdon.control.TestPaperDetectorBlock;
-import com.yu1745.chemicaladdon.control.ProcessSensorBlock;
 
 import net.minecraft.world.level.material.MapColor;
 
@@ -367,22 +358,6 @@ public class AllBlocks {
 			.build()
 			.register();
 
-	/** S18 conductivity gauge (电导率计, U16.5): thin face-mounted plate reading ionic strength. */
-	public static final BlockEntry<ConductivityGaugePanelBlock> CONDUCTIVITY_GAUGE_PANEL =
-			REGISTRATE.block("conductivity_gauge_panel", ConductivityGaugePanelBlock::new)
-				.properties(p -> p.mapColor(MapColor.METAL).strength(1.5f, 4.0f)
-					.noOcclusion()
-					.isRedstoneConductor((a, b, c) -> false)
-					.isSuffocating((a, b, c) -> false)
-					.isViewBlocking((a, b, c) -> false))
-				.lang("Conductivity Gauge")
-				.blockstate((ctx, prov) -> plateVariants(prov, ctx.get(), ctx.getName()))
-				.item(GaugeBlockItem::new)
-				.model((ctx, prov) -> prov.getBuilder(ctx.getName())
-					.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
-				.build()
-				.register();
-
 	/** S16 pH gauge (pH 计, U17): thin face-mounted plate reading H⁺ activity. */
 	public static final BlockEntry<PhGaugePanelBlock> PH_GAUGE_PANEL =
 			REGISTRATE.block("ph_gauge_panel", PhGaugePanelBlock::new)
@@ -669,19 +644,6 @@ public class AllBlocks {
 				.simpleItem()
 				.register();
 
-	/** B · status port (状态口, wall form only): a fixed-function vessel_walls shell
-	 *  brick publishing the master's process status — right-click reads it out, goggles
-	 *  show status + progress, redstone encodes it for batch interlocks (see
-	 *  StatusPortBlockEntity). No dial, no panel form, no renderer. */
-	public static final BlockEntry<StatusPortBlock> STATUS_PORT =
-			REGISTRATE.block("process_state_transmitter", StatusPortBlock::new)
-				.properties(p -> p.mapColor(MapColor.METAL).strength(2.5f, 6.0f))
-				.lang("Process State Transmitter")
-				.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
-					instrumentModel(prov, ctx.getName())))
-				.simpleItem()
-				.register();
-
 	/** B4 directional batch-metered liquid inlet. FACING points into the vessel. */
 	public static final BlockEntry<MeteringInletBlock> METERING_INLET =
 			REGISTRATE.block("metering_inlet", MeteringInletBlock::new)
@@ -700,46 +662,6 @@ public class AllBlocks {
 				.simpleItem()
 				.register();
 
-	public static final BlockEntry<PlcControllerBlock> PLC_CONTROLLER =
-		REGISTRATE.block("plc_controller", PlcControllerBlock::new)
-			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
-			.lang("Chemical PLC")
-			.blockstate((ctx, prov) -> controllerBlockstate(prov, ctx.get(), ctx.getName()))
-			.simpleItem().register();
-
-	public static final BlockEntry<PlcIoBlock> PLC_IO =
-		REGISTRATE.block("plc_io", PlcIoBlock::new)
-			.properties(p -> p.mapColor(MapColor.METAL).strength(2.5f, 6.0f))
-			.lang("PLC I/O Module")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
-			.simpleItem().register();
-
-	public static final BlockEntry<TestPaperDetectorBlock> TEST_PAPER_DETECTOR =
-		REGISTRATE.block("test_paper_detector", TestPaperDetectorBlock::new)
-			.properties(p -> p.mapColor(MapColor.METAL).strength(2.0f, 5.0f))
-			.lang("Test Paper Detector")
-			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), instrumentModel(prov, ctx.getName())))
-			.simpleItem().register();
-
-	/** ORP / pe gauge: a face-mounted panel like the others. */
-	public static final BlockEntry<OrpGaugeBlock> ORP_GAUGE =
-		REGISTRATE.block("orp_gauge", OrpGaugeBlock::new)
-			.properties(p -> p.mapColor(MapColor.METAL).strength(1.5f, 4.0f)
-				.noOcclusion()
-				.isRedstoneConductor((a, b, c) -> false)
-				.isSuffocating((a, b, c) -> false)
-				.isViewBlocking((a, b, c) -> false))
-			.lang("ORP / pe Gauge")
-			.blockstate((ctx, prov) -> plateVariants(prov, ctx.get(), ctx.getName()))
-			.item(GaugeBlockItem::new)
-			.model((ctx, prov) -> prov.getBuilder(ctx.getName())
-				.parent(new ModelFile.UncheckedModelFile("builtin/entity")))
-			.build()
-			.register();
-
-	public static final BlockEntry<ProcessSensorBlock> FLOW_METER = processSensor("flow_meter","Flow Meter");
-	public static final BlockEntry<ProcessSensorBlock> SOLID_BED_GAUGE = processSensor("solid_bed_gauge","Solid Bed Gauge");
-	private static BlockEntry<ProcessSensorBlock> processSensor(String id,String lang){return REGISTRATE.block(id,ProcessSensorBlock::new).properties(p->p.mapColor(MapColor.METAL).strength(2,5)).lang(lang).blockstate((ctx,prov)->prov.simpleBlock(ctx.get(),instrumentModel(prov,ctx.getName()))).simpleItem().register();}
 
 	public static void register() {
 	}

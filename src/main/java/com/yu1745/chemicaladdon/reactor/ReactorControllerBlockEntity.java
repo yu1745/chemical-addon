@@ -824,12 +824,6 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		return AbstractBaumeGaugeBlockEntity.baumeOf(tank);
 	}
 
-	/** Published ionic-conductivity reading for the narrow instrument contract. */
-	@Override
-	public int getConductivity() {
-		return AbstractConductivityGaugeBlockEntity.conductivityOf(tank);
-	}
-
 	public ReactorStatus getStatus() {
 		return status;
 	}

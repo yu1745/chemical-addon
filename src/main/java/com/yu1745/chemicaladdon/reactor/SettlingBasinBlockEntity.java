@@ -500,11 +500,6 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	}
 
 	@Override
-	public int getConductivity() {
-		return 0;
-	}
-
-	@Override
 	public String getProcessStatus() {
 		return sun.name();
 	}

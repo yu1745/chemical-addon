@@ -566,11 +566,6 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 		return 0;
 	}
 
-	@Override
-	public int getConductivity() {
-		return 0;
-	}
-
 	// ------------------------------------------------------------- capability
 
 	@Override
