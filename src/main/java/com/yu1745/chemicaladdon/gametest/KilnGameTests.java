@@ -1,0 +1,87 @@
+package com.yu1745.chemicaladdon.gametest;
+
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.yu1745.chemicaladdon.ChemicalAddon;
+import com.yu1745.chemicaladdon.reactor.RotaryKilnBlock;
+import com.yu1745.chemicaladdon.reactor.RotaryKilnBlockEntity;
+import com.yu1745.chemicaladdon.registry.AllBlocks;
+import com.yu1745.chemicaladdon.registry.AllItems;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+/** P4: the rotary kiln. */
+@GameTestHolder(ChemicalAddon.MODID)
+@PrefixGameTestTemplate(false)
+public class KilnGameTests {
+
+	private static final int SECOND = 20;
+
+	/** Kiln along +X with its feed end at x=2; burners two below the axis. */
+	private static RotaryKilnBlockEntity kiln(GameTestHelper helper, int length, HeatLevel flame, int burners, int rpm) {
+		for (int i = 0; i < length; i++) {
+			helper.setBlock(new BlockPos(2 + i, 4, 4), AllBlocks.ROTARY_KILN.get().defaultBlockState()
+				.setValue(RotaryKilnBlock.HORIZONTAL_FACING, Direction.EAST));
+			if (i < length - burners) continue;
+			BlockPos burner = new BlockPos(2 + i, 2, 4);
+			helper.setBlock(burner, com.simibubi.create.AllBlocks.BLAZE_BURNER.get().defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL, flame));
+			((BlazeBurnerBlockEntity) helper.getBlockEntity(burner)).isCreative = true;
+		}
+		BlockPos motor = new BlockPos(1, 4, 4);
+		helper.setBlock(motor, com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST));
+		((SmartBlockEntity) helper.getBlockEntity(motor)).getBehaviour(ScrollValueBehaviour.TYPE).setValue(rpm);
+		return (RotaryKilnBlockEntity) helper.getBlockEntity(new BlockPos(2, 4, 4));
+	}
+
+	private static void feed(GameTestHelper helper, int count) {
+		var port = helper.getBlockEntity(new BlockPos(2, 4, 4)).getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).orElseThrow(AssertionError::new);
+		helper.assertTrue(port.insertItem(0, new ItemStack(AllItems.LIMESTONE.get(), count), false).isEmpty(), "the feed end takes limestone");
+		helper.assertTrue(!port.insertItem(0, new ItemStack(net.minecraft.world.item.Items.DIRT), false).isEmpty(), "and nothing it cannot burn");
+	}
+
+	private static int out(GameTestHelper helper, Item item) {
+		return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(BlockPos.ZERO)).expandTowards(15, 10, 15)).stream()
+			.filter(e -> e.getItem().is(item)).mapToInt(e -> e.getItem().getCount()).sum();
+	}
+
+	/** Five ordinary flames are enough for lime, and every carbon dioxide molecule is accounted for. */
+	@GameTest(template = "empty_15", timeoutTicks = SECOND * 90)
+	public static void longKilnBurnsLimeOnOrdinaryFlames(GameTestHelper helper) {
+		var kiln = kiln(helper, 7, HeatLevel.KINDLED, 5, 64);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(kiln.getTemperature() == 900, kiln.getTemperature() + " °C, " + kiln.getStatus()))
+			.thenExecute(() -> feed(helper, 16))
+			.thenWaitUntil(() -> helper.assertTrue(out(helper, AllItems.QUICKLIME.get()) == 16, "quicklime " + out(helper, AllItems.QUICKLIME.get()) + ", " + kiln.getStatus()))
+			.thenExecute(() -> {
+				helper.assertTrue(out(helper, AllItems.LIMESTONE.get()) == 0, "nothing raw");
+				helper.assertTrue(kiln.getGas().getTotalAmount() + kiln.getVentedMb() == 16000 && kiln.getVentedMb() == 12000,
+					"16 mol of gas: " + kiln.getGas().getTotalAmount() + " kept, " + kiln.getVentedMb() + " up the stack");
+			}).thenSucceed();
+	}
+
+	/** Turned too fast, the same kiln throws raw stone. */
+	@GameTest(template = "empty_15", timeoutTicks = SECOND * 90)
+	public static void hastyKilnGivesRawStone(GameTestHelper helper) {
+		var kiln = kiln(helper, 3, HeatLevel.SEETHING, 3, 256);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(kiln.getTemperature() >= 900, kiln.getTemperature() + " °C"))
+			.thenExecute(() -> feed(helper, 8))
+			.thenWaitUntil(() -> helper.assertTrue(out(helper, AllItems.LIMESTONE.get()) == 8 && kiln.getStatus() == RotaryKilnBlockEntity.Status.RAW,
+				"raw stone " + out(helper, AllItems.LIMESTONE.get()) + ", " + kiln.getStatus()))
+			.thenSucceed();
+	}
+}

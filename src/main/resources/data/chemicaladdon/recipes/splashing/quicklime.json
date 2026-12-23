@@ -1,0 +1,13 @@
+{
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "item": "chemicaladdon:quicklime"
+    }
+  ],
+  "results": [
+    {
+      "item": "chemicaladdon:slaked_lime"
+    }
+  ]
+}

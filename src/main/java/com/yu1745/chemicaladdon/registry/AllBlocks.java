@@ -317,6 +317,17 @@ public class AllBlocks {
 			.build()
 			.register();
 
+	/** P4: tilted turning tube that calcines a stream of stone. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.RotaryKilnBlock> ROTARY_KILN =
+		REGISTRATE.block("rotary_kiln", com.yu1745.chemicaladdon.reactor.RotaryKilnBlock::new)
+			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion())
+			.lang("Rotary Kiln")
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
+			.item()
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/rotary_kiln_item")))
+			.build()
+			.register();
+
 	/** P2: dries caustic liquor into flakes on a heated drum. */
 	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.DrumFlakerBlock> DRUM_FLAKER =
 		REGISTRATE.block("drum_flaker", com.yu1745.chemicaladdon.reactor.DrumFlakerBlock::new)
