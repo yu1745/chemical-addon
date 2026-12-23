@@ -47,8 +47,8 @@ public class SaltLineGameTests {
 		helper.getLevel().setWeatherParameters(6000, 0, false, false);
 		SettlingBasinBlockEntity concentrator = GameTestFixtures.buildBasin(helper, BlockPos.ZERO, 7, 1);
 		SettlingBasinBlockEntity crystalliser = GameTestFixtures.buildBasin(helper, new BlockPos(7, 0, 0), 7, 1);
-		concentrator.openSkyForTest(16);
-		crystalliser.openSkyForTest(4);
+		concentrator.openSkyForTest(8);
+		crystalliser.openSkyForTest(1);
 		concentrator.getTank().fill(SeawaterIntakeBlockEntity.seawater(6000), FluidAction.EXECUTE);
 		GameTestFixtures.waitFor(helper.startSequence(), () -> concentrator.getTank().getTotalAmount() <= 1200)
 			.thenExecute(() -> {
@@ -116,15 +116,20 @@ public class SaltLineGameTests {
 			helper.setBlock(p, Blocks.STONE.defaultBlockState());
 		}
 		helper.setBlock(intake.below(), Blocks.WATER.defaultBlockState());
+		// biome lookups are jittered into neighbouring 4-block cells, so one cell of ocean is not enough
 		BlockPos at = helper.absolutePos(intake);
-		String pos = at.getX() + " " + at.getY() + " " + at.getZ();
+		String from = (at.getX() - 6) + " " + (at.getY() - 6) + " " + (at.getZ() - 6);
+		String to = (at.getX() + 6) + " " + (at.getY() + 6) + " " + (at.getZ() + 6);
 		var server = helper.getLevel().getServer();
 		server.getCommands().performPrefixedCommand(
 			server.createCommandSourceStack().withLevel(helper.getLevel()).withSuppressedOutput(),
-			"fillbiome " + pos + " " + pos + " minecraft:ocean");
+			"fillbiome " + from + " " + to + " minecraft:ocean");
 		helper.setBlock(intake, AllBlocks.SEAWATER_INTAKE.get().defaultBlockState());
 		placeDrivenPump(helper, intake.east());
-		GameTestFixtures.waitFor(helper.startSequence(), () -> pond.getTank().getTotalAmount() >= 1000)
+		var source = (SeawaterIntakeBlockEntity) helper.getBlockEntity(intake);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(pond.getTank().getTotalAmount() >= 1000,
+				"intake " + source.getStatus() + ", pond " + pond.getTank().getTotalAmount() + " mB"))
 			.thenExecute(() -> helper.assertTrue(pond.getTank().containsEngineBackedMixture(), "the pond holds seawater"))
 			.thenSucceed();
 	}

@@ -1,7 +1,6 @@
 package com.yu1745.chemicaladdon.reactor;
 
 import java.util.List;
-import java.util.Map;
 
 import javax.annotation.Nullable;
 
@@ -11,7 +10,6 @@ import com.yu1745.chemicaladdon.fluid.Mixture;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -96,6 +94,14 @@ public abstract class AbstractBaumeGaugeBlockEntity extends AbstractVesselGaugeB
 		return 0xFFC47C2C; // the baked dial art's amber needle
 	}
 
+	@Override
+	public void tick() {
+		super.tick();
+		if (level != null && !level.isClientSide && findProcessReadings() instanceof SettlingBasinBlockEntity pond) {
+			pond.noteReleasePoint(getThreshold());
+		}
+	}
+
 	/** The last-read vessel density (°Bé); 0 when not attached. */
 	public int getBaume() {
 		return getValue();
@@ -111,14 +117,7 @@ public abstract class AbstractBaumeGaugeBlockEntity extends AbstractVesselGaugeB
 		long water = 0;
 		for (FluidStack stack : tank.getFluids()) {
 			if (Mixture.isMixture(stack)) {
-				for (Map.Entry<ResourceLocation, Integer> e : Mixture.deriveUnitAmounts(stack).entrySet()) {
-					if (!e.getKey().equals(Chemistry.WATER)) {
-						dissolved += e.getValue();
-					}
-				}
-				for (int v : Mixture.deriveUnitIonAmounts(stack).values()) {
-					dissolved += v;
-				}
+				dissolved += Mixture.dissolvedUnits(stack);
 				water += (long) Mixture.deriveUnitAmounts(stack).getOrDefault(Chemistry.WATER, 0);
 			} else if (stack.getFluid() == Fluids.WATER) {
 				water += (long) stack.getAmount() * Chemistry.UNIT_PER_MB;

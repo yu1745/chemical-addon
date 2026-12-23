@@ -52,9 +52,6 @@ import net.minecraftforge.registries.ForgeRegistries;
  *
  * <p>Process model (plans/05 §3, every {@link #SETTLE_INTERVAL} ticks):
  * <ol>
- *   <li><b>churn</b> — a surface draw beyond the standing supernatant
- *       ({@code clearCreditMb}) is an overdraw: the violence kicks the settled
- *       bed back into suspension (turbidity rises — S17 sees it);</li>
 	 *   <li><b>gravity settling</b> — up to {@code area × FLUX_MB_PER_BLOCK_STEP}
 	 *       mB of slurry is clarified, moving that slice's proportional share of
 	 *       suspended solids into Sediment (the sludge bed),
@@ -64,8 +61,11 @@ import net.minecraftforge.registries.ForgeRegistries;
  * </ol>
  *
  * <p>Two ports (plans/05 §2 进料/溢流/底泥分工), by pipe face: a horizontal side
- * face takes feed and is the <b>overflow</b> (skims clear supernatant; an overdrawn pull
- * entrains suspended solids — 夹带), the bottom face is the <b>underflow</b>
+ * face takes feed at any time and is the <b>overflow</b>, which only ever gives
+ * settled clear liquor. With a Baumé gauge on the wall the pond works in batches:
+ * once the liquor is clear and has reached the gauge's setpoint it becomes a separate
+ * {@link #clearLayer} of fixed composition, the only thing the overflow then gives,
+ * while new feed goes to the liquor below. The bottom face is the <b>underflow</b>
  * (thickened sludge at ~50% solids, reslurried so the filter press downstream
  * splits it again). The basin deliberately does not output dry cake
  * (plans/05 §1) — the item slot is vestigial.
@@ -82,10 +82,6 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	public static final int SLUDGE_MB_PER_BLOCK_RING = 500;
 	/** underflow thickening target: solids volume fraction of the pumped sludge */
 	public static final double UNDERFLOW_SOLIDS_FRACTION = 0.5;
-	/** mB of bed resuspended per mB of overdrawn surface lift (a disturbed bed
-	 *  gives up twice the overdrawn volume — flocs break apart) */
-	public static final double RESUSPEND_RATE = 2.0;
-
 	/** ticks per solar evaporation step */
 	public static final int SOLAR_INTERVAL = 40;
 	/** mB of water the sun lifts per open interior block per solar step, at a biome temperature of 1.0 */
@@ -121,8 +117,12 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	private double solarBoostForTest = 1;
 	/** standing clear supernatant (mB) — the clean-withdrawal budget an overflow may skim */
 	private int clearCreditMb = 0;
-	/** overdraw recorded since the last settle step (mB) — churned back up next step */
-	private int overdrawMb = 0;
+	/** finished batch waiting to be drawn; shares the pond's volume but neither evaporates nor mixes with feed */
+	private FluidStack clearLayer = FluidStack.EMPTY;
+	/** °Bé at which liquor is released, from the Baumé gauge on the wall; only meaningful while {@link #gaugeTtl} runs */
+	private int releaseBaume;
+	private int gaugeTtl;
+	private static final int GAUGE_TTL = 20;
 	/** slurry volume which has not yet passed through the clarification flux */
 	private int unclarifiedMb = 0;
 	/** last observed tank volume, used to add newly filled slurry to the work queue */
@@ -164,7 +164,6 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 				if (resource.isEmpty()) {
 					return FluidStack.EMPTY;
 				}
-				markDrawn();
 				FluidStack available = overflowDrain(resource.getAmount(), FluidAction.SIMULATE);
 				if (available.isEmpty() || !available.isFluidEqual(resource)) {
 					return FluidStack.EMPTY;
@@ -174,7 +173,6 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 
 			@Override
 			public FluidStack drain(int maxDrain, FluidAction action) {
-				markDrawn();
 				return overflowDrain(maxDrain, action);
 			}
 		};
@@ -263,13 +261,13 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 
 	@Override
 	protected void onAssembled() {
-		// no process state to set (the pool has no status machine)
+		mergeClearLayer();
 	}
 
 	@Override
 	protected void onStructureInvalidated() {
+		mergeClearLayer();
 		clearCreditMb = 0;
-		overdrawMb = 0;
 		unclarifiedMb = 0;
 		observedTankMb = tank.getTotalAmount();
 	}
@@ -301,8 +299,54 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		underflowCap.invalidate();
 	}
 
-	private void markDrawn() {
-		if (level != null) lastDrawTime = level.getGameTime();
+	/** Called every tick by a Baumé gauge on the wall: its setpoint is the release point. */
+	public void noteReleasePoint(int baume) {
+		if (gaugeTtl <= 0 || releaseBaume != baume) {
+			releaseBaume = baume;
+			gaugeTtl = GAUGE_TTL;
+			sync();
+		}
+		gaugeTtl = GAUGE_TTL;
+	}
+
+	public boolean worksInBatches() {
+		return gaugeTtl > 0;
+	}
+
+	public FluidStack getClearLayer() {
+		return clearLayer;
+	}
+
+	/** Everything in the pond: liquor, bed and the finished clear layer (mB). */
+	public int getContentsMb() {
+		return tank.getTotalAmount() + clearLayer.getAmount();
+	}
+
+	private void setClearLayer(FluidStack layer) {
+		clearLayer = layer.isEmpty() ? FluidStack.EMPTY : layer;
+		tank.setCapacity(capacityFor(size, height) - clearLayer.getAmount());
+	}
+
+	/** Split off all drawable liquor once it is settled and strong enough. */
+	private boolean releaseBatch() {
+		if (!worksInBatches() || !clearLayer.isEmpty() || unclarifiedMb > 0 || tank.suspendedUnits() > 0
+			|| AbstractBaumeGaugeBlockEntity.baumeOf(tank) < releaseBaume) {
+			return false;
+		}
+		FluidStack batch = tank.decantClear(tank.clearLiquidAvailable(), FluidAction.EXECUTE);
+		if (batch.isEmpty()) return false;
+		setClearLayer(batch);
+		observedTankMb = tank.getTotalAmount();
+		return true;
+	}
+
+	/** The structure changed: the layer is ordinary contents again, so spilling and resizing see all of it. */
+	private void mergeClearLayer() {
+		if (clearLayer.isEmpty()) return;
+		FluidStack layer = clearLayer;
+		clearLayer = FluidStack.EMPTY;
+		tank.setCapacity(tank.getTotalAmount() + layer.getAmount());
+		tank.fill(layer, FluidAction.EXECUTE);
 	}
 
 	/** A running pump probes its source every tick, even before the first drop arrives. */
@@ -311,28 +355,32 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	}
 
 	/**
-	 * The surface overflow: skims the clear supernatant (liquid only, the settled
-	 * bed's pore liquor protected — same floor as the decant spout). A draw larger
-	 * than the standing supernatant punches through into the slurry zone: the pull
-	 * entrains suspended solids (夹带) and the violence is recorded as churn.
+	 * The surface overflow. It never entrains solids: it gives the finished clear
+	 * layer, or, in a pond without a Baumé gauge, whatever liquor has settled clear.
 	 */
 	FluidStack overflowDrain(int maxDrain, FluidAction action) {
 		if (maxDrain <= 0) {
 			return FluidStack.EMPTY;
 		}
-		if (maxDrain <= clearCreditMb) {
-			FluidStack out = tank.decantClear(maxDrain, action);
-			if (action.execute() && !out.isEmpty()) {
-				clearCreditMb -= out.getAmount();
+		if (!clearLayer.isEmpty()) {
+			FluidStack out = clearLayer.copy();
+			out.setAmount(Math.min(maxDrain, clearLayer.getAmount()));
+			if (action.execute()) {
+				FluidStack left = clearLayer.copy();
+				left.shrink(out.getAmount());
+				setClearLayer(left);
+				setChanged();
+				sync();
 			}
 			return out;
 		}
-		// overdrawn: the lift pulls tank-average slurry (liquid + suspended; the
-		// bed stays) and kicks the bed — resuspended at the next settle step
-		FluidStack out = tank.drainSlurryZone(maxDrain, action);
+		if (worksInBatches() || clearCreditMb <= 0) {
+			return FluidStack.EMPTY;
+		}
+		lastDrawTime = level.getGameTime();
+		FluidStack out = tank.decantClear(Math.min(maxDrain, clearCreditMb), action);
 		if (action.execute() && !out.isEmpty()) {
-			overdrawMb += Math.max(0, out.getAmount() - clearCreditMb);
-			clearCreditMb = 0;
+			clearCreditMb -= out.getAmount();
 		}
 		return out;
 	}
@@ -343,6 +391,9 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	protected void vesselTick() {
 		if (!isAssembled()) {
 			return;
+		}
+		if (gaugeTtl > 0 && --gaugeTtl == 0) {
+			sync(); // the gauge is gone
 		}
 		if (++tickCounter % SETTLE_INTERVAL != 0) {
 			return;
@@ -359,16 +410,8 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 			unclarifiedMb = Math.min(unclarifiedMb, currentTankMb);
 		}
 		observedTankMb = currentTankMb;
-		// 1) churn: the overdraw recorded since the last step kicks the bed back up
-		boolean changed = overdrawMb > 0;
-		if (overdrawMb > 0) {
-			long resuspended = tank.resuspendSediment(Math.round(overdrawMb * RESUSPEND_RATE) * upmb,
-				FluidAction.EXECUTE);
-			unclarifiedMb = Math.min(currentTankMb,
-				Math.max(unclarifiedMb, (int) Math.ceil(resuspended / (double) upmb)));
-			overdrawMb = 0;
-		}
-		// 2) Process an area-scaled volume of slurry. Move only the proportional
+		boolean changed = false;
+		// 1) Process an area-scaled volume of slurry. Move only the proportional
 		// suspended-solid share of that volume; flux is not a solid-volume rate.
 		int slurryBatchMb = Math.min(unclarifiedMb, clarificationPerStepMb());
 		long bedCap = (long) interiorArea() * getHeight() * SLUDGE_MB_PER_BLOCK_RING * upmb;
@@ -384,7 +427,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		changed |= moved > 0;
 		int oldClearCredit = clearCreditMb;
 		int drawableClearLiquid = tank.clearLiquidAvailable();
-		// 3) Once no suspended solid remains, all physically drawable liquor above
+		// 2) Once no suspended solid remains, all physically drawable liquor above
 		// the bed is supernatant.  The old model added the volume of settled solids
 		// to this credit, making e.g. 91 mB of settled solid look like only 91 mB
 		// of clear liquor even though the whole liquid layer had clarified.
@@ -394,6 +437,10 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 			clearCreditMb = Math.min(drawableClearLiquid, clearCreditMb + processedMb);
 		}
 		changed |= clearCreditMb != oldClearCredit;
+		if (releaseBatch()) {
+			clearCreditMb = tank.clearLiquidAvailable();
+			changed = true;
+		}
 		if (changed) sync();
 	}
 
@@ -415,7 +462,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 				rain[0] |= level.isRainingAt(p);
 			}
 		});
-		double warmth = Math.max(0.2, Math.min(2.0, level.getBiome(worldPosition).value().getBaseTemperature()));
+		double warmth = openSkyForTest ? 1 : Math.max(0.2, Math.min(2.0, level.getBiome(worldPosition).value().getBaseTemperature()));
 		Sun next = !tank.containsEngineBackedMixture() ? Sun.DRY
 			: sky[0] == 0 ? Sun.COVERED
 			: rain[0] && !openSkyForTest ? Sun.RAIN
@@ -514,7 +561,8 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	/** Brine density: the salt-works cue (gypsum from ~8 °Bé, rock salt from ~26, magnesium and potassium salts past ~36). */
 	@Override
 	public int getBaume() {
-		return AbstractBaumeGaugeBlockEntity.baumeOf(tank);
+		return tank.getTotalAmount() <= 0 && !clearLayer.isEmpty() ? Mixture.baume(clearLayer)
+			: AbstractBaumeGaugeBlockEntity.baumeOf(tank);
 	}
 
 	@Override
@@ -527,11 +575,17 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		return 0;
 	}
 
+	@Override
+	public float getFillState() {
+		int cap = capacityFor(size, height);
+		return size < minSize() || cap <= 0 ? 0 : Math.min(1f, (float) getContentsMb() / cap);
+	}
+
 	public void openSkyForTest() {
 		openSkyForTest = true;
 	}
 
-	/** GameTest only: open sky and {@code boost} times the sunshine, so long drying runs finish quickly. */
+	/** GameTest only: open sky, a temperate climate whatever the random arena biome, and {@code boost} times the sunshine, so long drying runs finish quickly. */
 	public void openSkyForTest(double boost) {
 		openSkyForTest = true;
 		solarBoostForTest = boost;
@@ -579,11 +633,20 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 			return true;
 		}
 		tooltip.add(Component.literal(space).append(Component.translatable("goggles.chemicaladdon.basin_volume",
-			tank.getTotalAmount(), tank.getTankCapacity(0))).withStyle(ChatFormatting.GOLD));
+			getContentsMb(), capacityFor(size, height))).withStyle(ChatFormatting.GOLD));
 		tooltip.add(Component.literal(space).append(Component.translatable("goggles.chemicaladdon.basin_clarification",
 			clarificationPerStepMb())).withStyle(ChatFormatting.AQUA));
-		tooltip.add(Component.literal(space).append(Component.translatable("goggles.chemicaladdon.basin_clear_credit",
-			clearCreditMb)).withStyle(clearCreditMb > 0 ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+		int drawable = clearLayer.isEmpty() ? worksInBatches() ? 0 : clearCreditMb : clearLayer.getAmount();
+		if (drawable > 0 || !worksInBatches()) {
+			tooltip.add(Component.literal(space).append(Component.translatable("goggles.chemicaladdon.basin_clear_credit",
+				drawable)).withStyle(drawable > 0 ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+		} else {
+			int baume = getBaume();
+			tooltip.add(Component.literal(space).append(baume < releaseBaume
+				? Component.translatable("goggles.chemicaladdon.basin_release_weak", baume, releaseBaume)
+				: suspendedMb() > 0 ? Component.translatable("goggles.chemicaladdon.basin_release_settling")
+				: Component.translatable("goggles.chemicaladdon.basin_release_none")).withStyle(ChatFormatting.GRAY));
+		}
 		tooltip.add(Component.literal(space).append(Component.translatable("goggles.chemicaladdon.basin_suspended",
 			suspendedMb())).withStyle(suspendedMb() > 0 ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
 		tooltip.add(Component.literal(space).append(Component.translatable("goggles.chemicaladdon.basin_sludge",
@@ -612,10 +675,6 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 		tooltip.add(Component.literal(space).append(Component.translatable(sun.key,
 			Math.round(solarMbPerStep * 1200f / SOLAR_INTERVAL)))
 			.withStyle(sun == Sun.SUNNY ? ChatFormatting.YELLOW : sun == Sun.SPENT ? ChatFormatting.AQUA : ChatFormatting.GRAY));
-		if (overdrawMb > 0) {
-			tooltip.add(Component.literal(space).append(Component.translatable("goggles.chemicaladdon.basin_overdraw",
-				overdrawMb)).withStyle(ChatFormatting.RED));
-		}
 		tooltip.add(Component.literal(space).append(Component.translatable("goggles.chemicaladdon.basin_ports"))
 			.withStyle(ChatFormatting.DARK_GRAY));
 		return true;
@@ -627,7 +686,9 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	protected void write(CompoundTag tag, boolean clientPacket) {
 		super.write(tag, clientPacket);
 		tag.putInt("clearCredit", clearCreditMb);
-		tag.putInt("overdraw", overdrawMb);
+		tag.put("clearLayer", clearLayer.writeToNBT(new CompoundTag()));
+		tag.putInt("releaseBaume", releaseBaume);
+		tag.putInt("gaugeTtl", gaugeTtl);
 		tag.putInt("unclarified", unclarifiedMb);
 		tag.putInt("observedTank", observedTankMb);
 		tag.putInt("sun", sun.ordinal());
@@ -640,7 +701,9 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 	protected void read(CompoundTag tag, boolean clientPacket) {
 		super.read(tag, clientPacket);
 		clearCreditMb = Math.max(0, tag.getInt("clearCredit"));
-		overdrawMb = Math.max(0, tag.getInt("overdraw"));
+		clearLayer = FluidStack.loadFluidStackFromNBT(tag.getCompound("clearLayer"));
+		releaseBaume = tag.getInt("releaseBaume");
+		gaugeTtl = tag.getInt("gaugeTtl");
 		unclarifiedMb = Math.max(0, tag.getInt("unclarified"));
 		observedTankMb = Math.max(0, tag.getInt("observedTank"));
 		sun = Sun.values()[Math.min(Sun.values().length - 1, tag.getInt("sun"))];
@@ -714,7 +777,7 @@ public class SettlingBasinBlockEntity extends VesselBlockEntity
 						basin.getSize(), basin.getSize(), basin.getHeight(),
 						basin.interiorArea() * FLUX_MB_PER_BLOCK_STEP,
 						basin.sedimentMb(), basin.interiorArea() * basin.getHeight() * SLUDGE_MB_PER_BLOCK_RING,
-						basin.getClearCreditMb())), false);
+						basin.getClearLayer().isEmpty() ? basin.getClearCreditMb() : basin.getClearLayer().getAmount())), false);
 				}
 			}
 			return InteractionResult.sidedSuccess(level.isClientSide);

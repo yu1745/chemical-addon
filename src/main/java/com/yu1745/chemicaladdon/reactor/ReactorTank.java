@@ -1279,11 +1279,6 @@ public class ReactorTank implements IFluidHandler {
 		return transferDomain(true, maxUnits, action);
 	}
 
-	/** Resuspend settled native solids for an overdrawn basin or underflow. */
-	public long resuspendSediment(long maxUnits, FluidAction action) {
-		return transferDomain(false, maxUnits, action);
-	}
-
 	/* Engine-owned solid ledger. One mol maps to the historical 1000 part basis,
 	 * then to the unit grid; this conversion is used only for throughput/item
 	 * denomination, never to reconstruct aqueous chemistry. */

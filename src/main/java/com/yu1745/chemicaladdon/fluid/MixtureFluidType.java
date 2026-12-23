@@ -1,7 +1,12 @@
 package com.yu1745.chemicaladdon.fluid;
 
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
+import com.yu1745.chemicaladdon.composition.Chemistry;
+
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.fluids.FluidStack;
@@ -44,10 +49,45 @@ public class MixtureFluidType extends ChemFluidType {
 		});
 	}
 
+	/** Below this dissolved/water ratio (about 0.05 mol per kg) the liquid is just water. */
+	private static final double FRESH_WATER = 0.1;
+
+	/** Named after its main dissolved salt and strength, e.g. "Brine 24°Bé", so pipes and tanks tell liquids apart. */
 	@Override
-	public String getDescriptionId(FluidStack stack) {
-		// "Mixture" by default; a richer tooltip (component list) is rendered by the
-		// vessel's goggles HUD, not the fluid name itself
-		return super.getDescriptionId(stack);
+	public Component getDescription(FluidStack stack) {
+		if (!stack.hasTag()) return super.getDescription(stack);
+		long water = Mixture.deriveUnitAmounts(stack).getOrDefault(Chemistry.WATER, 0);
+		long dissolved = Mixture.dissolvedUnits(stack);
+		if (water <= 0) return super.getDescription(stack);
+		Map<String, Integer> ions = Mixture.deriveUnitIonAmounts(stack);
+		Component name;
+		if (dissolved < FRESH_WATER * water) {
+			name = Component.translatable("mixture.chemicaladdon.water");
+		} else {
+			String salt = main(ions, true) + main(ions, false);
+			name = Component.translatable("mixture.chemicaladdon.strength",
+				Component.translatable(SALTS.contains(salt) ? "mixture.chemicaladdon." + salt : "mixture.chemicaladdon.mixed"),
+				Mixture.baume(stack));
+		}
+		return Mixture.getSuspended(stack).isEmpty() ? name : Component.translatable("mixture.chemicaladdon.cloudy", name);
+	}
+
+	private static final Set<String> SALTS = Set.of("na_cl", "k_cl", "ca_cl", "mg_cl", "nh4_cl", "h_cl", "na_so4", "mg_so4",
+		"cu_so4", "h_so4", "na_oh", "ca_oh", "na_co3", "na_hco3", "na_clo");
+
+	/** The most abundant cation or anion as a key part, by charge so that e.g. Na2SO4 is not outvoted by its own sodium. */
+	private static String main(Map<String, Integer> ions, boolean cation) {
+		String best = "";
+		long most = 0;
+		for (var e : ions.entrySet()) {
+			int sign = Math.max(e.getKey().lastIndexOf('+'), e.getKey().lastIndexOf('-'));
+			if (sign <= 0 || (e.getKey().charAt(sign) == '+') != cation) continue;
+			long charge = (long) e.getValue() * Math.max(1, e.getKey().charAt(e.getKey().length() - 1) - '0');
+			if (charge > most) {
+				most = charge;
+				best = e.getKey().substring(0, sign).toLowerCase(java.util.Locale.ROOT);
+			}
+		}
+		return cation ? best + "_" : best;
 	}
 }

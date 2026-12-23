@@ -277,6 +277,22 @@ public final class Mixture {
 		return narrowMol(deriveLongView(stack, Chemistry.UNIT_PER_MB).molecules);
 	}
 
+	/** All dissolved units: ions plus non-water molecules. */
+	public static long dissolvedUnits(FluidStack stack) {
+		long dissolved = 0;
+		for (Map.Entry<ResourceLocation, Integer> e : deriveUnitAmounts(stack).entrySet()) {
+			if (!e.getKey().equals(Chemistry.WATER)) dissolved += e.getValue();
+		}
+		for (int v : deriveUnitIonAmounts(stack).values()) dissolved += v;
+		return dissolved;
+	}
+
+	/** °Bé of one mixture stack. */
+	public static int baume(FluidStack stack) {
+		return com.yu1745.chemicaladdon.composition.Analyte.baume(dissolvedUnits(stack),
+			deriveUnitAmounts(stack).getOrDefault(Chemistry.WATER, 0));
+	}
+
 	/** Derive absolute per-component mB of the <b>ion</b> domain (see {@link #deriveAmounts}). */
 	public static Map<String, Integer> deriveIonAmounts(FluidStack stack) {
 		return narrowIon(deriveLongView(stack, 1).ions);

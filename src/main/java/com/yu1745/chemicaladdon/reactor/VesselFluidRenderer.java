@@ -68,7 +68,7 @@ public final class VesselFluidRenderer {
 		return y;
 	}
 
-	private static void renderFluid(FluidStack fluid, float x1, float y1, float z1, float x2, float y2,
+	static void renderFluid(FluidStack fluid, float x1, float y1, float z1, float x2, float y2,
 			float z2, PoseStack ms, MultiBufferSource buffer, int light) {
 		FluidStack rendered;
 		if (fluid.getFluid() == Fluids.WATER) {

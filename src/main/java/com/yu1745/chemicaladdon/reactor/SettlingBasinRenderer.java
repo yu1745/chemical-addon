@@ -22,7 +22,7 @@ public class SettlingBasinRenderer extends SmartBlockEntityRenderer<SettlingBasi
 	protected void renderSafe(SettlingBasinBlockEntity basin, float partialTicks, PoseStack ms,
 			MultiBufferSource buffer, int light, int overlay) {
 		Direction inward = basin.getInward();
-		if (inward == null || basin.getTank().getTotalAmount() <= 0) return;
+		if (inward == null || basin.getContentsMb() <= 0) return;
 		Direction side = inward.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
 		int size = basin.getSize(), half = (size - 1) / 2;
 		int sMin = -half + 1, sMax = -half + size - 2;
@@ -39,7 +39,13 @@ public class SettlingBasinRenderer extends SmartBlockEntityRenderer<SettlingBasi
 
 		ms.pushPose();
 		ms.translate(0, basin.getInteriorBottomRelY(), 0);
-		VesselFluidRenderer.render(basin, x1, z1, x2, z2, basin.getRenderedLevel(partialTicks), ms, buffer, light);
+		float top = basin.getRenderedLevel(partialTicks);
+		float workingTop = top * basin.getTank().getTotalAmount() / basin.getContentsMb();
+		VesselFluidRenderer.render(basin, x1, z1, x2, z2, workingTop, ms, buffer, light);
+		if (!basin.getClearLayer().isEmpty() && top > workingTop) { // the finished batch floats on top
+			VesselFluidRenderer.renderFluid(basin.getClearLayer(), x1 + 1 / 32f, workingTop, z1 + 1 / 32f,
+				x2 - 1 / 32f, top, z2 - 1 / 32f, ms, buffer, light);
+		}
 		ms.popPose();
 	}
 

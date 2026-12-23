@@ -142,10 +142,8 @@ public class BasinGameTests {
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 40)
-	public static void basinOverflowSkimsAndEntrains(GameTestHelper helper) {
-		// plans/05 §7 step 2: a budgeted surface skim returns clear liquid; an
-		// overdrawn pull punches through the supernatant and entrains suspended
-		// solids (夹带) — the world-side signal to throttle the pump. The fixture
+	public static void basinOverflowGivesOnlyClearLiquor(GameTestHelper helper) {
+		// the fixture
 		// parks in a STABLE state (bed at capacity stalls further settling), so
 		// the poll has no timing window to miss.
 		SettlingBasinBlockEntity be = buildBasin(helper, 5, 2);
@@ -163,69 +161,66 @@ public class BasinGameTests {
 				FluidStack clean = overflow.drain(1000, FluidAction.EXECUTE);
 				helper.assertTrue(!clean.isEmpty() && Mixture.deriveSuspendedAmounts(clean).isEmpty(),
 					"a budgeted skim returns clear liquid (got " + Mixture.deriveSuspendedAmounts(clean) + ")");
-				// overdrawn pull: entrainment
-				int creditBeforeOverdraw = be.getClearCreditMb();
-				int overdrawRequest = creditBeforeOverdraw + 1000;
-				FluidStack dirty = overflow.drain(overdrawRequest, FluidAction.EXECUTE);
-				int entrained = Mixture.deriveSuspendedAmounts(dirty).values().stream().mapToInt(Integer::intValue).sum();
-				helper.assertTrue(entrained >= 400,
-					"an overdrawn pull entrains suspended solids (request=" + overdrawRequest
-						+ " creditBefore=" + creditBeforeOverdraw + " got=" + entrained + ")");
+				// asking for more than the supernatant never pulls solids along
+				FluidStack rest = overflow.drain(18000, FluidAction.EXECUTE);
+				helper.assertTrue(Mixture.deriveSuspendedAmounts(rest).isEmpty() && be.sedimentMb() == 9000 && be.suspendedMb() == 1000,
+					"a greedy pump leaves suspension and bed alone (suspended " + be.suspendedMb() + ", bed " + be.sedimentMb() + ")");
+				helper.assertTrue(overflow.drain(1000, FluidAction.EXECUTE).isEmpty(), "nothing clear is left to draw");
 			})
 			.thenSucceed();
 	}
 
-	@GameTest(template = "empty_15", timeoutTicks = TICKS * 100)
-	public static void basinOverdrawChurnsBedAndRecovers(GameTestHelper helper) {
-		// the churn half of the loop: sustained overdrawn pulls kick the settled
-		// bed back into suspension (turbidity the S17 gauge reads — the churn
-		// outpaces settling), then throttling lets gravity re-clarify to a
-		// stable clear state (plans/05 §7 step 2 降泵速恢复)
-		SettlingBasinBlockEntity be = buildBasin(helper, 5, 3);
-		FluidStack slurry = GameTestFixtures.declaredSolid(4.5, Map.of(), 18000,
-			"chemicaladdon:sodium_bicarbonate", 13.5, com.yu1745.chemicaladdon.composition.parity.KernelSolutionState.SolidLocation.SUSPENDED);
-		be.getTank().fill(slurry, FluidAction.EXECUTE);
-		IFluidHandler overflow = be.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH)
-			.orElseThrow(() -> new GameTestAssertException("overflow capability missing"));
-		// A full 13,500 mB bed retains 4,050 mB pore liquor.  An overdraw of
-		// clear credit + 1,000 leaves 3,050 mB carrier; it resuspends 2,000 mB,
-		// and the 1,800 mB gravity flux leaves 200 mB visibly turbid this step.
-		GameTestSequence seq = waitFor(helper.startSequence()
-				.thenIdle(TICKS),
-			() -> be.suspendedMb() == 0 && be.sedimentMb() == 13500);
-		seq.thenExecute(() -> {
-				// Cross the actual clear credit by a fixed turbulent margin. The raw
-				// carrier remaining in the basin is deliberately nonzero: the pump
-				// cannot drain the last mB while a bed retains mother liquor.
-				int credit = be.getClearCreditMb();
-				FluidStack first = overflow.drain(credit + 1000, FluidAction.EXECUTE);
-				helper.assertTrue(!first.isEmpty() && be.getClearCreditMb() == 0,
-					"the first overdraw empties clear credit (request=" + (credit + 1000)
-						+ ", output=" + first.getAmount() + ")");
-			})
-			.thenIdle(SettlingBasinBlockEntity.SETTLE_INTERVAL)
+	/** With a Baumé gauge the pond holds weak liquor back, then releases one batch that later feed cannot change. */
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 60)
+	public static void gaugedPondReleasesConcentratedBatches(GameTestHelper helper) {
+		SettlingBasinBlockEntity be = buildBasin(helper, 5, 1);
+		helper.setBlock(new BlockPos(4, 2, 0), AllBlocks.BAUME_GAUGE_PANEL.get().defaultBlockState()
+			.setValue(net.minecraft.world.level.block.DirectionalBlock.FACING, Direction.NORTH));
+		be.getTank().fill(GameTestFixtures.declared(6, Map.of("NaCl", 24.0), 6000), FluidAction.EXECUTE); // 17 °Bé
+		IFluidHandler side = be.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH)
+			.orElseThrow(() -> new GameTestAssertException("side port missing"));
+		waitFor(helper.startSequence().thenIdle(TICKS * 3), be::worksInBatches)
 			.thenExecute(() -> {
-				helper.assertTrue(be.suspendedMb() > 0 && be.sedimentMb() < 13500,
-					"first churn must be observable before gravity settles (suspended=" + be.suspendedMb()
-						+ ", sediment=" + be.sedimentMb() + ", clear=" + be.getClearCreditMb()
-						+ ", total=" + be.getTank().getTotalAmount() + ")");
-				int credit = be.getClearCreditMb();
-				FluidStack second = overflow.drain(credit + 1000, FluidAction.EXECUTE);
-				helper.assertTrue(!second.isEmpty(), "second overdraw must leave a physical slurry sample");
+				helper.assertTrue(be.getClearLayer().isEmpty() && side.drain(100, FluidAction.SIMULATE).isEmpty(),
+					"weak brine is held back at " + be.getBaume() + " °Bé");
+				be.openSkyForTest(4);
 			})
-			.thenIdle(SettlingBasinBlockEntity.SETTLE_INTERVAL)
-			.thenExecute(() -> helper.assertTrue(be.suspendedMb() > 0 && be.sedimentMb() < 13500,
-				"sustained overdraw keeps the bed turbid (suspended=" + be.suspendedMb()
-					+ ", sediment=" + be.sedimentMb() + ", clear=" + be.getClearCreditMb()
-					+ ", total=" + be.getTank().getTotalAmount() + ")"))
-			// Throttle the pump. The following gravity interval must settle the
-			// remaining slurry; an explicit assertion exposes all ledger values if it does not.
-			.thenIdle(SettlingBasinBlockEntity.SETTLE_INTERVAL)
-			.thenExecute(() -> helper.assertTrue(be.suspendedMb() == 0,
-				"a throttled basin re-clarifies its remaining carrier (suspended=" + be.suspendedMb()
-					+ ", sediment=" + be.sedimentMb() + ", clear=" + be.getClearCreditMb()
-					+ ", total=" + be.getTank().getTotalAmount() + ")"))
+			.thenWaitUntil(() -> helper.assertTrue(!be.getClearLayer().isEmpty(), "waiting for the batch, " + be.getBaume() + " °Bé"))
+			.thenExecute(() -> {
+				FluidStack first = side.drain(100, FluidAction.EXECUTE);
+				helper.assertTrue(first.getAmount() == 100 && Mixture.baume(first) >= 24, "the batch is strong: " + Mixture.baume(first));
+				int before = be.getContentsMb();
+				int room = 9000 - before;
+				helper.assertTrue(side.fill(com.yu1745.chemicaladdon.source.SeawaterIntakeBlockEntity.seawater(20000), FluidAction.EXECUTE) == room,
+					"feed enters any time, up to the shared volume");
+				FluidStack second = side.drain(100, FluidAction.EXECUTE);
+				helper.assertTrue(second.isFluidEqual(first), "feed does not touch the finished batch");
+				var saved = be.saveWithoutMetadata();
+				var copy = new SettlingBasinBlockEntity(be.getBlockPos(), be.getBlockState());
+				copy.load(saved);
+				helper.assertTrue(copy.getClearLayer().isFluidStackIdentical(be.getClearLayer()), "the batch survives a reload");
+				int total = be.getContentsMb();
+				helper.setBlock(new BlockPos(1, 3, 1), Blocks.AIR.defaultBlockState());
+				helper.setBlock(new BlockPos(1, 2, 2), Blocks.AIR.defaultBlockState());
+				helper.assertTrue(!be.isAssembled() && be.getClearLayer().isEmpty() && total > 0, "a broken pond spills the batch with the rest");
+			})
 			.thenSucceed();
+	}
+
+	/** Pipes, tanks and tooltips name a liquid by its main salt and strength. */
+	@GameTest(template = "empty_15")
+	public static void mixturesAreNamedBySaltAndStrength(GameTestHelper helper) {
+		String brine = named(GameTestFixtures.declared(1, Map.of("NaCl", 5.0), 1000));
+		helper.assertTrue(brine.contains("mixture.chemicaladdon.na_cl"), brine);
+		String caustic = named(GameTestFixtures.declared(1, Map.of("NaOH", 5.0), 1000));
+		helper.assertTrue(caustic.contains("mixture.chemicaladdon.na_oh"), caustic);
+		String water = named(GameTestFixtures.declared(1, Map.of(), 1000));
+		helper.assertTrue(water.contains("mixture.chemicaladdon.water"), water);
+		helper.succeed();
+	}
+
+	private static String named(FluidStack stack) {
+		return stack.getDisplayName().toString();
 	}
 
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 60)
@@ -304,7 +299,8 @@ public class BasinGameTests {
 		helper.setBlock(breach, Blocks.AIR.defaultBlockState());
 		helper.assertFalse(be.isAssembled(), "pool should de-assemble when a wall brick breaks");
 		helper.assertTrue(be.getTank().getTotalAmount() == 0, "pool tank should drain fully");
-		helper.startSequence().thenIdle(5).thenExecute(() -> {
+		// poll: a dropped entity is only visible once its chunk's entity section is loaded
+		helper.startSequence().thenWaitUntil(() -> {
 			var entities = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
 				new net.minecraft.world.phys.AABB(helper.absolutePos(breach)).inflate(8));
 			helper.assertTrue(entities.stream().map(net.minecraft.world.entity.item.ItemEntity::getItem)
