@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "chemicaladdon:block/sprayer"
+    },
+    "axis=z": {
+      "model": "chemicaladdon:block/sprayer",
+      "y": 90
+    }
+  }
+}

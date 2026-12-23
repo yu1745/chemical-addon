@@ -64,7 +64,8 @@ public class MixtureFluidType extends ChemFluidType {
 		if (dissolved < FRESH_WATER * water) {
 			name = Component.translatable("mixture.chemicaladdon.water");
 		} else {
-			String salt = main(ions, true) + main(ions, false);
+			// bleach made from chlorine holds as much salt as hypochlorite, but it is the hypochlorite one makes it for
+			String salt = ions.getOrDefault("OCl-1", 0) * 10L > dissolved ? "bleach" : main(ions, true) + main(ions, false);
 			name = Component.translatable("mixture.chemicaladdon.strength",
 				Component.translatable(SALTS.contains(salt) ? "mixture.chemicaladdon." + salt : "mixture.chemicaladdon.mixed"),
 				Mixture.baume(stack));
@@ -73,7 +74,7 @@ public class MixtureFluidType extends ChemFluidType {
 	}
 
 	private static final Set<String> SALTS = Set.of("na_cl", "k_cl", "ca_cl", "mg_cl", "nh4_cl", "h_cl", "na_so4", "mg_so4",
-		"cu_so4", "h_so4", "na_oh", "ca_oh", "na_co3", "na_hco3", "na_clo");
+		"cu_so4", "h_so4", "na_oh", "ca_oh", "na_co3", "na_hco3", "bleach");
 
 	/** The most abundant cation or anion as a key part, by charge so that e.g. Na2SO4 is not outvoted by its own sodium. */
 	private static String main(Map<String, Integer> ions, boolean cation) {

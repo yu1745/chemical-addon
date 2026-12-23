@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BPB",
+    "PFP",
+    "BTB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bricks"
+    },
+    "P": {
+      "item": "create:fluid_pipe"
+    },
+    "F": {
+      "item": "minecraft:flint_and_steel"
+    },
+    "T": {
+      "item": "create:fluid_tank"
+    }
+  },
+  "result": {
+    "item": "chemicaladdon:acid_synthesizer"
+  }
+}

@@ -281,6 +281,34 @@ public class AllBlocks {
 			.simpleItem()
 			.register();
 
+	/** P3: rinses belts with bleach or acid. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.SprayerBlock> SPRAYER =
+		REGISTRATE.block("sprayer", com.yu1745.chemicaladdon.reactor.SprayerBlock::new)
+			.properties(p -> p.mapColor(MapColor.COLOR_ORANGE).strength(3.0f, 6.0f).noOcclusion())
+			.lang("Rotary Sprayer")
+			.blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStates(st ->
+				net.minecraftforge.client.model.generators.ConfiguredModel.builder()
+					.modelFile(prov.models().getExistingFile(prov.modLoc("block/sprayer")))
+					.rotationY(st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_AXIS)
+						== Direction.Axis.X ? 0 : 90).build()))
+			.item()
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/sprayer_item")))
+			.build()
+			.register();
+
+	/** P3: burns hydrogen in chlorine and absorbs the gas into hydrochloric acid. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.source.AcidSynthesizerBlockEntity.AcidSynthesizerBlock> ACID_SYNTHESIZER =
+		REGISTRATE.block("acid_synthesizer", com.yu1745.chemicaladdon.source.AcidSynthesizerBlockEntity.AcidSynthesizerBlock::new)
+			.properties(p -> p.mapColor(MapColor.COLOR_BLACK).strength(3.0f, 6.0f)
+				.lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT) ? 13 : 0))
+			.lang("Hydrochloric Acid Furnace")
+			.blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStates(st ->
+				net.minecraftforge.client.model.generators.ConfiguredModel.builder().modelFile(instrumentModel(prov,
+					st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)
+						? "acid_synthesizer_lit" : "acid_synthesizer")).build()))
+			.simpleItem()
+			.register();
+
 	/** P2: dries caustic liquor into flakes on a heated drum. */
 	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.DrumFlakerBlock> DRUM_FLAKER =
 		REGISTRATE.block("drum_flaker", com.yu1745.chemicaladdon.reactor.DrumFlakerBlock::new)

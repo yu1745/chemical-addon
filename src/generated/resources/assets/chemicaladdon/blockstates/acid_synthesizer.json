@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "chemicaladdon:block/acid_synthesizer"
+    },
+    "lit=true": {
+      "model": "chemicaladdon:block/acid_synthesizer_lit"
+    }
+  }
+}
