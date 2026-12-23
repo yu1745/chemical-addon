@@ -1,10 +1,16 @@
 {
   "variants": {
-    "lit=false": {
-      "model": "chemicaladdon:block/acid_synthesizer"
+    "half=lower,lit=false": {
+      "model": "chemicaladdon:block/acid_synthesizer_lower"
     },
-    "lit=true": {
-      "model": "chemicaladdon:block/acid_synthesizer_lit"
+    "half=lower,lit=true": {
+      "model": "chemicaladdon:block/acid_synthesizer_lower_lit"
+    },
+    "half=upper,lit=false": {
+      "model": "chemicaladdon:block/acid_synthesizer_upper"
+    },
+    "half=upper,lit=true": {
+      "model": "chemicaladdon:block/acid_synthesizer_upper_lit"
     }
   }
 }

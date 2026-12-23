@@ -19,10 +19,18 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -103,12 +111,12 @@ public class AcidSynthesizerBlockEntity extends BlockEntity implements IHaveGogg
 			chlorine.drain(units * GAS_PER_UNIT, IFluidHandler.FluidAction.EXECUTE);
 			water.drain(units * WATER_PER_UNIT, IFluidHandler.FluidAction.EXECUTE);
 			out.fill(acid(units * WATER_PER_UNIT), IFluidHandler.FluidAction.EXECUTE);
-			((ServerLevel) level).sendParticles(ParticleTypes.SOUL_FIRE_FLAME, worldPosition.getX() + .5, worldPosition.getY() + 1.3,
-				worldPosition.getZ() + .5, 6 * units, .12, .5, .12, .02);
+			((ServerLevel) level).sendParticles(ParticleTypes.SOUL_FIRE_FLAME, worldPosition.getX() + .5, worldPosition.getY() + 2.05,
+				worldPosition.getZ() + .5, 2 * units, .08, .05, .08, .02);
 		}
 		boolean lit = units > 0;
 		if (getBlockState().getValue(BlockStateProperties.LIT) != lit)
-			level.setBlockAndUpdate(worldPosition, getBlockState().setValue(BlockStateProperties.LIT, lit));
+			AcidSynthesizerBlock.setLit(level, worldPosition, lit);
 		if (next != status || level.getGameTime() % 40 == 0) {
 			status = next;
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -143,6 +151,10 @@ public class AcidSynthesizerBlockEntity extends BlockEntity implements IHaveGogg
 
 	@Override
 	public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
+		if (isUpper()) {
+			AcidSynthesizerBlockEntity base = base();
+			return base == null || side == Direction.DOWN ? LazyOptional.empty() : base.getCapability(cap, side);
+		}
 		if (cap == ForgeCapabilities.FLUID_HANDLER) return (side == Direction.DOWN ? outlet : feed).cast();
 		return super.getCapability(cap, side);
 	}
@@ -184,8 +196,22 @@ public class AcidSynthesizerBlockEntity extends BlockEntity implements IHaveGogg
 		return ClientboundBlockEntityDataPacket.create(this);
 	}
 
+	private boolean isUpper() {
+		return getBlockState().getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER;
+	}
+
+	/** The upper block holds nothing itself; it passes pipes and goggles on to the lower one. */
+	@Nullable
+	private AcidSynthesizerBlockEntity base() {
+		return level != null && level.getBlockEntity(worldPosition.below()) instanceof AcidSynthesizerBlockEntity base && !base.isUpper() ? base : null;
+	}
+
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+		if (isUpper()) {
+			AcidSynthesizerBlockEntity base = base();
+			return base != null && base.addToGoggleTooltip(tooltip, isPlayerSneaking);
+		}
 		tooltip.add(Component.literal("    ").append(Component.translatable("goggles.chemicaladdon.acid_synthesizer."
 			+ status.name().toLowerCase(Locale.ROOT))).withStyle(status == Status.BURNING ? ChatFormatting.GREEN : ChatFormatting.RED));
 		tooltip.add(Component.literal("    ").append(Component.translatable("goggles.chemicaladdon.acid_synthesizer.contents",
@@ -194,17 +220,58 @@ public class AcidSynthesizerBlockEntity extends BlockEntity implements IHaveGogg
 		return true;
 	}
 
-	/** The furnace block; LIT while it burns. */
+	/** Two blocks tall: absorber below, combustion chamber with windows above; LIT while it burns. */
 	public static class AcidSynthesizerBlock extends Block implements net.minecraft.world.level.block.EntityBlock {
 
 		public AcidSynthesizerBlock(Properties properties) {
 			super(properties);
-			registerDefaultState(defaultBlockState().setValue(BlockStateProperties.LIT, false));
+			registerDefaultState(defaultBlockState().setValue(BlockStateProperties.LIT, false)
+				.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.LOWER));
 		}
 
 		@Override
 		protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
-			builder.add(BlockStateProperties.LIT);
+			builder.add(BlockStateProperties.LIT, BlockStateProperties.DOUBLE_BLOCK_HALF);
+		}
+
+		private static DoubleBlockHalf half(BlockState state) {
+			return state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF);
+		}
+
+		static void setLit(Level level, BlockPos base, boolean lit) {
+			for (BlockPos pos : new BlockPos[] {base, base.above()}) {
+				BlockState state = level.getBlockState(pos);
+				if (state.getBlock() instanceof AcidSynthesizerBlock) level.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.LIT, lit));
+			}
+		}
+
+		@Nullable
+		@Override
+		public BlockState getStateForPlacement(BlockPlaceContext context) {
+			BlockPos above = context.getClickedPos().above();
+			return above.getY() < context.getLevel().getMaxBuildHeight() && context.getLevel().getBlockState(above).canBeReplaced(context)
+				? defaultBlockState() : null;
+		}
+
+		@Override
+		public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+			level.setBlockAndUpdate(pos.above(), state.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+		}
+
+		/** Either half goes when the other does; only the lower one drops the item. */
+		@Override
+		public BlockState updateShape(BlockState state, Direction side, BlockState neighbour, LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
+			boolean upper = half(state) == DoubleBlockHalf.UPPER;
+			if (side == (upper ? Direction.DOWN : Direction.UP) && (!neighbour.is(this) || half(neighbour) == half(state)))
+				return Blocks.AIR.defaultBlockState();
+			return super.updateShape(state, side, neighbour, level, pos, neighbourPos);
+		}
+
+		@Override
+		public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+			if (!level.isClientSide && player.isCreative() && half(state) == DoubleBlockHalf.UPPER && level.getBlockState(pos.below()).is(this))
+				level.setBlock(pos.below(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+			super.playerWillDestroy(level, pos, state, player);
 		}
 
 		@Override
@@ -215,8 +282,8 @@ public class AcidSynthesizerBlockEntity extends BlockEntity implements IHaveGogg
 		@Nullable
 		@Override
 		public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
-			net.minecraft.world.level.Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
-			return level.isClientSide ? null : (l, p, s, be) -> {
+			Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+			return level.isClientSide || half(state) == DoubleBlockHalf.UPPER ? null : (l, p, s, be) -> {
 				if (be instanceof AcidSynthesizerBlockEntity furnace) furnace.serverTick();
 			};
 		}

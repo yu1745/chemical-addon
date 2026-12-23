@@ -299,14 +299,22 @@ public class AllBlocks {
 	/** P3: burns hydrogen in chlorine and absorbs the gas into hydrochloric acid. */
 	public static final BlockEntry<com.yu1745.chemicaladdon.source.AcidSynthesizerBlockEntity.AcidSynthesizerBlock> ACID_SYNTHESIZER =
 		REGISTRATE.block("acid_synthesizer", com.yu1745.chemicaladdon.source.AcidSynthesizerBlockEntity.AcidSynthesizerBlock::new)
-			.properties(p -> p.mapColor(MapColor.COLOR_BLACK).strength(3.0f, 6.0f)
+			.properties(p -> p.mapColor(MapColor.COLOR_BLACK).strength(3.0f, 6.0f).noOcclusion()
 				.lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT) ? 13 : 0))
 			.lang("Hydrochloric Acid Furnace")
+			.loot((loot, block) -> loot.add(block, net.minecraft.world.level.storage.loot.LootTable.lootTable().withPool(net.minecraft.world.level.storage.loot.LootPool.lootPool()
+				.when(net.minecraft.world.level.storage.loot.predicates.ExplosionCondition.survivesExplosion())
+				.add(net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(block).when(net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
+					.hasBlockStateProperties(block).setProperties(net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder.properties()
+						.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF,
+							net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)))))))
 			.blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStates(st ->
-				net.minecraftforge.client.model.generators.ConfiguredModel.builder().modelFile(instrumentModel(prov,
-					st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)
-						? "acid_synthesizer_lit" : "acid_synthesizer")).build()))
-			.simpleItem()
+				net.minecraftforge.client.model.generators.ConfiguredModel.builder().modelFile(prov.models().getExistingFile(prov.modLoc(
+					"block/acid_synthesizer_" + st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF).getSerializedName()
+						+ (st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT) ? "_lit" : "")))).build()))
+			.item()
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/acid_synthesizer_item")))
+			.build()
 			.register();
 
 	/** P2: dries caustic liquor into flakes on a heated drum. */

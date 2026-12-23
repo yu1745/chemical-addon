@@ -36,6 +36,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -248,11 +249,66 @@ public class IndustryGameTests {
 			.thenExecute(() -> helper.assertTrue(bleach.getTank().getTotalAmount() == 1000, "no bleach wasted")).thenSucceed();
 	}
 
+	private static void placeFurnace(GameTestHelper helper, BlockPos at) {
+		var state = AllBlocks.ACID_SYNTHESIZER.get().defaultBlockState();
+		helper.setBlock(at, state);
+		helper.setBlock(at.above(), state.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+	}
+
+	/**
+	 * Pumped acid pickles copper. A furnace outruns a sprayer, so it goes out full; once the sprayer has used
+	 * enough acid it lights again by itself.
+	 */
+	@GameTest(template = "empty_15", timeoutTicks = SECOND * 60)
+	public static void acidFurnaceFeedsSprayerAndRelights(GameTestHelper helper) {
+		BlockPos at = new BlockPos(3, 5, 3), spray = new BlockPos(5, 4, 3);
+		placeFurnace(helper, at);
+		var furnace = (AcidSynthesizerBlockEntity) helper.getBlockEntity(at);
+		// gas through the upper block, as pipes to the chamber would bring it
+		IFluidHandler in = port(helper, at.above(), Direction.UP);
+		helper.onEachTick(() -> {
+			in.fill(new FluidStack(AllFluids.HYDROGEN.get().getSource(), 100), FluidAction.EXECUTE);
+			in.fill(new FluidStack(AllFluids.CHLORINE.get().getSource(), 100), FluidAction.EXECUTE);
+			in.fill(new FluidStack(Fluids.WATER, 100), FluidAction.EXECUTE);
+		});
+		helper.setBlock(at.below(), com.simibubi.create.AllBlocks.FLUID_PIPE.getDefaultState()
+			.setValue(BlockStateProperties.UP, true).setValue(BlockStateProperties.EAST, true).setValue(BlockStateProperties.DOWN, false)
+			.setValue(BlockStateProperties.WEST, false).setValue(BlockStateProperties.NORTH, false).setValue(BlockStateProperties.SOUTH, false));
+		var sprayer = sprayer(helper, spray);
+		pump(helper, spray.west(), false);
+		BlockPos depotAt = spray.below(2);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(furnace.getStatus() == AcidSynthesizerBlockEntity.Status.FULL
+				&& sprayer.getTank().getTotalAmount() > 1900 && !helper.getBlockState(at.above()).getValue(BlockStateProperties.LIT),
+				furnace.getStatus() + " " + furnace.getAcid().getAmount() + ", sprayer " + sprayer.getTank().getTotalAmount()))
+			.thenExecute(() -> depot(helper, depotAt, new ItemStack(Items.OXIDIZED_COPPER, 64)))
+			.thenWaitUntil(() -> helper.assertTrue(furnace.getStatus() == AcidSynthesizerBlockEntity.Status.BURNING
+				&& helper.getBlockState(at.above()).getValue(BlockStateProperties.LIT), "relights: " + furnace.getStatus()))
+			.thenWaitUntil(() -> helper.assertTrue(holds(helper.getBlockEntity(depotAt).getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP)
+				.orElseThrow(AssertionError::new), Items.COPPER_BLOCK, 64), "copper is clean"))
+			.thenSucceed();
+	}
+
+	/** The tower comes down as one block and gives back one item, whichever half is broken. */
+	@GameTest(template = "empty_15")
+	public static void acidFurnaceBreaksWhole(GameTestHelper helper) {
+		for (int upper = 0; upper < 2; upper++) {
+			BlockPos at = new BlockPos(3 + 5 * upper, 2, 3);
+			placeFurnace(helper, at);
+			helper.getLevel().destroyBlock(helper.absolutePos(at.above(upper)), true);
+			helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, at);
+			helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, at.above());
+		}
+		int items = loose(helper, AllBlocks.ACID_SYNTHESIZER.get().asItem());
+		helper.assertTrue(items == 2, "one item each: " + items);
+		helper.succeed();
+	}
+
 	/** H2 + Cl2 → 2 HCl: every chlorine burnt is in the acid, and the acid is an acid. */
 	@GameTest(template = "empty_15", timeoutTicks = SECOND * 20)
 	public static void acidFurnaceTurnsBothGasesIntoAcid(GameTestHelper helper) {
 		BlockPos at = new BlockPos(3, 2, 3);
-		helper.setBlock(at, AllBlocks.ACID_SYNTHESIZER.get().defaultBlockState());
+		placeFurnace(helper, at);
 		var furnace = (AcidSynthesizerBlockEntity) helper.getBlockEntity(at);
 		IFluidHandler in = port(helper, at, Direction.NORTH);
 		in.fill(new FluidStack(AllFluids.HYDROGEN.get().getSource(), 600), FluidAction.EXECUTE);
