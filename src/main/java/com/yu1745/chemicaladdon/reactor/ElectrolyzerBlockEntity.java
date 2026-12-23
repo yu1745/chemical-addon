@@ -82,6 +82,11 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 	private LazyOptional<IFluidHandler> fluidCap = LazyOptional.of(() -> tank);
 	private LazyOptional<net.minecraftforge.energy.IEnergyStorage> energyCap = LazyOptional.of(() -> energy);
 
+	/** Share of the salt that must be converted before the liquor is let out. */
+	private static final double RELEASE_CONVERSION = 0.6;
+	/** Finished liquor waiting at the bottom outlet; its composition stays fixed so a pump can carry it. */
+	private FluidStack liquor = FluidStack.EMPTY;
+
 	private int tickCounter = 0;
 	private int plates = 1;
 	private float progress = 0;
@@ -129,6 +134,17 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 			return;
 		}
 		tank.collapseIfNeeded();
+		if (conversion() >= RELEASE_CONVERSION) {
+			if (!liquor.isEmpty()) {
+				setStatus(CellStatus.OUTPUT_FULL); // the last batch has not left yet
+				progress = 0;
+				activeRecipe = null;
+				return;
+			}
+			FluidStack done = mixture();
+			setLiquor(tank.drain(done.copy(), FluidAction.EXECUTE));
+			onChanged();
+		}
 		ChemicalReactionRecipe recipe = findRecipe();
 		if (recipe == null) {
 			setStatus(haveIngredientsButNoPower() ? CellStatus.NO_POWER : CellStatus.NO_RECIPE);
@@ -162,6 +178,57 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 			progress = 0;
 		}
 		onChanged();
+	}
+
+	private FluidStack mixture() {
+		return tank.getFluids().stream().filter(Mixture::isMixture).findFirst().orElse(FluidStack.EMPTY);
+	}
+
+	/** Share of the cell's dissolved sodium that has lost its chloride. */
+	public double conversion() {
+		FluidStack mixture = mixture();
+		var state = mixture.isEmpty() ? null : Mixture.engineSolution(mixture);
+		if (state == null) return 0;
+		var totals = state.elementTotals();
+		double sodium = totals.getOrDefault("Na", 0d);
+		return sodium <= 0 ? 0 : 1 - totals.getOrDefault("Cl", 0d) / sodium;
+	}
+
+	public FluidStack getLiquor() {
+		return liquor;
+	}
+
+	private void setLiquor(FluidStack batch) {
+		liquor = batch.isEmpty() ? FluidStack.EMPTY : batch;
+		tank.setCapacity(TANK_CAPACITY - liquor.getAmount());
+	}
+
+	/** Bottom outlet: only the finished batch. */
+	private final class LiquorPort implements IFluidHandler {
+		@Override public int getTanks() { return 1; }
+		@Override public FluidStack getFluidInTank(int index) { return liquor.copy(); }
+		@Override public int getTankCapacity(int index) { return TANK_CAPACITY; }
+		@Override public boolean isFluidValid(int index, FluidStack stack) { return false; }
+		@Override public int fill(FluidStack resource, FluidAction action) { return 0; }
+
+		@Override
+		public FluidStack drain(FluidStack resource, FluidAction action) {
+			return !liquor.isEmpty() && liquor.isFluidEqual(resource) ? drain(resource.getAmount(), action) : FluidStack.EMPTY;
+		}
+
+		@Override
+		public FluidStack drain(int maxDrain, FluidAction action) {
+			if (liquor.isEmpty() || maxDrain <= 0) return FluidStack.EMPTY;
+			FluidStack out = liquor.copy();
+			out.setAmount(Math.min(maxDrain, liquor.getAmount()));
+			if (action.execute()) {
+				FluidStack left = liquor.copy();
+				left.shrink(out.getAmount());
+				setLiquor(left);
+				onChanged();
+			}
+			return out;
+		}
 	}
 
 	/**
@@ -251,7 +318,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 
 	@Nullable
 	private ReactorTank completedTank(ChemicalReactionRecipe recipe) {
-		ReactorTank result = new ReactorTank(TANK_CAPACITY, () -> {});
+		ReactorTank result = new ReactorTank(TANK_CAPACITY - liquor.getAmount(), () -> {});
 		result.deserializeNBT(tank.serializeNBT());
 		int temp = getTemperature();
 		for (FluidIngredient fluid : recipe.getFluidIngredients()) {
@@ -283,11 +350,10 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 		try {
 			int waterMb = (int) Math.round(out.amount() / out.targetConcentration());
 			if (waterMb <= 0) return FluidStack.EMPTY;
-			int total = Math.addExact(out.amount(), waterMb);
 			double formulaMol = out.amount() / (double) species.ionCount() / 1000d;
 			FluidStack mix = Mixture.fromDeclaredComposition(waterMb / 1000d,
 				com.yu1745.chemicaladdon.composition.parity.EngineBridge.declaredFeedForSpecies(out.speciesId(), formulaMol),
-				total, temperature, java.util.List.of());
+				waterMb, temperature, java.util.List.of()); // solutes take no volume, as when they are drained
 			Temperature.set(mix, temperature);
 			return mix;
 		} catch (RuntimeException ex) {
@@ -394,14 +460,13 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 
 	/**
 	 * The three product outlets (plans/processes.md P2): hydrogen, the lightest,
-	 * leaves through the top; the cell liquor (caustic soda with unconverted brine) through
-	 * the bottom; the sides take feed and release chlorine or oxygen. A null side is
+	 * leaves through the top; finished cell liquor (caustic soda with unconverted brine) through
+	 * the bottom, a batch at a time; the sides take feed and release chlorine or oxygen. A null side is
 	 * the whole tank (internal access).
 	 */
 	private final LazyOptional<IFluidHandler> topPort = LazyOptional.of(() -> new Port(
 		s -> s.getFluid().isSame(com.yu1745.chemicaladdon.registry.AllFluids.HYDROGEN.get().getSource()), false));
-	private final LazyOptional<IFluidHandler> bottomPort = LazyOptional.of(() -> new Port(
-		s -> !com.yu1745.chemicaladdon.fluid.Miscibility.isGas(s), false));
+	private final LazyOptional<IFluidHandler> bottomPort = LazyOptional.of(LiquorPort::new);
 	private final LazyOptional<IFluidHandler> sidePort = LazyOptional.of(() -> new Port(
 		s -> s.getFluid().isSame(com.yu1745.chemicaladdon.registry.AllFluids.CHLORINE.get().getSource())
 			|| s.getFluid().isSame(com.yu1745.chemicaladdon.registry.AllFluids.OXYGEN.get().getSource()), true));
@@ -497,6 +562,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 	protected void saveAdditional(CompoundTag tag) {
 		super.saveAdditional(tag);
 		tag.put("tank", tank.serializeNBT());
+		tag.put("liquor", liquor.writeToNBT(new CompoundTag()));
 		tag.putInt("energy", energy.getEnergyStored());
 		tag.putFloat("progress", progress);
 		tag.putInt("plates", plates);
@@ -507,6 +573,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 	public void load(CompoundTag tag) {
 		super.load(tag);
 		tank.deserializeNBT(tag.getCompound("tank"));
+		setLiquor(FluidStack.loadFluidStackFromNBT(tag.getCompound("liquor")));
 		if (tag.contains("energy")) {
 			energy.setEnergyStored(tag.getInt("energy"));
 		}
@@ -561,6 +628,14 @@ public class ElectrolyzerBlockEntity extends BlockEntity
 				tooltip.add(Component.literal(spacing + " ").append(Component.literal(line))
 					.withStyle(ChatFormatting.AQUA));
 			}
+		}
+		if (conversion() > 0.005) {
+			tooltip.add(Component.literal(spacing).append(Component.translatable("goggles.chemicaladdon.electrolyzer.conversion",
+				Math.round(conversion() * 100), Math.round(RELEASE_CONVERSION * 100))).withStyle(ChatFormatting.GOLD));
+		}
+		if (!liquor.isEmpty()) {
+			tooltip.add(Component.literal(spacing).append(Component.translatable("goggles.chemicaladdon.electrolyzer.liquor",
+				liquor.getAmount())).withStyle(ChatFormatting.GREEN));
 		}
 		if (activeRecipe != null && progress > 0) {
 			tooltip.add(Component.literal(spacing)

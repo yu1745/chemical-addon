@@ -136,6 +136,11 @@ public class AllBlockEntities {
 				() -> BlockEntityType.Builder.of(GasDistributorBlockEntity::new, AllBlocks.GAS_DISTRIBUTOR.get())
 					.build(null));
 
+	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.DrumFlakerBlockEntity>> DRUM_FLAKER =
+			REGISTER.register("drum_flaker",
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.DrumFlakerBlockEntity::new, AllBlocks.DRUM_FLAKER.get())
+					.build(null));
+
 	public static final RegistryObject<BlockEntityType<StirringHeadBlockEntity>> STIRRING_HEAD =
 			REGISTER.register("stirring_head",
 				() -> BlockEntityType.Builder.of(StirringHeadBlockEntity::new, AllBlocks.STIRRING_HEAD.get())

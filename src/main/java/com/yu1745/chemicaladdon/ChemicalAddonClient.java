@@ -76,6 +76,8 @@ public class ChemicalAddonClient {
 		// roof base into the vessel (kinetic rotation, liquid-tracking depth) — must
 		// init before ModelEvent.RegisterAdditional so the shaft/impeller partials
 		// bake (same clinit-forcing pattern as VesselGaugeRenderer.init)
+		com.yu1745.chemicaladdon.reactor.DrumFlakerRenderer.init();
+		BlockEntityRenderers.register(AllBlockEntities.DRUM_FLAKER.get(), com.yu1745.chemicaladdon.reactor.DrumFlakerRenderer::new);
 		StirringHeadRenderer.init();
 		BlockEntityRenderers.register(AllBlockEntities.STIRRING_HEAD.get(), StirringHeadRenderer::new);
 		// B3 catalyst tray visuals: a metal shelf projects into the vessel and the

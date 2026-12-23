@@ -1,0 +1,58 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda_grain"
+    }
+  ],
+  "results": [
+    {
+      "item": "chemicaladdon:caustic_soda"
+    }
+  ]
+}

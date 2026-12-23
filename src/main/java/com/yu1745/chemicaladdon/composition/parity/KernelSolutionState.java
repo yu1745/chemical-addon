@@ -104,6 +104,30 @@ public record KernelSolutionState(String raw, int referenceMb, List<SolidPhase> 
 			throw new IllegalArgumentException("removal must be between zero and the reference amount");
 		return new ProportionalRemoval(scale(q, amountMb), scale(q, referenceMb - amountMb));
 	}
+	/** Mol of each dissolved element at {@link #referenceMb}, valence states summed, water's H and O left out. */
+	public Map<String, Double> elementTotals() {
+		Map<String, Double> totals = new java.util.LinkedHashMap<>();
+		boolean inside = false;
+		int indent = 0;
+		for (String line : raw.split("\\R")) {
+			String text = line.trim();
+			int depth = line.length() - line.stripLeading().length();
+			if (text.startsWith("-")) {
+				inside = text.equals("-totals");
+				indent = depth;
+			} else if (inside && depth > indent) {
+				String[] parts = text.split("\\s+");
+				if (parts.length < 2) continue;
+				String element = parts[0].replaceAll("\\(.*", "");
+				if (!element.equals("H") && !element.equals("O") && !element.equals("E"))
+					totals.merge(element, Double.parseDouble(parts[1]), Double::sum);
+			} else {
+				inside = false;
+			}
+		}
+		return totals;
+	}
+
 	public KernelSolutionState withSolids(List<SolidPhase> solids) { return new KernelSolutionState(raw, referenceMb, solids); }
 	private List<SolidPhase> scaleSolids(double factor) {
 		List<SolidPhase> out = new ArrayList<>();

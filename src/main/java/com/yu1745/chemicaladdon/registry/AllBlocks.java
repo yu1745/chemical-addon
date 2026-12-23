@@ -281,6 +281,18 @@ public class AllBlocks {
 			.simpleItem()
 			.register();
 
+	/** P2: dries caustic liquor into flakes on a heated drum. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.DrumFlakerBlock> DRUM_FLAKER =
+		REGISTRATE.block("drum_flaker", com.yu1745.chemicaladdon.reactor.DrumFlakerBlock::new)
+			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion())
+			.lang("Drum Flaker")
+			.blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
+				prov.models().getExistingFile(prov.modLoc("block/drum_flaker"))))
+			.item()
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/drum_flaker_item")))
+			.build()
+			.register();
+
 	/** Salt rake, hangs under a contraption beam. */
 	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.SaltRakeBlock> SALT_RAKE =
 		REGISTRATE.block("salt_rake", com.yu1745.chemicaladdon.reactor.SaltRakeBlock::new)

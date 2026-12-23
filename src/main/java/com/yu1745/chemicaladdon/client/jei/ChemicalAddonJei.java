@@ -28,6 +28,9 @@ public class ChemicalAddonJei implements IModPlugin {
 		info(registration, AllBlocks.SETTLING_BASIN.get(), "salt_pond", "sea_salt");
 		info(registration, AllBlocks.SALT_RAKE.get(), "salt_rake");
 		info(registration, AllBlocks.SEAWATER_INTAKE.get(), "seawater_intake");
+		info(registration, AllBlocks.ELECTROLYZER.get(), "electrolyzer");
+		info(registration, AllBlocks.DRUM_FLAKER.get(), "drum_flaker");
+		info(registration, AllItems.CAUSTIC_SODA.get(), "caustic_soda");
 		info(registration, AllBlocks.BAUME_GAUGE_PANEL.get(), "baume");
 	}
 

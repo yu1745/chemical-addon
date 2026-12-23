@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "chemicaladdon:block/drum_flaker",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "chemicaladdon:block/drum_flaker"
+    },
+    "facing=south": {
+      "model": "chemicaladdon:block/drum_flaker",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "chemicaladdon:block/drum_flaker",
+      "y": 270
+    }
+  }
+}

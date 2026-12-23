@@ -252,13 +252,94 @@ public class SupportMachineGameTests {
 			}).thenSucceed();
 	}
 
+	/** A drum over a hydrogen flame, turned by a creative motor at its end; flakes fall to the east. */
+	private static com.yu1745.chemicaladdon.reactor.DrumFlakerBlockEntity placeDrum(GameTestHelper helper, BlockPos at) {
+		helper.setBlock(at.below(), AllBlocks.HYDROGEN_BURNER.get().defaultBlockState());
+		var burner = helper.getBlockEntity(at.below()).getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH)
+			.orElseThrow(AssertionError::new);
+		burner.fill(new FluidStack(AllFluids.HYDROGEN.get().getSource(), 100000), FluidAction.EXECUTE);
+		helper.setBlock(at, AllBlocks.DRUM_FLAKER.get().defaultBlockState()
+			.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+		helper.setBlock(at.north(), com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState()
+			.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.SOUTH));
+		return (com.yu1745.chemicaladdon.reactor.DrumFlakerBlockEntity) helper.getBlockEntity(at);
+	}
+
+	private static int loose(GameTestHelper helper, net.minecraft.world.item.Item item) {
+		var area = new net.minecraft.world.phys.AABB(helper.absolutePos(BlockPos.ZERO)).expandTowards(15, 10, 15);
+		return helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area).stream()
+			.filter(e -> e.getItem().is(item)).mapToInt(e -> e.getItem().getCount()).sum();
+	}
+
+	/** Cell liquor dries into its caustic soda and its leftover salt, mol for mol. */
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 30)
+	public static void drumFlakerDriesLiquorIntoCausticAndSalt(GameTestHelper helper) {
+		var drum = placeDrum(helper, new BlockPos(4, 2, 4));
+		drum.getTank().fill(GameTestFixtures.declared(.1, Map.of("NaOH", .5, "NaCl", .25), 100), FluidAction.EXECUTE);
+		waitFor(helper.startSequence(), () -> drum.getTank().getTotalAmount() == 0)
+			.thenExecute(() -> {
+				int caustic = loose(helper, com.yu1745.chemicaladdon.registry.AllItems.CAUSTIC_SODA_GRAIN.get());
+				int salt = loose(helper, com.yu1745.chemicaladdon.registry.AllItems.ROCK_SALT_GRAIN.get());
+				helper.assertTrue(caustic >= 7 && caustic <= 8 && salt >= 3 && salt <= 4,
+					"0.5 mol NaOH is 8 grains and 0.25 mol NaCl is 4 (a last partial grain may stay): " + caustic + ", " + salt);
+			}).thenSucceed();
+	}
+
+	/** Liquor made from bittern-laden brine does not flake; plain brine is not caustic. */
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 10)
+	public static void drumFlakerRefusesDirtyLiquorAndPlainBrine(GameTestHelper helper) {
+		var dirty = placeDrum(helper, new BlockPos(4, 2, 4));
+		var brine = placeDrum(helper, new BlockPos(4, 2, 9));
+		dirty.getTank().fill(GameTestFixtures.declared(1, Map.of("NaOH", 1d, "NaCl", 1d, "K2SO4", .2), 1000), FluidAction.EXECUTE);
+		brine.getTank().fill(GameTestFixtures.declared(1, Map.of("NaCl", 3d), 1000), FluidAction.EXECUTE);
+		helper.startSequence().thenIdle(40).thenExecute(() -> {
+			helper.assertTrue(dirty.getStatus() == com.yu1745.chemicaladdon.reactor.DrumFlakerBlockEntity.Status.IMPURE,
+				"dirty liquor: " + dirty.getStatus());
+			helper.assertTrue(brine.getStatus() == com.yu1745.chemicaladdon.reactor.DrumFlakerBlockEntity.Status.NOT_CAUSTIC,
+				"plain brine: " + brine.getStatus());
+		}).thenSucceed();
+	}
+
+	/** P2 line: a pump keeps drawing the cell's changing liquor to the drum, which peels caustic soda. */
+	@GameTest(template = "empty_15", timeoutTicks = TICKS * 60)
+	public static void saltBrineBecomesCausticFlakes(GameTestHelper helper) {
+		BlockPos cellAt = new BlockPos(3, 3, 4);
+		var drum = placeDrum(helper, new BlockPos(5, 2, 4));
+		helper.setBlock(cellAt, AllBlocks.ELECTROLYZER.get().defaultBlockState());
+		var cell = (ElectrolyzerBlockEntity) helper.getBlockEntity(cellAt);
+		for (int i = 0; i < 7; i++) cell.addPlate();
+		cell.getTank().fill(GameTestFixtures.declared(2, Map.of("NaCl", 11d), 2000), FluidAction.EXECUTE);
+		helper.setBlock(cellAt.below(), com.simibubi.create.AllBlocks.FLUID_PIPE.getDefaultState());
+		helper.setBlock(new BlockPos(4, 2, 4), com.simibubi.create.AllBlocks.MECHANICAL_PUMP.getDefaultState()
+			.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.EAST));
+		helper.setBlock(new BlockPos(4, 1, 4), com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState()
+			.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, Direction.Axis.X));
+		helper.setBlock(new BlockPos(3, 1, 4), com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState()
+			.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.EAST));
+		helper.onEachTick(() -> {
+			cell.getEnergy().setEnergyStored(ElectrolyzerBlockEntity.ENERGY_CAPACITY);
+			// gases have to leave or the cell stops
+			for (Direction side : new Direction[] {Direction.UP, Direction.NORTH})
+				cell.getCapability(ForgeCapabilities.FLUID_HANDLER, side).orElseThrow(AssertionError::new).drain(4000, FluidAction.EXECUTE);
+		});
+		helper.startSequence().thenWaitUntil(() -> {
+			int caustic = loose(helper, com.yu1745.chemicaladdon.registry.AllItems.CAUSTIC_SODA_GRAIN.get());
+			helper.assertTrue(caustic >= 32, "caustic grains " + caustic + "; cell " + cell.getStatus() + " "
+				+ cell.getTank().getTotalAmount() + " mB, converted " + cell.conversion() + ", drum "
+				+ drum.getStatus() + " " + drum.getTank().getTotalAmount() + " mB");
+		}).thenExecute(() -> {
+			int total = cell.getTank().getTotalAmount() + cell.getLiquor().getAmount() + drum.getTank().getTotalAmount();
+			helper.assertTrue(total <= 2000, "electrolysis makes no liquid out of nothing: " + total + " mB");
+		}).thenSucceed();
+	}
+
 	@GameTest(template = "empty_15", timeoutTicks = TICKS * 5)
 	public static void electrolyzerSplitsItsThreeOutlets(GameTestHelper helper) {
 		helper.setBlock(new BlockPos(4, 1, 4), AllBlocks.ELECTROLYZER.get().defaultBlockState());
 		ElectrolyzerBlockEntity cell = (ElectrolyzerBlockEntity) helper.getBlockEntity(new BlockPos(4, 1, 4));
 		cell.getTank().fill(new FluidStack(AllFluids.HYDROGEN.get().getSource(), 100), FluidAction.EXECUTE);
 		cell.getTank().fill(new FluidStack(AllFluids.CHLORINE.get().getSource(), 100), FluidAction.EXECUTE);
-		cell.getTank().fill(new FluidStack(Fluids.WATER, 500), FluidAction.EXECUTE);
+		cell.getTank().fill(GameTestFixtures.declared(.5, Map.of("NaOH", 2d, "NaCl", 1d), 500), FluidAction.EXECUTE);
 		IFluidHandler top = cell.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.UP).orElseThrow(AssertionError::new);
 		IFluidHandler bottom = cell.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.DOWN).orElseThrow(AssertionError::new);
 		IFluidHandler side = cell.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH).orElseThrow(AssertionError::new);
@@ -266,12 +347,14 @@ public class SupportMachineGameTests {
 			"the top outlet gives hydrogen");
 		helper.assertTrue(side.drain(1000, FluidAction.SIMULATE).getFluid() == AllFluids.CHLORINE.get().getSource(),
 			"the side outlet gives chlorine");
-		FluidStack liquor = bottom.drain(1000, FluidAction.SIMULATE);
-		helper.assertTrue(!liquor.isEmpty() && !liquor.getFluid().getFluidType().isLighterThanAir(),
-			"the bottom outlet gives the liquor; got " + liquor.getFluid());
 		helper.assertTrue(top.fill(new FluidStack(Fluids.WATER, 100), FluidAction.SIMULATE) == 0
 			&& side.fill(new FluidStack(Fluids.WATER, 100), FluidAction.SIMULATE) > 0, "only the side takes feed");
-		helper.succeed();
+		helper.assertTrue(bottom.drain(1000, FluidAction.SIMULATE).isEmpty(), "no liquor before the cell has released a batch");
+		helper.startSequence().thenIdle(TICKS).thenExecute(() -> {
+			FluidStack liquor = bottom.drain(1000, FluidAction.SIMULATE);
+			helper.assertTrue(liquor.getAmount() == 500 && com.yu1745.chemicaladdon.fluid.Mixture.isMixture(liquor),
+				"two thirds converted: the bottom outlet gives the batch; got " + liquor.getAmount() + " mB " + liquor.getFluid());
+		}).thenSucceed();
 	}
 
 	@GameTest(template = "empty_15")
