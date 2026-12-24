@@ -125,4 +125,36 @@ public class SodaGameTests {
 			.thenExecute(() -> helper.assertTrue(out(helper, AllItems.SODIUM_BICARBONATE_GRAIN.get()) == 0, "nothing raw"))
 			.thenSucceed();
 	}
+
+	/** P5 from ammoniated brine to clean bicarbonate: carbonated in the tower, pumped into the filter, off as grains. */
+	@GameTest(template = "empty_15", timeoutTicks = SECOND * 150)
+	public static void towerSlurryIsPumpedIntoTheFilter(GameTestHelper helper) {
+		var tower = TowerGameTests.buildTower(helper, 9, java.util.Set.of(3, 6), java.util.Set.of(1, 2));
+		IFluidHandler sides = tower.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH).orElseThrow(AssertionError::new);
+		sides.fill(GameTestFixtures.declared(4, Map.of("NaCl", 20d, "NH3", 20d), 4000), FluidAction.EXECUTE);
+		BlockPos core = new BlockPos(6, 2, 2);
+		var filter = filter(helper, core, 64);
+		// the pump sits between tower and filter; cogwheels beside it bring in the drive
+		helper.setBlock(new BlockPos(5, 2, 2), com.simibubi.create.AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST));
+		for (int z = 3; z <= 5; z++)
+			helper.setBlock(new BlockPos(5, 2, z), com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+		IFluidHandler port = back(helper, core);
+		var soda = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "sodium_bicarbonate");
+		java.util.function.BooleanSupplier carbonate = () -> {
+			if (tower.getTank().getFluids().stream().filter(com.yu1745.chemicaladdon.fluid.Miscibility::isGas).mapToInt(FluidStack::getAmount).sum() < 2000)
+				sides.fill(new FluidStack(com.yu1745.chemicaladdon.registry.AllFluids.CARBON_DIOXIDE.get().getSource(), 1000), FluidAction.EXECUTE);
+			return GameTestFixtures.solids(tower.getTank()).getOrDefault(soda, 0) > 1000;
+		};
+		int[] liquor = {0};
+		GameTestFixtures.waitFor(helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(carbonate.getAsBoolean(), "crystals at the bottom: " + GameTestFixtures.solids(tower.getTank())))
+			.thenExecute(() -> motor(helper, new BlockPos(6, 2, 5), Direction.WEST, 128)), () -> {
+				carbonate.getAsBoolean();
+				port.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
+				liquor[0] += port.drain(Integer.MAX_VALUE, FluidAction.EXECUTE).getAmount();
+				return out(helper, AllItems.SODIUM_BICARBONATE_GRAIN.get()) >= 32 && liquor[0] >= 2000;
+			})
+			.thenExecute(() -> helper.assertTrue(filter.getStatus() != DrumFilterBlockEntity.Status.NO_WASH, "still running"))
+			.thenSucceed();
+	}
 }

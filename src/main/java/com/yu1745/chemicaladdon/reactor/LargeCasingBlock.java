@@ -45,11 +45,16 @@ public class LargeCasingBlock extends Block implements EntityBlock, LargeCasing 
 		default boolean hasCrossShaft() {
 			return false;
 		}
+
+		/** Stands upright: the core is the middle of the top storey, depth counts down, and only a shaft from above drives it. */
+		default boolean isUpright() {
+			return false;
+		}
 	}
 
 	static final String UNNAMED = "block.chemicaladdon.machine_part";
-	private static final int MAX_DEPTH = 3;
-	/** offset from the core: along its facing, across (0..2 = -1..1, to its clockwise side) and up (0..2 = -1..1) */
+	private static final int MAX_DEPTH = 4;
+	/** offset from the core: along its facing, across (0..2 = -1..1, to its clockwise side) and up (0..2 = -1..1); upright: down, across, and along the facing */
 	static final IntegerProperty ALONG = IntegerProperty.create("along", 0, MAX_DEPTH - 1);
 	static final IntegerProperty ACROSS = IntegerProperty.create("across", 0, 2);
 	static final IntegerProperty UP = IntegerProperty.create("up", 0, 2);
@@ -76,6 +81,8 @@ public class LargeCasingBlock extends Block implements EntityBlock, LargeCasing 
 
 	private static BlockPos offset(BlockPos core, BlockState casing, int sign) {
 		Direction front = casing.getValue(BlockStateProperties.HORIZONTAL_FACING);
+		if (casing.getBlock() instanceof LargeColumnCasingBlock) return core.below(sign * along(casing))
+			.relative(front.getClockWise(), sign * (casing.getValue(ACROSS) - 1)).relative(front, sign * (casing.getValue(UP) - 1));
 		return core.relative(front, sign * along(casing))
 			.relative(front.getClockWise(), sign * (casing.getValue(ACROSS) - 1)).above(sign * (casing.getValue(UP) - 1));
 	}
@@ -83,12 +90,12 @@ public class LargeCasingBlock extends Block implements EntityBlock, LargeCasing 
 	private static void each(BlockState core, Consumer<BlockState> casing) {
 		Direction front = core.getValue(BlockStateProperties.HORIZONTAL_FACING);
 		BlockState gear = AllBlocks.LARGE_GEAR_CASING.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, front);
-		BlockState base = AllBlocks.LARGE_CASING.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, front);
-		boolean shaft = ((Core) core.getBlock()).hasCrossShaft();
+		BlockState base = (((Core) core.getBlock()).isUpright() ? AllBlocks.LARGE_COLUMN_CASING.get() : AllBlocks.LARGE_CASING.get()).defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, front);
+		boolean shaft = ((Core) core.getBlock()).hasCrossShaft(), upright = ((Core) core.getBlock()).isUpright();
 		for (int along = 0; along < ((Core) core.getBlock()).depth(); along++) for (int across = 0; across < 3; across++) for (int up = 0; up < 3; up++)
 			if (shaft && along == 0 && across != 1 && up == 1) casing.accept(AllBlocks.LARGE_SHAFT_CASING.get().defaultBlockState()
 				.setValue(BlockStateProperties.HORIZONTAL_FACING, front).setValue(ACROSS, across).setValue(UP, up));
-			else if (!shaft && along == 0 && (across == 1) != (up == 1)) casing.accept(gear.setValue(ACROSS, across).setValue(UP, up));
+			else if (!shaft && !upright && along == 0 && (across == 1) != (up == 1)) casing.accept(gear.setValue(ACROSS, across).setValue(UP, up));
 			else if (along != 0 || across != 1 || up != 1) casing.accept(base.setValue(ALONG, along).setValue(ACROSS, across).setValue(UP, up));
 	}
 

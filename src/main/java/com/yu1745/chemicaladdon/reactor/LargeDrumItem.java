@@ -22,6 +22,8 @@ public class LargeDrumItem extends BlockItem {
 		if (core != null && getBlock() instanceof RotaryKilnBlock && context.getLevel().getBlockState(core).is(getBlock())
 			&& context.getLevel().getBlockState(core).getValue(LargeDrumBlock.HORIZONTAL_FACING).getAxis() == clicked.getAxis())
 			return super.place(BlockPlaceContext.at(context, core.relative(clicked), clicked));
+		if (getBlock() instanceof LargeCasingBlock.Core machine && machine.isUpright())
+			return super.place(BlockPlaceContext.at(context, context.getClickedPos().above(machine.depth() - 1), Direction.UP));
 		InteractionResult result = super.place(context);
 		if (result != InteractionResult.FAIL) return result;
 		Direction face = context.getClickedFace();

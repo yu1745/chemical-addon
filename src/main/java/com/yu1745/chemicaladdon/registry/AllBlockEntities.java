@@ -161,6 +161,11 @@ public class AllBlockEntities {
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.DrumFilterBlockEntity::new, AllBlocks.DRUM_FILTER.get())
 					.build(null));
 
+	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.HearthRoasterBlockEntity>> HEARTH_ROASTER =
+			REGISTER.register("hearth_roaster",
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.HearthRoasterBlockEntity::new, AllBlocks.HEARTH_ROASTER.get())
+					.build(null));
+
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.JawCrusherBlockEntity>> JAW_CRUSHER =
 			REGISTER.register("jaw_crusher",
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.JawCrusherBlockEntity::new, AllBlocks.JAW_CRUSHER.get())
@@ -179,7 +184,7 @@ public class AllBlockEntities {
 
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.LargeCasingBlock.Entity>> LARGE_CASING =
 			REGISTER.register("large_casing",
-				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.LargeCasingBlock.Entity::new, AllBlocks.LARGE_CASING.get())
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.LargeCasingBlock.Entity::new, AllBlocks.LARGE_CASING.get(), AllBlocks.LARGE_COLUMN_CASING.get())
 					.build(null));
 
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.RotaryKilnBlockEntity>> ROTARY_KILN =

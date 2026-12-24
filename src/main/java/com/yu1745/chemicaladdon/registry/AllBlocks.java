@@ -390,6 +390,26 @@ public class AllBlocks {
 			.build()
 			.register();
 
+	/** Unseen body of upright machines. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.LargeColumnCasingBlock> LARGE_COLUMN_CASING =
+		REGISTRATE.block("large_column_casing", com.yu1745.chemicaladdon.reactor.LargeColumnCasingBlock::new)
+			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion().noLootTable()
+				.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
+			.setData(com.tterrag.registrate.providers.ProviderType.LANG, com.tterrag.registrate.util.nullness.NonNullBiConsumer.noop())
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
+			.register();
+
+	/** P6: burns pyrite and sulfur in air. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.HearthRoasterBlock> HEARTH_ROASTER =
+		REGISTRATE.block("hearth_roaster", com.yu1745.chemicaladdon.reactor.HearthRoasterBlock::new)
+			.properties(p -> p.mapColor(MapColor.COLOR_RED).strength(3.0f, 6.0f).noOcclusion())
+			.lang("Multiple Hearth Roaster")
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
+			.item(com.yu1745.chemicaladdon.reactor.LargeDrumItem::new)
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/hearth_roaster_item")))
+			.build()
+			.register();
+
 	/** P4: lifts solids straight up. */
 	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.BucketElevatorBlock> BUCKET_ELEVATOR =
 		REGISTRATE.block("bucket_elevator", com.yu1745.chemicaladdon.reactor.BucketElevatorBlock::new)
