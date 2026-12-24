@@ -1799,6 +1799,94 @@ def make_roaster_grate():
     save("roaster_grate.png", img)
 
 
+def make_roaster_glass():
+    """Cutout heat-resistant furnace observation glass (32x32, mostly alpha-0) with slim frame,
+    subtle corner soot, and crisp diagonal glints so glowing beds & arms stay clearly readable."""
+    n = 32
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            b = min(x, y, n - 1 - x, n - 1 - y)
+            if b == 0:
+                px[x, y] = IR_HI if (x == 0 or y == 0) else IR_DEEP
+            elif b == 1:
+                px[x, y] = IR_DARK if (x % 6 == 0 or y % 6 == 0) else IR_MID
+            else:
+                # Subtle opaque soot flecks strictly hugging the outer corners (no translucency!)
+                d_corner = min(
+                    math.hypot(x - 1, y - 1),
+                    math.hypot(x - (n - 2), y - 1),
+                    math.hypot(x - 1, y - (n - 2)),
+                    math.hypot(x - (n - 2), y - (n - 2)),
+                )
+                if d_corner < 4.2 and (x + y) % 2 == 0 and hash2(x, y, 761) > 0.35:
+                    px[x, y] = hex_rgba("#2b231e", 255)
+    # Corner brass glazing rivets
+    for rx, ry in ((1, 1), (n - 2, 1), (1, n - 2), (n - 2, n - 2)):
+        px[rx, ry] = BR_HI
+    # Crisp slender diagonal specular glints (leave massive clear view!)
+    glints = [
+        (5, 4), (6, 4), (4, 5), (5, 5), (4, 6),
+        (7, 5), (6, 6), (5, 7),
+        (22, 10), (23, 9), (23, 10), (22, 11), (24, 11),
+        (25, 25), (26, 24), (26, 25), (24, 26),
+    ]
+    for gx, gy in glints:
+        px[gx, gy] = hex_rgba("#d8e6ea", 255)
+    save("roaster_glass.png", img)
+
+
+def make_roaster_peephole():
+    """Cutout cast-iron & brass peephole bezel (16x16, alpha-0 center) for side inspection doors."""
+    n = 16
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    px = img.load()
+    cx = cy = 7.5
+    for y in range(n):
+        for x in range(n):
+            d = math.hypot(x - cx, y - cy)
+            if d > 5.0:
+                if min(x, y, n - 1 - x, n - 1 - y) == 0:
+                    px[x, y] = IR_DEEP
+                elif d > 6.2:
+                    px[x, y] = mix(IR_DARK, IR_HI, 0.55 if (x + y < 15) else 0.25)
+                else:
+                    px[x, y] = BR_HI if (x + y < 15) else BR_DARK
+    # Corner mounting bolts
+    for rx, ry in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        px[rx, ry] = IR_SPEC
+    # Crisp diagonal glass glint inside the peephole aperture
+    for gx, gy in ((5, 5), (6, 5), (5, 6), (10, 10)):
+        px[gx, gy] = hex_rgba("#dce8ec", 255)
+    save("roaster_peephole.png", img)
+
+
+def make_roaster_door():
+    """Heavy cast-iron gas-tight furnace inspection door with sealing rim, dog bolts & soot patina."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            b = min(x, y, n - 1 - x, n - 1 - y)
+            v = (hash2(x, y, 769) - 0.5) * 0.10
+            if b == 0:
+                px[x, y] = GG_OIL
+            elif b == 1:
+                px[x, y] = mix(IR_MID, IR_SPEC, 0.5 if (x == 1 or y == 1) else 0.15)
+            elif b == 2:
+                px[x, y] = IR_DEEP
+            else:
+                c = mix(IR_DARK, IR_MID, 0.44 + v)
+                if hash2(x, y, 773) > 0.72:
+                    c = mix(c, KS_RUST, 0.24)
+                px[x, y] = c
+    for rx, ry in ((2, 2), (7, 2), (8, 2), (13, 2), (2, 13), (7, 13), (8, 13), (13, 13)):
+        px[rx, ry] = IR_SPEC
+    save("roaster_door.png", img)
+
+
 def main():
     make_electrolyzer()
     make_settling_basin()
@@ -1862,6 +1950,9 @@ def main():
     make_roaster_bed_cold()
     make_roaster_bed_embers()
     make_roaster_grate()
+    make_roaster_glass()
+    make_roaster_peephole()
+    make_roaster_door()
     print("Generated machine textures in", TEX)
 
 

@@ -113,7 +113,7 @@ def rot_box_x_target(name, x0, x1, y_c, z_c, h, d, oy, oz, deg, tex, uv_mode="fu
     return box(name, f, t, tex, sides=sides, rot=(8, oy, oz, "x", deg), uv_mode=uv_mode, uv_map=uv_map, rot_map=rot_map)
 
 
-def write_model(name, textures, elements, display=None):
+def write_model(name, textures, elements, display=None, render_type=None):
     # Sanity check every element
     for e in elements:
         for k in ("from", "to"):
@@ -124,11 +124,16 @@ def write_model(name, textures, elements, display=None):
         "textures": textures,
         "elements": elements,
     }
+    if render_type is not None:
+        data["render_type"] = render_type
     if display is not None:
         data["display"] = display
     OUT.mkdir(parents=True, exist_ok=True)
     # Compact element-per-line formatting matching existing machine models
-    lines = ["{", ' "parent": "minecraft:block/block",', ' "textures": {']
+    lines = ["{", ' "parent": "minecraft:block/block",']
+    if render_type is not None:
+        lines.append(f' "render_type": {json.dumps(render_type)},')
+    lines.append(' "textures": {')
     tex_items = list(textures.items())
     for i, (k, v) in enumerate(tex_items):
         comma = "," if i < len(tex_items) - 1 else ""
@@ -1331,7 +1336,7 @@ def build_drum_filter_item(frame_els, drum_els, pinion_els, cake_els):
 # 5. MULTIPLE HEARTH ROASTER (Herreshoff Pyrite Furnace, 3x3 wide, 4 storeys high)
 # ==============================================================================
 
-HR_TEX = {
+HR_TEX_BASE = {
     "brick": "chemicaladdon:block/roaster_brick",
     "frame": "chemicaladdon:block/heavy_frame_iron",
     "frame_top": "chemicaladdon:block/heavy_frame_top",
@@ -1348,6 +1353,13 @@ HR_TEX = {
     "bed": "chemicaladdon:block/roaster_bed_cold",
     "embers": "chemicaladdon:block/roaster_bed_embers",
     "grate": "chemicaladdon:block/roaster_grate",
+    "particle": "chemicaladdon:block/roaster_brick",
+}
+HR_TEX = {
+    **HR_TEX_BASE,
+    "glass": "chemicaladdon:block/roaster_glass",
+    "peephole": "chemicaladdon:block/roaster_peephole",
+    "door": "chemicaladdon:block/roaster_door",
     "particle": "chemicaladdon:block/roaster_brick",
 }
 
@@ -1380,9 +1392,84 @@ def _hr_oct_floor(e, prefix, y0, y1, tex_top, tex_bot, grated_center=False):
                      rot=(8, 8, 8, "y", 45), uv_mode="full"))
 
 
-def _hr_storey_shell(e, prefix, sill_y=2.0, hoop_bot_y0=1.6, hoop_bot_y1=3.6, arch_top=13.0):
-    """Octagonal red-brown brick masonry shell with wide arched openings (~20 wide, y=4..13) on ALL 4 sides,
-    bound with riveted iron hoops and vertical buckstay tie bars."""
+def _hr_glass_window_z(e, prefix, tag, z_center, y_bot=3.8, y_top=12.6):
+    """Recessed 3-bay heat-resistant cutout observation glass in a riveted iron frame
+    spanning the front/back brick arch opening (x=-2..18, y=y_bot..y_top).
+    Pane thickness 0.3 with BOTH north & south faces visible; mullions sit outside central shaft (5.4..10.6)."""
+    fz0, fz1 = z_center - 0.25, z_center + 0.25
+    pz0, pz1 = z_center - 0.13, z_center + 0.13
+    # Outer riveted iron glazing frame (tucked inside jambs/sill/lintel, clear of corbel faces)
+    e.append(box(f"{prefix}_gf_b_{tag}", (-1.92, y_bot - 0.04, fz0), (17.92, y_bot + 0.65, fz1), "frame", uv_mode="full"))
+    e.append(box(f"{prefix}_gf_t_{tag}", (-1.92, y_top - 0.65, fz0), (17.92, y_top + 0.04, fz1), "frame", uv_mode="full"))
+    e.append(box(f"{prefix}_gf_l_{tag}", (-1.92, y_bot + 0.65, fz0), (-1.15, y_top - 0.65, fz1), "frame", uv_mode="full"))
+    e.append(box(f"{prefix}_gf_r_{tag}", (17.15, y_bot + 0.65, fz0), (17.92, y_top - 0.65, fz1), "frame", uv_mode="full"))
+    # Two slim vertical iron mullions flanking the central shaft (5.4..10.6 stays wide open!)
+    e.append(box(f"{prefix}_gf_m1_{tag}", (4.4, y_bot + 0.65, fz0), (4.9, y_top - 0.65, fz1), "frame", uv_mode="full"))
+    e.append(box(f"{prefix}_gf_m2_{tag}", (11.1, y_bot + 0.65, fz0), (11.6, y_top - 0.65, fz1), "frame", uv_mode="full"))
+    # 3 near-square cutout glass panes (both faces visible from outside AND inside!)
+    gy0, gy1 = y_bot + 0.65, y_top - 0.65
+    for idx, (gx0, gx1) in enumerate(((-1.15, 4.4), (4.9, 11.1), (11.6, 17.15))):
+        e.append(box(f"{prefix}_gl_{tag}_{idx}", (gx0, gy0, pz0), (gx1, gy1, pz1),
+                     "glass", sides=("north", "south"), uv_mode="full"))
+
+
+def _hr_inspection_door_x(e, prefix, tag, x_center, outward_sign):
+    """Gas-tight hinged cast-iron inspection door closing the side arch opening (z=-2..18, y=3.8..12.6),
+    with sealing rim, dual hinge knuckles (north edge), brass latch wheel & dog bolts (south edge),
+    and a centered 4.8x4.8 cutout glass peephole (y=4.8..9.6) showing the glowing bed & arms."""
+    dx0, dx1 = x_center - 0.25, x_center + 0.25
+    px0, px1 = x_center - 0.13, x_center + 0.13
+    # Helper to push proud hardware strictly outward (never inward toward spinning arms!)
+    def proud(d0, d1):
+        a = x_center + outward_sign * d0
+        b = x_center + outward_sign * d1
+        return (min(a, b), max(a, b))
+
+    # Door leaf split cleanly around peephole aperture (z=5.6..10.4, y=4.8..9.6)
+    e.append(box(f"{prefix}_dr_b_{tag}", (dx0, 3.75, -1.92), (dx1, 4.8, 17.92), "door", uv_mode="full"))
+    e.append(box(f"{prefix}_dr_t_{tag}", (dx0, 9.6, -1.92), (dx1, 12.65, 17.92), "door", uv_mode="full"))
+    e.append(box(f"{prefix}_dr_n_{tag}", (dx0, 4.8, -1.92), (dx1, 9.6, 5.6), "door", uv_mode="full"))
+    e.append(box(f"{prefix}_dr_s_{tag}", (dx0, 4.8, 10.4), (dx1, 9.6, 17.92), "door", uv_mode="full"))
+
+    # Raised sealing rim around the door perimeter (proud 0.26..0.72, clear of door leaf & corbels)
+    rx0, rx1 = proud(0.26, 0.72)
+    e.append(box(f"{prefix}_drm_b_{tag}", (rx0, 3.8, -1.88), (rx1, 4.55, 17.88), "flange", uv_mode="full"))
+    e.append(box(f"{prefix}_drm_t_{tag}", (rx0, 11.85, -1.88), (rx1, 12.56, 17.88), "flange", uv_mode="full"))
+    e.append(box(f"{prefix}_drm_n_{tag}", (rx0, 4.55, -1.88), (rx1, 11.85, -1.05), "flange", uv_mode="full"))
+    e.append(box(f"{prefix}_drm_s_{tag}", (rx0, 4.55, 17.05), (rx1, 11.85, 17.88), "flange", uv_mode="full"))
+
+    # Dual heavy hinges along north edge (strap + brass knuckle)
+    hx0, hx1 = proud(0.73, 1.04)
+    kx0, kx1 = proud(0.66, 1.20)
+    for idx, hy in enumerate((5.1, 10.1)):
+        e.append(box(f"{prefix}_dh_st_{tag}_{idx}", (hx0, hy, -1.75), (hx1, hy + 1.1, 2.8), "frame", uv_mode="full"))
+        e.append(box(f"{prefix}_dh_kn_{tag}_{idx}", (kx0, hy - 0.25, -1.96), (kx1, hy + 1.35, -0.7), "brass", uv_mode="full"))
+
+    # Latch bar, brass clamping dog bolts & central brass handwheel on south edge
+    lx0, lx1 = proud(0.73, 1.02)
+    wx0, wx1 = proud(0.92, 1.26)
+    e.append(box(f"{prefix}_dl_bar_{tag}", (lx0, 4.8, 15.65), (lx1, 11.6, 16.55), "frame", uv_mode="full"))
+    for idx, dy in enumerate((5.1, 10.3)):
+        e.append(box(f"{prefix}_dl_dg_{tag}_{idx}", (kx0, dy, 14.95), (kx1, dy + 0.85, 17.2), "brass", uv_mode="full"))
+    # Latch wheel (rim box + brass cross spokes & hub)
+    e.append(box(f"{prefix}_dl_wh_{tag}", (wx0, 7.2, 14.7), (wx1, 9.2, 16.7), "brass_r", uv_mode="full"))
+    e.append(box(f"{prefix}_dl_hb_{tag}", (proud(1.27, 1.44)[0], 7.8, 15.3), (proud(1.27, 1.44)[1], 8.6, 16.1), "brass", uv_mode="full"))
+
+    # Peephole bezel frame (strictly proud 0.28..0.60 outside door leaf, zero overlap with aperture walls!)
+    bx0, bx1 = proud(0.28, 0.60)
+    e.append(box(f"{prefix}_ph_b_{tag}", (bx0, 4.3, 5.1), (bx1, 4.8, 10.9), "endp", uv_mode="full"))
+    e.append(box(f"{prefix}_ph_t_{tag}", (bx0, 9.6, 5.1), (bx1, 10.1, 10.9), "endp", uv_mode="full"))
+    e.append(box(f"{prefix}_ph_n_{tag}", (bx0, 4.8, 5.1), (bx1, 9.6, 5.6), "endp", uv_mode="full"))
+    e.append(box(f"{prefix}_ph_s_{tag}", (bx0, 4.8, 10.4), (bx1, 9.6, 10.9), "endp", uv_mode="full"))
+    # Cutout glass peephole pane (BOTH west & east faces visible!)
+    e.append(box(f"{prefix}_ph_gl_{tag}", (px0, 4.8, 5.6), (px1, 9.6, 10.4),
+                 "peephole", sides=("west", "east"), uv_mode="full"))
+
+
+def _hr_storey_shell(e, prefix, sill_y=2.0, hoop_bot_y0=1.6, hoop_bot_y1=3.6, arch_top=13.0, close_south_chute=False):
+    """Octagonal red-brown brick masonry shell with gas-tight closures on ALL 4 sides:
+    recessed heat-resistant cutout glass windows on front/back (Z) and hinged cast-iron
+    inspection doors with peepholes on left/right (X), bound with riveted iron hoops and buckstays."""
     # 4 chamfered diagonal brick corner piers (45 deg about (8, 8))
     # Width 18.6, outer radius ~23.2 -> strictly inside [-16, 32]!
     for idx, (f, t, ang) in enumerate((
@@ -1426,6 +1513,14 @@ def _hr_storey_shell(e, prefix, sill_y=2.0, hoop_bot_y0=1.6, hoop_bot_y1=3.6, ar
             e.append(box(f"{prefix}_lin_{tag}", (-2.0, arch_top - 0.4, p0 + 0.15), (18.0, arch_top + 0.25, p1 - 0.15), "endp", uv_mode="full"))
             e.append(box(f"{prefix}_cr1_{tag}", (-2.0, arch_top - 1.9, p0 + 0.2), (1.0, arch_top - 0.4, p1 - 0.2), "brick", uv_mode="full"))
             e.append(box(f"{prefix}_cr2_{tag}", (15.0, arch_top - 1.9, p0 + 0.2), (18.0, arch_top - 0.4, p1 - 0.2), "brick", uv_mode="full"))
+            zc = -14.3 if tag == "n" else 30.3
+            if close_south_chute and tag == "s":
+                # Base storey front: chute fills x=1.2..14.8, y=2.0..6.2; seal side aprons & put glass above y=6.35
+                e.append(box(f"{prefix}_ap_l_{tag}", (-1.9, 3.76, zc - 0.26), (1.25, 6.32, zc + 0.26), "door", uv_mode="full"))
+                e.append(box(f"{prefix}_ap_r_{tag}", (14.75, 3.76, zc - 0.26), (17.9, 6.32, zc + 0.26), "door", uv_mode="full"))
+                _hr_glass_window_z(e, prefix, tag, zc, y_bot=6.35, y_top=12.6)
+            else:
+                _hr_glass_window_z(e, prefix, tag, zc, y_bot=3.8, y_top=12.6)
         else:
             e.append(box(f"{prefix}_jl_{tag}", (p0 + 0.2, 0.0, -6.0), (p1 - 0.2, 16.0, -2.0), "brick", uv_mode="full"))
             e.append(box(f"{prefix}_jr_{tag}", (p0 + 0.2, 0.0, 18.0), (p1 - 0.2, 16.0, 22.0), "brick", uv_mode="full"))
@@ -1438,6 +1533,9 @@ def _hr_storey_shell(e, prefix, sill_y=2.0, hoop_bot_y0=1.6, hoop_bot_y1=3.6, ar
             e.append(box(f"{prefix}_lin_{tag}", (p0 + 0.15, arch_top - 0.4, -2.0), (p1 - 0.15, arch_top + 0.25, 18.0), "endp", uv_mode="full"))
             e.append(box(f"{prefix}_cr1_{tag}", (p0 + 0.2, arch_top - 1.9, -2.0), (p1 - 0.2, arch_top - 0.4, 1.0), "brick", uv_mode="full"))
             e.append(box(f"{prefix}_cr2_{tag}", (p0 + 0.2, arch_top - 1.9, 15.0), (p1 - 0.2, arch_top - 0.4, 18.0), "brick", uv_mode="full"))
+            xc = -14.3 if tag == "w" else 30.3
+            osign = -1.0 if tag == "w" else 1.0
+            _hr_inspection_door_x(e, prefix, tag, xc, osign)
 
 
 def build_hearth_roaster_top():
@@ -1477,8 +1575,16 @@ def build_hearth_roaster_top():
     e.append(box("hrt_hop_s", (16.4, 15.2, 11.2), (25.2, 16.0, 12.4), "brass", uv_mode="full"))
     e.append(box("hrt_hop_w", (16.4, 15.2, 4.8), (17.6, 16.0, 11.2), "brass", uv_mode="full"))
     e.append(box("hrt_hop_e", (24.0, 15.2, 4.8), (25.2, 16.0, 11.2), "brass", uv_mode="full"))
-    # Dark hopper throat inside ring
-    e.append(box("hrt_hop_in", (17.6, 15.2, 4.8), (24.0, 15.35, 11.2), "inner", uv_mode="full"))
+    # Gas-tight hinged iron feed flap / charging bell closing the hopper ring (y<=16.0!)
+    e.append(box("hrt_hop_lid", (17.6, 15.2, 4.8), (24.0, 15.65, 11.2), "door", uv_mode="full"))
+    e.append(box("hrt_hop_bell", (18.6, 15.65, 5.8), (22.92, 15.88, 10.2), "endp", uv_mode="full"))
+    e.append(box("hrt_hop_boss", (20.0, 15.88, 7.2), (21.6, 15.98, 8.8), "brass", uv_mode="full"))
+    # Hinge bar & knuckles along north edge of hopper ring
+    e.append(box("hrt_hop_hng", (18.2, 15.68, 4.25), (23.4, 15.94, 5.1), "frame", uv_mode="full"))
+    e.append(box("hrt_hop_kn1", (18.5, 15.62, 4.15), (19.6, 15.98, 5.2), "brass", uv_mode="full"))
+    e.append(box("hrt_hop_kn2", (22.0, 15.62, 4.15), (23.1, 15.98, 5.2), "brass", uv_mode="full"))
+    # Lifting handle / counterweight arm on south edge
+    e.append(box("hrt_hop_hdl", (20.2, 15.68, 10.35), (21.4, 15.96, 12.15), "brass", uv_mode="full"))
 
     # Gas pipe flanges on LEFT (x=-16), RIGHT (x=32), and BACK (z=-16) at y=8 beside the openings!
     e.append(box("hrt_gas_w", (-16.0, 5.0, 18.2), (-14.4, 11.0, 24.2),
@@ -1500,10 +1606,10 @@ def build_hearth_roaster_middle():
 
 def build_hearth_roaster_base():
     """Storey 3 (on ground): grated burner opening in center floor, heavy base ring + feet,
-    and front discharge chute within z=32."""
+    and front discharge chute with counterweighted gas-tight flap (within z=32)."""
     e = []
     _hr_oct_floor(e, "hrb", 0.0, 2.0, "inner", "hood", grated_center=True)
-    _hr_storey_shell(e, "hrb", sill_y=1.6, hoop_bot_y0=0.0, hoop_bot_y1=2.2, arch_top=13.0)
+    _hr_storey_shell(e, "hrb", sill_y=1.6, hoop_bot_y0=0.0, hoop_bot_y1=2.2, arch_top=13.0, close_south_chute=True)
 
     # Heavy corner anchor footpads seating the furnace cleanly on the ground (y=0..1.4)
     for idx, (fx, fz) in enumerate(((-15.5, -15.5), (-15.5, 27.5), (27.5, -15.5), (27.5, 27.5))):
@@ -1516,6 +1622,18 @@ def build_hearth_roaster_base():
     e.append(box("hrb_ch_wl", (1.2, 2.0, 28.2), (2.2, 6.2, 32.0), "hood", uv_mode="full"))
     e.append(box("hrb_ch_wr", (13.8, 2.0, 28.2), (14.8, 6.2, 32.0), "hood", uv_mode="full"))
     e.append(box("hrb_ch_lip", (2.0, 2.2, 31.2), (14.0, 2.95, 32.0), "brass", uv_mode="full"))
+    # Chute top hood sealing the gap between cheeks and glass window above (y=5.85..6.36)
+    e.append(box("hrb_ch_hood", (1.26, 5.85, 29.85), (14.74, 6.36, 31.55), "frame", uv_mode="full"))
+    # Counterweighted discharge flapper gate closing the chute mouth (within z<=32, clear of sill face 31.7!)
+    e.append(box("hrb_ch_flap", (2.22, 2.94, 31.12), (13.78, 5.86, 31.64), "door", uv_mode="full"))
+    e.append(box("hrb_ch_frib", (2.4, 3.25, 31.65), (13.6, 3.85, 31.92), "flange", uv_mode="full"))
+    # Hinge rod & brass knuckles along top edge of flap
+    e.append(box("hrb_ch_hrod", (1.1, 5.55, 31.1), (15.5, 6.08, 31.76), "frame", uv_mode="full"))
+    e.append(box("hrb_ch_kn1", (3.2, 5.42, 31.02), (4.6, 6.18, 31.86), "brass", uv_mode="full"))
+    e.append(box("hrb_ch_kn2", (11.4, 5.42, 31.02), (12.8, 6.18, 31.86), "brass", uv_mode="full"))
+    # Side counterweight lever arm + brass counterweight bob (right side of chute, strictly z<=32)
+    e.append(box("hrb_ch_arm", (14.95, 5.52, 31.18), (16.9, 6.05, 31.66), "frame", uv_mode="full"))
+    e.append(box("hrb_ch_cwt", (15.95, 4.95, 30.85), (17.25, 6.45, 31.95), "brass", uv_mode="full"))
     return e
 
 
@@ -1650,10 +1768,10 @@ def main():
     write_model("hearth_roaster_top", HR_TEX, hr_top)
     write_model("hearth_roaster_middle", HR_TEX, hr_mid)
     write_model("hearth_roaster_base", HR_TEX, hr_base)
-    write_model("hearth_roaster_bed", HR_TEX, hr_bed)
-    write_model("hearth_roaster_embers", HR_TEX, hr_embers)
-    write_model("hearth_roaster_arms", HR_TEX, hr_arms)
-    write_model("hearth_roaster_item", HR_TEX, hr_item, display=ITEM_DISPLAY_LARGE)
+    write_model("hearth_roaster_bed", HR_TEX_BASE, hr_bed)
+    write_model("hearth_roaster_embers", HR_TEX_BASE, hr_embers)
+    write_model("hearth_roaster_arms", HR_TEX_BASE, hr_arms)
+    write_model("hearth_roaster_item", HR_TEX, hr_item, display=ITEM_DISPLAY_LARGE, render_type="minecraft:cutout")
 
     counts = {
         "jaw_crusher_frame": len(jc_frame),
