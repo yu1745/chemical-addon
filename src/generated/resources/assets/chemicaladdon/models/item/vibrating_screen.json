@@ -1,3 +1,22 @@
 {
-  "parent": "chemicaladdon:block/vibrating_screen_item"
+  "parent": "chemicaladdon:block/vibrating_screen_item",
+  "display": {
+    "gui": {
+      "rotation": [
+        24,
+        140,
+        0
+      ],
+      "scale": [
+        0.56,
+        0.56,
+        0.56
+      ],
+      "translation": [
+        0.4,
+        0.2,
+        0
+      ]
+    }
+  }
 }

@@ -253,11 +253,11 @@ def _form_tall_peak(s, pal, rng, small=False):
 
 def _form_flat_powder(s, pal, rng, small=False):
     """Wide flat-topped soda ash powder mound."""
-    h = 4.2 if small else 7.2
-    w = 5.5 if small else 7.5
+    h = 5.4 if small else 7.2
+    w = 4.6 if small else 7.5
     base = 13 if small else 14
     layer = item_art.heap(8, base, w, h, rng)
-    cut = base - (h - 1.2)
+    cut = base - (h - (1.8 if small else 1.2))
     layer = {c: i for c, i in layer.items() if c[1] + 0.5 >= cut}
     for x, y in list(layer):
         if y + 0.5 < cut + 1.2:
@@ -277,11 +277,6 @@ def _form_chalk_blocks(s, pal, rng, small=False):
 
 def _form_floc_pad(s, pal, rng, small=False):
     """Soft rounded stacked precipitate wafers (magnesium hydroxide)."""
-    if small:
-        cells = item_art.poly_cells([(4, 9), (11, 8), (12, 12), (5, 13)])
-        s.stamp({c: LIGHT if c[1] < 11 else MID for c in cells}, pal)
-        return
-
     def wafer(cx, cy, rx, ry):
         cells = {(x, y) for x in range(N) for y in range(N)
                  if ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1.0}
@@ -291,6 +286,10 @@ def _form_floc_pad(s, pal, rng, small=False):
             dx = x + 0.5 - cx
             layer[(x, y)] = HIGH if dy < -0.8 and dx < 0.8 else LIGHT if dy < 0.5 else MID if dy < 1.5 else SHADOW
         return layer
+
+    if small:
+        s.stamp(wafer(8.0, 10.0, 3.8, 2.8), pal)
+        return
 
     s.stamp(wafer(9.5, 6.2, 4.3, 2.7), pal)
     s.stamp(wafer(6.5, 10.6, 5.2, 3.1), pal)

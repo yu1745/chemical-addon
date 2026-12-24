@@ -233,7 +233,7 @@ public class AllBlocks {
 			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/" + ctx.getName()))
 				.transforms()
 				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
-				.rotation(24, 42, 0).translation(0, 0, 0).scale(0.62f)
+				.rotation(24, 138, 0).translation(0, 0, 0).scale(0.53f)
 				.end().end())
 			.build()
 			.register();
@@ -273,7 +273,7 @@ public class AllBlocks {
 			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/" + ctx.getName()))
 				.transforms()
 				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
-				.rotation(28, 225, 0).translation(0, 0, 0).scale(0.56f)
+				.rotation(28, 225, 0).translation(0, 0, 0).scale(0.72f)
 				.end().end())
 			.build().register();
 	public static final BlockEntry<FilterPressPartBlock> FILTER_PRESS_SCREEN = filterPressPart("filter_press_screen", "Filter Press Screen", 55, 225, 0.62f);
@@ -337,7 +337,11 @@ public class AllBlocks {
 					"block/acid_synthesizer_" + st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF).getSerializedName()
 						+ (st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT) ? "_lit" : "")))).build()))
 			.item()
-			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/acid_synthesizer_item")))
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/acid_synthesizer_item"))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(28, 45, 0).translation(-0.6f, -2.8f, 0).scale(0.41f)
+				.end().end())
 			.build()
 			.register();
 
@@ -348,7 +352,11 @@ public class AllBlocks {
 			.lang("Rotary Kiln")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
 			.item(com.yu1745.chemicaladdon.reactor.LargeDrumItem::new)
-			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/rotary_kiln_item")))
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/rotary_kiln_item"))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(22, 138, 0).translation(0.5f, -0.5f, 0).scale(0.32f)
+				.end().end())
 			.build()
 			.register();
 
@@ -359,7 +367,11 @@ public class AllBlocks {
 			.lang("Ball Mill")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
 			.item(com.yu1745.chemicaladdon.reactor.LargeDrumItem::new)
-			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/ball_mill_item")))
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/ball_mill_item"))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(22, 138, 0).translation(0.6f, 0.3f, 0).scale(0.37f)
+				.end().end())
 			.build()
 			.register();
 
@@ -370,7 +382,11 @@ public class AllBlocks {
 			.lang("Rod Mill")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
 			.item(com.yu1745.chemicaladdon.reactor.LargeDrumItem::new)
-			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/rod_mill_item")))
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/rod_mill_item"))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(22, 138, 0).translation(0.3f, 0.3f, 0).scale(0.30f)
+				.end().end())
 			.build()
 			.register();
 
@@ -399,7 +415,11 @@ public class AllBlocks {
 			.lang("Jaw Crusher")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
 			.item(com.yu1745.chemicaladdon.reactor.LargeDrumItem::new)
-			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/jaw_crusher_item")))
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/jaw_crusher_item"))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(24, 140, 0).translation(0, 0, 0).scale(0.65f)
+				.end().end())
 			.build()
 			.register();
 
@@ -410,7 +430,11 @@ public class AllBlocks {
 			.lang("Rotary Drum Filter")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
 			.item(com.yu1745.chemicaladdon.reactor.LargeDrumItem::new)
-			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/drum_filter_item")))
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/drum_filter_item"))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(24, 140, 0).translation(0.8f, 0.5f, 0).scale(0.59f)
+				.end().end())
 			.build()
 			.register();
 
@@ -444,7 +468,7 @@ public class AllBlocks {
 			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/bucket_elevator_item"))
 				.transforms()
 				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
-				.rotation(24, 140, 0).translation(0, -0.5f, 0).scale(0.64f)
+				.rotation(24, 140, 0).translation(0, 0, 0).scale(0.54f)
 				.end().end())
 			.build()
 			.register();
@@ -456,7 +480,11 @@ public class AllBlocks {
 			.lang("Vibrating Screen")
 			.blockstate(sections("feed", "middle", "outlet"))
 			.item()
-			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/vibrating_screen_item")))
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/vibrating_screen_item"))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(24, 140, 0).translation(0.4f, 0.2f, 0).scale(0.56f)
+				.end().end())
 			.build()
 			.register();
 
@@ -488,7 +516,7 @@ public class AllBlocks {
 			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/drum_flaker_item"))
 				.transforms()
 				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
-				.rotation(24, 42, 0).translation(0, -1.5f, 0).scale(0.54f)
+				.rotation(24, 138, 0).translation(0, -0.8f, 0).scale(0.51f)
 				.end().end())
 			.build()
 			.register();
@@ -506,7 +534,7 @@ public class AllBlocks {
 			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/" + ctx.getName()))
 				.transforms()
 				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
-				.rotation(22, 42, 0).translation(0, 0, 0).scale(0.72f)
+				.rotation(22, 138, 0).translation(0, 0, 0).scale(0.72f)
 				.end().end())
 			.tag(com.simibubi.create.AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag)
 			.build()
@@ -522,7 +550,7 @@ public class AllBlocks {
 			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/" + ctx.getName()))
 				.transforms()
 				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
-				.rotation(24, 42, 0).translation(0, -0.5f, 1.5f).scale(0.56f)
+				.rotation(24, 138, 0).translation(0.5f, 0, 0).scale(0.49f)
 				.end().end())
 			.build()
 			.register();
@@ -646,7 +674,7 @@ public class AllBlocks {
 				.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/" + ctx.getName()))
 					.transforms()
 					.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
-					.rotation(24, 42, 0).translation(0, -0.5f, 1.5f).scale(0.56f)
+					.rotation(24, 138, 0).translation(0.5f, 0, 0).scale(0.49f)
 					.end().end())
 				.build()
 				.register();

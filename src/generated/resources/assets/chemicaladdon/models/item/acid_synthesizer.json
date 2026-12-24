@@ -1,3 +1,22 @@
 {
-  "parent": "chemicaladdon:block/acid_synthesizer_item"
+  "parent": "chemicaladdon:block/acid_synthesizer_item",
+  "display": {
+    "gui": {
+      "rotation": [
+        28,
+        45,
+        0
+      ],
+      "scale": [
+        0.41,
+        0.41,
+        0.41
+      ],
+      "translation": [
+        -0.6,
+        -2.8,
+        0
+      ]
+    }
+  }
 }

@@ -1,3 +1,22 @@
 {
-  "parent": "chemicaladdon:block/rotary_kiln_item"
+  "parent": "chemicaladdon:block/rotary_kiln_item",
+  "display": {
+    "gui": {
+      "rotation": [
+        22,
+        138,
+        0
+      ],
+      "scale": [
+        0.32,
+        0.32,
+        0.32
+      ],
+      "translation": [
+        0.5,
+        -0.5,
+        0
+      ]
+    }
+  }
 }

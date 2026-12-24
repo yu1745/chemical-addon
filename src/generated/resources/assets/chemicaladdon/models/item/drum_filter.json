@@ -1,3 +1,22 @@
 {
-  "parent": "chemicaladdon:block/drum_filter_item"
+  "parent": "chemicaladdon:block/drum_filter_item",
+  "display": {
+    "gui": {
+      "rotation": [
+        24,
+        140,
+        0
+      ],
+      "scale": [
+        0.59,
+        0.59,
+        0.59
+      ],
+      "translation": [
+        0.8,
+        0.5,
+        0
+      ]
+    }
+  }
 }
