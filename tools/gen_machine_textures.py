@@ -1400,26 +1400,23 @@ def make_crusher_jaw_plate():
 
 
 def make_crusher_flywheel_rim():
-    """Heavy cast-iron flywheel outer rim with satin machined belt track and dark beveled shoulders."""
+    """Plain mid-grey machined steel flywheel outer tread (no glaring white highlights or segment stripes)."""
     n = 16
     img = Image.new("RGBA", (n, n))
     px = img.load()
-    prof = [0.14, 0.28, 0.54, 0.76, 0.88, 0.94, 0.90, 0.82, 0.86, 0.94, 0.88, 0.74, 0.52, 0.26, 0.14, 0.10]
+    # Flat satin mid-grey band with subtle dark bevel shoulders at top/bottom edges only
+    prof = [0.16, 0.34, 0.56, 0.62, 0.65, 0.66, 0.64, 0.62, 0.64, 0.66, 0.65, 0.62, 0.56, 0.34, 0.16, 0.12]
     for y in range(n):
         s = prof[y]
         for x in range(n):
-            v = (hash2(x, y, 521) - 0.5) * 0.08
+            # Subtle circumferential brushed grain along X (no vertical dark ticks separating segments!)
+            v = (hash2(x, y, 521) - 0.5) * 0.05
             if y in (0, 15):
-                c = GG_OIL
+                c = IR_DEEP
             elif y in (1, 14):
-                c = mix(IR_DEEP, IR_HI, 0.58 if y == 1 else 0.18)
+                c = mix(IR_DARK, MS_MID, 0.55 if y == 1 else 0.35)
             else:
-                c = mix(MS_DEEP, PL_SPEC, max(0.0, min(1.0, s * 0.84 + v)))
-                # Subtle brass edge pinstripe so wheel edge reads crisply
-                if y in (2, 13):
-                    c = mix(c, BR_MID, 0.35)
-                if x in (0, 8):
-                    c = mix(c, GG_OIL, 0.28)
+                c = mix(MS_DEEP, MS_HI, max(0.0, min(1.0, s + v)))
             px[x, y] = c
     save("crusher_flywheel_rim.png", img)
 
@@ -1477,28 +1474,36 @@ def make_elevator_casing_panel():
 
 
 def make_elevator_bucket():
-    """Scooped forged-steel elevator bucket with worn brass-tinted digging lip and side rivets."""
+    """Bright galvanised steel elevator scoop with warm brass/copper wear lip so buckets pop against dark casing."""
     n = 16
     img = Image.new("RGBA", (n, n))
     px = img.load()
+    GV_DARK = hex_rgba("#6e7a86")
+    GV_MID = hex_rgba("#99a6b3")
+    GV_HI = hex_rgba("#bcc8d4")
+    GV_SPEC = hex_rgba("#dce5ee")
     for y in range(n):
         for x in range(n):
             b = min(x, y, n - 1 - x, n - 1 - y)
-            v = (hash2(x, y, 557) - 0.5) * 0.10
+            v = (hash2(x, y, 557) - 0.5) * 0.09
             if y == 0:
-                px[x, y] = BR_SPEC if 2 <= x <= 13 else BR_HI
+                px[x, y] = BR_SPEC if 1 <= x <= 14 else BR_HI
             elif y == 1:
-                px[x, y] = BR_MID
+                px[x, y] = BR_HI if (x % 3 != 0) else BR_MID
+            elif y == 2:
+                px[x, y] = BR_DARK
             elif b == 0:
-                px[x, y] = MS_DEEP
+                px[x, y] = GV_DARK
             elif b == 1:
-                px[x, y] = mix(MS_MID, MS_HI, 0.6 if (x == 1 or y == 1) else 0.25)
+                px[x, y] = mix(GV_MID, GV_SPEC, 0.65 if (x == 1 or y == 1) else 0.20)
             else:
-                grad = (1.0 - y / 15.0) * 0.22
-                px[x, y] = mix(MS_DARK, MS_HI, 0.42 + grad + v)
-    # Corner rivets
+                # Subtle galvanised spangle sheen (clearly bright vs dark casing!)
+                spangle = (hash2(x // 2, y // 2, 563) - 0.5) * 0.16
+                grad = (1.0 - y / 15.0) * 0.18
+                px[x, y] = mix(GV_MID, GV_SPEC, max(0.0, min(1.0, 0.42 + grad + spangle + v)))
+    # Crisp dark rivet heads along corners for scale
     for rx, ry in ((2, 4), (13, 4), (2, 12), (13, 12), (7, 13), (8, 13)):
-        px[rx, ry] = PL_SPEC
+        px[rx, ry] = MS_DEEP
     save("elevator_bucket.png", img)
 
 

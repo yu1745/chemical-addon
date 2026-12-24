@@ -174,7 +174,7 @@ def ring_segments_x(prefix, x0, x1, r_in, r_out, cy, cz, tex_outer, tex_inner, t
             t = (sx1, cy + half_chord, cz + r_out)
             tex = {"south": tex_outer, "north": tex_inner, "east": tex_side, "west": tex_side}
             sides = ("south", "north") if side_skip else ("south", "north", "east", "west")
-            rm = {}
+            rm = {"south": 90, "north": 90}
         elif card == 180:  # bottom (-Y)
             f = (sx0, cy - r_out, cz - half_chord)
             t = (sx1, cy - r_in, cz + half_chord)
@@ -186,7 +186,7 @@ def ring_segments_x(prefix, x0, x1, r_in, r_out, cy, cz, tex_outer, tex_inner, t
             t = (sx1, cy + half_chord, cz - r_in)
             tex = {"north": tex_outer, "south": tex_inner, "east": tex_side, "west": tex_side}
             sides = ("north", "south") if side_skip else ("north", "south", "east", "west")
-            rm = {}
+            rm = {"north": 90, "south": 90}
         rot = (8, cy, cz, "x", rem) if rem != 0 else None
         els.append(box(f"{prefix}_{i}", f, t, tex, sides=sides, rot=rot, uv_mode="full", rot_map=rm))
     return els
@@ -550,191 +550,173 @@ BE_TEX = {
 
 
 def _be_corner_posts(e, y0=0.0, y1=16.0):
+    # Slim 1.4-unit corner angle-iron posts so buckets remain wide open and visible
     for tag, x0, x1, z0, z1 in (
-        ("nw", 0.0, 1.8, 0.0, 1.8),
-        ("ne", 14.2, 16.0, 0.0, 1.8),
-        ("sw", 0.0, 1.8, 14.2, 16.0),
-        ("se", 14.2, 16.0, 14.2, 16.0),
+        ("nw", 0.0, 1.4, 0.0, 1.4),
+        ("ne", 14.6, 16.0, 0.0, 1.4),
+        ("sw", 0.0, 1.4, 14.6, 16.0),
+        ("se", 14.6, 16.0, 14.6, 16.0),
     ):
         e.append(box(f"be_post_{tag}", (x0, y0, z0), (x1, y1, z1), "frame", uv_mode="full"))
 
 
 def _be_flange_collar(e, prefix, y0, y1, front_open=False, back_open=False, sides_open=False):
-    # Horizontal steel mating frame joining stacked elevator sections seamlessly
+    # Slim horizontal steel mating frame joining stacked elevator sections seamlessly
     if not back_open:
-        e.append(box(f"{prefix}_b", (1.8, y0, 0.0), (14.2, y1, 0.7), "flange", uv_mode="full"))
+        e.append(box(f"{prefix}_b", (1.4, y0, 0.0), (14.6, y1, 0.65), "flange", uv_mode="full"))
     if not front_open:
-        e.append(box(f"{prefix}_f", (1.8, y0, 15.3), (14.2, y1, 16.0), "flange", uv_mode="full"))
+        e.append(box(f"{prefix}_f", (1.4, y0, 15.35), (14.6, y1, 16.0), "flange", uv_mode="full"))
     if not sides_open:
-        e.append(box(f"{prefix}_l", (0.0, y0, 1.8), (0.8, y1, 14.2), "flange", uv_mode="full"))
-        e.append(box(f"{prefix}_r", (15.2, y0, 1.8), (16.0, y1, 14.2), "flange", uv_mode="full"))
+        e.append(box(f"{prefix}_l", (0.0, y0, 1.4), (0.65, y1, 14.6), "flange", uv_mode="full"))
+        e.append(box(f"{prefix}_r", (15.35, y0, 1.4), (16.0, y1, 14.6), "flange", uv_mode="full"))
 
 
 def _be_shaft_bearings(e, prefix):
     """Shaft runs along X at (y=8, z=8). Put crisp pillow blocks inset 0.08 from block edge
     so Create's shaft end face never z-fights with the bearing face."""
-    for tag, x0, x1 in (("l", 0.08, 2.0), ("r", 14.0, 15.92)):
-        bx0, bx1 = (0.0, 2.0) if tag == "l" else (14.0, 16.0)
-        e.append(box(f"{prefix}_brg_{tag}", (x0, 4.9, 4.9), (x1, 11.1, 11.1),
+    for tag, x0, x1 in (("l", 0.08, 1.8), ("r", 14.2, 15.92)):
+        bx0, bx1 = (0.0, 1.4) if tag == "l" else (14.6, 16.0)
+        e.append(box(f"{prefix}_brg_{tag}", (x0, 5.2, 5.2), (x1, 10.8, 10.8),
                      {"west": "bearing", "east": "bearing", "default": "endp"}, uv_mode="full"))
-        # Horizontal bearing beam connecting front & back corner posts cleanly
-        e.append(box(f"{prefix}_brm_{tag}", (bx0, 6.2, 1.8), (bx1, 9.8, 4.9), "flange", uv_mode="full"))
-        e.append(box(f"{prefix}_brm2_{tag}", (bx0, 6.2, 11.1), (bx1, 9.8, 14.2), "flange", uv_mode="full"))
+        # Slim horizontal bearing rail connecting front & back corner posts cleanly
+        e.append(box(f"{prefix}_brm_{tag}", (bx0, 6.8, 1.4), (bx1, 9.2, 5.2), "flange", uv_mode="full"))
+        e.append(box(f"{prefix}_brm2_{tag}", (bx0, 6.8, 10.8), (bx1, 9.2, 14.6), "flange", uv_mode="full"))
         # Brass oil cup on top of bearing block
-        e.append(box(f"{prefix}_oil_{tag}", (x0 + 0.35, 11.1, 7.4), (x1 - 0.35, 12.1, 8.6), "brass_r", uv_mode="full"))
+        e.append(box(f"{prefix}_oil_{tag}", (x0 + 0.3, 10.8, 7.4), (x1 - 0.3, 11.7, 8.6), "brass_r", uv_mode="full"))
 
 
 def build_bucket_elevator_boot():
     e = []
     # Solid heavy steel base plate
-    e.append(box("beb_floor", (0.0, 0.0, 0.0), (16.0, 1.2, 16.0),
+    e.append(box("beb_floor", (0.0, 0.0, 0.0), (16.0, 1.0, 16.0),
                  {"up": "inner", "down": "frame", "default": "flange"},
                  uv_mode="full", cull_map={"down": "down"}))
-    # Corner posts above base
-    _be_corner_posts(e, 1.2, 16.0)
+    # Slim corner posts above base
+    _be_corner_posts(e, 1.0, 16.0)
     # Upper mating collar joining middle seamlessly
-    _be_flange_collar(e, "beb_top", 14.6, 16.0)
-    # Brass trim accent sitting cleanly BELOW upper collar (no z-fighting!)
-    e.append(box("beb_br_f", (1.8, 13.9, 15.4), (14.2, 14.6, 16.0), "brass", uv_mode="full"))
+    _be_flange_collar(e, "beb_top", 14.9, 16.0)
+    # Thin brass trim strip directly below upper front collar
+    e.append(box("beb_br_f", (1.4, 14.4, 15.45), (14.6, 14.9, 16.0), "brass", uv_mode="full"))
     # Shaft bearings at (8, 8)
     _be_shaft_bearings(e, "beb")
 
-    # Open feed mouths at BACK (-Z) and SIDES (±X), framed with sloped lips!
-    # Back feed hopper lip (items are dropped at z=1.5 from behind in solids.py!)
-    e.append(box("beb_fb_lip", (1.8, 1.2, 0.0), (14.2, 2.2, 1.2), "flange_top", uv_mode="full"))
-    e.append(box("beb_fb_hdr", (1.8, 11.9, 0.15), (14.2, 14.6, 0.75), "panel", uv_mode="full"))
-    # Brass feed frame trim strip cleanly below back header (no coplanar face!)
-    e.append(box("beb_fb_br", (1.8, 11.2, 0.0), (14.2, 11.9, 0.8), "brass", uv_mode="full"))
+    # Open feed mouths at BACK (-Z) and SIDES (±X), framed with slim lips
+    e.append(box("beb_fb_lip", (1.4, 1.0, 0.0), (14.6, 1.8, 1.1), "flange_top", uv_mode="full"))
+    e.append(box("beb_fb_hdr", (1.4, 12.2, 0.15), (14.6, 14.9, 0.7), "panel", uv_mode="full"))
+    e.append(box("beb_fb_br", (1.4, 11.6, 0.0), (14.6, 12.2, 0.75), "brass", uv_mode="full"))
 
-    # Side feed openings below and above bearing beam (y=1.2..6.2 and y=9.8..14.6 stay cleanly open!)
-    e.append(box("beb_sl_lip", (0.0, 1.2, 1.8), (1.0, 2.2, 14.2), "flange_top", uv_mode="full"))
-    e.append(box("beb_sr_lip", (15.0, 1.2, 1.8), (16.0, 2.2, 14.2), "flange_top", uv_mode="full"))
+    e.append(box("beb_sl_lip", (0.0, 1.0, 1.4), (0.9, 1.8, 14.6), "flange_top", uv_mode="full"))
+    e.append(box("beb_sr_lip", (15.1, 1.0, 1.4), (16.0, 1.8, 14.6), "flange_top", uv_mode="full"))
 
-    # Front guard skirt (low splash lip + open sight window to see buckets scooping!)
-    e.append(box("beb_ff_low", (1.8, 1.2, 15.25), (14.2, 4.0, 15.85), "panel", uv_mode="full"))
-    e.append(box("beb_ff_br", (1.8, 4.0, 15.35), (14.2, 4.7, 16.0), "brass", uv_mode="full"))
+    # Low front splash guard so bottom scooping buckets stay wide open to view
+    e.append(box("beb_ff_low", (1.4, 1.0, 15.3), (14.6, 3.0, 15.85), "panel", uv_mode="full"))
+    e.append(box("beb_ff_br", (1.4, 3.0, 15.4), (14.6, 3.55, 16.0), "brass", uv_mode="full"))
     return e
 
 
 def build_bucket_elevator_middle():
     e = []
-    # Seamless corner posts full 0..16
+    # Slim seamless corner posts (1.4 wide) full 0..16
     _be_corner_posts(e, 0.0, 16.0)
-    # Matching top & bottom flange collars (thin in Z so buckets at z=0.8..15.2 clear cleanly!)
-    _be_flange_collar(e, "bem_bot", 0.0, 1.2)
-    _be_flange_collar(e, "bem_top", 14.8, 16.0)
+    # Matching slim top & bottom flange collars
+    _be_flange_collar(e, "bem_bot", 0.0, 1.0)
+    _be_flange_collar(e, "bem_top", 15.0, 16.0)
 
-    # Riveted closed-ish back wall (recessed behind raised center spine rib — zero z-fighting!)
-    e.append(box("bem_back", (1.8, 1.2, 0.2), (14.2, 14.8, 0.7),
+    # Riveted dark back panel (recessed behind raised center spine rib — zero z-fighting!)
+    e.append(box("bem_back", (1.4, 1.0, 0.2), (14.6, 15.0, 0.7),
                  {"north": "panel", "south": "inner", "default": "frame"}, uv_mode="full"))
-    # Vertical back stiffening crease rib proud on north face
-    e.append(box("bem_brib", (7.4, 1.2, 0.0), (8.6, 14.8, 0.2), "flange", uv_mode="full"))
+    e.append(box("bem_brib", (7.4, 1.0, 0.0), (8.6, 15.0, 0.2), "flange", uv_mode="full"))
 
-    # Open side truss cross-bracing (left x=0..0.65, right x=15.35..16) -> wide view of moving chain!
-    for tag, x0, x1 in (("l", 0.0, 0.65), ("r", 15.35, 16.0)):
-        # Slim horizontal mid-bar
-        e.append(box(f"bem_sh_{tag}", (x0, 7.5, 1.8), (x1, 8.5, 14.2), "flange", uv_mode="full"))
-        # Diagonal X-brace bars (staggered in X so crossing never z-fights; shortened inside flange collars!)
-        e.append(box(f"bem_sd1_{tag}", (x0 + 0.05, 1.8, 7.45), (x1 - 0.14, 14.2, 8.55), "frame",
-                     rot=(8, 8, 8, "x", 45), uv_mode="full"))
-        e.append(box(f"bem_sd2_{tag}", (x0 + 0.14, 1.8, 7.45), (x1 - 0.05, 14.2, 8.55), "frame",
-                     rot=(8, 8, 8, "x", -45), uv_mode="full"))
+    # NO X-bracing! Sides and front are completely open except ONE slim horizontal tie strap at y=7.7..8.3
+    for tag, x0, x1 in (("l", 0.0, 0.5), ("r", 15.5, 16.0)):
+        e.append(box(f"bem_sh_{tag}", (x0, 7.75, 1.4), (x1, 8.25, 14.6), "flange", uv_mode="full"))
 
-    # Open front sight frame: slim mid tie bar + brass accent cleanly below top flange collar
-    e.append(box("bem_fmid", (1.8, 7.6, 15.4), (14.2, 8.4, 16.0), "flange", uv_mode="full"))
-    e.append(box("bem_fbr", (1.8, 14.2, 15.55), (14.2, 14.8, 16.0), "brass", uv_mode="full"))
+    # Open front sight window with ONE thin horizontal strap + brass corner accents at top flange
+    e.append(box("bem_fmid", (1.4, 7.75, 15.5), (14.6, 8.25, 16.0), "flange", uv_mode="full"))
+    e.append(box("bem_fbr", (1.4, 14.55, 15.55), (14.6, 15.0, 16.0), "brass", uv_mode="full"))
     return e
 
 
 def build_bucket_elevator_head():
     e = []
-    # Lower corner posts & mating collar matching middle
-    _be_corner_posts(e, 0.0, 10.2)
-    _be_flange_collar(e, "beh_bot", 0.0, 1.2)
+    # Slim lower corner posts & mating collar matching middle
+    _be_corner_posts(e, 0.0, 10.6)
+    _be_flange_collar(e, "beh_bot", 0.0, 1.0)
     # Side shaft bearings at (8, 8)
     _be_shaft_bearings(e, "beh")
 
     # Closed back panel curving up into the hood
-    e.append(box("beh_back", (1.8, 1.2, 0.0), (14.2, 11.2, 0.7),
+    e.append(box("beh_back", (1.4, 1.0, 0.0), (14.6, 11.2, 0.65),
                  {"north": "panel", "south": "inner", "default": "frame"}, uv_mode="full"))
-    # Closed side upper cheek panels enclosing the sprocket housing (y=9.8..13.0)
-    e.append(box("beh_cheek_l", (0.0, 9.8, 0.8), (1.4, 13.4, 15.2), "hood", uv_mode="full"))
-    e.append(box("beh_cheek_r", (14.6, 9.8, 0.8), (16.0, 13.4, 15.2), "hood", uv_mode="full"))
-    # Small lower front apron under discharge spout (y=1.2..6.5)
-    e.append(box("beh_f_low", (1.8, 1.2, 15.3), (14.2, 6.2, 16.0), "panel", uv_mode="full"))
-    # Open discharge spout mouth at front (+Z), y=6.2..14.0, items leave at (y~14, z=20)!
-    # Angled discharge chute slide floor pointing forward/down out the front opening
-    e.append(box("beh_sp_bed", (2.0, 6.2, 12.6), (14.0, 7.2, 16.0),
+    # Slimmer side cheek skirt starting above the sprocket so the top turn stays readable
+    e.append(box("beh_cheek_l", (0.0, 10.6, 0.8), (1.1, 13.6, 15.2), "hood", uv_mode="full"))
+    e.append(box("beh_cheek_r", (14.9, 10.6, 0.8), (16.0, 13.6, 15.2), "hood", uv_mode="full"))
+    # Open lower front under discharge spout (just a low guard lip!)
+    e.append(box("beh_f_low", (1.4, 1.0, 15.4), (14.6, 3.2, 16.0), "panel", uv_mode="full"))
+    # Open discharge spout mouth at front (+Z), items leave at (y~14.4, z=20)
+    e.append(box("beh_sp_bed", (1.6, 6.2, 12.6), (14.4, 7.2, 16.0),
                  {"up": "inner", "down": "hood", "south": "brass", "default": "endp"},
                  rot=(8, 7.2, 12.6, "x", 22.5), uv_mode="full"))
-    # Side cheeks of discharge spout right to z=16.0
-    e.append(box("beh_sp_wl", (1.4, 5.5, 13.2), (2.4, 13.6, 16.0), "hood", uv_mode="full"))
-    e.append(box("beh_sp_wr", (13.6, 5.5, 13.2), (14.6, 13.6, 16.0), "hood", uv_mode="full"))
-    # Brass collar trim framing the discharge spout mouth (raised so items at y~14.4 pour cleanly out!)
-    e.append(box("beh_sp_top", (1.4, 14.0, 14.4), (14.6, 14.8, 16.0), "brass", uv_mode="full"))
-    e.append(box("beh_sp_bot", (1.4, 5.0, 15.2), (14.6, 5.8, 16.0), "brass", uv_mode="full"))
+    e.append(box("beh_sp_wl", (1.1, 5.5, 13.2), (2.0, 14.0, 16.0), "hood", uv_mode="full"))
+    e.append(box("beh_sp_wr", (14.0, 5.5, 13.2), (14.9, 14.0, 16.0), "hood", uv_mode="full"))
+    e.append(box("beh_sp_top", (1.1, 14.0, 14.4), (14.9, 14.8, 16.0), "brass", uv_mode="full"))
+    e.append(box("beh_sp_bot", (1.1, 5.0, 15.2), (14.9, 5.8, 16.0), "brass", uv_mode="full"))
 
     # Closed rounded cap on top (strictly within [0, 16]!)
-    # Arch spans y=11.0..15.95 over z=0.4..15.6, leaving inner ceiling >= 15.3 over top bucket sweep (r=7.15 -> y=15.15)!
     e.append(box("beh_cap_top", (0.2, 15.25, 4.4), (15.8, 16.0, 11.6),
                  {"up": "hood", "down": "inner", "default": "flange"}, uv_mode="full"))
-    # Sloped back cap segment (-Z shoulder)
     e.append(box("beh_cap_b", (0.2, 14.1, 0.9), (15.8, 15.1, 5.2),
                  {"up": "hood", "down": "inner", "default": "flange"},
                  rot=(8, 14.9, 4.6, "x", -22.5), uv_mode="full"))
-    # Sloped front cap segment (+Z shoulder meeting top brass spout collar)
     e.append(box("beh_cap_f", (0.2, 14.1, 10.8), (15.8, 15.1, 15.1),
                  {"up": "hood", "down": "inner", "default": "flange"},
                  rot=(8, 14.9, 11.4, "x", 22.5), uv_mode="full"))
-    # Solid back & front vertical closures sealing corners below angled cap segments
-    e.append(box("beh_cap_cb", (0.2, 10.2, 0.0), (15.8, 14.4, 1.4), "hood", uv_mode="full"))
+    e.append(box("beh_cap_cb", (0.2, 10.6, 0.0), (15.8, 14.4, 1.4), "hood", uv_mode="full"))
     e.append(box("beh_cap_cf", (0.2, 14.6, 14.6), (15.8, 15.1, 15.6), "hood", uv_mode="full"))
-    # Brass arch stiffening ribs along left & right edges of cap
-    e.append(box("beh_cap_rl", (0.0, 15.3, 4.6), (1.0, 16.0, 11.4), "brass", uv_mode="full"))
-    e.append(box("beh_cap_rr", (15.0, 15.3, 4.6), (16.0, 16.0, 11.4), "brass", uv_mode="full"))
-    # Side cap filler shoulders closing x=0..1.4 and x=14.6..16 cleanly (zero sky gaps!)
-    e.append(box("beh_scap_l", (0.0, 12.2, 0.8), (1.4, 15.25, 15.2), "hood", uv_mode="full"))
-    e.append(box("beh_scap_r", (14.6, 12.2, 0.8), (16.0, 15.25, 15.2), "hood", uv_mode="full"))
+    e.append(box("beh_cap_rl", (0.0, 15.3, 4.6), (0.9, 16.0, 11.4), "brass", uv_mode="full"))
+    e.append(box("beh_cap_rr", (15.1, 15.3, 4.6), (16.0, 16.0, 11.4), "brass", uv_mode="full"))
+    e.append(box("beh_scap_l", (0.0, 12.2, 0.8), (1.1, 15.25, 15.2), "hood", uv_mode="full"))
+    e.append(box("beh_scap_r", (14.9, 12.2, 0.8), (16.0, 15.25, 15.2), "hood", uv_mode="full"))
     return e
 
 
 def build_bucket_elevator_bucket():
     """Rising-side bucket: pivot (8,8,8) sits on path (z=4). Mouth UP (+Y), chain on +Z side.
     EXACTLY 8 units of chain long (y=4..12) so successive buckets form an unbroken chain.
-    Whole bucket stays in x=3..13, y=5..11, z=4.8..9.0 (clears casing posts AND shaft!)."""
+    Bright galvanised scoop with brass lip and LOW cut side cheeks so material carried at
+    (8, 10, 7.5) is clearly visible from both the side AND front above!"""
     e = []
     # Twin unbroken vertical roller chains on +Z side (y=4..12 exactly!)
-    # z=8.1..8.9 -> on rising side z_block = 4.1..4.9, clears shaft (6..10, corner r=2.83 vs chain inner r=3.1!)
-    for tag, x0, x1 in (("l", 3.6, 4.7), ("r", 11.3, 12.4)):
+    for tag, x0, x1 in (("l", 3.5, 4.5), ("r", 11.5, 12.5)):
         e.append(box(f"bb_ch_{tag}", (x0, 4.0, 8.1), (x1, 12.0, 8.9), "chain",
                      uv_map={"north": (0, 0, 16, 16), "south": (0, 0, 16, 16),
                              "east": (0, 0, 6, 16), "west": (0, 0, 6, 16),
                              "up": (0, 0, 6, 6), "down": (0, 0, 6, 6)}))
-        # Chain mounting lug plate gripping the bucket back
-        e.append(box(f"bb_lug_{tag}", (x0 - 0.1, 6.2, 7.6), (x1 + 0.1, 9.6, 8.1), "flange", uv_mode="full"))
+        # Slim chain mounting lug gripping bucket back
+        e.append(box(f"bb_lug_{tag}", (x0 - 0.1, 5.8, 7.6), (x1 + 0.1, 8.6, 8.1), "flange", uv_mode="full"))
 
-    # Connecting cross-pin bars at y=5.4 and y=10.0 so twin chains look rigidly tied
-    e.append(box("bb_pin_b", (4.7, 5.2, 8.2), (11.3, 5.8, 8.8), "gear", uv_mode="full"))
-    e.append(box("bb_pin_t", (4.7, 9.9, 8.2), (11.3, 10.4, 8.8), "gear", uv_mode="full"))
+    # Connecting cross-pin bar between twin chains (low so carried item sits cleanly in the open mouth)
+    e.append(box("bb_pin_b", (4.5, 5.3, 8.2), (11.5, 5.85, 8.8), "gear", uv_mode="full"))
+    e.append(box("bb_pin_t", (4.5, 10.6, 8.2), (11.5, 11.1, 8.8), "gear", uv_mode="full"))
 
-    # Hollow open-topped steel scoop bucket (x=3.2..12.8, y=5.4..10.5, z=4.9..8.1)
+    # Bright galvanised steel open-scoop bucket (x=3.0..13.0, y=5.3..9.8, z=4.7..8.1)
     # Back wall (on +Z side facing chain)
-    e.append(box("bb_bk", (3.2, 5.4, 7.5), (12.8, 10.5, 8.1),
-                 {"north": "inner", "south": "bucket", "default": "bucket"}, uv_mode="full"))
-    # Bottom scoop floor
-    e.append(box("bb_bt", (3.2, 5.4, 5.7), (12.8, 6.1, 7.5),
-                 {"up": "inner", "default": "bucket"}, uv_mode="full"))
-    # Side cheek walls
-    e.append(box("bb_sl", (3.2, 6.1, 5.2), (3.9, 10.3, 7.5),
-                 {"east": "inner", "default": "bucket"}, uv_mode="full"))
-    e.append(box("bb_sr", (12.1, 6.1, 5.2), (12.8, 10.3, 7.5),
-                 {"west": "inner", "default": "bucket"}, uv_mode="full"))
-    # Front sloped digging lip (-Z side, mouth UP!) — rotates top edge slightly outward (-Z) to z~4.9!
-    e.append(box("bb_fr", (3.9, 6.0, 6.0), (12.1, 9.9, 6.6),
-                 {"north": "bucket", "south": "inner", "default": "bucket"},
-                 rot=(8, 6.0, 6.3, "x", -22.5), uv_mode="full"))
-    # Crisp bright brass digging lip strip across top front edge
-    e.append(box("bb_lip", (3.2, 9.4, 4.75), (12.8, 10.1, 5.45), "brass", uv_mode="full"))
+    e.append(box("bb_bk", (3.0, 5.3, 7.55), (13.0, 9.6, 8.1),
+                 {"north": "bucket", "south": "bucket", "default": "bucket"}, uv_mode="full"))
+    # Deep bottom scoop floor (slightly thicker for crisp silhouette against dark back panel)
+    e.append(box("bb_bt", (3.0, 5.3, 5.25), (13.0, 6.1, 7.55),
+                 {"up": "bucket", "down": "brass_r", "default": "bucket"}, uv_mode="full"))
+    # Low-profile side cheeks (only y=6.1..8.0 so carried limestone at y=7.2..12.8 reads clearly from the side!)
+    e.append(box("bb_sl", (3.0, 6.1, 5.05), (3.75, 8.0, 7.55), "bucket", uv_mode="full"))
+    e.append(box("bb_sr", (12.25, 6.1, 5.05), (13.0, 8.0, 7.55), "bucket", uv_mode="full"))
+    # Stepped rear ear tabs tying low side cheeks up to the back plate
+    e.append(box("bb_sl_ear", (3.0, 8.0, 6.7), (3.75, 9.4, 7.55), "bucket", uv_mode="full"))
+    e.append(box("bb_sr_ear", (12.25, 8.0, 6.7), (13.0, 9.4, 7.55), "bucket", uv_mode="full"))
+    # Low sloped front lip (-Z side) flaring forward so top mouth is wide open and catches the light!
+    e.append(box("bb_fr", (3.75, 6.0, 5.55), (12.25, 8.35, 6.15), "bucket",
+                 rot=(8, 6.0, 5.85, "x", -22.5), uv_mode="full"))
+    # Bold warm brass digging lip edge right across the front scoop mouth!
+    e.append(box("bb_lip", (3.0, 7.85, 4.65), (13.0, 8.55, 5.35), "brass", uv_mode="full"))
     return e
 
 
