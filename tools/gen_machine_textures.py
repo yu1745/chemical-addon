@@ -1362,6 +1362,224 @@ def make_kiln_hood_steel():
     save("kiln_hood_steel.png", img)
 
 
+# ==============================================================================
+# Solids Handling: Jaw Crusher, Bucket Elevator, Vibrating Screen
+# ==============================================================================
+
+
+def make_crusher_jaw_plate():
+    """Corrugated manganese-steel jaw crusher liner with polished horizontal teeth and dark troughs."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    # Strong 4px repeating sawtooth/corrugated tooth profile along Y
+    # 0=bright polished crest, 1=worn upper flank, 2=shadowed lower flank, 3=deep dust trough
+    tooth = [0.98, 0.62, 0.24, 0.08]
+    for y in range(n):
+        row = y % 4
+        s = tooth[row]
+        for x in range(n):
+            v = (hash2(x, y, 503) - 0.5) * 0.10
+            if x in (0, 15):
+                # Slight cast side border wear
+                c = mix(MS_DEEP, MS_MID, s * 0.55)
+            elif x in (7, 8) and row in (1, 2):
+                # Subtle center vertical split/casting line between wear segments
+                c = mix(GG_OIL, MS_DARK, 0.35 + v)
+            else:
+                c = mix(GG_DEEP, PL_SPEC, max(0.0, min(1.0, s * 0.92 + v)))
+                # Faint limestone dust settled in deep troughs
+                if row == 3 and hash2(x, y, 509) > 0.55:
+                    c = mix(c, hex_rgba("#8e877a"), 0.25)
+            px[x, y] = c
+    # Recessed mounting bolt pockets
+    for bx, by in ((3, 2), (12, 2), (3, 10), (12, 10)):
+        px[bx, by] = GG_OIL
+        px[bx, by + 1] = MS_HI
+    save("crusher_jaw_plate.png", img)
+
+
+def make_crusher_flywheel_rim():
+    """Heavy cast-iron flywheel outer rim with satin machined belt track and dark beveled shoulders."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    prof = [0.14, 0.28, 0.54, 0.76, 0.88, 0.94, 0.90, 0.82, 0.86, 0.94, 0.88, 0.74, 0.52, 0.26, 0.14, 0.10]
+    for y in range(n):
+        s = prof[y]
+        for x in range(n):
+            v = (hash2(x, y, 521) - 0.5) * 0.08
+            if y in (0, 15):
+                c = GG_OIL
+            elif y in (1, 14):
+                c = mix(IR_DEEP, IR_HI, 0.58 if y == 1 else 0.18)
+            else:
+                c = mix(MS_DEEP, PL_SPEC, max(0.0, min(1.0, s * 0.84 + v)))
+                # Subtle brass edge pinstripe so wheel edge reads crisply
+                if y in (2, 13):
+                    c = mix(c, BR_MID, 0.35)
+                if x in (0, 8):
+                    c = mix(c, GG_OIL, 0.28)
+            px[x, y] = c
+    save("crusher_flywheel_rim.png", img)
+
+
+def make_crusher_counterweight():
+    """Muted Create industrial crimson counterweight block with brass corner rivets for unmistakable spin."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            b = min(x, y, n - 1 - x, n - 1 - y)
+            v = (hash2(x, y, 523) - 0.5) * 0.10
+            if b == 0:
+                px[x, y] = BR_HI if (x == 0 or y == 0) else BR_DEEP
+            elif b == 1:
+                px[x, y] = mix(BR_DARK, BR_MID, 0.65 if (x == 1 or y == 1) else 0.25)
+            else:
+                # Subtle brushed muted red cast paint
+                band = 0.16 if y in (5, 6, 7) else 0.0
+                px[x, y] = mix(RD_DEEP, RD_HI, max(0.0, min(1.0, 0.52 + band + v)))
+    for rx, ry in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        px[rx, ry] = BR_SPEC
+    save("crusher_counterweight.png", img)
+
+
+def make_elevator_casing_panel():
+    """Dark riveted sheet-steel bucket elevator casing panel with vertical stiffening ribs."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            v = (hash2(x, y, 541) - 0.5) * 0.09
+            if x in (0, 15):
+                px[x, y] = IR_DEEP
+            elif x == 1:
+                px[x, y] = mix(IR_MID, IR_HI, 0.55 + v)
+            elif x == 14:
+                px[x, y] = mix(IR_DEEP, IR_DARK, 0.5 + v)
+            elif x in (7, 8):
+                # Subtle pressed center stiffener crease
+                px[x, y] = IR_DEEP if x == 7 else mix(IR_MID, IR_HI, 0.5)
+            else:
+                px[x, y] = mix(IR_DARK, IR_MID, 0.44 + v)
+            # Subtle horizontal flange seam at top/bottom to tile seamlessly
+            if y == 0:
+                px[x, y] = mix(px[x, y], IR_HI, 0.25)
+            elif y == 15:
+                px[x, y] = mix(px[x, y], GG_OIL, 0.35)
+    for ry in (3, 7, 11):
+        px[2, ry] = IR_SPEC
+        px[13, ry] = IR_HI
+    save("elevator_casing_panel.png", img)
+
+
+def make_elevator_bucket():
+    """Scooped forged-steel elevator bucket with worn brass-tinted digging lip and side rivets."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            b = min(x, y, n - 1 - x, n - 1 - y)
+            v = (hash2(x, y, 557) - 0.5) * 0.10
+            if y == 0:
+                px[x, y] = BR_SPEC if 2 <= x <= 13 else BR_HI
+            elif y == 1:
+                px[x, y] = BR_MID
+            elif b == 0:
+                px[x, y] = MS_DEEP
+            elif b == 1:
+                px[x, y] = mix(MS_MID, MS_HI, 0.6 if (x == 1 or y == 1) else 0.25)
+            else:
+                grad = (1.0 - y / 15.0) * 0.22
+                px[x, y] = mix(MS_DARK, MS_HI, 0.42 + grad + v)
+    # Corner rivets
+    for rx, ry in ((2, 4), (13, 4), (2, 12), (13, 12), (7, 13), (8, 13)):
+        px[rx, ry] = PL_SPEC
+    save("elevator_bucket.png", img)
+
+
+def make_elevator_chain():
+    """Heavy dark greased steel roller-chain links tiling vertically along Y with brass pin heads."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        # 4px vertical pitch -> 4 crisp links per 16px tile
+        ly = y % 4
+        for x in range(n):
+            v = (hash2(x, y, 569) - 0.5) * 0.08
+            if x in (0, 15):
+                px[x, y] = GG_OIL
+            elif x in (1, 2, 13, 14):
+                # Side link plates
+                c = mix(GG_DARK, GG_HI, 0.55 if ly in (0, 1) else 0.18)
+                if ly == 1 and x in (2, 13):
+                    c = BR_HI  # brass pin end!
+                px[x, y] = c
+            elif ly in (0, 2):
+                # Cross roller barrel
+                px[x, y] = mix(MS_DARK, PL_HI, 0.72 + v) if ly == 0 else GG_OIL
+            elif ly == 1:
+                px[x, y] = mix(MS_MID, MS_HI, 0.55 + v)
+            else:
+                # Deep gap between rollers
+                px[x, y] = GG_OIL
+    save("elevator_chain.png", img)
+
+
+def make_screen_mesh():
+    """Cutout woven steel/brass vibrating wire screen mesh (alpha-0 holes for clear see-through!)."""
+    n = 16
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    px = img.load()
+    # 4px pitch -> 1px thick crisp wire, 3x3 open square hole (very readable & see-through!)
+    for y in range(n):
+        for x in range(n):
+            wx = (x % 4 == 0)
+            wy = (y % 4 == 0)
+            if not wx and not wy:
+                continue  # transparent cutout hole!
+            if wx and wy:
+                # Over-under weave crossing highlight
+                over_x = ((x // 4) + (y // 4)) % 2 == 0
+                px[x, y] = PL_SPEC if over_x else BR_HI
+            elif wx:
+                v = (hash2(x, y, 577) - 0.5) * 0.12
+                px[x, y] = mix(MS_MID, PL_HI, 0.55 + v)
+            else:
+                v = (hash2(x, y, 587) - 0.5) * 0.12
+                px[x, y] = mix(MS_DARK, PL_SPEC, 0.45 + v)
+    save("screen_mesh.png", img)
+
+
+def make_screen_spring():
+    """Heavy industrial coil-spring texture with crisp bright coils and deep dark recesses."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        # 4px pitch -> 4 thick stacked helical coils
+        row = y % 4
+        for x in range(n):
+            # Subtle diagonal coil slant across cylinder
+            phase = (y + x * 0.18) % 4.0
+            cyl = 0.25 + 0.75 * math.sin(math.pi * (x + 0.5) / n)
+            if phase < 1.0:
+                c = mix(BR_DARK, BR_SPEC, cyl * 0.92)
+            elif phase < 2.2:
+                c = mix(BR_DEEP, BR_HI, cyl * 0.75)
+            elif phase < 3.0:
+                c = mix(GG_OIL, BR_DEEP, cyl * 0.35)
+            else:
+                c = GG_OIL
+            px[x, y] = c
+    save("screen_spring.png", img)
+
+
 def main():
     make_electrolyzer()
     make_settling_basin()
@@ -1409,6 +1627,14 @@ def main():
     make_mill_charge_ball()
     make_mill_charge_rod()
     make_kiln_hood_steel()
+    make_crusher_jaw_plate()
+    make_crusher_flywheel_rim()
+    make_crusher_counterweight()
+    make_elevator_casing_panel()
+    make_elevator_bucket()
+    make_elevator_chain()
+    make_screen_mesh()
+    make_screen_spring()
     print("Generated machine textures in", TEX)
 
 

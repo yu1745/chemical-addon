@@ -1,1 +1,35 @@
-{"parent": "minecraft:block/block", "textures": {"a": "create:block/andesite_casing", "b": "chemicaladdon:block/heavy_frame_iron", "particle": "chemicaladdon:block/heavy_frame_iron"}, "elements": [{"from": [2, 11, 0], "to": [14, 11.5, 16], "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#a"}, "down": {"uv": [0, 0, 16, 16], "texture": "#a"}, "north": {"uv": [0, 0, 16, 16], "texture": "#a"}, "south": {"uv": [0, 0, 16, 16], "texture": "#a"}, "east": {"uv": [0, 0, 16, 16], "texture": "#a"}, "west": {"uv": [0, 0, 16, 16], "texture": "#a"}}}]}
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "frame": "chemicaladdon:block/heavy_frame_iron",
+  "frame_top": "chemicaladdon:block/heavy_frame_top",
+  "bearing": "chemicaladdon:block/bearing_block",
+  "hood": "chemicaladdon:block/kiln_hood_steel",
+  "inner": "chemicaladdon:block/acid_chimney_inner",
+  "flange": "chemicaladdon:block/acid_flange_side",
+  "flange_top": "chemicaladdon:block/acid_flange_top",
+  "brass": "chemicaladdon:block/acid_brass_trim",
+  "brass_r": "chemicaladdon:block/sprayer_brass",
+  "endp": "chemicaladdon:block/mill_end_plate",
+  "gear": "chemicaladdon:block/ring_gear_iron",
+  "mesh": "chemicaladdon:block/screen_mesh",
+  "spring": "chemicaladdon:block/screen_spring",
+  "particle": "chemicaladdon:block/heavy_frame_iron"
+ },
+ "elements": [
+  {"name":"vsd_side_l","from":[2.1,10.7,0.0],"to":[3.2,14.6,16.0],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#hood"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#hood"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"}}},
+  {"name":"vsd_rail_l","from":[2.0,14.6,0.0],"to":[3.3,15.2,16.0],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"}}},
+  {"name":"vsd_sft_l","from":[1.95,10.4,0.0],"to":[3.35,10.7,16.0],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"}}},
+  {"name":"vsd_side_r","from":[12.8,10.7,0.0],"to":[13.9,14.6,16.0],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#hood"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#hood"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"}}},
+  {"name":"vsd_rail_r","from":[12.7,14.6,0.0],"to":[14.0,15.2,16.0],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"}}},
+  {"name":"vsd_sft_r","from":[12.65,10.4,0.0],"to":[14.05,10.7,16.0],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"}}},
+  {"name":"vsd_mesh","from":[3.2,11.2,0.0],"to":[12.8,11.5,16.0],"faces":{"up":{"uv":[0.0,0.0,12.0,16.0],"texture":"#mesh"},"down":{"uv":[0.0,0.0,12.0,16.0],"texture":"#mesh"}}},
+  {"name":"vsd_lbar_1","from":[6.0,10.75,0.0],"to":[6.5,11.2,16.0],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"}}},
+  {"name":"vsd_lbar_2","from":[9.5,10.75,0.0],"to":[10.0,11.2,16.0],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#frame"}}},
+  {"name":"vsd_xbar_0","from":[3.2,9.7,1.4],"to":[12.8,11.2,3.0],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#endp"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#endp"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#endp"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#endp"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#endp"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#endp"}}},
+  {"name":"vsd_wt_0","from":[5.0,9.2,1.6],"to":[11.0,9.7,2.8],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"}}},
+  {"name":"vsd_xbar_1","from":[3.2,9.7,13.0],"to":[12.8,11.2,14.6],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#endp"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#endp"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#endp"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#endp"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#endp"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#endp"}}},
+  {"name":"vsd_wt_1","from":[5.0,9.2,13.2],"to":[11.0,9.7,14.4],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"}}},
+  {"name":"vsd_cbar","from":[3.2,10.7,7.3],"to":[12.8,11.2,8.7],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#flange"}}}
+ ]
+}
