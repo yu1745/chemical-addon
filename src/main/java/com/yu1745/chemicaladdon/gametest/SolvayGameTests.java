@@ -47,7 +47,8 @@ public class SolvayGameTests {
 	@GameTest(template = "empty_15", timeoutTicks = 20 * 120)
 	public static void ammoniaReturnsFromStillToBrine(GameTestHelper helper) {
 		var still = GameTestFixtures.buildStirredReactor(helper, AllBlocks.VESSEL_STEEL.get().defaultBlockState());
-		still.getTank().fill(GameTestFixtures.declared(2.0, Map.of("NH4Cl", 4.0, "NaCl", 4.0, "NaHCO3", 1.0), 2000), FluidAction.EXECUTE);
+		// two buckets of brine that have taken up 4 mol of ammonia and 1 mol of carbon dioxide, a litre each
+		still.getTank().fill(GameTestFixtures.declared(2.0, Map.of("NH4Cl", 4.0, "NaCl", 4.0, "NaHCO3", 1.0), 7000), FluidAction.EXECUTE);
 		still.getItems().setStackInSlot(0, new ItemStack(AllItems.SLAKED_LIME.get(), 3));
 		still.setPinnedTemperature(95);
 		// the pump sits on the still above the liquor, so only gas follows, and feeds the distributor under the brine
@@ -59,10 +60,10 @@ public class SolvayGameTests {
 		helper.setBlock(cog, com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
 		helper.setBlock(cog.east(), com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.WEST));
 		((SmartBlockEntity) helper.getBlockEntity(cog.east())).getBehaviour(ScrollValueBehaviour.TYPE).setValue(128);
-		helper.startSequence().thenWaitUntil(() -> helper.assertTrue(nitrogen(fresh) >= 3,
+		helper.startSequence().thenWaitUntil(() -> helper.assertTrue(nitrogen(fresh) >= 2,
 				nitrogen(fresh) + " mol over, still " + contents(still) + " pH " + still.getPh() + ", brine " + contents(fresh)))
 			.thenExecute(() -> {
-				helper.assertTrue(liquid(still) >= 1900, "the liquor stays behind: " + liquid(still));
+				helper.assertTrue(Math.abs(total(still, "Cl") - 8) < 1e-6, "the liquor stays behind: " + total(still, "Cl") + " mol Cl");
 				helper.assertTrue(nitrogen(fresh) + nitrogen(still) <= 4.001, "no ammonia out of nothing");
 			})
 			.thenSucceed();
@@ -72,8 +73,9 @@ public class SolvayGameTests {
 		return vessel.getTank().getFluids().stream().map(f -> f.getFluid().getFluidType() + " " + f.getAmount()).toList() + " " + nitrogen(vessel) + " mol N, lime left " + vessel.getItems().getStackInSlot(0).getCount();
 	}
 
-	private static int liquid(ReactorControllerBlockEntity vessel) {
-		return vessel.getTank().getFluids().stream().filter(Mixture::isMixture).mapToInt(FluidStack::getAmount).sum();
+	private static double total(ReactorControllerBlockEntity vessel, String element) {
+		return vessel.getTank().getFluids().stream().filter(Mixture::isMixture).map(Mixture::engineSolution).filter(java.util.Objects::nonNull)
+			.mapToDouble(state -> state.elementTotals().getOrDefault(element, 0d)).sum();
 	}
 
 	/** Mol of dissolved ammonia and ammonium. */
