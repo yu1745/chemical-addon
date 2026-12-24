@@ -70,7 +70,7 @@ public class KilnGameTests {
 		helper.startSequence()
 			.thenWaitUntil(() -> helper.assertTrue(kiln.getTemperature() == 900, kiln.getTemperature() + " °C, " + kiln.getStatus()))
 			.thenExecute(() -> feed(helper, 16))
-			.thenWaitUntil(() -> helper.assertTrue(out(helper, AllItems.QUICKLIME.get()) == 16, "quicklime " + out(helper, AllItems.QUICKLIME.get()) + ", raw " + out(helper, AllItems.LIMESTONE.get()) + ", inside " + kiln.getParcels().size() + ", gas " + kiln.getGas().getTotalAmount() + "+" + kiln.getVentedMb() + ", " + kiln.getStatus() + " " + kiln.getTemperature() + " °C"))
+			.thenWaitUntil(() -> helper.assertTrue(out(helper, AllItems.QUICKLIME.get()) == 16, "quicklime " + out(helper, AllItems.QUICKLIME.get()) + ", raw " + out(helper, AllItems.LIMESTONE.get()) + ", inside " + kiln.getParcels().size() + ", gas " + kiln.getGas().getTotalAmount() + "+" + kiln.getVentedMb() + ", " + kiln.getStatus() + " " + kiln.getTemperature() + " °C " + strays(helper)))
 			.thenExecute(() -> {
 				helper.assertTrue(out(helper, AllItems.LIMESTONE.get()) == 0, "nothing raw");
 				helper.assertTrue(kiln.getGas().getTotalAmount() + kiln.getVentedMb() == 16000 && kiln.getVentedMb() == 12000,
@@ -120,5 +120,50 @@ public class KilnGameTests {
 		helper.startSequence().thenWaitUntil(() -> helper.assertTrue(out(helper, AllItems.LIMESTONE.get()) == 16
 			&& out(helper, AllItems.LIMESTONE_GRAIN.get()) == 128, out(helper, AllItems.LIMESTONE.get()) + " lumps, " + out(helper, AllItems.LIMESTONE_GRAIN.get()) + " grains"))
 			.thenSucceed();
+	}
+
+	/** P4 from rock to slaked lime: rod mill, straight down into the kiln, then a fan blowing through water. */
+	@GameTest(template = "empty_15", timeoutTicks = SECOND * 120)
+	public static void rockBecomesSlakedLime(GameTestHelper helper) {
+		BlockPos mill = new BlockPos(1, 8, 4);
+		helper.setBlock(mill, AllBlocks.ROD_MILL.get().defaultBlockState().setValue(RotaryKilnBlock.HORIZONTAL_FACING, Direction.EAST));
+		drive(helper, mill.south(2), 64);
+		for (int i = 0; i < 7; i++) {
+			BlockPos section = new BlockPos(4 + i, 4, 4);
+			helper.setBlock(section, AllBlocks.ROTARY_KILN.get().defaultBlockState().setValue(RotaryKilnBlock.HORIZONTAL_FACING, Direction.EAST));
+			if (i < 2) continue;
+			helper.setBlock(section.below(2), com.simibubi.create.AllBlocks.BLAZE_BURNER.get().defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL, HeatLevel.KINDLED));
+			((BlazeBurnerBlockEntity) helper.getBlockEntity(section.below(2))).isCreative = true;
+		}
+		drive(helper, new BlockPos(7, 4, 6), 16);
+		var kiln = (RotaryKilnBlockEntity) helper.getBlockEntity(new BlockPos(4, 4, 4));
+		// the fan stands beside the mouth and blows the lime against a wall
+		BlockPos fan = new BlockPos(11, 2, 8);
+		for (int x = 10; x <= 12; x++) for (int z = 3; z <= 7; z++) helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.GLASS);
+		for (int x = 11; x <= 12; x++) for (int y = 2; y <= 3; y++) helper.setBlock(new BlockPos(x, y, 3), net.minecraft.world.level.block.Blocks.GLASS);
+		for (int z = 4; z <= 7; z++) for (int y = 2; y <= 3; y++) helper.setBlock(new BlockPos(12, y, z), net.minecraft.world.level.block.Blocks.GLASS);
+		helper.setBlock(new BlockPos(11, 2, 6), net.minecraft.world.level.block.Blocks.OAK_SIGN); // holds the water back, lets the air by
+		helper.setBlock(new BlockPos(10, 2, 7), net.minecraft.world.level.block.Blocks.GLASS);
+		helper.setBlock(fan.north(), net.minecraft.world.level.block.Blocks.WATER);
+		helper.setBlock(fan, com.simibubi.create.AllBlocks.ENCASED_FAN.getDefaultState().setValue(BlockStateProperties.FACING, Direction.NORTH));
+		helper.setBlock(fan.south(), com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.NORTH));
+		((SmartBlockEntity) helper.getBlockEntity(fan.south())).getBehaviour(ScrollValueBehaviour.TYPE).setValue(-256);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(kiln.getTemperature() == 900, kiln.getTemperature() + " °C"))
+			.thenExecute(() -> {
+				var feed = helper.getBlockEntity(mill.above()).getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).orElseThrow(AssertionError::new);
+				helper.assertTrue(feed.insertItem(0, new ItemStack(net.minecraft.world.item.Items.CALCITE, 8), false).isEmpty(), "calcite goes in");
+			})
+			.thenWaitUntil(() -> helper.assertTrue(out(helper, AllItems.SLAKED_LIME.get()) == 16, "slaked lime " + out(helper, AllItems.SLAKED_LIME.get())
+				+ ", quicklime " + out(helper, AllItems.QUICKLIME.get()) + ", stone " + out(helper, AllItems.LIMESTONE.get()) + ", kiln " + kiln.getStatus()
+				+ " " + strays(helper)))
+			.thenSucceed();
+	}
+
+	/** Loose items anywhere near, with positions relative to the test. */
+	private static String strays(GameTestHelper helper) {
+		BlockPos zero = helper.absolutePos(BlockPos.ZERO);
+		return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(zero).inflate(60)).stream()
+			.map(e -> e.getItem() + String.format("@%.1f,%.1f,%.1f", e.getX() - zero.getX(), e.getY() - zero.getY(), e.getZ() - zero.getZ())).toList().toString();
 	}
 }
