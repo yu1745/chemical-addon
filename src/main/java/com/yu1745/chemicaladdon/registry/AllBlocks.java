@@ -229,16 +229,28 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 			.lang("Reactor Controller")
 			.blockstate((ctx, prov) -> controllerBlockstate(prov, ctx.get(), ctx.getName()))
-			.simpleItem()
+			.item()
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/" + ctx.getName()))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(24, 42, 0).translation(0, 0, 0).scale(0.62f)
+				.end().end())
+			.build()
 			.register();
 
 	public static final BlockEntry<FilterPressBlock> FILTER_PRESS =
 		REGISTRATE.block("filter_press", FilterPressBlock::new)
 			.properties(p -> p.mapColor(MapColor.COLOR_ORANGE).strength(3.0f, 6.0f).noOcclusion())
-			.lang("Filter Press")
+			.lang("Filter Press Drive")
 			.blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
 				prov.models().getExistingFile(prov.modLoc("block/filter_press"))))
-			.simpleItem()
+			.item()
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/" + ctx.getName()))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(24, 140, 0).translation(0, -0.5f, 0).scale(0.62f)
+				.end().end())
+			.build()
 			.register();
 
 	public static final BlockEntry<FilterPressFrameBlock> FILTER_PRESS_FRAME =
@@ -257,11 +269,17 @@ public class AllBlocks {
 				for (var role : new FilterPressPartBlock.Role[] {FilterPressPartBlock.Role.FEED, FilterPressPartBlock.Role.WASH, FilterPressPartBlock.Role.CAKE})
 					builder.part().modelFile(prov.models().getExistingFile(prov.modLoc("block/filter_press_frame/" + role.getSerializedName())))
 						.addModel().condition(FilterPressPartBlock.ROLE, role).end();
-			}).simpleItem().register();
-	public static final BlockEntry<FilterPressPartBlock> FILTER_PRESS_SCREEN = filterPressPart("filter_press_screen", "Filter Press Screen");
-	public static final BlockEntry<FilterPressPartBlock> FILTER_PRESS_MANIFOLD = filterPressPart("filter_press_manifold", "Filter Press Manifold");
+			}).item()
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/" + ctx.getName()))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(28, 225, 0).translation(0, 0, 0).scale(0.56f)
+				.end().end())
+			.build().register();
+	public static final BlockEntry<FilterPressPartBlock> FILTER_PRESS_SCREEN = filterPressPart("filter_press_screen", "Filter Press Screen", 55, 225, 0.62f);
+	public static final BlockEntry<FilterPressPartBlock> FILTER_PRESS_MANIFOLD = filterPressPart("filter_press_manifold", "Filter Press Manifold", 24, 140, 0.62f);
 
-	private static BlockEntry<FilterPressPartBlock> filterPressPart(String id, String lang) {
+	private static BlockEntry<FilterPressPartBlock> filterPressPart(String id, String lang, float rotX, float rotY, float scale) {
 		return REGISTRATE.block(id, FilterPressPartBlock::new)
 			.properties(p -> p.mapColor(MapColor.COLOR_ORANGE).strength(3.0f, 6.0f).noOcclusion())
 			.lang(lang)
@@ -269,13 +287,19 @@ public class AllBlocks {
 				net.minecraftforge.client.model.generators.ConfiguredModel.builder()
 					.modelFile(prov.models().getExistingFile(prov.modLoc("block/" + id)))
 					.rotationY((int) state.getValue(FilterPressPartBlock.FACING).toYRot()).build()))
-			.simpleItem().register();
+			.item()
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/" + id))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(rotX, rotY, 0).translation(0, 0, 0).scale(scale)
+				.end().end())
+			.build().register();
 	}
 
 	public static final BlockEntry<SettlingBasinBlock> SETTLING_BASIN =
 		REGISTRATE.block("settling_basin", SettlingBasinBlock::new)
 			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
-			.lang("Settling Basin")
+			.lang("Settling Basin Controller")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
 				.cubeAll(ctx.getName(), prov.modLoc("block/" + ctx.getName()))))
 			.simpleItem()
@@ -417,7 +441,11 @@ public class AllBlocks {
 			.lang("Bucket Elevator")
 			.blockstate(sections("boot", "middle", "head"))
 			.item()
-			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/bucket_elevator_item")))
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/bucket_elevator_item"))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(24, 140, 0).translation(0, -0.5f, 0).scale(0.64f)
+				.end().end())
 			.build()
 			.register();
 
@@ -457,7 +485,11 @@ public class AllBlocks {
 			.blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
 				prov.models().getExistingFile(prov.modLoc("block/drum_flaker"))))
 			.item()
-			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/drum_flaker_item")))
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/drum_flaker_item"))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(24, 42, 0).translation(0, -1.5f, 0).scale(0.54f)
+				.end().end())
 			.build()
 			.register();
 
@@ -471,6 +503,11 @@ public class AllBlocks {
 			.blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
 				prov.models().getExistingFile(prov.modLoc("block/salt_rake"))))
 			.item()
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/" + ctx.getName()))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(22, 42, 0).translation(0, 0, 0).scale(0.72f)
+				.end().end())
 			.tag(com.simibubi.create.AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag)
 			.build()
 			.register();
@@ -481,7 +518,13 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.COLOR_ORANGE).strength(4.0f, 8.0f))
 			.lang("Furnace Controller")
 			.blockstate((ctx, prov) -> controllerBlockstate(prov, ctx.get(), ctx.getName()))
-			.simpleItem()
+			.item()
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/" + ctx.getName()))
+				.transforms()
+				.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+				.rotation(24, 42, 0).translation(0, -0.5f, 1.5f).scale(0.56f)
+				.end().end())
+			.build()
 			.register();
 
 	/** 施工包 F：电解槽（专用单方块，FE 驱动的氯碱/水电解）。 */
@@ -599,7 +642,13 @@ public class AllBlocks {
 				.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f))
 				.lang("Tower Controller")
 				.blockstate((ctx, prov) -> controllerBlockstate(prov, ctx.get(), ctx.getName()))
-				.simpleItem()
+				.item()
+				.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/" + ctx.getName()))
+					.transforms()
+					.transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+					.rotation(24, 42, 0).translation(0, -0.5f, 1.5f).scale(0.56f)
+					.end().end())
+				.build()
 				.register();
 
 	public static final BlockEntry<net.minecraft.world.level.block.Block> TOWER_TRAY =

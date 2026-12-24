@@ -69,8 +69,15 @@ public class VesselGaugeItemRenderer extends BlockEntityWithoutLevelRenderer {
 			return; // not a vessel gauge item
 		}
 
-		// Draw the unrotated block model exactly like the old parented block-item
-		// icon did (same render-pass / render-type loop as ItemRenderer#render).
+		// Draw the unrotated block model gently scaled in GUI slots so the dial
+		// frame breathes cleanly beside vanilla and Create items.
+		boolean inGui = displayContext == ItemDisplayContext.GUI;
+		if (inGui) {
+			ms.pushPose();
+			ms.translate(0.5f, 0.5f, 0.5f);
+			ms.scale(0.84f, 0.84f, 0.84f);
+			ms.translate(-0.5f, -0.5f, -0.5f);
+		}
 		ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
 		BakedModel dial = Minecraft.getInstance().getBlockRenderer().getBlockModel(block.defaultBlockState());
 		for (RenderType type : dial.getRenderTypes(stack, false)) {
@@ -81,6 +88,9 @@ public class VesselGaugeItemRenderer extends BlockEntityWithoutLevelRenderer {
 		// The needle, at rest (0° = 12 o'clock), in the gauge's dial-art colour.
 		VesselGaugeRenderer.renderNeedle(ms, buffer, block.defaultBlockState(), Direction.SOUTH, 0.5f, 0.0f, tint,
 			light);
+		if (inGui) {
+			ms.popPose();
+		}
 	}
 
 	/** Resting needle tint per gauge block, read once from a throwaway block entity. */

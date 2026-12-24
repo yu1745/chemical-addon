@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-24T05:39:41.616346307	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-12-24T06:16:14.889902992	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 e74bcc265de398a614c8e0954b3aa364c8049e9e assets/chemicaladdon/blockstates/acid_synthesizer.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 50e7691465e69736bc16d3e2cdf2b70b6da6db21 assets/chemicaladdon/blockstates/ball_mill.json
@@ -56,8 +56,8 @@ a4ce623ae131b105827266c1e57e8cf09b79972f assets/chemicaladdon/blockstates/tower_
 e34a9ed57a9da8729174288fe1879b30c728aac9 assets/chemicaladdon/blockstates/vessel_copper.json
 a7401eef451af7a5715249e4a0b97cbade452c2b assets/chemicaladdon/blockstates/vessel_steel.json
 92632f1f1b193ef32cab69c06f7e730500f68dbd assets/chemicaladdon/blockstates/vibrating_screen.json
-6f00848eaf545e141af135a382a72300aa5f3055 assets/chemicaladdon/lang/en_ud.json
-6647fe2440d21e6048a47151ed442f5c578682c8 assets/chemicaladdon/lang/en_us.json
+24ce83e497a58c81bddc18751ea69b885814b5e9 assets/chemicaladdon/lang/en_ud.json
+bde356bda87c7cfc75480bfe47f9891da45ea076 assets/chemicaladdon/lang/en_us.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 2c3d0d026a5fbc723fc88baabdb31a5156e3f71a assets/chemicaladdon/models/block/carbon_dioxide.json
 db3aa2550448a45dba2996895435de5803bb4e70 assets/chemicaladdon/models/block/catalyst_tray.json
@@ -125,7 +125,7 @@ c4cef40a01fdfdb5d9d98d01f1b4d248ff065f35 assets/chemicaladdon/models/item/ball_m
 06033e96023850ccab2db42b94f973d6167b9a0d assets/chemicaladdon/models/item/barium_chloride_paper.json
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/baume_gauge_panel.json
 7fa20b64461490542d26fdd57c2fe933d298609c assets/chemicaladdon/models/item/bleaching_powder.json
-a616653610ab93a4a2d8ebe79d24680472687fb8 assets/chemicaladdon/models/item/bucket_elevator.json
+db7d53a59c2c1063171eac946b08c6aea62256c5 assets/chemicaladdon/models/item/bucket_elevator.json
 d5dc07fad156af0b149da3569ab9536d05b00ab8 assets/chemicaladdon/models/item/calcium_chloride.json
 e0f565b1528c4eb8e1a9a9636c50a8c0c9e62b42 assets/chemicaladdon/models/item/calcium_chloride_grain.json
 6536752a16a6d09b6045abd7e6de29a4f2cc79a0 assets/chemicaladdon/models/item/catalyst_tray.json
@@ -140,15 +140,15 @@ a59182b8972f11662a35db1631bd97007ba82293 assets/chemicaladdon/models/item/copper
 a997c8cc5467ed53956b8019183ae956e46329f2 assets/chemicaladdon/models/item/copper_hydroxide_grain.json
 391878232626f993cd51429896258213cf8de991 assets/chemicaladdon/models/item/decant_port.json
 10ef492627b52ebbee778206419e159d12f17571 assets/chemicaladdon/models/item/drum_filter.json
-66a261f5a40da55ab8686533be70d39d78c47f0c assets/chemicaladdon/models/item/drum_flaker.json
+923c52cca8a11da8ee01559a0f6fde5a9d407788 assets/chemicaladdon/models/item/drum_flaker.json
 c201a7fc06cbf9b87cdf7fc71edf9d0ecd2969b4 assets/chemicaladdon/models/item/electrolyzer.json
 56d8b90fd441ceffe84048fe2f455fbda796332d assets/chemicaladdon/models/item/ferrous_hydroxide.json
 b52d50d8199c410e314f049277f0e28299a5cd29 assets/chemicaladdon/models/item/ferrous_hydroxide_grain.json
-e61342bf921951f48b870fe83ada05eaac429526 assets/chemicaladdon/models/item/filter_press.json
-67d62d4c63ff9fc44e09b9d665f1f328905d3cb2 assets/chemicaladdon/models/item/filter_press_frame.json
-bd11953113b8f631f8a1c63f4789a59ef1e926cf assets/chemicaladdon/models/item/filter_press_manifold.json
-486f9346f3f1224d0d0f185e355cbae982482713 assets/chemicaladdon/models/item/filter_press_screen.json
-7569b5a950722718c3a6d2e9b49332f764ecdd67 assets/chemicaladdon/models/item/furnace_controller.json
+6057231ed5671253e17cca5c5ff5fa5d20ab4e25 assets/chemicaladdon/models/item/filter_press.json
+bc713bdde61409d4bb457743301348aa0b8c1300 assets/chemicaladdon/models/item/filter_press_frame.json
+9aafa22db34c6720195166cf1825e59db10e9360 assets/chemicaladdon/models/item/filter_press_manifold.json
+07466e9b1ecae6bc1fd2066d95583d29d01b243b assets/chemicaladdon/models/item/filter_press_screen.json
+f9aa4f901fb43e024df6b765dfda4a273d2bfda8 assets/chemicaladdon/models/item/furnace_controller.json
 061b97cf530a35a0d48becd1464acd70e5ce8817 assets/chemicaladdon/models/item/gas_distributor.json
 df3c5446f9104828ecc3c5639aaca1c8f5244a5a assets/chemicaladdon/models/item/gypsum.json
 104029ab2c168f8270d1bea5fc216667cd4c75d3 assets/chemicaladdon/models/item/gypsum_grain.json
@@ -184,13 +184,13 @@ e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/pressu
 dfe67189b552f9b699b4dcc9a127a210bad56b2e assets/chemicaladdon/models/item/quicklime.json
 787a9a3e387f4a6513eeb0ebb4c9f905bb87d9e7 assets/chemicaladdon/models/item/quicklime_grain.json
 5e47366885532afa040e9a51eaad575882cff6f9 assets/chemicaladdon/models/item/raw_salt.json
-70aafa49f7fd581212a9c761e45f1fcdc556dbfa assets/chemicaladdon/models/item/reactor_controller.json
+c555622d26154fd7cb88332aaf496802c68be036 assets/chemicaladdon/models/item/reactor_controller.json
 86d6aae26dd331797439ab1f076ab3f4c103bbf2 assets/chemicaladdon/models/item/rock_salt.json
 da494c4c9c320f621094d9e3d48f5bd1704ef6ce assets/chemicaladdon/models/item/rock_salt_grain.json
 ce075d8147046197afdf5b6434ee661af7e8ba6d assets/chemicaladdon/models/item/rod_mill.json
 44c526168eee924c15552026b729f5dfe4056ccf assets/chemicaladdon/models/item/rotary_kiln.json
 7137b3dca91df256a57323f3b389e2d95169d1a7 assets/chemicaladdon/models/item/salt_ore.json
-e11b8622823e361b92800b2ac118fdf2c07cb903 assets/chemicaladdon/models/item/salt_rake.json
+27c7a4c8b6f656f48f0597a4372f4607586eb1ea assets/chemicaladdon/models/item/salt_rake.json
 0aa73b8486e6ba7f93cddf4bd3ebc530fc9b74d9 assets/chemicaladdon/models/item/seawater_intake.json
 1c0f4ab7b48071e04cdc82e71ab90c285f428035 assets/chemicaladdon/models/item/settling_basin.json
 2b904915c49f23dbc0887d13ca3ab42cff0b5e3e assets/chemicaladdon/models/item/silver_nitrate_paper.json
@@ -205,7 +205,7 @@ d2000c2eed66677da146f63e68fa15d99d0b6e0a assets/chemicaladdon/models/item/spraye
 e874960bbe181d5a3d9a35b0df13a28c07d065a5 assets/chemicaladdon/models/item/sulfur.json
 80dfde08d0b1c4cf092fa3ca7bcff904c8d7916d assets/chemicaladdon/models/item/sulfur_grain.json
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/thermometer_panel.json
-25c46275caa46b789a9621cdd6e93e4fa42d05e5 assets/chemicaladdon/models/item/tower_controller.json
+2379fbb3e1ea1d3e92768bb57961536324f62886 assets/chemicaladdon/models/item/tower_controller.json
 4644bfeec3e62c7721ec19a0271f5347e26fed00 assets/chemicaladdon/models/item/tower_jacket.json
 5e1dcfd914cbc5fa2186c7b5844b9f9b23ceec8a assets/chemicaladdon/models/item/tower_tray.json
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/chemicaladdon/models/item/turbidity_gauge_panel.json

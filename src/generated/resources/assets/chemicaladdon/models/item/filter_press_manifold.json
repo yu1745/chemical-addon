@@ -1,3 +1,17 @@
 {
-  "parent": "chemicaladdon:block/filter_press_manifold"
+  "parent": "chemicaladdon:block/filter_press_manifold",
+  "display": {
+    "gui": {
+      "rotation": [
+        24,
+        140,
+        0
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    }
+  }
 }

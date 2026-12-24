@@ -1,3 +1,17 @@
 {
-  "parent": "chemicaladdon:block/salt_rake"
+  "parent": "chemicaladdon:block/salt_rake",
+  "display": {
+    "gui": {
+      "rotation": [
+        22,
+        42,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    }
+  }
 }

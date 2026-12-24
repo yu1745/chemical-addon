@@ -1,3 +1,17 @@
 {
-  "parent": "chemicaladdon:block/filter_press_frame"
+  "parent": "chemicaladdon:block/filter_press_frame",
+  "display": {
+    "gui": {
+      "rotation": [
+        28,
+        225,
+        0
+      ],
+      "scale": [
+        0.56,
+        0.56,
+        0.56
+      ]
+    }
+  }
 }

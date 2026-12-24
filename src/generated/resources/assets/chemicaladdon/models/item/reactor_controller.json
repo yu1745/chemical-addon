@@ -1,3 +1,17 @@
 {
-  "parent": "chemicaladdon:block/reactor_controller"
+  "parent": "chemicaladdon:block/reactor_controller",
+  "display": {
+    "gui": {
+      "rotation": [
+        24,
+        42,
+        0
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    }
+  }
 }
