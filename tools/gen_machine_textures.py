@@ -1308,22 +1308,14 @@ def make_mill_end_plate():
 
 
 def make_mill_charge_ball():
-    """Tumbled forged-steel grinding ball surface with crisp spherical highlight & peened texture."""
+    """What a polished ball mirrors, from its top to its bottom: sky, horizon, a glimmer from below."""
     n = 16
     img = Image.new("RGBA", (n, n))
     px = img.load()
+    tone = [1, .97, .86, .74, .66, .58, .5, .4, .28, .2, .16, .18, .24, .3, .32, .3]
     for y in range(n):
         for x in range(n):
-            dx = (x - 5.2) / 7.5
-            dy = (y - 4.8) / 7.5
-            d = math.hypot(dx, dy)
-            lit = max(0.0, 1.0 - d * 0.85)
-            ding = (hash2(x, y, 449) - 0.5) * 0.16
-            c = mix(MS_DEEP, PL_SPEC, max(0.0, min(1.0, lit * 0.92 + ding)))
-            px[x, y] = c
-    px[4, 4] = hex_rgba("#eef5fa")
-    px[5, 4] = PL_SPEC
-    px[4, 5] = PL_SPEC
+            px[x, y] = mix(MS_DEEP, PL_SPEC, max(0.0, min(1.0, tone[y] + (hash2(x, y, 449) - 0.5) * 0.09)))
     save("mill_charge_ball.png", img)
 
 

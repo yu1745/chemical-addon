@@ -1,12 +1,11 @@
 {
- "parent": "minecraft:block/block",
+ "loader": "forge:obj",
+ "model": "chemicaladdon:models/block/mill_ball.obj",
+ "flip_v": true,
+ "automatic_culling": false,
+ "shade_quads": true,
  "textures": {
   "ball": "chemicaladdon:block/mill_charge_ball",
   "particle": "chemicaladdon:block/mill_charge_ball"
- },
- "elements": [
-  {"from":[5.4,6.25,6.25],"to":[10.6,9.75,9.75],"faces":{"north":{"uv":[0,0,16,16],"texture":"#ball"},"south":{"uv":[0,0,16,16],"texture":"#ball"},"east":{"uv":[0,0,16,16],"texture":"#ball"},"west":{"uv":[0,0,16,16],"texture":"#ball"},"up":{"uv":[0,0,16,16],"texture":"#ball"},"down":{"uv":[0,0,16,16],"texture":"#ball"}}},
-  {"from":[6.25,5.4,6.25],"to":[9.75,10.6,9.75],"faces":{"north":{"uv":[0,0,16,16],"texture":"#ball"},"south":{"uv":[0,0,16,16],"texture":"#ball"},"east":{"uv":[0,0,16,16],"texture":"#ball"},"west":{"uv":[0,0,16,16],"texture":"#ball"},"up":{"uv":[0,0,16,16],"texture":"#ball"},"down":{"uv":[0,0,16,16],"texture":"#ball"}}},
-  {"from":[6.25,6.25,5.4],"to":[9.75,9.75,10.6],"faces":{"north":{"uv":[0,0,16,16],"texture":"#ball"},"south":{"uv":[0,0,16,16],"texture":"#ball"},"east":{"uv":[0,0,16,16],"texture":"#ball"},"west":{"uv":[0,0,16,16],"texture":"#ball"},"up":{"uv":[0,0,16,16],"texture":"#ball"},"down":{"uv":[0,0,16,16],"texture":"#ball"}}}
- ]
+ }
 }

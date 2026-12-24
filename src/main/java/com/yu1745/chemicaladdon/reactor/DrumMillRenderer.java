@@ -67,7 +67,7 @@ public class DrumMillRenderer extends SafeBlockEntityRenderer<DrumMillBlockEntit
 			float size = (fine ? BALL_SIZES : ROD_SIZES)[charge.size(body)];
 			ms.pushPose();
 			ms.translate(place[0] * mirror, place[1], place[2] + (fine ? .5f : 0));
-			ms.mulPose(Axis.ZP.rotation(place[3] * mirror));
+			if (!fine) ms.mulPose(Axis.ZP.rotation(place[3] * mirror)); // the reflection on a round ball does not turn with it
 			ms.scale(size, size, fine ? size : 1);
 			CachedBuffers.partial(model, be.getBlockState()).translate(-.5f, -.5f, -.5f).light(light).renderInto(ms, out);
 			ms.popPose();
