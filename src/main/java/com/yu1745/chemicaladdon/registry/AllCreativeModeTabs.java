@@ -29,22 +29,22 @@ public class AllCreativeModeTabs {
 	private static final DeferredRegister<CreativeModeTab> REGISTER =
 		DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ChemicalAddon.MODID);
 
-	public static final RegistryObject<CreativeModeTab> SUBSTANCES = REGISTER.register("substances",
-		() -> CreativeModeTab.builder()
-			.title(Component.translatable("itemGroup.chemicaladdon.substances"))
-			.withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
-			.icon(AllCreativeModeTabs::substancesIcon)
-			.displayItems((params, output) ->
-				populate(output, CreativeTabLayout.SUBSTANCES_ORDER, false))
-			.build());
-
 	public static final RegistryObject<CreativeModeTab> EQUIPMENT = REGISTER.register("equipment",
 		() -> CreativeModeTab.builder()
 			.title(Component.translatable("itemGroup.chemicaladdon.equipment"))
-			.withTabsBefore(SUBSTANCES.getKey())
+			.withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
 			.icon(() -> new ItemStack(AllBlocks.ACID_SYNTHESIZER.get()))
 			.displayItems((params, output) ->
 				populate(output, CreativeTabLayout.EQUIPMENT_ORDER, true))
+			.build());
+
+	public static final RegistryObject<CreativeModeTab> SUBSTANCES = REGISTER.register("substances",
+		() -> CreativeModeTab.builder()
+			.title(Component.translatable("itemGroup.chemicaladdon.substances"))
+			.withTabsBefore(EQUIPMENT.getKey())
+			.icon(AllCreativeModeTabs::substancesIcon)
+			.displayItems((params, output) ->
+				populate(output, CreativeTabLayout.SUBSTANCES_ORDER, false))
 			.build());
 
 	/** Pre-filled sample flask icon tinted bright chemical teal so the substances tab stands out. */
