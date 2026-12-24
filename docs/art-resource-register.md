@@ -75,7 +75,8 @@
 | 旋转喷淋器 `sprayer` | `models/block/sprayer*.json`、`textures/block/sprayer_*.png`、`pipe_flange_face.png`，由 `tools/gen_machine_textures.py` 生成 | 重做稿（2026-12-23，待用户验收） |
 | 盐酸合成炉 `acid_synthesizer` | `models/block/acid_synthesizer_*.json`、`textures/block/acid_*.png`、`chlorine_flame*.png`、`copper_band.png`，同上脚本 | 重做稿（2026-12-23，待用户验收） |
 | 回转窑、球磨机、棒磨机 `rotary_kiln` `ball_mill` `rod_mill` | `models/block/rotary_kiln*.json`、`ball_mill*.json`、`rod_mill*.json`、`drum_roller.json`、`ring_gear_teeth.json`，贴图由 `tools/gen_machine_textures.py` 生成 | Helium 稿（2026-12-24，待用户验收） |
-| 颚式破碎机、斗式提升机、振动筛 `jaw_crusher` `bucket_elevator` `vibrating_screen` | `models/block/` 下同名前缀的 JSON | 占位方块，Helium 建模中 |
+| 颚式破碎机、斗式提升机、振动筛 `jaw_crusher` `bucket_elevator` `vibrating_screen` | `models/block/` 下同名前缀的 JSON，由 `tools/gen_solids_models.py` 生成 | Helium 稿（2026-12-24，待用户验收） |
+| 转鼓过滤机 `drum_filter` | `models/block/drum_filter*.json` | 占位方块，Helium 建模中 |
 | 盐耙 `salt_rake` | `models/block/salt_rake.json`，借用 Create 与原版贴图 | 临时站位 |
 | 岩盐晶粒 `rock_salt_grain` | `textures/item/rock_salt_grain.png`；晶粒模板按物种着色 | 临时站位 |
 | 硝酸银试纸 `silver_nitrate_paper` | `textures/item/silver_nitrate_paper.png`；试纸模板 / 指示色 | 临时站位 |
