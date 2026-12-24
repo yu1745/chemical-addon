@@ -66,6 +66,7 @@ public class SolidsHandlingGameTests {
 				helper.assertTrue(((BucketElevatorBlockEntity) helper.getBlockEntity(new BlockPos(5, 8, 5))).getSpeed() == foot.getSpeed() && foot.getSpeed() != 0, "the top turns with the foot");
 				helper.assertTrue(port(helper, new BlockPos(5, 1, 5)).insertItem(0, new ItemStack(AllItems.LIMESTONE.get(), 32), false).isEmpty(), "the foot takes items");
 				helper.assertTrue(!helper.getBlockEntity(new BlockPos(5, 4, 5)).getCapability(ForgeCapabilities.ITEM_HANDLER).isPresent(), "only the foot does");
+				helper.setBlock(new BlockPos(4, 0, 5), Blocks.GLASS);
 				helper.spawnItem(Items.GRAVEL, 4.8f, 1.3f, 5.5f); // lies against the foot
 			})
 			.thenWaitUntil(() -> helper.assertTrue(loose(helper, AllItems.LIMESTONE.get(), 6, 7, 9, 9) == 32 && loose(helper, Items.GRAVEL, 6, 7, 9, 9) == 1,
@@ -122,16 +123,16 @@ public class SolidsHandlingGameTests {
 				feed.insertItem(0, new ItemStack(AllItems.LIMESTONE_GRAIN.get(), 32), false);
 				helper.spawnItem(AllItems.LIMESTONE.get(), 3.5f, 5.2f, 5.5f);
 			})
-			.thenWaitUntil(() -> helper.assertTrue(loose(helper, AllItems.LIMESTONE_GRAIN.get(), 2, 1, 7, 3) == 32 && loose(helper, AllItems.LIMESTONE.get(), 7, 4, 10, 5) == 1,
-				loose(helper, AllItems.LIMESTONE_GRAIN.get(), 2, 1, 7, 3) + " grains below, " + loose(helper, AllItems.LIMESTONE.get(), 7, 4, 10, 5) + " lumps in front, " + screen.getParcels().size() + " on the deck " + KilnGameTests.strays(helper)))
+			.thenWaitUntil(() -> helper.assertTrue(loose(helper, AllItems.LIMESTONE_GRAIN.get(), 2, 0, 7, 3) == 32 && loose(helper, AllItems.LIMESTONE.get(), 7, 4, 10, 5) == 1,
+				loose(helper, AllItems.LIMESTONE_GRAIN.get(), 2, 0, 7, 3) + " grains below, " + loose(helper, AllItems.LIMESTONE.get(), 7, 4, 10, 5) + " lumps in front, " + screen.getParcels().size() + " on the deck " + KilnGameTests.strays(helper)))
 			.thenExecute(() -> {
 				screen.getFilter().setFilter(new ItemStack(AllItems.QUICKLIME.get()));
 				feed.insertItem(0, new ItemStack(AllItems.QUICKLIME.get(), 16), false);
 			})
 			.thenIdle(40)
 			.thenExecute(() -> feed.insertItem(0, new ItemStack(AllItems.LIMESTONE.get(), 15), false))
-			.thenWaitUntil(() -> helper.assertTrue(loose(helper, AllItems.QUICKLIME.get(), 2, 1, 7, 3) == 16 && loose(helper, AllItems.LIMESTONE.get(), 7, 4, 10, 5) == 16,
-				loose(helper, AllItems.QUICKLIME.get(), 2, 1, 7, 3) + " quicklime below, " + loose(helper, AllItems.LIMESTONE.get(), 7, 4, 10, 5) + " lumps in front"))
+			.thenWaitUntil(() -> helper.assertTrue(loose(helper, AllItems.QUICKLIME.get(), 2, 0, 7, 3) == 16 && loose(helper, AllItems.LIMESTONE.get(), 7, 4, 10, 5) == 16,
+				loose(helper, AllItems.QUICKLIME.get(), 2, 0, 7, 3) + " quicklime below, " + loose(helper, AllItems.LIMESTONE.get(), 7, 4, 10, 5) + " lumps in front"))
 			.thenSucceed();
 	}
 }
