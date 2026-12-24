@@ -32,11 +32,17 @@ public class DrumMillRenderer extends SafeBlockEntityRenderer<DrumMillBlockEntit
 	/** front = +Z; ball mill 0..32 along Z from the core block, rod mill -16..32 about the middle block */
 	private static final PartialModel[] BALL = parts("ball_mill"), ROD = parts("rod_mill");
 
+	private static final PartialModel MEDIUM_BALL = partial("mill_ball"), MEDIUM_ROD = partial("mill_rod");
+	/** radii of the size classes in tools/gen_mill_charge.py over the radius drawn in the model */
+	private static final float[] BALL_SIZES = {1, 2.1f / 2.7f}, ROD_SIZES = {1, 1.35f / 1.7f};
+	/** cogwheel speed from which the charge is thrown rather than rolls */
+	private static final float FAST_RPM = 48;
+
 	/** where the tyres are along Z in those models */
 	private static final float[] BALL_TYRES = {15.5f, 27}, ROD_TYRES = {0, 26};
 
 	private static PartialModel[] parts(String name) {
-		return new PartialModel[] {partial(name + "_frame"), partial(name + "_drum"), partial(name + "_charge")};
+		return new PartialModel[] {partial(name + "_frame"), partial(name + "_drum")};
 	}
 
 	private static PartialModel partial(String name) {
@@ -47,6 +53,26 @@ public class DrumMillRenderer extends SafeBlockEntityRenderer<DrumMillBlockEntit
 	public static void init() {}
 
 	public DrumMillRenderer(BlockEntityRendererProvider.Context context) {}
+
+	private static void renderCharge(DrumMillBlockEntity be, boolean fine, float turn, PoseStack ms, VertexConsumer out, int light) {
+		float speed = be.getSpeed();
+		MillCharge charge = MillCharge.get((fine ? "ball_mill_" : "rod_mill_") + (speed == 0 ? "rest" : Math.abs(speed) < FAST_RPM ? "slow" : "fast"));
+		double at = charge.at(AnimationTickHolder.getRenderTime(be.getLevel()), speed);
+		// recorded for one sense of rotation, mirrored for the other
+		float mirror = speed * be.front().getAxisDirection().getStep() > 0 ? -1 : 1;
+		PartialModel model = fine ? MEDIUM_BALL : MEDIUM_ROD;
+		float[] place = new float[4];
+		for (int body = 0; body < charge.bodies(); body++) {
+			charge.sample(at, body, place);
+			float size = (fine ? BALL_SIZES : ROD_SIZES)[charge.size(body)];
+			ms.pushPose();
+			ms.translate(place[0] * mirror, place[1], place[2] + (fine ? .5f : 0));
+			ms.mulPose(Axis.ZP.rotation(place[3] * mirror));
+			ms.scale(size, size, fine ? size : 1);
+			CachedBuffers.partial(model, be.getBlockState()).translate(-.5f, -.5f, -.5f).light(light).renderInto(ms, out);
+			ms.popPose();
+		}
+	}
 
 	/** Turn of a drum about its facing in radians, unwrapped: a third of the cogwheel beside it, the other way, tooth in gap. */
 	static float turn(KineticBlockEntity be, Direction front) {
@@ -98,12 +124,7 @@ public class DrumMillRenderer extends SafeBlockEntityRenderer<DrumMillBlockEntit
 			renderRollers(state, ms, out, turn, above);
 			ms.popPose();
 		}
-		// the heap climbs the rising wall and slumps back
-		float climb = be.getSpeed() == 0 ? 0 : Math.signum(turn) * (.45f + .12f * Mth.sin(Math.abs(turn) * 5) + .05f * Mth.sin(Math.abs(turn) * 13));
-		ms.pushPose();
-		ms.mulPose(Axis.ZP.rotation(climb));
-		CachedBuffers.partial(parts[2], state).translate(-.5f, -.5f, -.5f).light(above).renderInto(ms, out);
-		ms.popPose();
+		renderCharge(be, fine, turn, ms, out, above);
 		ms.mulPose(Axis.ZP.rotation(turn));
 		CachedBuffers.partial(parts[1], state).translate(-.5f, -.5f, -.5f).light(above).renderInto(ms, out);
 		if (!fine) ms.translate(0, 0, -1);

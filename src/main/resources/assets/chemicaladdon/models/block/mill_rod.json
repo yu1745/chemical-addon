@@ -1,0 +1,12 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "rod": "chemicaladdon:block/mill_charge_rod",
+  "end": "chemicaladdon:block/drum_roller_side",
+  "particle": "chemicaladdon:block/mill_charge_rod"
+ },
+ "elements": [
+  {"from":[6.62,6.62,-12],"to":[9.38,9.38,28],"faces":{"north":{"uv":[2,2,14,14],"texture":"#end"},"south":{"uv":[2,2,14,14],"texture":"#end"},"up":{"uv":[0,0,16,16],"texture":"#rod"},"down":{"uv":[0,0,16,16],"texture":"#rod"},"east":{"uv":[0,0,16,16],"texture":"#rod","rotation":90},"west":{"uv":[0,0,16,16],"texture":"#rod","rotation":90}}},
+  {"from":[6.62,6.62,-12],"to":[9.38,9.38,28],"faces":{"north":{"uv":[2,2,14,14],"texture":"#end"},"south":{"uv":[2,2,14,14],"texture":"#end"},"up":{"uv":[0,0,16,16],"texture":"#rod"},"down":{"uv":[0,0,16,16],"texture":"#rod"},"east":{"uv":[0,0,16,16],"texture":"#rod","rotation":90},"west":{"uv":[0,0,16,16],"texture":"#rod","rotation":90}},"rotation":{"origin":[8,8,8],"axis":"z","angle":45}}
+ ]
+}
