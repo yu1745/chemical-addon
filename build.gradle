@@ -207,6 +207,7 @@ tasks.register('modTest', Test) {
     include 'com/yu1745/chemicaladdon/recipe/**'
     include 'com/yu1745/chemicaladdon/registry/**'
     include 'com/yu1745/chemicaladdon/vessel/**'
+    include 'com/yu1745/chemicaladdon/control/**'
 }
 
 tasks.register('engineKernelTest', Test) {
