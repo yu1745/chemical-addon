@@ -813,6 +813,563 @@ def make_sprayer_marker():
     save("sprayer_marker.png", img)
 
 
+# ==============================================================================
+# Heavy Rotating Drums: Rotary Kiln, Ball Mill, Rod Mill
+# ==============================================================================
+
+# Kiln heat-stained boiler steel palette
+KS_DEEP = hex_rgba("#222428")
+KS_DARK = hex_rgba("#36393f")
+KS_MID = hex_rgba("#4e525a")
+KS_HI = hex_rgba("#696e77")
+KS_SPEC = hex_rgba("#8a9099")
+KS_RUST = hex_rgba("#6c4b36")
+KS_SCORCH = hex_rgba("#48382e")
+
+# Refractory firebrick palette (cold)
+FB_MORTAR = hex_rgba("#2a2019")
+FB_DEEP = hex_rgba("#5d412e")
+FB_DARK = hex_rgba("#7e583d")
+FB_MID = hex_rgba("#9c704f")
+FB_HI = hex_rgba("#b78a64")
+
+# Polished forged steel (tyre track & roller tread)
+PL_DEEP = hex_rgba("#4d5661")
+PL_DARK = hex_rgba("#6c7784")
+PL_MID = hex_rgba("#8f9ba8")
+PL_HI = hex_rgba("#b4c0cc")
+PL_SPEC = hex_rgba("#d4dee8")
+
+# Cooler manganese-steel mill shell palette
+MS_DEEP = hex_rgba("#20262e")
+MS_DARK = hex_rgba("#333c46")
+MS_MID = hex_rgba("#485462")
+MS_HI = hex_rgba("#647282")
+MS_SPEC = hex_rgba("#8896a6")
+
+# Cast-iron girth gear palette (greasy dark root + worn metallic flank)
+GG_OIL = hex_rgba("#1b1a1b")
+GG_DEEP = hex_rgba("#2c2a2c")
+GG_DARK = hex_rgba("#413e40")
+GG_MID = hex_rgba("#595457")
+GG_HI = hex_rgba("#767073")
+GG_SPEC = hex_rgba("#9e989c")
+
+
+def make_kiln_shell():
+    """Heavy riveted boiler-steel kiln shell (seamless tiling along Z/U and V) with subtle heat-stain patina."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            v = (hash2(x, y, 307) - 0.5) * 0.11
+            # Smooth circumferential heat-oxidation & soot mottling (less noisy!)
+            scorch = max(0.0, math.sin(x * 0.39 + y * 0.18) * 0.45 + (hash2(x // 4, y // 4, 311) - 0.48) * 0.65)
+            base = mix(KS_DEEP, KS_MID, 0.56 + v)
+            if scorch > 0.25:
+                base = mix(base, KS_RUST if (y in range(3, 13)) else KS_SCORCH, min(0.42, (scorch - 0.25) * 0.65))
+            # Staggered boiler-plate seams (horizontal at y=0,8; subtle vertical weld at x=0 or x=8)
+            if y in (0, 8):
+                base = mix(KS_DEEP, base, 0.22)
+            elif y in (1, 9):
+                base = mix(base, KS_HI, 0.30)
+            elif y in (7, 15):
+                base = mix(KS_DEEP, base, 0.55)
+            elif (y < 8 and x == 0) or (y >= 8 and x == 8):
+                base = mix(KS_DEEP, base, 0.32)
+            elif (y < 8 and x == 1) or (y >= 8 and x == 9):
+                base = mix(base, KS_HI, 0.22)
+            px[x, y] = base
+    # Subtle, crisp 1-pixel warm-steel rivet bumps (avoid harsh black/white polka-dot contrast!)
+    for rx in (3, 7, 11, 14):
+        px[rx, 2] = mix(px[rx, 2], KS_SPEC, 0.48)
+        px[rx, 10] = mix(px[rx, 10], KS_SPEC, 0.48)
+        px[rx, 6] = mix(px[rx, 6], KS_HI, 0.35)
+        px[rx, 14] = mix(px[rx, 14], KS_HI, 0.35)
+    save("kiln_shell.png", img)
+
+
+def make_kiln_shell_hatch():
+    """Bolted inspection manway hatch plate for rotary kiln shell so rotation reads clearly."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            b = min(x, y, n - 1 - x, n - 1 - y)
+            v = (hash2(x, y, 317) - 0.5) * 0.10
+            if b == 0:
+                px[x, y] = KS_DEEP
+            elif b == 1:
+                px[x, y] = mix(KS_MID, KS_SPEC, 0.65 if (x == 1 or y == 1) else 0.15)
+            elif b == 2:
+                px[x, y] = mix(KS_DEEP, KS_DARK, 0.45)
+            elif b == 3:
+                px[x, y] = mix(KS_DARK, KS_HI, 0.58 + v)
+            else:
+                # Raised center door panel with slight warm scorch
+                c = mix(KS_MID, KS_RUST, 0.22 + v)
+                if y == 7:
+                    c = KS_DEEP
+                elif y == 8:
+                    c = KS_HI
+                px[x, y] = c
+    # Perimeter hex bolts
+    for bx, by in ((2, 2), (7, 2), (8, 2), (13, 2), (2, 7), (13, 7), (2, 13), (7, 13), (8, 13), (13, 13)):
+        px[bx, by] = KS_SPEC
+    # Brass latch handle accent in center
+    px[6, 6] = BR_HI
+    px[7, 6] = BR_SPEC
+    px[8, 6] = BR_MID
+    px[9, 6] = BR_DARK
+    save("kiln_shell_hatch.png", img)
+
+
+def _firebrick_grid(x, y):
+    """Returns (is_mortar, brick_id, local_x, local_y) for a crisp staggered 16x16 firebrick pattern."""
+    row = y // 4
+    ly = y % 4
+    offset = 4 if (row % 2 == 1) else 0
+    sx = (x + offset) % 16
+    col = sx // 8
+    lx = sx % 8
+    is_mortar = (ly == 3) or (lx == 7)
+    return is_mortar, (row * 3 + col * 5), lx, ly
+
+
+def make_kiln_firebrick():
+    """Refractory alumina/magnesia firebrick lining (warm ochre-buff bricks, dark sooty mortar)."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            is_mortar, bid, lx, ly = _firebrick_grid(x, y)
+            if is_mortar:
+                v = (hash2(x, y, 331) - 0.5) * 0.14
+                px[x, y] = mix(FB_MORTAR, FB_DEEP, 0.25 + v)
+            else:
+                b_tone = hash2(bid, 7, 337)
+                v = (hash2(x, y, 347) - 0.5) * 0.12
+                c = mix(FB_DARK, FB_HI, 0.25 + b_tone * 0.55 + v)
+                if ly == 0 or lx == 0:
+                    c = mix(c, FB_HI, 0.30)
+                elif ly == 2 or lx == 6:
+                    c = mix(c, FB_DEEP, 0.35)
+                px[x, y] = c
+    save("kiln_firebrick.png", img)
+
+
+def make_kiln_firebrick_hot():
+    """Animated 8-frame incandescent glowing firebrick lining (16x128 vertical strip)."""
+    n = 16
+    frames = 8
+    img = Image.new("RGBA", (n, n * frames))
+    px = img.load()
+    GL_DARK = hex_rgba("#521407")
+    GL_RED = hex_rgba("#a82c0b")
+    GL_ORG = hex_rgba("#eb6814")
+    GL_YEL = hex_rgba("#ffb833")
+    GL_HOT = hex_rgba("#fff2ad")
+    for f in range(frames):
+        phase = 2.0 * math.pi * f / frames
+        y0 = f * n
+        for y in range(n):
+            for x in range(n):
+                is_mortar, bid, lx, ly = _firebrick_grid(x, y)
+                pulse = 0.5 + 0.5 * math.sin(phase + bid * 0.9 + x * 0.35 + y * 0.28)
+                v = (hash2(x, y, 353) - 0.5) * 0.10
+                if is_mortar:
+                    # Darker glowing mortar seams so brick pattern stays super readable!
+                    px[x, y0 + y] = mix(GL_DARK, GL_RED, 0.35 + 0.30 * pulse + v)
+                else:
+                    heat = 0.42 + 0.38 * pulse + (hash2(bid, 3, 359) - 0.5) * 0.24 + v
+                    if lx in (2, 3, 4) and ly == 1:
+                        heat += 0.18
+                    if ly == 2 or lx == 6:
+                        heat -= 0.16
+                    if heat < 0.35:
+                        c = mix(GL_RED, GL_ORG, max(0.0, heat / 0.35))
+                    elif heat < 0.68:
+                        c = mix(GL_ORG, GL_YEL, (heat - 0.35) / 0.33)
+                    else:
+                        c = mix(GL_YEL, GL_HOT, min(1.0, (heat - 0.68) / 0.32))
+                    px[x, y0 + y] = c
+    save("kiln_firebrick_hot.png", img)
+    save_mcmeta("kiln_firebrick_hot.png", frametime=3, interpolate=True)
+
+
+def make_tyre_track():
+    """Machined oiled forged-steel riding-ring running face (clear contrast vs dark flanges, never chalk-white)."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    # Groove shading across width (V): dark oil edge at flange contact, satin machined center track
+    prof = [0.14, 0.30, 0.52, 0.68, 0.78, 0.84, 0.80, 0.72, 0.76, 0.84, 0.80, 0.66, 0.50, 0.28, 0.14, 0.10]
+    for y in range(n):
+        for x in range(n):
+            s = prof[y]
+            streak = (hash2(x // 3, y, 367) - 0.5) * 0.12
+            v = (hash2(x, y, 373) - 0.5) * 0.06
+            c = mix(PL_DEEP, PL_SPEC, max(0.0, min(1.0, s + streak + v)))
+            if y in (0, 15):
+                c = mix(c, GG_OIL, 0.52)
+            elif x == 0:
+                c = mix(c, PL_DEEP, 0.28)
+            px[x, y] = c
+    save("tyre_track.png", img)
+
+
+def make_tyre_flange():
+    """Dark forged steel riding-ring side flanges with crisp rim bevel highlight to frame the groove."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            v = (hash2(x, y, 379) - 0.5) * 0.12
+            if y in (0, 15):
+                px[x, y] = GG_OIL
+            elif y in (1, 2):
+                px[x, y] = mix(KS_MID, PL_HI, 0.52 + v)
+            elif y in (13, 14):
+                px[x, y] = mix(GG_DEEP, KS_DARK, 0.55 + v)
+            else:
+                c = mix(KS_DEEP, KS_DARK, 0.58 + v)
+                if (x + y) % 7 == 0:
+                    c = mix(c, KS_RUST, 0.20)
+                px[x, y] = c
+    # Subtle forged clamping key notches
+    for kx in (3, 11):
+        px[kx, 6] = KS_HI
+        px[kx, 7] = KS_DEEP
+        px[kx, 8] = KS_DEEP
+    save("tyre_flange.png", img)
+
+
+def make_ring_gear_iron():
+    """Heavy cast-iron girth gear rim/web with bolted rim pattern and dark greasy recesses."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            v = (hash2(x, y, 383) - 0.5) * 0.12
+            if y in (0, 15):
+                px[x, y] = GG_OIL
+            elif y in (1, 14):
+                px[x, y] = mix(GG_DARK, GG_SPEC, 0.55 if y == 1 else 0.15)
+            elif y in (7, 8):
+                # Bold cast split-ring flange seam!
+                px[x, y] = GG_OIL if y == 7 else GG_SPEC
+            else:
+                px[x, y] = mix(GG_OIL, GG_MID, 0.52 + v)
+    # Chunky hex flange bolts with deeper contrast
+    for bx in (2, 6, 10, 14):
+        px[bx, 4] = GG_SPEC
+        px[bx, 5] = GG_OIL
+        px[bx, 11] = GG_SPEC
+        px[bx, 12] = GG_OIL
+    save("ring_gear_iron.png", img)
+
+
+def make_ring_gear_tooth():
+    """Chunky cast-iron gear tooth with greasy root, worn bright pitch-flank band and steel tip bevel."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        t = y / 15.0  # 0=tip (bright worn), 1=root (dark greasy)
+        for x in range(n):
+            v = (hash2(x, y, 389) - 0.5) * 0.09
+            if x in (0, 15):
+                c = mix(GG_DEEP, GG_HI, 0.55 if x == 0 else 0.15)
+            elif t < 0.20:
+                c = mix(GG_HI, GG_SPEC, 0.72 + v)
+            elif t < 0.65:
+                # Shiny worn contact pitch strip across tooth flank
+                c = mix(GG_MID, GG_SPEC, 0.35 + v)
+                if 0.32 <= t <= 0.50:
+                    c = mix(c, PL_HI, 0.25)
+            else:
+                c = mix(GG_OIL, GG_DARK, max(0.0, 1.0 - (t - 0.65) * 2.2) + v)
+            px[x, y] = c
+    save("ring_gear_tooth.png", img)
+
+
+def make_drum_roller_face():
+    """Forged steel carrying-roller running tread with bright wear center and beveled rims."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    prof = [0.22, 0.45, 0.72, 0.88, 0.96, 1.00, 0.95, 0.86, 0.90, 0.98, 0.94, 0.80, 0.60, 0.38, 0.24, 0.15]
+    for y in range(n):
+        for x in range(n):
+            s = prof[y]
+            v = (hash2(x, y, 397) - 0.5) * 0.08
+            c = mix(PL_DEEP, PL_SPEC, max(0.0, min(1.0, s * 0.92 + v)))
+            if y in (0, 15):
+                c = mix(GG_DEEP, PL_DARK, 0.35)
+            elif x in (0, 8):
+                # Faint machined rotation tick mark
+                c = mix(c, PL_DEEP, 0.28)
+            px[x, y] = c
+    save("drum_roller_face.png", img)
+
+
+def make_drum_roller_side():
+    """Roller end face with radial cast-iron hub, recessed web, 6 bright bolts & spin-indicator notch."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    cx = cy = 7.5
+    for y in range(n):
+        for x in range(n):
+            d = math.hypot(x - cx, y - cy)
+            v = (hash2(x, y, 401) - 0.5) * 0.08
+            if d > 6.8:
+                px[x, y] = mix(PL_DARK, PL_HI, 0.72 if (x + y < 15) else 0.25)
+            elif d > 4.6:
+                px[x, y] = mix(KS_DEEP, KS_MID, 0.42 + v)
+            elif d > 2.6:
+                px[x, y] = mix(GG_DARK, GG_HI, 0.65 if (x + y < 15) else 0.30)
+            else:
+                px[x, y] = BR_HI if (x + y < 15) else BR_DARK
+    # 6 bright bolts arranged around the web + 1 brass index mark so spin is unmistakable
+    for i in range(6):
+        ang = i * math.pi / 3.0
+        bx = int(round(cx + math.cos(ang) * 5.2))
+        by = int(round(cy + math.sin(ang) * 5.2))
+        px[bx, by] = BR_SPEC if i == 0 else PL_SPEC
+    save("drum_roller_side.png", img)
+
+
+def make_heavy_frame_iron():
+    """Chunky riveted structural cast-iron girder plate matching Create industrial iron."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            b = min(x, y, n - 1 - x, n - 1 - y)
+            v = (hash2(x, y, 409) - 0.5) * 0.10
+            if b == 0:
+                px[x, y] = IR_HI if (x == 0 or y == 0) else IR_DEEP
+            elif b == 1:
+                px[x, y] = mix(IR_MID, IR_HI, 0.52 if (x == 1 or y == 1) else 0.18)
+            elif b == 2:
+                px[x, y] = IR_DEEP if (x == 2 or y == 2) else IR_DARK
+            else:
+                c = mix(IR_DARK, IR_MID, 0.48 + v)
+                # Subtle vertical rust/grease drip near bottom
+                if y >= 10 and (x in (4, 11)):
+                    c = mix(c, KS_RUST, 0.25)
+                if y == 7:
+                    c = mix(c, IR_DEEP, 0.45)
+                elif y == 8:
+                    c = mix(c, IR_HI, 0.35)
+                px[x, y] = c
+    for rx, ry in ((1, 1), (14, 1), (1, 14), (14, 14), (7, 1), (8, 14)):
+        px[rx, ry] = IR_SPEC
+    save("heavy_frame_iron.png", img)
+
+
+def make_heavy_frame_top():
+    """Machined cast-iron bedplate top surface with recessed oil trough and perimeter anchor bolts."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            b = min(x, y, n - 1 - x, n - 1 - y)
+            v = (hash2(x, y, 419) - 0.5) * 0.10
+            if b == 0:
+                px[x, y] = IR_HI if (x == 0 or y == 0) else IR_DEEP
+            elif b == 1:
+                px[x, y] = mix(IR_MID, IR_SPEC, 0.35 + v)
+            elif b == 2:
+                px[x, y] = GG_OIL
+            else:
+                # Subtle diamond tread / brushed bedplate
+                tread = 0.14 if (x + y) % 4 == 0 else -0.06
+                px[x, y] = mix(IR_DEEP, IR_MID, 0.46 + tread + v)
+    for bx, by in ((1, 1), (5, 1), (10, 1), (14, 1), (1, 14), (5, 14), (10, 14), (14, 14)):
+        px[bx, by] = IR_SPEC
+    save("heavy_frame_top.png", img)
+
+
+def make_bearing_block():
+    """Cast-iron pillow-block bearing housing with split cap seam, clamping bolts and brass grease rim."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            b = min(x, y, n - 1 - x, n - 1 - y)
+            v = (hash2(x, y, 421) - 0.5) * 0.10
+            if b == 0:
+                px[x, y] = IR_HI if (x == 0 or y == 0) else IR_DEEP
+            elif y == 7:
+                px[x, y] = GG_OIL
+            elif y == 8:
+                px[x, y] = IR_SPEC
+            else:
+                px[x, y] = mix(IR_DARK, IR_HI, 0.45 + v)
+    # Clamping bolts
+    for bx, by in ((2, 3), (13, 3), (2, 12), (13, 12)):
+        px[bx, by] = IR_SPEC
+        px[bx, by + 1] = IR_DEEP
+    # Brass bearing bushing ring in center
+    cx = cy = 7.5
+    for y in range(4, 12):
+        for x in range(4, 12):
+            d = math.hypot(x - cx, y - cy)
+            if 2.2 <= d <= 3.6:
+                px[x, y] = BR_HI if (x + y < 15) else BR_DARK
+            elif d < 2.2:
+                px[x, y] = GG_OIL
+    save("bearing_block.png", img)
+
+
+def make_mill_ball_shell():
+    """Ball mill armor plate: cooler slate-iron with chunky recessed liner-bolt rows!"""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            v = (hash2(x, y, 431) - 0.5) * 0.12
+            c = mix(MS_DARK, MS_HI, 0.48 + v)
+            if y in (0, 8):
+                c = mix(MS_DEEP, c, 0.25)
+            elif y in (1, 9):
+                c = mix(c, MS_SPEC, 0.35)
+            elif x in (0, 15):
+                c = mix(MS_DEEP, c, 0.45)
+            px[x, y] = c
+    # Dense unmistakable liner-bolt heads (bright square washer + dark nut shadow)
+    for by in (3, 11):
+        for bx in (2, 6, 10, 13):
+            px[bx, by] = MS_SPEC
+            px[bx + 1 if bx < 15 else bx, by] = MS_HI
+            px[bx, by + 1] = MS_DEEP
+            px[bx + 1 if bx < 15 else bx, by + 1] = MS_DEEP
+    save("mill_ball_shell.png", img)
+
+
+def make_mill_rod_shell():
+    """Rod mill stave shell: bold lengthwise steel wear-ribs running strictly along Z (vertical/horizontal strips)."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    # Strong repeating 4-pixel lengthwise rib profile along X (maps cleanly to axial Z!)
+    rib = [0.12, 0.85, 0.55, 0.22]
+    for y in range(n):
+        for x in range(n):
+            s = rib[x % 4]
+            v = (hash2(x, y, 439) - 0.5) * 0.08
+            c = mix(MS_DEEP, MS_SPEC, max(0.0, min(1.0, s * 0.88 + v)))
+            # Circumferential clamping strap seams at y=0, 8
+            if y == 0:
+                c = mix(c, GG_OIL, 0.55)
+            elif y == 1:
+                c = mix(c, KS_HI, 0.30)
+            elif y in (8,):
+                c = mix(c, GG_OIL, 0.35)
+            px[x, y] = c
+    # Strap bolts along ribs
+    for rx in (1, 5, 9, 13):
+        px[rx, 2] = BR_HI if rx % 8 == 1 else MS_SPEC
+        px[rx, 10] = MS_SPEC
+    save("mill_rod_shell.png", img)
+
+
+def make_mill_end_plate():
+    """Heavy cast-iron mill end-head / discharge mouth plate with radial stiffness shading & perimeter bolts."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            b = min(x, y, n - 1 - x, n - 1 - y)
+            v = (hash2(x, y, 443) - 0.5) * 0.10
+            if b == 0:
+                px[x, y] = MS_DEEP
+            elif b == 1:
+                px[x, y] = mix(MS_MID, MS_SPEC, 0.65 if (x == 1 or y == 1) else 0.18)
+            else:
+                rib = 0.22 if ((x - y) % 5 == 0) else 0.0
+                px[x, y] = mix(MS_DARK, MS_HI, 0.44 + rib + v)
+    for bx in (2, 7, 13):
+        px[bx, 2] = MS_SPEC
+        px[bx, 13] = MS_DEEP
+    save("mill_end_plate.png", img)
+
+
+def make_mill_charge_ball():
+    """Tumbled forged-steel grinding ball surface with crisp spherical highlight & peened texture."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            dx = (x - 5.2) / 7.5
+            dy = (y - 4.8) / 7.5
+            d = math.hypot(dx, dy)
+            lit = max(0.0, 1.0 - d * 0.85)
+            ding = (hash2(x, y, 449) - 0.5) * 0.16
+            c = mix(MS_DEEP, PL_SPEC, max(0.0, min(1.0, lit * 0.92 + ding)))
+            px[x, y] = c
+    px[4, 4] = hex_rgba("#eef5fa")
+    px[5, 4] = PL_SPEC
+    px[4, 5] = PL_SPEC
+    save("mill_charge_ball.png", img)
+
+
+def make_mill_charge_rod():
+    """Burnished high-carbon steel grinding rod with bold cylindrical highlight along the rod axis."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    band = [0.16, 0.34, 0.58, 0.82, 0.98, 1.00, 0.88, 0.70, 0.54, 0.42, 0.34, 0.28, 0.22, 0.18, 0.14, 0.12]
+    for y in range(n):
+        for x in range(n):
+            s = band[x]
+            v = (hash2(x, y, 457) - 0.5) * 0.08
+            c = mix(MS_DEEP, PL_SPEC, max(0.0, min(1.0, s * 0.95 + v)))
+            if y in (0, 15):
+                c = mix(c, BR_MID, 0.18)  # subtle ground end-ring warmth
+            elif y % 5 == 0:
+                c = mix(c, MS_DEEP, 0.16)
+            px[x, y] = c
+    save("mill_charge_rod.png", img)
+
+
+def make_kiln_hood_steel():
+    """Soot-darkened static steel feed hood with warm refractory rust/dust patina & heavy bevel frame."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            b = min(x, y, n - 1 - x, n - 1 - y)
+            v = (hash2(x, y, 461) - 0.5) * 0.12
+            if b == 0:
+                px[x, y] = KS_HI if (x == 0 or y == 0) else GG_OIL
+            elif b == 1:
+                px[x, y] = mix(KS_DARK, KS_MID, 0.55 if (x == 1 or y == 1) else 0.15)
+            else:
+                # Subtle soot-gradient and dust streaks
+                c = mix(GG_DEEP, KS_MID, 0.38 + (1.0 - y / 15.0) * 0.18 + v)
+                if hash2(x, y, 463) > 0.72:
+                    c = mix(c, KS_RUST, 0.28)
+                px[x, y] = c
+    for rx, ry in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        px[rx, ry] = KS_SPEC
+    save("kiln_hood_steel.png", img)
+
+
 def main():
     make_electrolyzer()
     make_settling_basin()
@@ -841,6 +1398,25 @@ def main():
     make_sprayer_brass()
     make_sprayer_nozzle()
     make_sprayer_marker()
+    make_kiln_shell()
+    make_kiln_shell_hatch()
+    make_kiln_firebrick()
+    make_kiln_firebrick_hot()
+    make_tyre_track()
+    make_tyre_flange()
+    make_ring_gear_iron()
+    make_ring_gear_tooth()
+    make_drum_roller_face()
+    make_drum_roller_side()
+    make_heavy_frame_iron()
+    make_heavy_frame_top()
+    make_bearing_block()
+    make_mill_ball_shell()
+    make_mill_rod_shell()
+    make_mill_end_plate()
+    make_mill_charge_ball()
+    make_mill_charge_rod()
+    make_kiln_hood_steel()
     print("Generated machine textures in", TEX)
 
 
