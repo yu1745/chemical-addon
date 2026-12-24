@@ -429,7 +429,13 @@
   "status.chemicaladdon.temperature": "ʇǝɯ ʇou ǝɹnʇɐɹǝdɯǝ⟘",
   "status.chemicaladdon.underheated": ")ǝbɹɐɥɔ ʍɐɹ( pǝʇɐǝɥɹǝpu∩",
   "subtitles.chemicaladdon.ball_mill": "ɹǝʇʇɐןɔ sןןɐq ןǝǝʇS",
+  "subtitles.chemicaladdon.jaw_crusher_crunch": "ǝuoʇs sǝɥɔunɹɔ ɹǝɥsnɹɔ ʍɐſ",
+  "subtitles.chemicaladdon.jaw_crusher_hum": "sɯnɥ ɹǝɥsnɹɔ ʍɐſ",
+  "subtitles.chemicaladdon.jaw_crusher_thump": "sdɯnɥʇ ɹǝɥsnɹɔ ʍɐſ",
   "subtitles.chemicaladdon.rod_mill": "buɐןɔ spoɹ ןǝǝʇS",
+  "subtitles.chemicaladdon.rotary_kiln_fire": "sɹɐoɹ ǝɹıɟ uןıʞ ʎɹɐʇoᴚ",
+  "subtitles.chemicaladdon.rotary_kiln_rumble": "sǝןqɯnɹ uןıʞ ʎɹɐʇoᴚ",
+  "subtitles.chemicaladdon.rotary_kiln_tumble": "uןıʞ uı ǝןqɯnʇ sǝuoʇS",
   "thermometer.chemicaladdon.threshold": "pןoɥsǝɹɥ⟘ ɯɹɐןⱯ",
   "turbidity_gauge.chemicaladdon.threshold": "pןoɥsǝɹɥ⟘ ɯɹɐןⱯ"
 }

@@ -429,7 +429,13 @@
   "status.chemicaladdon.temperature": "Temperature not met",
   "status.chemicaladdon.underheated": "Underheated (raw charge)",
   "subtitles.chemicaladdon.ball_mill": "Steel balls clatter",
+  "subtitles.chemicaladdon.jaw_crusher_crunch": "Jaw crusher crunches stone",
+  "subtitles.chemicaladdon.jaw_crusher_hum": "Jaw crusher hums",
+  "subtitles.chemicaladdon.jaw_crusher_thump": "Jaw crusher thumps",
   "subtitles.chemicaladdon.rod_mill": "Steel rods clang",
+  "subtitles.chemicaladdon.rotary_kiln_fire": "Rotary kiln fire roars",
+  "subtitles.chemicaladdon.rotary_kiln_rumble": "Rotary kiln rumbles",
+  "subtitles.chemicaladdon.rotary_kiln_tumble": "Stones tumble in kiln",
   "thermometer.chemicaladdon.threshold": "Alarm Threshold",
   "turbidity_gauge.chemicaladdon.threshold": "Alarm Threshold"
 }

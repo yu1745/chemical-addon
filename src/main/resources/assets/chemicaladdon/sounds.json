@@ -6,5 +6,44 @@
   "rod_mill": {
     "subtitle": "subtitles.chemicaladdon.rod_mill",
     "sounds": [{"name": "chemicaladdon:rod_mill", "stream": true}]
+  },
+  "jaw_crusher_crunch": {
+    "subtitle": "subtitles.chemicaladdon.jaw_crusher_crunch",
+    "sounds": [
+      "chemicaladdon:jaw_crusher_crunch_1",
+      "chemicaladdon:jaw_crusher_crunch_2",
+      "chemicaladdon:jaw_crusher_crunch_3",
+      "chemicaladdon:jaw_crusher_crunch_4",
+      "chemicaladdon:jaw_crusher_crunch_5"
+    ]
+  },
+  "jaw_crusher_thump": {
+    "subtitle": "subtitles.chemicaladdon.jaw_crusher_thump",
+    "sounds": [
+      "chemicaladdon:jaw_crusher_thump_1",
+      "chemicaladdon:jaw_crusher_thump_2",
+      "chemicaladdon:jaw_crusher_thump_3"
+    ]
+  },
+  "jaw_crusher_hum": {
+    "subtitle": "subtitles.chemicaladdon.jaw_crusher_hum",
+    "sounds": ["chemicaladdon:jaw_crusher_hum"]
+  },
+  "rotary_kiln_rumble": {
+    "subtitle": "subtitles.chemicaladdon.rotary_kiln_rumble",
+    "sounds": ["chemicaladdon:rotary_kiln_rumble"]
+  },
+  "rotary_kiln_tumble": {
+    "subtitle": "subtitles.chemicaladdon.rotary_kiln_tumble",
+    "sounds": [
+      "chemicaladdon:rotary_kiln_tumble_1",
+      "chemicaladdon:rotary_kiln_tumble_2",
+      "chemicaladdon:rotary_kiln_tumble_3",
+      "chemicaladdon:rotary_kiln_tumble_4"
+    ]
+  },
+  "rotary_kiln_fire": {
+    "subtitle": "subtitles.chemicaladdon.rotary_kiln_fire",
+    "sounds": ["chemicaladdon:rotary_kiln_fire"]
   }
 }
