@@ -68,6 +68,15 @@ public class IndustryGameTests {
 		else motor(helper, cog.west(), Direction.EAST, 64);
 	}
 
+	/** a pipe open on exactly these two sides */
+	private static net.minecraft.world.level.block.state.BlockState bend(Direction one, Direction other) {
+		var state = com.simibubi.create.AllBlocks.FLUID_PIPE.getDefaultState();
+		for (Direction side : Direction.values()) {
+			state = state.setValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(side), side == one || side == other);
+		}
+		return state;
+	}
+
 	private static IFluidHandler port(GameTestHelper helper, BlockPos at, Direction side) {
 		return helper.getBlockEntity(at).getCapability(ForgeCapabilities.FLUID_HANDLER, side).orElseThrow(AssertionError::new);
 	}
@@ -358,16 +367,24 @@ public class IndustryGameTests {
 		helper.onEachTick(() -> {
 			if (blown[0] < 3000) blown[0] += gas.fill(new FluidStack(AllFluids.CHLORINE.get().getSource(), 50), FluidAction.EXECUTE);
 		});
-		BlockPos at = new BlockPos(6, 4, 3);
+		BlockPos at = new BlockPos(8, 4, 3);
 		var sprayer = sprayer(helper, at);
-		BlockPos start = new BlockPos(6, 2, 0), end = new BlockPos(6, 2, 6);
+		BlockPos start = new BlockPos(8, 2, 0), end = new BlockPos(8, 2, 6);
 		com.simibubi.create.content.kinetics.belt.item.BeltConnectorItem.createBelts(helper.getLevel(), helper.absolutePos(start), helper.absolutePos(end));
 		helper.startSequence()
 			.thenWaitUntil(() -> helper.assertTrue(mol(reactor.getTank(), "Hyp") > 2.5, "active chlorine " + mol(reactor.getTank(), "Hyp") + " after " + blown[0] + " mB"))
 			.thenExecute(() -> {
 				FluidStack made = reactor.getTank().getFluids().stream().filter(Mixture::isMixture).findFirst().orElseThrow();
 				helper.assertTrue(made.getDisplayName().toString().contains("mixture.chemicaladdon.bleach"), "named " + made.getDisplayName());
-				pump(helper, at.west(), true);
+				// chlorine still lies over the bleach, so the pump sits at the bottom ring and a riser lifts the liquor,
+				// whose composition goes on changing while it travels
+				BlockPos low = new BlockPos(5, 2, 3);
+				var straight = com.simibubi.create.AllBlocks.GLASS_FLUID_PIPE.getDefaultState();
+				helper.setBlock(low.east(), straight.setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+				helper.setBlock(low.east(2), bend(Direction.WEST, Direction.UP));
+				helper.setBlock(low.east(2).above(), straight.setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
+				helper.setBlock(low.east(2).above(2), bend(Direction.DOWN, Direction.EAST));
+				pump(helper, low, true);
 				motor(helper, start.east(), Direction.WEST, 32);
 			})
 			.thenIdle(5)
@@ -375,7 +392,7 @@ public class IndustryGameTests {
 				// whichever way the belt turns, both halves carry wool past the sprayer or off the end
 				for (Item dyed : new Item[] {Items.RED_WOOL, Items.LIME_WOOL, Items.PURPLE_WOOL}) {
 					for (int z : new int[] {1, 5}) {
-						BlockPos p = helper.absolutePos(new BlockPos(6, 3, z));
+						BlockPos p = helper.absolutePos(new BlockPos(8, 3, z));
 						helper.getLevel().addFreshEntity(new ItemEntity(helper.getLevel(), p.getX() + .5, p.getY() + .1, p.getZ() + .5, new ItemStack(dyed, 4), 0, 0, 0));
 					}
 				}

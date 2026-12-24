@@ -32,6 +32,7 @@ minecraft {
             property 'forge.logging.console.level', 'debug'
             property 'forge.enabledGameTestNamespaces', 'chemicaladdon'
             arg '-mixin.config=create.mixins.json'
+            arg '-mixin.config=chemicaladdon.mixins.json'
             property "mixin.env.remapRefMap", "true"
             property "mixin.env.refMapRemappingFile", "${projectDir}/build/createSrgToMcp/output.srg"
             // Auto-enter a local singleplayer world to speed up iteration.
@@ -55,6 +56,7 @@ minecraft {
             property 'forge.enabledGameTestNamespaces', 'chemicaladdon'
             // Create's mixins need refmap remapping in dev runs
             arg '-mixin.config=create.mixins.json'
+            arg '-mixin.config=chemicaladdon.mixins.json'
             property "mixin.env.remapRefMap", "true"
             property "mixin.env.refMapRemappingFile", "${projectDir}/build/createSrgToMcp/output.srg"
             mods {
@@ -78,6 +80,7 @@ minecraft {
             arg 'gametestworld'
             // Create's mixins need refmap remapping in dev runs
             arg '-mixin.config=create.mixins.json'
+            arg '-mixin.config=chemicaladdon.mixins.json'
             property "mixin.env.remapRefMap", "true"
             property "mixin.env.refMapRemappingFile", "${projectDir}/build/createSrgToMcp/output.srg"
             mods {
@@ -93,6 +96,7 @@ minecraft {
             property 'forge.logging.console.level', 'debug'
             // Create's mixins need refmap remapping in dev runs (same as client/server/gameTestServer)
             arg '-mixin.config=create.mixins.json'
+            arg '-mixin.config=chemicaladdon.mixins.json'
             property "mixin.env.remapRefMap", "true"
             property "mixin.env.refMapRemappingFile", "${projectDir}/build/createSrgToMcp/output.srg"
             args '--mod', 'chemicaladdon', '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
@@ -245,6 +249,7 @@ jar {
     manifest {
         attributes([
                 "Specification-Title"     : "chemicaladdon",
+                "MixinConfigs"            : "chemicaladdon.mixins.json",
                 "Specification-Vendor"    : "yu1745",
                 "Specification-Version"   : "1",
                 "Implementation-Title"    : project.name,
