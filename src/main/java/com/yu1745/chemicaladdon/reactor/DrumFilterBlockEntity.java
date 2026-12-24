@@ -270,9 +270,10 @@ public class DrumFilterBlockEntity extends KineticBlockEntity {
 			return stack.isFluidEqual(filtrate) ? drain(stack.getAmount(), action) : FluidStack.EMPTY;
 		}
 		@Override public FluidStack drain(int max, FluidAction action) {
+			if (filtrate.isEmpty() || max <= 0) return FluidStack.EMPTY;
 			FluidStack out = filtrate.copy();
 			out.setAmount(Math.min(max, filtrate.getAmount()));
-			if (action.execute() && !out.isEmpty()) {
+			if (action.execute()) {
 				filtrate.shrink(out.getAmount());
 				if (filtrate.isEmpty()) filtrate = FluidStack.EMPTY;
 				setChanged();
