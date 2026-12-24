@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:glow_lichen"
+    },
+    {
+      "item": "chemicaladdon:caustic_soda"
+    }
+  ],
+  "result": {
+    "item": "chemicaladdon:ammonium_paper",
+    "count": 4
+  }
+}

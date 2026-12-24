@@ -1,0 +1,19 @@
+{
+  "type": "chemicaladdon:calcination",
+  "ingredients": [
+    {
+      "item": "minecraft:bone"
+    }
+  ],
+  "results": [
+    {
+      "item": "minecraft:black_dye"
+    },
+    {
+      "fluid": "chemicaladdon:ammonia",
+      "amount": 500
+    }
+  ],
+  "minTempC": 450,
+  "processingTime": 160
+}

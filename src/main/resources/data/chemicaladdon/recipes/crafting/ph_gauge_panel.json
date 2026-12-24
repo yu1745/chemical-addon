@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "create:copper_sheet"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "chemicaladdon:wide_ph_paper"
+    }
+  ],
+  "result": {
+    "item": "chemicaladdon:ph_gauge_panel"
+  }
+}

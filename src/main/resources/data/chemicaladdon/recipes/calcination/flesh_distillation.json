@@ -1,0 +1,22 @@
+{
+  "type": "chemicaladdon:calcination",
+  "ingredients": [
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    }
+  ],
+  "results": [
+    {
+      "item": "minecraft:charcoal"
+    },
+    {
+      "fluid": "chemicaladdon:ammonia",
+      "amount": 500
+    }
+  ],
+  "minTempC": 450,
+  "processingTime": 160
+}

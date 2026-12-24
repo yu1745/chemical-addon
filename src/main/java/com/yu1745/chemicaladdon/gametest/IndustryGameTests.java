@@ -232,6 +232,31 @@ public class IndustryGameTests {
 			}).thenSucceed();
 	}
 
+	/** Spent liquor from the ammonia still thaws the ground around; plain brine does not, and built snow stays. */
+	@GameTest(template = "empty_15", timeoutTicks = SECOND * 40)
+	public static void sprayerThawsSnowAndIce(GameTestHelper helper) {
+		var works = sprayer(helper, new BlockPos(3, 4, 5));
+		var brine = sprayer(helper, new BlockPos(11, 4, 5));
+		works.getTank().fill(declared(1, Map.of("CaCl2", 1d, "NaCl", 1d), 1000), FluidAction.EXECUTE);
+		brine.getTank().fill(declared(1, Map.of("NaCl", 2d), 1000), FluidAction.EXECUTE);
+		var ground = net.minecraft.world.level.block.Blocks.STONE;
+		for (int x : new int[] {2, 3, 4, 10, 11, 12}) for (int z = 4; z <= 6; z++) {
+			helper.setBlock(new BlockPos(x, 1, z), ground);
+			helper.setBlock(new BlockPos(x, 2, z), net.minecraft.world.level.block.Blocks.SNOW);
+		}
+		helper.setBlock(new BlockPos(3, 2, 7), net.minecraft.world.level.block.Blocks.SNOW_BLOCK);
+		helper.setBlock(new BlockPos(3, 1, 3), net.minecraft.world.level.block.Blocks.ICE);
+		helper.startSequence().thenWaitUntil(() -> {
+			for (int x = 2; x <= 4; x++) for (int z = 4; z <= 6; z++) helper.assertBlockNotPresent(net.minecraft.world.level.block.Blocks.SNOW, new BlockPos(x, 2, z));
+			helper.assertBlockNotPresent(net.minecraft.world.level.block.Blocks.ICE, new BlockPos(3, 1, 3));
+		}).thenExecute(() -> {
+			helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.SNOW_BLOCK, new BlockPos(3, 2, 7));
+			helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.SNOW, new BlockPos(11, 2, 5));
+			int left = works.getTank().getTotalAmount();
+			helper.assertTrue(left >= 480 && left <= 520, "ten blocks use half a mol: " + left + " mB left");
+		}).thenSucceed();
+	}
+
 	/** Weathered copper rides past a machine full of bleach instead of jamming its belt. */
 	@GameTest(template = "empty_15", timeoutTicks = SECOND * 30)
 	public static void sprayerLetsOtherWorkThrough(GameTestHelper helper) {

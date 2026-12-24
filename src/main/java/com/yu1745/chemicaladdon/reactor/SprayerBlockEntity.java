@@ -30,6 +30,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -42,6 +43,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 
 /**
  * Bleach (active chlorine) takes the dye out of dyed blocks, acid takes the patina off copper.
+ * Calcium chloride, the waste of the soda works, keeps the ground around free of snow and ice.
  * What it uses is set by the chemistry in the tank, not by a recipe choice; the spent liquor drains away.
  */
 public class SprayerBlockEntity extends KineticBlockEntity {
@@ -54,6 +56,11 @@ public class SprayerBlockEntity extends KineticBlockEntity {
 	private static final double MOL_PER_ITEM = 0.02;
 	/** weakest liquor that still works (mol per bucket) */
 	private static final double MIN_MOL_PER_BUCKET = 0.05;
+
+	/** calcium chloride each melted block uses up, and the weakest brine that melts (mol per bucket) */
+	private static final double MOL_PER_MELT = 0.05, MIN_DEICER = 0.3;
+	/** blocks out and down that are kept clear */
+	private static final int THAW_RADIUS = 4, THAW_DEPTH = 6;
 
 	public enum Status {
 		EMPTY, NO_ROTATION, WEAK, READY, SPRAYING
@@ -119,6 +126,42 @@ public class SprayerBlockEntity extends KineticBlockEntity {
 		return Math.max(0, amount) / state.referenceMb();
 	}
 
+	/** Mol of calcium chloride in one mB of the liquor. */
+	private static double deicer(FluidStack liquor) {
+		var state = liquor.isEmpty() ? null : Mixture.engineSolution(liquor);
+		if (state == null) return 0;
+		Map<String, Double> mol = state.elementTotals();
+		return Math.min(mol.getOrDefault("Ca", 0d), mol.getOrDefault("Cl", 0d) / 2) / state.referenceMb();
+	}
+
+	/** Melts the uppermost snow and ice in reach, a few blocks a second; snow blocks and packed ice are left as built. */
+	private void thaw() {
+		double strength = deicer(liquor());
+		if (getSpeed() == 0 || strength * 1000 < MIN_DEICER) return;
+		int left = Mth.clamp((int) (Math.abs(getSpeed()) / 32), 1, 8), side = 2 * THAW_RADIUS + 1, start = level.random.nextInt(side * side);
+		boolean melted = false;
+		for (int n = 0; n < side * side && left > 0; n++) {
+			int cell = (start + n) % (side * side), dx = cell % side - THAW_RADIUS, dz = cell / side - THAW_RADIUS;
+			if (dx * dx + dz * dz > THAW_RADIUS * THAW_RADIUS + 1) continue;
+			BlockPos at = worldPosition.offset(dx, -1, dz);
+			for (int down = 1; down < THAW_DEPTH && level.isEmptyBlock(at); down++) at = at.below();
+			BlockState found = level.getBlockState(at);
+			boolean ice = found.is(Blocks.ICE) || found.is(Blocks.FROSTED_ICE);
+			if (!ice && !found.is(Blocks.SNOW)) continue;
+			int mb = (int) Math.ceil(MOL_PER_MELT / strength);
+			FluidStack used = liquor().copy();
+			if (used.getAmount() < mb) break;
+			used.setAmount(mb);
+			tank.drain(used, FluidAction.EXECUTE);
+			level.setBlockAndUpdate(at, ice ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState());
+			melted = true;
+			left--;
+		}
+		if (!melted) return;
+		if (spraying == 0) level.playSound(null, worldPosition, SoundEvents.WEATHER_RAIN, SoundSource.BLOCKS, .5f, 1.4f);
+		spraying = 25;
+	}
+
 	private ProcessingResult spray(TransportedItemStack item, TransportedItemStackHandlerBehaviour belt) {
 		Reagent reagent = needed(item.stack);
 		if (!wants(item.stack)) return ProcessingResult.PASS;
@@ -162,7 +205,10 @@ public class SprayerBlockEntity extends KineticBlockEntity {
 		if (spraying > 0) spraying--;
 		if (level == null) return;
 		if (!level.isClientSide) {
-			if (level.getGameTime() % 20 == 0) sendData();
+			if (level.getGameTime() % 20 == 0) {
+				thaw();
+				sendData();
+			}
 			return;
 		}
 		FluidStack liquor = liquor();
@@ -180,7 +226,8 @@ public class SprayerBlockEntity extends KineticBlockEntity {
 	public Status getStatus() {
 		FluidStack liquor = liquor();
 		return liquor.isEmpty() ? Status.EMPTY : getSpeed() == 0 ? Status.NO_ROTATION
-			: Math.max(strength(liquor, Reagent.BLEACH), strength(liquor, Reagent.ACID)) * 1000 < MIN_MOL_PER_BUCKET ? Status.WEAK
+			: Math.max(strength(liquor, Reagent.BLEACH), strength(liquor, Reagent.ACID)) * 1000 < MIN_MOL_PER_BUCKET
+				&& deicer(liquor) * 1000 < MIN_DEICER ? Status.WEAK
 			: spraying > 0 ? Status.SPRAYING : Status.READY;
 	}
 
@@ -245,6 +292,8 @@ public class SprayerBlockEntity extends KineticBlockEntity {
 				if (items > 0) tooltip.add(Component.literal(" ").append(Component.translatable(
 					"goggles.chemicaladdon.sprayer." + reagent.name().toLowerCase(Locale.ROOT), items)).withStyle(ChatFormatting.GOLD));
 			}
+			if (deicer(liquor) * 1000 >= MIN_DEICER) tooltip.add(Component.literal(" ").append(Component.translatable(
+				"goggles.chemicaladdon.sprayer.deicer", (int) (deicer(liquor) * liquor.getAmount() / MOL_PER_MELT))).withStyle(ChatFormatting.GOLD));
 		}
 		super.addToGoggleTooltip(tooltip, isPlayerSneaking);
 		return true;

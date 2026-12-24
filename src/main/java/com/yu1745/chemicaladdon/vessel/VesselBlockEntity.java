@@ -1386,6 +1386,12 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 		return renderedLevel == null ? targetRenderedLevel() : renderedLevel.getValue(partialTicks);
 	}
 
+	/** Depth of the liquid over the interior floor, in blocks; gas does not count. */
+	public double getLiquidDepth() {
+		int liquid = tank.getFluids().stream().filter(f -> !Miscibility.isGas(f)).mapToInt(FluidStack::getAmount).sum();
+		return (double) liquid / Math.max(1, tank.getTankCapacity(0)) * getHeight();
+	}
+
 	/**
 	 * World-space Y of the liquid (non-gas) surface — the height the decant hose
 	 * tracks. Mirrors the vessel renderer's surface math (interpolated fill

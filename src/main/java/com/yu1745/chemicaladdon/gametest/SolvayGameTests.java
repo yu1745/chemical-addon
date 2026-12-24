@@ -1,5 +1,11 @@
 package com.yu1745.chemicaladdon.gametest;
 
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.yu1745.chemicaladdon.fluid.Mixture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import java.util.Map;
 
 import com.yu1745.chemicaladdon.ChemicalAddon;
@@ -35,6 +41,45 @@ public class SolvayGameTests {
 			collected[0] += still.getTank().drain(ammonia, FluidAction.EXECUTE).getAmount();
 			return collected[0] >= 500;
 		}).thenSucceed();
+	}
+
+	/** P5, the loop closed: the filter's liquor and slaked lime in a still, its ammonia piped into fresh brine. */
+	@GameTest(template = "empty_15", timeoutTicks = 20 * 120)
+	public static void ammoniaReturnsFromStillToBrine(GameTestHelper helper) {
+		var still = GameTestFixtures.buildStirredReactor(helper, AllBlocks.VESSEL_STEEL.get().defaultBlockState());
+		still.getTank().fill(GameTestFixtures.declared(2.0, Map.of("NH4Cl", 4.0, "NaCl", 4.0, "NaHCO3", 1.0), 2000), FluidAction.EXECUTE);
+		still.getItems().setStackInSlot(0, new ItemStack(AllItems.SLAKED_LIME.get(), 3));
+		still.setPinnedTemperature(95);
+		// the pump sits on the still above the liquor, so only gas follows, and feeds the distributor under the brine
+		var fresh = GameTestFixtures.buildReactor5x5x5WithGasAt(helper, 7, 0, 7, 3, 2, Direction.EAST);
+		fresh.getTank().fill(GameTestFixtures.declared(18.0, Map.of("NaCl", 72.0), 18000), FluidAction.EXECUTE);
+		BlockPos pump = new BlockPos(5, 3, 2), cog = pump.south();
+		helper.setBlock(pump, com.simibubi.create.AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST));
+		helper.setBlock(pump.east(), com.simibubi.create.AllBlocks.GLASS_FLUID_PIPE.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+		helper.setBlock(cog, com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+		helper.setBlock(cog.east(), com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.WEST));
+		((SmartBlockEntity) helper.getBlockEntity(cog.east())).getBehaviour(ScrollValueBehaviour.TYPE).setValue(128);
+		helper.startSequence().thenWaitUntil(() -> helper.assertTrue(nitrogen(fresh) >= 3,
+				nitrogen(fresh) + " mol over, still " + contents(still) + " pH " + still.getPh() + ", brine " + contents(fresh)))
+			.thenExecute(() -> {
+				helper.assertTrue(liquid(still) >= 1900, "the liquor stays behind: " + liquid(still));
+				helper.assertTrue(nitrogen(fresh) + nitrogen(still) <= 4.001, "no ammonia out of nothing");
+			})
+			.thenSucceed();
+	}
+
+	private static String contents(ReactorControllerBlockEntity vessel) {
+		return vessel.getTank().getFluids().stream().map(f -> f.getFluid().getFluidType() + " " + f.getAmount()).toList() + " " + nitrogen(vessel) + " mol N, lime left " + vessel.getItems().getStackInSlot(0).getCount();
+	}
+
+	private static int liquid(ReactorControllerBlockEntity vessel) {
+		return vessel.getTank().getFluids().stream().filter(Mixture::isMixture).mapToInt(FluidStack::getAmount).sum();
+	}
+
+	/** Mol of dissolved ammonia and ammonium. */
+	private static double nitrogen(ReactorControllerBlockEntity vessel) {
+		return vessel.getTank().getFluids().stream().filter(Mixture::isMixture).map(Mixture::engineSolution).filter(java.util.Objects::nonNull)
+			.mapToDouble(state -> state.elementTotals().entrySet().stream().filter(e -> e.getKey().startsWith("N") && !e.getKey().startsWith("Na")).mapToDouble(Map.Entry::getValue).sum()).sum();
 	}
 
 	/** L5 alkali pulping: logs cooked in hot caustic liquor come out as paper. */

@@ -63,6 +63,22 @@ public class KilnGameTests {
 			.filter(e -> e.getItem().is(item)).mapToInt(e -> e.getItem().getCount()).sum();
 	}
 
+	/** Bones and flesh, dry-distilled at a mild heat: the ammonia that starts the soda works. */
+	@GameTest(template = "empty_15", timeoutTicks = SECOND * 90)
+	public static void bonesAndFleshGiveAmmonia(GameTestHelper helper) {
+		var kiln = kiln(helper, 5, HeatLevel.KINDLED, 3, 8);
+		var port = helper.getBlockEntity(new BlockPos(2, 4, 4)).getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).orElseThrow(AssertionError::new);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(kiln.getTemperature() >= 450, kiln.getTemperature() + " °C, " + kiln.getStatus()))
+			.thenExecute(() -> port.insertItem(0, new ItemStack(net.minecraft.world.item.Items.BONE, 4), false))
+			.thenWaitUntil(() -> helper.assertTrue(out(helper, net.minecraft.world.item.Items.BLACK_DYE) == 4, "bone black " + out(helper, net.minecraft.world.item.Items.BLACK_DYE) + ", raw " + out(helper, net.minecraft.world.item.Items.BONE) + ", inside " + kiln.getParcels().size() + ", " + kiln.getTemperature() + " °C " + strays(helper)))
+			.thenExecute(() -> port.insertItem(0, new ItemStack(net.minecraft.world.item.Items.ROTTEN_FLESH, 4), false))
+			.thenWaitUntil(() -> helper.assertTrue(out(helper, net.minecraft.world.item.Items.CHARCOAL) == 2, "charcoal " + kiln.getStatus()))
+			.thenExecute(() -> helper.assertTrue(kiln.getGas().getFluidInTank(0).getFluid() == com.yu1745.chemicaladdon.registry.AllFluids.AMMONIA.get().getSource()
+				&& kiln.getGas().getTotalAmount() == 3000, "ammonia: " + kiln.getGas().getTotalAmount()))
+			.thenSucceed();
+	}
+
 	/** Five ordinary flames are enough for lime, and every carbon dioxide molecule is accounted for. */
 	@GameTest(template = "empty_15", timeoutTicks = SECOND * 90)
 	public static void longKilnBurnsLimeOnOrdinaryFlames(GameTestHelper helper) {

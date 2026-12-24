@@ -1,5 +1,9 @@
 package com.yu1745.chemicaladdon.reactor;
 
+import java.util.List;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.FluidStack;
+import com.yu1745.chemicaladdon.fluid.Miscibility;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -99,10 +103,105 @@ public class ChemicalBrickBlockEntity extends BlockEntity implements IMasterBoun
 		if (cap == ForgeCapabilities.FLUID_HANDLER && side == Direction.UP) {
 			return LazyOptional.empty();
 		}
+		if (cap == ForgeCapabilities.FLUID_HANDLER && side != null && master instanceof ReactorControllerBlockEntity kettle
+			&& !(kettle instanceof TowerControllerBlockEntity) && kettle.isAssembled()) {
+			return wallPort.cast();
+		}
 		if (master != null && (cap == ForgeCapabilities.FLUID_HANDLER || cap == ForgeCapabilities.ITEM_HANDLER)) {
 			return master.getCapability(cap, side);
 		}
 		return super.getCapability(cap, side);
+	}
+
+	private LazyOptional<IFluidHandler> wallPort = LazyOptional.of(WallPort::new);
+
+	@Override
+	public void invalidateCaps() {
+		super.invalidateCaps();
+		wallPort.invalidate();
+	}
+
+	@Override
+	public void reviveCaps() {
+		super.reviveCaps();
+		wallPort = LazyOptional.of(WallPort::new);
+	}
+
+	/**
+	 * A pipe on the wall of a sealed kettle draws what is behind it: gas above the liquid surface, otherwise
+	 * whatever the kettle gives. The lowest ring always counts as submerged, so that a kettle can be emptied.
+	 */
+	private final class WallPort implements IFluidHandler {
+
+		@Nullable
+		private VesselBlockEntity kettle() {
+			return getValidMaster() instanceof VesselBlockEntity kettle ? kettle : null;
+		}
+
+		private boolean inGas(VesselBlockEntity kettle) {
+			int ring = worldPosition.getY() - kettle.getBlockPos().getY() - kettle.getInteriorBottomRelY();
+			return !kettle.isOpen() && ring > 0 && ring + .5 > kettle.getLiquidDepth();
+		}
+
+		private List<FluidStack> behind() {
+			VesselBlockEntity kettle = kettle();
+			if (kettle == null) return List.of();
+			List<FluidStack> all = kettle.getFluidPhases();
+			return inGas(kettle) ? all.stream().filter(Miscibility::isGas).toList() : all;
+		}
+
+		@Override
+		public int getTanks() {
+			return Math.max(1, behind().size());
+		}
+
+		@Override
+		public FluidStack getFluidInTank(int i) {
+			List<FluidStack> behind = behind();
+			return i < behind.size() ? behind.get(i) : FluidStack.EMPTY;
+		}
+
+		@Override
+		public int getTankCapacity(int i) {
+			IFluidHandler whole = whole();
+			return whole == null ? 0 : whole.getTankCapacity(0);
+		}
+
+		@Override
+		public boolean isFluidValid(int i, FluidStack stack) {
+			IFluidHandler whole = whole();
+			return whole != null && whole.isFluidValid(0, stack);
+		}
+
+		@Nullable
+		private IFluidHandler whole() {
+			VesselBlockEntity kettle = kettle();
+			return kettle == null ? null : kettle.getCapability(ForgeCapabilities.FLUID_HANDLER, null).orElse(null);
+		}
+
+		@Override
+		public int fill(FluidStack stack, FluidAction action) {
+			IFluidHandler whole = whole();
+			return whole == null ? 0 : whole.fill(stack, action);
+		}
+
+		@Override
+		public FluidStack drain(FluidStack stack, FluidAction action) {
+			IFluidHandler whole = whole();
+			return whole == null || !Miscibility.isGas(stack) && inGas(kettle()) ? FluidStack.EMPTY : whole.drain(stack, action);
+		}
+
+		@Override
+		public FluidStack drain(int max, FluidAction action) {
+			IFluidHandler whole = whole();
+			if (whole == null) return FluidStack.EMPTY;
+			if (!inGas(kettle())) return whole.drain(max, action);
+			List<FluidStack> gases = behind();
+			if (gases.isEmpty()) return FluidStack.EMPTY;
+			FluidStack gas = gases.get(0).copy();
+			gas.setAmount(max);
+			return whole.drain(gas, action);
+		}
 	}
 
 	@Override
