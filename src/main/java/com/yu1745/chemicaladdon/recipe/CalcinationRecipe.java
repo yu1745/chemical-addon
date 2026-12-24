@@ -73,6 +73,16 @@ public class CalcinationRecipe extends ProcessingRecipe<Container> {
 	}
 
 	@Override
+	protected int getMaxFluidInputCount() {
+		return 1;
+	}
+
+	/** Works on a gas in the furnace instead of a charge on its bed. */
+	public boolean isGasOnly() {
+		return getIngredients().isEmpty() && !getFluidIngredients().isEmpty();
+	}
+
+	@Override
 	protected int getMaxFluidOutputCount() {
 		return 2;
 	}

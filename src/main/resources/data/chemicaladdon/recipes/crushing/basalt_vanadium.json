@@ -1,0 +1,18 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "minecraft:basalt"
+    }
+  ],
+  "processingTime": 150,
+  "results": [
+    {
+      "item": "minecraft:gravel"
+    },
+    {
+      "chance": 0.05,
+      "item": "chemicaladdon:vanadium_pentoxide"
+    }
+  ]
+}

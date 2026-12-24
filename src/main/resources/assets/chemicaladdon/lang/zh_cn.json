@@ -86,6 +86,7 @@
   "goggles.chemicaladdon.drum_filter.wash": "洗涤水：%s / %s mB",
   "goggles.chemicaladdon.drum_filter.filtrate": "待抽滤液：%s mB",
   "jei.chemicaladdon.info.drum_filter": "把浆液里的晶体连续滤出来，洗净后成晶粒，从前端整排落下，用横向传送带接走。传动轴横穿后部。后侧任意位置接管：浆液和清水泵入，滤液用另一台泵抽走。每 1 mol 晶体用 100 mB 洗涤水，洗涤水并入滤液。",
+  "jei.chemicaladdon.info.sulfuric_acid": "接触法制硫酸。① 黄铁矿或硫磺在多层焙烧炉里烧，用泵抽走二氧化硫。② 泵进煅烧炉，炉壁装催化托盘并放入五氧化二钒，炉温 450 °C 以上；出来的只有三氧化硫。③ 三氧化硫经气体分布器通进釜里的水，得到硫酸，放热很多。五氧化二钒由粉碎玄武岩偶尔得到。",
   "jei.chemicaladdon.info.soda": "索尔维法制纯碱。① 盐水通入氨（气体分布器）。② 从塔顶细流加入碳化塔，塔底通二氧化碳，盐水太急会来不及碳化。③ 塔底的浆液泵进转鼓过滤机，小苏打晶粒进回转窑，出纯碱和二氧化碳，二氧化碳送回塔里。④ 滤液加熟石灰，在密闭搅拌釜里加热到约 95 °C，氨放出来，送回第①步；釜壁多装几个浸在液面下的气体分布器，放得快得多。剩下的氯化钙液可以给喷淋器化雪。首批氨由骨头或腐肉干馏得到。",
   "jei.chemicaladdon.info.kettle_pipes": "密闭釜的管道接在液面以上只抽气，接在液面以下抽液；最底一圈总能把釜抽空。",
   "block.chemicaladdon.hearth_roaster": "多层焙烧炉",

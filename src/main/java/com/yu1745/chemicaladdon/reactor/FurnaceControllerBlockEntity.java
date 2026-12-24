@@ -317,7 +317,14 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 			activeRecipe = null;
 			return;
 		}
+		FurnaceStatus gas = convertGas();
 		CalcinationRecipe recipe = findRecipe();
+		if (recipe == null && gas != null && findChargeRecipeIgnoringHeat() == null) {
+			setStatus(gas);
+			progress = 0;
+			activeRecipe = null;
+			return;
+		}
 		if (recipe == null) {
 			// no fully-matching recipe: is it a charge problem or a heat problem?
 			setStatus(findChargeRecipeIgnoringHeat() != null ? FurnaceStatus.UNDERHEATED : FurnaceStatus.NO_RECIPE);
@@ -353,6 +360,84 @@ public class FurnaceControllerBlockEntity extends VesselBlockEntity
 		} else {
 			sync();
 		}
+	}
+
+	/** The catalysed gas reaction this furnace is fitted for (sulfur dioxide to trioxide), or null without a loaded tray. */
+	@Nullable
+	private CalcinationRecipe gasRecipe() {
+		if (level == null || !isAssembled() || isOpen() || !hasCatalyst()) return null;
+		return level.getRecipeManager().getAllRecipesFor(AllRecipeTypes.calcinationType()).stream()
+			.filter(recipe -> recipe.isGasOnly() && recipe.requiresCatalyst()).findFirst().orElse(null);
+	}
+
+	/** Gas passed over the catalyst since the last batch was charged to it (mB). */
+	private int gasSinceCharge;
+
+	/** One batch per loaded tray and step; null when there is no gas to convert. */
+	@Nullable
+	private FurnaceStatus convertGas() {
+		CalcinationRecipe recipe = gasRecipe();
+		feedGas = recipe;
+		feedGasKnown = true;
+		if (recipe == null) return null;
+		var wanted = recipe.getFluidIngredients().get(0);
+		FluidStack feed = tank.getFluids().stream().filter(wanted::test).findFirst().orElse(FluidStack.EMPTY);
+		if (feed.isEmpty()) return null;
+		if (temperature < recipe.getMinTempC()) return FurnaceStatus.UNDERHEATED;
+		long trays = getShellPartPositions(CatalystTrayBlockEntity.PART_ID).stream()
+			.filter(pos -> level.getBlockEntity(pos) instanceof com.yu1745.chemicaladdon.vessel.IShellPartEntity part && part.isPartEffective()).count();
+		FluidStack used = feed.copy();
+		used.setAmount((int) Math.min(feed.getAmount(), trays * wanted.getRequiredAmount()));
+		FluidStack made = recipe.getFluidResults().get(0).copy();
+		made.setAmount((int) ((long) used.getAmount() * made.getAmount() / wanted.getRequiredAmount()));
+		if (made.isEmpty()) return FurnaceStatus.CALCINING;
+		tank.drain(used, FluidAction.EXECUTE);
+		tank.fill(made, FluidAction.EXECUTE);
+		gasSinceCharge += used.getAmount();
+		for (; gasSinceCharge >= 1000; gasSinceCharge -= 1000) chargePartBatch(CatalystTrayBlockEntity.PART_ID);
+		return FurnaceStatus.CALCINING;
+	}
+
+	/** What the gas port keeps back until the catalyst has dealt with it. */
+	@Nullable
+	private CalcinationRecipe feedGas;
+	private boolean feedGasKnown;
+
+	private boolean isFeedGas(FluidStack stack) {
+		if (!feedGasKnown) {
+			feedGas = gasRecipe();
+			feedGasKnown = true;
+		}
+		return feedGas != null && feedGas.getFluidIngredients().get(0).test(stack);
+	}
+
+	/** Gas goes in anywhere; unconverted feed gas does not come out again. */
+	@Override
+	protected net.minecraftforge.fluids.capability.IFluidHandler externalFluidHandler() {
+		return new net.minecraftforge.fluids.capability.IFluidHandler() {
+			private List<FluidStack> products() {
+				return tank.getFluids().stream().filter(stack -> !isFeedGas(stack)).toList();
+			}
+
+			@Override public int getTanks() { return Math.max(1, products().size()); }
+			@Override public FluidStack getFluidInTank(int i) {
+				List<FluidStack> products = products();
+				return i < products.size() ? products.get(i) : FluidStack.EMPTY;
+			}
+			@Override public int getTankCapacity(int i) { return tank.getTankCapacity(0); }
+			@Override public boolean isFluidValid(int i, FluidStack stack) { return tank.isFluidValid(0, stack); }
+			@Override public int fill(FluidStack stack, FluidAction action) { return tank.fill(stack, action); }
+			@Override public FluidStack drain(FluidStack stack, FluidAction action) {
+				return isFeedGas(stack) ? FluidStack.EMPTY : tank.drain(stack, action);
+			}
+			@Override public FluidStack drain(int max, FluidAction action) {
+				List<FluidStack> products = products();
+				if (products.isEmpty() || max <= 0) return FluidStack.EMPTY;
+				FluidStack first = products.get(0).copy();
+				first.setAmount(max);
+				return tank.drain(first, action);
+			}
+		};
 	}
 
 	@Nullable

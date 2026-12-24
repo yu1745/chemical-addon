@@ -635,7 +635,8 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 		for (int dx = -radius; dx <= radius; dx++) {
 			for (int dy = -radius; dy <= radius; dy++) {
 				for (int dz = -radius; dz <= radius; dz++) {
-					if (level.getBlockEntity(worldPosition.offset(dx, dy, dz)) instanceof IMasterBound bound) {
+					if (level.getBlockEntity(worldPosition.offset(dx, dy, dz)) instanceof IMasterBound bound
+						&& worldPosition.equals(bound.getMasterPos())) { // a neighbour's shell stays bound
 						bound.setMaster(null);
 						setChamfer(worldPosition.offset(dx, dy, dz), 0);
 					}

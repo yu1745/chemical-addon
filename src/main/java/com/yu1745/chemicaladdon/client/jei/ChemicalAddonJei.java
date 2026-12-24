@@ -36,6 +36,9 @@ public class ChemicalAddonJei implements IModPlugin {
 		info(registration, AllBlocks.DRUM_FILTER.get(), "drum_filter");
 		info(registration, AllBlocks.HEARTH_ROASTER.get(), "hearth_roaster");
 		info(registration, AllItems.SODA_ASH.get(), "soda");
+		info(registration, AllBlocks.CATALYST_TRAY.get(), "sulfuric_acid");
+		info(registration, AllItems.VANADIUM_PENTOXIDE.get(), "sulfuric_acid");
+		info(registration, AllItems.PYRITE.get(), "sulfuric_acid");
 		info(registration, AllBlocks.TOWER_CONTROLLER.get(), "soda");
 		info(registration, AllBlocks.REACTOR_CONTROLLER.get(), "kettle_pipes");
 		info(registration, AllBlocks.JAW_CRUSHER.get(), "jaw_crusher");
