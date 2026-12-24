@@ -470,6 +470,14 @@
   "status.chemicaladdon.temperature": "ʇǝɯ ʇou ǝɹnʇɐɹǝdɯǝ⟘",
   "status.chemicaladdon.underheated": ")ǝbɹɐɥɔ ʍɐɹ( pǝʇɐǝɥɹǝpu∩",
   "subtitles.chemicaladdon.ball_mill": "ɹǝʇʇɐןɔ sןןɐq ןǝǝʇS",
+  "subtitles.chemicaladdon.bucket_elevator_chain": "sunɹ uıɐɥɔ ɹoʇɐʌǝןǝ ʇǝʞɔnᗺ",
+  "subtitles.chemicaladdon.bucket_elevator_dump": "ǝʇnɥɔ oʇuı sǝıʇdɯǝ ʇǝʞɔnᗺ",
+  "subtitles.chemicaladdon.drum_filter_flow": "sǝןʞɔıɹʇ puɐ sʍɐɹp ɹǝʇןıℲ",
+  "subtitles.chemicaladdon.drum_filter_rumble": "sǝןqɯnɹ ɹǝʇןıɟ ɯnɹᗡ",
+  "subtitles.chemicaladdon.drum_filter_scrape": "ɟɟo sǝdɐɹɔs ǝʞɐɔ ɹǝʇןıℲ",
+  "subtitles.chemicaladdon.hearth_roaster_fire": "ǝpısuı sɹnɯɹnɯ ǝɹıɟ ɹǝʇsɐoᴚ",
+  "subtitles.chemicaladdon.hearth_roaster_grate": "sʞɐǝɹɔ ʇɟɐɥs ɹǝʇsɐoᴚ",
+  "subtitles.chemicaladdon.hearth_roaster_scrape": "ǝɹo ǝʞɐɹ sɯɹɐ ǝןqqɐᴚ",
   "subtitles.chemicaladdon.jaw_crusher_crunch": "ǝuoʇs sǝɥɔunɹɔ ɹǝɥsnɹɔ ʍɐſ",
   "subtitles.chemicaladdon.jaw_crusher_hum": "sɯnɥ ɹǝɥsnɹɔ ʍɐſ",
   "subtitles.chemicaladdon.jaw_crusher_thump": "sdɯnɥʇ ɹǝɥsnɹɔ ʍɐſ",
@@ -477,6 +485,8 @@
   "subtitles.chemicaladdon.rotary_kiln_fire": "sɹɐoɹ ǝɹıɟ uןıʞ ʎɹɐʇoᴚ",
   "subtitles.chemicaladdon.rotary_kiln_rumble": "sǝןqɯnɹ uןıʞ ʎɹɐʇoᴚ",
   "subtitles.chemicaladdon.rotary_kiln_tumble": "uןıʞ uı ǝןqɯnʇ sǝuoʇS",
+  "subtitles.chemicaladdon.vibrating_screen_grains": "uǝǝɹɔs uo ǝןʇʇɐɹ suıɐɹ⅁",
+  "subtitles.chemicaladdon.vibrating_screen_shake": "sǝʞɐɥs uǝǝɹɔs buıʇɐɹqıΛ",
   "thermometer.chemicaladdon.threshold": "pןoɥsǝɹɥ⟘ ɯɹɐןⱯ",
   "turbidity_gauge.chemicaladdon.threshold": "pןoɥsǝɹɥ⟘ ɯɹɐןⱯ"
 }

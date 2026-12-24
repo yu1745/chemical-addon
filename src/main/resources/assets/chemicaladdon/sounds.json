@@ -45,5 +45,61 @@
   "rotary_kiln_fire": {
     "subtitle": "subtitles.chemicaladdon.rotary_kiln_fire",
     "sounds": ["chemicaladdon:rotary_kiln_fire"]
+  },
+  "bucket_elevator_chain": {
+    "subtitle": "subtitles.chemicaladdon.bucket_elevator_chain",
+    "sounds": ["chemicaladdon:bucket_elevator_chain"]
+  },
+  "bucket_elevator_dump": {
+    "subtitle": "subtitles.chemicaladdon.bucket_elevator_dump",
+    "sounds": [
+      "chemicaladdon:bucket_elevator_dump_1",
+      "chemicaladdon:bucket_elevator_dump_2",
+      "chemicaladdon:bucket_elevator_dump_3"
+    ]
+  },
+  "vibrating_screen_shake": {
+    "subtitle": "subtitles.chemicaladdon.vibrating_screen_shake",
+    "sounds": ["chemicaladdon:vibrating_screen_shake"]
+  },
+  "vibrating_screen_grains": {
+    "subtitle": "subtitles.chemicaladdon.vibrating_screen_grains",
+    "sounds": ["chemicaladdon:vibrating_screen_grains"]
+  },
+  "drum_filter_rumble": {
+    "subtitle": "subtitles.chemicaladdon.drum_filter_rumble",
+    "sounds": ["chemicaladdon:drum_filter_rumble"]
+  },
+  "drum_filter_flow": {
+    "subtitle": "subtitles.chemicaladdon.drum_filter_flow",
+    "sounds": ["chemicaladdon:drum_filter_flow"]
+  },
+  "drum_filter_scrape": {
+    "subtitle": "subtitles.chemicaladdon.drum_filter_scrape",
+    "sounds": [
+      "chemicaladdon:drum_filter_scrape_1",
+      "chemicaladdon:drum_filter_scrape_2",
+      "chemicaladdon:drum_filter_scrape_3"
+    ]
+  },
+  "hearth_roaster_fire": {
+    "subtitle": "subtitles.chemicaladdon.hearth_roaster_fire",
+    "sounds": ["chemicaladdon:hearth_roaster_fire"]
+  },
+  "hearth_roaster_scrape": {
+    "subtitle": "subtitles.chemicaladdon.hearth_roaster_scrape",
+    "sounds": [
+      "chemicaladdon:hearth_roaster_scrape_1",
+      "chemicaladdon:hearth_roaster_scrape_2",
+      "chemicaladdon:hearth_roaster_scrape_3"
+    ]
+  },
+  "hearth_roaster_grate": {
+    "subtitle": "subtitles.chemicaladdon.hearth_roaster_grate",
+    "sounds": [
+      "chemicaladdon:hearth_roaster_grate_1",
+      "chemicaladdon:hearth_roaster_grate_2",
+      "chemicaladdon:hearth_roaster_grate_3"
+    ]
   }
 }

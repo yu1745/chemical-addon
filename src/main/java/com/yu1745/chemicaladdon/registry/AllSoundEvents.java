@@ -20,6 +20,16 @@ public class AllSoundEvents {
 	public static final RegistryObject<SoundEvent> ROTARY_KILN_RUMBLE = sound("rotary_kiln_rumble"),
 		ROTARY_KILN_TUMBLE = sound("rotary_kiln_tumble"),
 		ROTARY_KILN_FIRE = sound("rotary_kiln_fire");
+	public static final RegistryObject<SoundEvent> BUCKET_ELEVATOR_CHAIN = sound("bucket_elevator_chain"),
+		BUCKET_ELEVATOR_DUMP = sound("bucket_elevator_dump");
+	public static final RegistryObject<SoundEvent> VIBRATING_SCREEN_SHAKE = sound("vibrating_screen_shake"),
+		VIBRATING_SCREEN_GRAINS = sound("vibrating_screen_grains");
+	public static final RegistryObject<SoundEvent> DRUM_FILTER_RUMBLE = sound("drum_filter_rumble"),
+		DRUM_FILTER_FLOW = sound("drum_filter_flow"),
+		DRUM_FILTER_SCRAPE = sound("drum_filter_scrape");
+	public static final RegistryObject<SoundEvent> HEARTH_ROASTER_FIRE = sound("hearth_roaster_fire"),
+		HEARTH_ROASTER_SCRAPE = sound("hearth_roaster_scrape"),
+		HEARTH_ROASTER_GRATE = sound("hearth_roaster_grate");
 
 	private static RegistryObject<SoundEvent> sound(String name) {
 		return REGISTER.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ChemicalAddon.MODID, name)));
