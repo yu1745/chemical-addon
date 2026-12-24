@@ -161,6 +161,42 @@ public class SodaGameTests {
 			.thenSucceed();
 	}
 
+	/** The lime kiln's gas, drawn off its feed end by a pump, carbonates the brine: no bottled carbon dioxide anywhere. */
+	@GameTest(template = "empty_15", timeoutTicks = SECOND * 150)
+	public static void kilnGasCarbonatesTheTower(GameTestHelper helper) {
+		var tower = TowerGameTests.buildTower(helper, 9, java.util.Set.of(3, 6), java.util.Set.of(1, 2));
+		IFluidHandler sides = tower.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH).orElseThrow(AssertionError::new);
+		for (int i = 0; i < 7; i++) {
+			BlockPos section = new BlockPos(2 + i, 4, 9);
+			helper.setBlock(section, AllBlocks.ROTARY_KILN.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+			if (i < 2) continue;
+			helper.setBlock(section.below(2), com.simibubi.create.AllBlocks.BLAZE_BURNER.get().defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL, HeatLevel.KINDLED));
+			((BlazeBurnerBlockEntity) helper.getBlockEntity(section.below(2))).isCreative = true;
+		}
+		helper.setBlock(new BlockPos(3, 4, 11), com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+		motor(helper, new BlockPos(2, 4, 11), Direction.EAST, 16);
+		// kiln at z 8-10, tower wall at z 4: pump on the kiln, two pipes to the tower
+		BlockPos pump = new BlockPos(2, 4, 7);
+		for (int z = 5; z <= 6; z++)
+			helper.setBlock(new BlockPos(2, 4, z), com.simibubi.create.AllBlocks.GLASS_FLUID_PIPE.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+		helper.setBlock(pump, com.simibubi.create.AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.NORTH));
+		helper.setBlock(pump.east(), com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+		motor(helper, new BlockPos(3, 4, 6), Direction.SOUTH, 256);
+		var kiln = (RotaryKilnBlockEntity) helper.getBlockEntity(new BlockPos(2, 4, 9));
+		var feed = kiln.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).orElseThrow(AssertionError::new);
+		var soda = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "sodium_bicarbonate");
+		int[] stone = {0};
+		GameTestFixtures.waitFor(helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(kiln.getTemperature() == 900, kiln.getTemperature() + " °C, " + kiln.getStatus())), () -> {
+				if (stone[0] < 64) stone[0] += 1 - feed.insertItem(0, new net.minecraft.world.item.ItemStack(AllItems.LIMESTONE.get()), false).getCount();
+				if (helper.getTick() % SECOND == 0 && tower.getStages().size() == 3 && tower.topTank().getTotalAmount() - liquid(tower.topTank()) > 5000)
+					sides.fill(GameTestFixtures.declared(.1, Map.of("NaCl", .5, "NH3", .5), 100), FluidAction.EXECUTE);
+				return GameTestFixtures.solids(tower.getTank()).getOrDefault(soda, 0) > 500;
+			})
+			.thenExecute(() -> helper.assertTrue(out(helper, AllItems.QUICKLIME.get()) > 0, "and the kiln gives quicklime"))
+			.thenSucceed();
+	}
+
 	private static int liquid(com.yu1745.chemicaladdon.reactor.ReactorTank tank) {
 		return tank.getFluids().stream().filter(fluid -> !com.yu1745.chemicaladdon.fluid.Miscibility.isGas(fluid)).mapToInt(FluidStack::getAmount).sum();
 	}
