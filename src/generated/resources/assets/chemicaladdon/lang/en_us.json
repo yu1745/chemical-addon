@@ -407,6 +407,8 @@
   "status.chemicaladdon.reacting": "Reacting",
   "status.chemicaladdon.temperature": "Temperature not met",
   "status.chemicaladdon.underheated": "Underheated (raw charge)",
+  "subtitles.chemicaladdon.ball_mill": "Steel balls clatter",
+  "subtitles.chemicaladdon.rod_mill": "Steel rods clang",
   "thermometer.chemicaladdon.threshold": "Alarm Threshold",
   "turbidity_gauge.chemicaladdon.threshold": "Alarm Threshold"
 }

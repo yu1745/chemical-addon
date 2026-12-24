@@ -19,6 +19,7 @@ import com.yu1745.chemicaladdon.registry.AllDebugItems;
 import com.yu1745.chemicaladdon.registry.AllGameplayItems;
 import com.yu1745.chemicaladdon.registry.AllFluids;
 import com.yu1745.chemicaladdon.registry.AllItems;
+import com.yu1745.chemicaladdon.registry.AllSoundEvents;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -67,6 +68,7 @@ public class ChemicalAddon {
 		AllCreativeModeTabs.register(modBus);
 		AllRecipeTypes.register(modBus);
 		AllBlockEntities.register(modBus);
+		AllSoundEvents.register(modBus);
 		AllFluids.register();
 		AllItems.register();
 		AllBlocks.register();

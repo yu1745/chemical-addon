@@ -12,13 +12,17 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Client side: a looped recording of the balls or rods in a turning mill, simulated beforehand by
- * tools/gen_mill_charge.py. Playing it back costs one interpolation per body.
+ * tools/gen_mill_charge.py. Playing it back costs one interpolation per body. Picture and sound both
+ * take the recording and the place in it from here.
  */
 final class MillCharge {
 
 	private static final MillCharge NONE = new MillCharge();
 	private static final Map<String, MillCharge> LOADED = new HashMap<>();
 	private static final float PLACE = 1 / (1500f * 16), SPIN = (float) (Math.PI * 2 / 65536);
+
+	/** cogwheel speed from which the charge is thrown rather than rolls */
+	private static final float FAST_RPM = 48;
 
 	private int frames = 1;
 	private int bodies;
@@ -27,14 +31,19 @@ final class MillCharge {
 	private float rpm = 1;
 	private byte[] sizes = {};
 	private short[] track = {};
+	private MillHits hits = MillHits.NONE;
 
-	static MillCharge get(String name) {
+	/** The recording a mill plays at a cogwheel speed. */
+	static MillCharge at(boolean fine, float speed) {
+		return get((fine ? "ball_mill_" : "rod_mill_") + (speed == 0 ? "rest" : Math.abs(speed) < FAST_RPM ? "slow" : "fast"));
+	}
+
+	private static MillCharge get(String name) {
 		return LOADED.computeIfAbsent(name, MillCharge::load);
 	}
 
 	private static MillCharge load(String name) {
-		var id = new ResourceLocation(ChemicalAddon.MODID, "mill/" + name + ".bin");
-		try (var in = new DataInputStream(new java.io.BufferedInputStream(Minecraft.getInstance().getResourceManager().open(id)))) {
+		try (var in = open(name + ".bin")) {
 			MillCharge charge = new MillCharge();
 			charge.frames = in.readInt();
 			charge.bodies = in.readInt();
@@ -43,11 +52,19 @@ final class MillCharge {
 			charge.sizes = in.readNBytes(charge.bodies);
 			charge.track = new short[(charge.frames + 1) * charge.bodies * 4];
 			for (int i = 0; i < charge.track.length; i++) charge.track[i] = in.readShort();
+			if (charge.rpm != 0) try (var sound = open(name + ".hits")) {
+				charge.hits = MillHits.read(sound, charge.frames);
+			}
 			return charge;
 		} catch (IOException e) {
-			ChemicalAddon.LOGGER.error("Cannot read {}", id, e);
+			ChemicalAddon.LOGGER.error("Cannot read mill recording {}", name, e);
 			return NONE;
 		}
+	}
+
+	private static DataInputStream open(String file) throws IOException {
+		var id = new ResourceLocation(ChemicalAddon.MODID, "mill/" + file);
+		return new DataInputStream(new java.io.BufferedInputStream(Minecraft.getInstance().getResourceManager().open(id)));
 	}
 
 	int bodies() {
@@ -56,6 +73,19 @@ final class MillCharge {
 
 	int size(int body) {
 		return sizes[body];
+	}
+
+	MillHits hits() {
+		return hits;
+	}
+
+	/** How much faster than recorded it plays at a cogwheel speed. */
+	double pace(float speed) {
+		return rpm == 0 ? 0 : Math.abs(speed) / rpm;
+	}
+
+	double framesPerSecond(float speed) {
+		return pace(speed) * framesPerSecond;
 	}
 
 	/** Place in the loop, in frames, after `ticks` at a cogwheel speed. */

@@ -74,6 +74,8 @@
   "jei.chemicaladdon.info.vibrating_screen": "二到六段朝同一方向排成一排，传动轴从首段或末段的侧面接入。物品落在首段筛面上，边跳边往前走：默认晶粒漏到下方，其余从前端落出。首段背面可放过滤物品，改为只漏下该物品。下方和前端都要用传送带接走。",
   "block.chemicaladdon.ball_mill": "球磨机",
   "block.chemicaladdon.rod_mill": "棒磨机",
+  "subtitles.chemicaladdon.ball_mill": "球磨机：钢球撞击",
+  "subtitles.chemicaladdon.rod_mill": "棒磨机：钢棒撞击",
   "goggles.chemicaladdon.drum_mill.no_rotation": "滚筒没有转动",
   "goggles.chemicaladdon.drum_mill.empty_ball": "没有料：从后端加入块状料，磨成晶粒",
   "goggles.chemicaladdon.drum_mill.empty_rod": "没有料：从后端加入矿石或岩石，破碎成块",

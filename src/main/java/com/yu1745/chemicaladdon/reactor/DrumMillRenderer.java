@@ -35,8 +35,6 @@ public class DrumMillRenderer extends SafeBlockEntityRenderer<DrumMillBlockEntit
 	private static final PartialModel MEDIUM_BALL = partial("mill_ball"), MEDIUM_ROD = partial("mill_rod");
 	/** radii of the size classes in tools/gen_mill_charge.py over the radius drawn in the model */
 	private static final float[] BALL_SIZES = {1, 2.1f / 2.7f}, ROD_SIZES = {1, 1.35f / 1.7f};
-	/** cogwheel speed from which the charge is thrown rather than rolls */
-	private static final float FAST_RPM = 48;
 
 	/** where the tyres are along Z in those models */
 	private static final float[] BALL_TYRES = {15.5f, 27}, ROD_TYRES = {0, 26};
@@ -56,7 +54,7 @@ public class DrumMillRenderer extends SafeBlockEntityRenderer<DrumMillBlockEntit
 
 	private static void renderCharge(DrumMillBlockEntity be, boolean fine, float turn, PoseStack ms, VertexConsumer out, int light) {
 		float speed = be.getSpeed();
-		MillCharge charge = MillCharge.get((fine ? "ball_mill_" : "rod_mill_") + (speed == 0 ? "rest" : Math.abs(speed) < FAST_RPM ? "slow" : "fast"));
+		MillCharge charge = MillCharge.at(fine, speed);
 		double at = charge.at(AnimationTickHolder.getRenderTime(be.getLevel()), speed);
 		// recorded for one sense of rotation, mirrored for the other
 		float mirror = speed * be.front().getAxisDirection().getStep() > 0 ? -1 : 1;

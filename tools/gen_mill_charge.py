@@ -169,7 +169,7 @@ def write_hits(name, mill, hits, level, classes, mass):
     kind = np.where(body, classes[i] + classes[j], np.where(j == LINING, 3, 5) + classes[i])
     squared = lambda x, top: np.clip(np.round(np.sqrt(x / top) * 255), 0, 255).astype(np.uint8)
     rows = np.zeros(len(hits), dtype=[("time", ">i4"), ("kind", "u1"), ("strength", "u1")])
-    rows["time"], rows["kind"], rows["strength"] = np.round(hits[:, 0] * 1000), kind, squared(reduced * hits[:, 3], HARDEST[mill])
+    rows["time"], rows["kind"], rows["strength"] = np.minimum(np.round(hits[:, 0] * 1000), (len(level) - 1) * 1000 - 1), kind, squared(reduced * hits[:, 3], HARDEST[mill])
     (OUT / f"{name}.hits").write_bytes(struct.pack(">i", len(hits)) + squared(level, ROLLING[mill]).tobytes() + rows.tobytes())
     print(f"  {name}.hits {len(hits)} impacts, hardest {(reduced * hits[:, 3]).max():.0f}, rolling {level.min():.0f} to {level.max():.0f}")
 

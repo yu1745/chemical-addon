@@ -1,0 +1,10 @@
+{
+  "ball_mill": {
+    "subtitle": "subtitles.chemicaladdon.ball_mill",
+    "sounds": [{"name": "chemicaladdon:ball_mill", "stream": true}]
+  },
+  "rod_mill": {
+    "subtitle": "subtitles.chemicaladdon.rod_mill",
+    "sounds": [{"name": "chemicaladdon:rod_mill", "stream": true}]
+  }
+}

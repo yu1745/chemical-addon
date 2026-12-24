@@ -56,6 +56,8 @@
   "jei.chemicaladdon.info.jaw_crusher": "Bites whole rock and ore to pieces. It gives the main product only; for by-products use a rod mill or crushing wheels. A shaft runs across the back and connects at the hub of either flywheel. Feed it at the top; the product falls out low at the front, carry it off on a belt.",
   "jei.chemicaladdon.info.bucket_elevator": "Lifts items straight up. Stack two to thirty-two sections and connect a shaft at the side of the bottom or the top one. The bottom takes items from belts, funnels and the ground beside it; the top throws them out at the front. The faster it turns, the more it carries.",
   "jei.chemicaladdon.info.vibrating_screen": "Two to six sections in a row facing the same way, with a shaft at the side of the first or the last. Items landing on the first section hop along the deck: grains fall through and the rest drops off the front. Put a filter on the back of the first section to let that item through instead. Carry both off on belts, below and in front.",
+  "subtitles.chemicaladdon.ball_mill": "Steel balls clatter",
+  "subtitles.chemicaladdon.rod_mill": "Steel rods clang",
   "goggles.chemicaladdon.drum_mill.no_rotation": "The drum is not turning",
   "goggles.chemicaladdon.drum_mill.empty_ball": "Nothing in it: feed lumps at the back to grind them to grains",
   "goggles.chemicaladdon.drum_mill.empty_rod": "Nothing in it: feed rock at the back to break it to lumps",
