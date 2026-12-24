@@ -41,10 +41,15 @@ public class KilnGameTests {
 			helper.setBlock(burner, com.simibubi.create.AllBlocks.BLAZE_BURNER.get().defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL, flame));
 			((BlazeBurnerBlockEntity) helper.getBlockEntity(burner)).isCreative = true;
 		}
-		BlockPos motor = new BlockPos(1, 4, 4);
-		helper.setBlock(motor, com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST));
-		((SmartBlockEntity) helper.getBlockEntity(motor)).getBehaviour(ScrollValueBehaviour.TYPE).setValue(rpm);
+		drive(helper, new BlockPos(3, 4, 6), rpm);
 		return (RotaryKilnBlockEntity) helper.getBlockEntity(new BlockPos(2, 4, 4));
+	}
+
+	/** A cogwheel beside a ring gear, its shaft along X, with its own motor. */
+	private static void drive(GameTestHelper helper, BlockPos cog, int rpm) {
+		helper.setBlock(cog, com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+		helper.setBlock(cog.west(), com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST));
+		((SmartBlockEntity) helper.getBlockEntity(cog.west())).getBehaviour(ScrollValueBehaviour.TYPE).setValue(rpm);
 	}
 
 	private static void feed(GameTestHelper helper, int count) {
@@ -61,11 +66,11 @@ public class KilnGameTests {
 	/** Five ordinary flames are enough for lime, and every carbon dioxide molecule is accounted for. */
 	@GameTest(template = "empty_15", timeoutTicks = SECOND * 90)
 	public static void longKilnBurnsLimeOnOrdinaryFlames(GameTestHelper helper) {
-		var kiln = kiln(helper, 7, HeatLevel.KINDLED, 5, 64);
+		var kiln = kiln(helper, 7, HeatLevel.KINDLED, 5, 16);
 		helper.startSequence()
 			.thenWaitUntil(() -> helper.assertTrue(kiln.getTemperature() == 900, kiln.getTemperature() + " °C, " + kiln.getStatus()))
 			.thenExecute(() -> feed(helper, 16))
-			.thenWaitUntil(() -> helper.assertTrue(out(helper, AllItems.QUICKLIME.get()) == 16, "quicklime " + out(helper, AllItems.QUICKLIME.get()) + ", " + kiln.getStatus()))
+			.thenWaitUntil(() -> helper.assertTrue(out(helper, AllItems.QUICKLIME.get()) == 16, "quicklime " + out(helper, AllItems.QUICKLIME.get()) + ", raw " + out(helper, AllItems.LIMESTONE.get()) + ", inside " + kiln.getParcels().size() + ", gas " + kiln.getGas().getTotalAmount() + "+" + kiln.getVentedMb() + ", " + kiln.getStatus() + " " + kiln.getTemperature() + " °C"))
 			.thenExecute(() -> {
 				helper.assertTrue(out(helper, AllItems.LIMESTONE.get()) == 0, "nothing raw");
 				helper.assertTrue(kiln.getGas().getTotalAmount() + kiln.getVentedMb() == 16000 && kiln.getVentedMb() == 12000,
@@ -73,10 +78,10 @@ public class KilnGameTests {
 			}).thenSucceed();
 	}
 
-	/** Turned too fast, the same kiln throws raw stone. */
+	/** Driven too fast, the same kiln throws raw stone. */
 	@GameTest(template = "empty_15", timeoutTicks = SECOND * 90)
 	public static void hastyKilnGivesRawStone(GameTestHelper helper) {
-		var kiln = kiln(helper, 3, HeatLevel.SEETHING, 3, 256);
+		var kiln = kiln(helper, 3, HeatLevel.SEETHING, 3, 64);
 		helper.startSequence()
 			.thenWaitUntil(() -> helper.assertTrue(kiln.getTemperature() >= 900, kiln.getTemperature() + " °C"))
 			.thenExecute(() -> feed(helper, 8))
@@ -104,8 +109,7 @@ public class KilnGameTests {
 		for (BlockPos core : new BlockPos[] {rod, ball}) {
 			helper.setBlock(core, (core == rod ? AllBlocks.ROD_MILL : AllBlocks.BALL_MILL).get().defaultBlockState()
 				.setValue(RotaryKilnBlock.HORIZONTAL_FACING, Direction.EAST));
-			helper.setBlock(core.west(), com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST));
-			((SmartBlockEntity) helper.getBlockEntity(core.west())).getBehaviour(ScrollValueBehaviour.TYPE).setValue(128);
+			drive(helper, core.south(2), 64);
 		}
 		// a hopper or chute works through the body round the feed end
 		var rodFeed = helper.getBlockEntity(rod.above()).getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).orElseThrow(AssertionError::new);

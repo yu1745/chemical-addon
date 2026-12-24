@@ -46,9 +46,9 @@ public class RotaryKilnBlockEntity extends KineticBlockEntity {
 
 	public static final int MIN_LENGTH = 3;
 	public static final int MAX_LENGTH = 9;
-	/** blocks per tick the charge travels at 64 RPM */
-	private static final double TRAVEL_AT_64_RPM = 0.02;
-	/** items per parcel and blocks between parcels: 96 a minute at 64 RPM */
+	/** blocks per tick the charge travels at 16 RPM */
+	private static final double TRAVEL_AT_16_RPM = 0.02;
+	/** items per parcel and blocks between parcels: 96 a minute at 16 RPM */
 	private static final int PARCEL = 2;
 	private static final double SPACING = 0.5;
 	private static final int GAS_CAPACITY = 4000;
@@ -107,7 +107,7 @@ public class RotaryKilnBlockEntity extends KineticBlockEntity {
 	}
 
 	@Nullable
-	private RotaryKilnBlockEntity section(int offset) {
+	RotaryKilnBlockEntity section(int offset) {
 		return level != null && level.getBlockEntity(worldPosition.relative(front(), offset)) instanceof RotaryKilnBlockEntity other
 			&& other.front() == front() ? other : null;
 	}
@@ -125,6 +125,16 @@ public class RotaryKilnBlockEntity extends KineticBlockEntity {
 			head = next;
 		}
 		return head;
+	}
+
+	/** A cogwheel meshes with this section from outside. */
+	public boolean isDriven() {
+		for (Direction side : new Direction[] {Direction.UP, Direction.DOWN, front().getClockWise(), front().getCounterClockWise()}) {
+			BlockState outside = level.getBlockState(worldPosition.relative(side, 2));
+			if (com.simibubi.create.content.kinetics.simpleRelays.ICogWheel.isSmallCog(outside)
+				&& ((com.simibubi.create.content.kinetics.base.IRotate) outside.getBlock()).getRotationAxis(outside) == front().getAxis()) return true;
+		}
+		return false;
 	}
 
 	public int getLength() {
@@ -163,7 +173,7 @@ public class RotaryKilnBlockEntity extends KineticBlockEntity {
 	}
 
 	private double travel() {
-		return Math.abs(getSpeed()) / 64 * TRAVEL_AT_64_RPM;
+		return Math.abs(getSpeed()) / 16 * TRAVEL_AT_16_RPM;
 	}
 
 	@Override

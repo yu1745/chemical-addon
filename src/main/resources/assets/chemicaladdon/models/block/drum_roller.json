@@ -1,0 +1,14 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "t": "create:block/industrial_iron_block",
+  "particle": "create:block/industrial_iron_block"
+ },
+ "elements": [
+  {"from":[4,6.4,4.5],"to":[12,9.6,11.5],"faces":{"north":{"uv":[0,0,8,8],"texture":"#t"},"south":{"uv":[0,0,8,8],"texture":"#t"},"east":{"uv":[0,0,8,8],"texture":"#t"},"west":{"uv":[0,0,8,8],"texture":"#t"},"up":{"uv":[0,0,8,8],"texture":"#t"},"down":{"uv":[0,0,8,8],"texture":"#t"}}},
+  {"from":[6.4,4,4.5],"to":[9.6,12,11.5],"faces":{"north":{"uv":[0,0,8,8],"texture":"#t"},"south":{"uv":[0,0,8,8],"texture":"#t"},"east":{"uv":[0,0,8,8],"texture":"#t"},"west":{"uv":[0,0,8,8],"texture":"#t"},"up":{"uv":[0,0,8,8],"texture":"#t"},"down":{"uv":[0,0,8,8],"texture":"#t"}}},
+  {"from":[4,6.4,4.5],"to":[12,9.6,11.5],"rotation":{"origin":[8,8,8],"axis":"z","angle":45},"faces":{"north":{"uv":[0,0,8,8],"texture":"#t"},"south":{"uv":[0,0,8,8],"texture":"#t"},"east":{"uv":[0,0,8,8],"texture":"#t"},"west":{"uv":[0,0,8,8],"texture":"#t"},"up":{"uv":[0,0,8,8],"texture":"#t"},"down":{"uv":[0,0,8,8],"texture":"#t"}}},
+  {"from":[4,6.4,4.5],"to":[12,9.6,11.5],"rotation":{"origin":[8,8,8],"axis":"z","angle":-45},"faces":{"north":{"uv":[0,0,8,8],"texture":"#t"},"south":{"uv":[0,0,8,8],"texture":"#t"},"east":{"uv":[0,0,8,8],"texture":"#t"},"west":{"uv":[0,0,8,8],"texture":"#t"},"up":{"uv":[0,0,8,8],"texture":"#t"},"down":{"uv":[0,0,8,8],"texture":"#t"}}},
+  {"from":[7,7,2],"to":[9,9,14],"faces":{"north":{"uv":[0,0,8,8],"texture":"#t"},"south":{"uv":[0,0,8,8],"texture":"#t"},"east":{"uv":[0,0,8,8],"texture":"#t"},"west":{"uv":[0,0,8,8],"texture":"#t"},"up":{"uv":[0,0,8,8],"texture":"#t"},"down":{"uv":[0,0,8,8],"texture":"#t"}}}
+ ]
+}

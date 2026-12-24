@@ -24,6 +24,12 @@ public class RotaryKilnBlock extends LargeDrumBlock implements IBE<RotaryKilnBlo
 		return 1;
 	}
 
+	/** Sections of one tube turn together. */
+	@Override
+	public boolean hasShaftTowards(net.minecraft.world.level.LevelReader world, BlockPos pos, BlockState state, Direction face) {
+		return face.getAxis() == getRotationAxis(state) && world.getBlockState(pos.relative(face)) == state;
+	}
+
 	/** A section put against a kiln continues it; the first one discharges away from the player. */
 	@Override
 	protected Direction facingFor(BlockPlaceContext context) {

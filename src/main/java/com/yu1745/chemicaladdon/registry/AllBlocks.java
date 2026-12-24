@@ -350,6 +350,15 @@ public class AllBlocks {
 			.build()
 			.register();
 
+	/** The part of that body where cogwheels mesh with the ring gear. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.LargeGearCasingBlock> LARGE_GEAR_CASING =
+		REGISTRATE.block("large_gear_casing", com.yu1745.chemicaladdon.reactor.LargeGearCasingBlock::new)
+			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion().noLootTable()
+				.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
+			.lang("Ring Gear")
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
+			.register();
+
 	/** Unseen body of the machines three blocks across. */
 	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.LargeCasingBlock> LARGE_CASING =
 		REGISTRATE.block("large_casing", com.yu1745.chemicaladdon.reactor.LargeCasingBlock::new)

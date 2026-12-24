@@ -2,22 +2,38 @@ package com.yu1745.chemicaladdon.reactor;
 
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
+import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** A horizontal drum three blocks across, turned by a shaft on its axis, fed at the back and emptying at the front. */
-public abstract class LargeDrumBlock extends HorizontalKineticBlock implements LargeCasingBlock.Core {
+/**
+ * A horizontal drum three blocks across, fed at the back and emptying at the front. It has no shaft: a
+ * cogwheel beside the ring gear turns it, at a third of the cogwheel's speed.
+ */
+public abstract class LargeDrumBlock extends HorizontalKineticBlock implements LargeCasingBlock.Core, ICogWheel {
 
 	protected LargeDrumBlock(Properties properties, double impact) {
 		super(properties);
 		BlockStressValues.IMPACTS.register(this, () -> impact);
+	}
+
+	@Override
+	public boolean isSmallCog() {
+		return true;
+	}
+
+	@Override
+	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		return InteractionResult.PASS;
 	}
 
 	protected Direction facingFor(BlockPlaceContext context) {
@@ -50,7 +66,7 @@ public abstract class LargeDrumBlock extends HorizontalKineticBlock implements L
 
 	@Override
 	public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
-		return face.getAxis() == getRotationAxis(state);
+		return false;
 	}
 
 	@Override

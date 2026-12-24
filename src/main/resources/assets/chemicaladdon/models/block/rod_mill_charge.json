@@ -5,6 +5,6 @@
   "particle": "minecraft:block/iron_block"
  },
  "elements": [
-  {"from":[-4,-10,-12],"to":[20,-6,28],"faces":{"north":{"uv":[0,0,8,8],"texture":"#t"},"south":{"uv":[0,0,8,8],"texture":"#t"},"east":{"uv":[0,0,8,8],"texture":"#t"},"west":{"uv":[0,0,8,8],"texture":"#t"},"up":{"uv":[0,0,8,8],"texture":"#t"},"down":{"uv":[0,0,8,8],"texture":"#t"}}}
+  {"from":[-3,-9,-12],"to":[19,-5,28],"faces":{"north":{"uv":[0,0,8,8],"texture":"#t"},"south":{"uv":[0,0,8,8],"texture":"#t"},"east":{"uv":[0,0,8,8],"texture":"#t"},"west":{"uv":[0,0,8,8],"texture":"#t"},"up":{"uv":[0,0,8,8],"texture":"#t"},"down":{"uv":[0,0,8,8],"texture":"#t"}}}
  ]
 }

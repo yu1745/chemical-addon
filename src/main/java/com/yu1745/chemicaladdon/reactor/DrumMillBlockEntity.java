@@ -41,7 +41,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 public class DrumMillBlockEntity extends KineticBlockEntity {
 
 	private static final int BATCH = 8;
-	/** items poured out at a time, and ticks between pours at 64 RPM */
+	/** items poured out at a time, and ticks between pours at 32 RPM */
 	private static final int POUR = 4;
 	private static final int POUR_TICKS = 4;
 	private static final int MAX_LOOSE_STACKS = 12;
@@ -115,7 +115,7 @@ public class DrumMillBlockEntity extends KineticBlockEntity {
 
 	private Status run() {
 		if (getSpeed() == 0) return Status.NO_ROTATION;
-		double pace = Math.abs(getSpeed()) / 64;
+		double pace = Math.abs(getSpeed()) / 32;
 		if (!ground.isEmpty()) {
 			if (level.getEntitiesOfClass(ItemEntity.class, dropArea()).size() >= MAX_LOOSE_STACKS) return Status.BLOCKED;
 			for (pour += pace; pour >= POUR_TICKS && !ground.isEmpty(); pour -= POUR_TICKS) pour();

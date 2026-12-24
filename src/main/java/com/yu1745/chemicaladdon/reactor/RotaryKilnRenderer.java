@@ -27,16 +27,14 @@ public class RotaryKilnRenderer extends SafeBlockEntityRenderer<RotaryKilnBlockE
 	private static final PartialModel LINING = partial("rotary_kiln_lining");
 	private static final PartialModel SUPPORT = partial("rotary_kiln_support");
 	private static final PartialModel HOT_LINING = partial("rotary_kiln_lining_hot");
-	/** girth gear, on the middle section */
+	/** ring gear body, on every section a cogwheel drives, or the middle one */
 	private static final PartialModel GEAR = partial("rotary_kiln_gear");
 	/** feed hood behind and over the first section; it stands still */
 	private static final PartialModel FEED = partial("rotary_kiln_feed");
 	private static final int GLOW_C = 550;
-	/** turns of the tube per turn of the shaft: 64 RPM is a turn in twelve seconds */
-	private static final float GEARING = 1 / 12f;
-	private static final float TILT = 3;
+	private static final float TILT = 2;
 	/** inner radius of the tube, in blocks */
-	private static final float BORE = 1.15f;
+	private static final float BORE = 1.08f;
 
 	private static PartialModel partial(String name) {
 		return PartialModel.of(new ResourceLocation(ChemicalAddon.MODID, "block/" + name));
@@ -60,17 +58,23 @@ public class RotaryKilnRenderer extends SafeBlockEntityRenderer<RotaryKilnBlockE
 		var solid = buffer.getBuffer(RenderType.cutoutMipped());
 		Direction front = be.front();
 		int length = be.getLength();
-		float turn = DrumMillRenderer.turn(be.getSpeed(), front, GEARING, be.getLevel());
+		float turn = DrumMillRenderer.turn(be, front);
 		ms.pushPose();
 		ms.translate(.5, .5, .5);
 		ms.mulPose(Axis.YP.rotationDegrees(-front.toYRot()));
 		float middle = (length - 1) / 2f;
+		boolean[] geared = new boolean[length];
+		boolean driven = false;
+		for (int i = 0; i < length; i++) driven |= geared[i] = !ring(i, length) && be.section(i) != null && be.section(i).isDriven();
+		if (!driven) geared[length / 2] = true;
 		int[] lights = new int[length];
 		for (int i = 0; i < length; i++) lights[i] = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().relative(front, i).above(2));
-		for (int i = 0; i < length; i++) if (ring(i, length)) {
+		for (int i = 0; i < length; i++) if (ring(i, length)) { // base and rollers under each tyre
 			ms.pushPose();
 			ms.translate(-.5, -.5 - (i - middle) * Mth.sin(TILT * Mth.DEG_TO_RAD), i - .5);
 			CachedBuffers.partial(SUPPORT, state).light(lights[i]).renderInto(ms, solid);
+			ms.translate(.5, .5, .5);
+			DrumMillRenderer.renderRollers(state, ms, solid, turn, lights[i]);
 			ms.popPose();
 		}
 		ms.pushPose();
@@ -89,9 +93,15 @@ public class RotaryKilnRenderer extends SafeBlockEntityRenderer<RotaryKilnBlockE
 			ms.translate(-.5, -.5, i - .5);
 			CachedBuffers.partial(SHELL, state).light(lights[i]).renderInto(ms, solid);
 			if (ring(i, length)) CachedBuffers.partial(RING, state).light(lights[i]).renderInto(ms, solid);
-			if (i == length / 2) CachedBuffers.partial(GEAR, state).light(lights[i]).renderInto(ms, solid);
+			if (geared[i]) CachedBuffers.partial(GEAR, state).light(lights[i]).renderInto(ms, solid);
 			CachedBuffers.partial(be.getTemperature() >= GLOW_C ? HOT_LINING : LINING, state).light(Math.max(glow, lights[i] & 0xF0)).renderInto(ms, solid);
 			ms.popPose();
+			if (geared[i]) {
+				ms.pushPose();
+				ms.translate(0, 0, i);
+				DrumMillRenderer.renderTeeth(state, ms, solid, lights[i]);
+				ms.popPose();
+			}
 		}
 		ms.popPose();
 		renderCharge(be, partialTicks, ms, buffer, turn, glow, overlay);
@@ -110,7 +120,7 @@ public class RotaryKilnRenderer extends SafeBlockEntityRenderer<RotaryKilnBlockE
 			for (int k = 0; k < Math.min(4, parcel.stack.getCount() + 1); k++) {
 				int seed = n * 31 + k * 17;
 				float phase = Mth.frac(Math.abs(turn) * .8f + Mth.frac(seed * .618f));
-				float climb = (phase < .7f ? phase / .7f : (1 - phase) / .3f) * .8f * Math.signum(be.getSpeed()) * be.front().getAxisDirection().getStep();
+				float climb = (phase < .7f ? phase / .7f : (1 - phase) / .3f) * .8f * -Math.signum(be.getSpeed()) * be.front().getAxisDirection().getStep();
 				ms.pushPose();
 				ms.translate(0, 0, parcel.at - .5 + (k % 2) * .25);
 				ms.mulPose(Axis.ZP.rotation(climb));

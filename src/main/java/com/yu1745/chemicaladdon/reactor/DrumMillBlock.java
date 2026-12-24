@@ -33,13 +33,6 @@ public class DrumMillBlock extends LargeDrumBlock implements IBE<DrumMillBlockEn
 		return fine ? 2 : 3;
 	}
 
-	/** Driven at the feed end only; the front is the open mouth. */
-	@Override
-	public boolean hasShaftTowards(net.minecraft.world.level.LevelReader world, net.minecraft.core.BlockPos pos, BlockState state,
-		net.minecraft.core.Direction face) {
-		return face == state.getValue(HORIZONTAL_FACING).getOpposite();
-	}
-
 	@Override
 	public Class<DrumMillBlockEntity> getBlockEntityClass() {
 		return DrumMillBlockEntity.class;

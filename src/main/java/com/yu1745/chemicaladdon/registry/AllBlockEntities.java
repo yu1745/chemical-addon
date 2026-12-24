@@ -151,6 +151,11 @@ public class AllBlockEntities {
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.DrumMillBlockEntity::new, AllBlocks.BALL_MILL.get(), AllBlocks.ROD_MILL.get())
 					.build(null));
 
+	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.LargeGearCasingBlock.Entity>> LARGE_GEAR_CASING =
+			REGISTER.register("large_gear_casing",
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.LargeGearCasingBlock.Entity::new, AllBlocks.LARGE_GEAR_CASING.get())
+					.build(null));
+
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.LargeCasingBlock.Entity>> LARGE_CASING =
 			REGISTER.register("large_casing",
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.LargeCasingBlock.Entity::new, AllBlocks.LARGE_CASING.get())

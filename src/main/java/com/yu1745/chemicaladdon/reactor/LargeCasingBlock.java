@@ -32,18 +32,21 @@ import net.minecraftforge.common.util.LazyOptional;
  * Unseen body of a machine three blocks across. Its core sits on the axis at the feed end and draws
  * everything; these blocks take up the space, and those round the feed end pass items and pipes on.
  */
-public class LargeCasingBlock extends Block implements EntityBlock {
+public class LargeCasingBlock extends Block implements EntityBlock, LargeCasing {
 
-	/** Core blocks whose machine fills 3 x 3 x {@link #depth()} blocks from the core towards its facing. */
+	/**
+	 * Core blocks whose machine fills 3 x 3 x {@link #depth()} blocks from the core towards its facing. A ring gear
+	 * runs round the core's own slice; it reaches the outside of the body, so cogwheels beside it drive the machine.
+	 */
 	public interface Core {
 		int depth();
 	}
 
 	private static final int MAX_DEPTH = 3;
 	/** offset from the core: along its facing, across (0..2 = -1..1, to its clockwise side) and up (0..2 = -1..1) */
-	private static final IntegerProperty ALONG = IntegerProperty.create("along", 0, MAX_DEPTH - 1);
-	private static final IntegerProperty ACROSS = IntegerProperty.create("across", 0, 2);
-	private static final IntegerProperty UP = IntegerProperty.create("up", 0, 2);
+	static final IntegerProperty ALONG = IntegerProperty.create("along", 0, MAX_DEPTH - 1);
+	static final IntegerProperty ACROSS = IntegerProperty.create("across", 0, 2);
+	static final IntegerProperty UP = IntegerProperty.create("up", 0, 2);
 
 	public LargeCasingBlock(Properties properties) {
 		super(properties);
@@ -54,17 +57,24 @@ public class LargeCasingBlock extends Block implements EntityBlock {
 		builder.add(BlockStateProperties.HORIZONTAL_FACING, ALONG, ACROSS, UP);
 	}
 
+	/** The gear casings are all in the core's own slice. */
+	private static int along(BlockState casing) {
+		return casing.hasProperty(ALONG) ? casing.getValue(ALONG) : 0;
+	}
+
 	private static BlockPos offset(BlockPos core, BlockState casing, int sign) {
 		Direction front = casing.getValue(BlockStateProperties.HORIZONTAL_FACING);
-		return core.relative(front, sign * casing.getValue(ALONG))
+		return core.relative(front, sign * along(casing))
 			.relative(front.getClockWise(), sign * (casing.getValue(ACROSS) - 1)).above(sign * (casing.getValue(UP) - 1));
 	}
 
 	private static void each(BlockState core, Consumer<BlockState> casing) {
 		Direction front = core.getValue(BlockStateProperties.HORIZONTAL_FACING);
+		BlockState gear = AllBlocks.LARGE_GEAR_CASING.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, front);
 		BlockState base = AllBlocks.LARGE_CASING.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, front);
 		for (int along = 0; along < ((Core) core.getBlock()).depth(); along++) for (int across = 0; across < 3; across++) for (int up = 0; up < 3; up++)
-			if (along != 0 || across != 1 || up != 1) casing.accept(base.setValue(ALONG, along).setValue(ACROSS, across).setValue(UP, up));
+			if (along == 0 && (across == 1) != (up == 1)) casing.accept(gear.setValue(ACROSS, across).setValue(UP, up));
+			else if (along != 0 || across != 1 || up != 1) casing.accept(base.setValue(ALONG, along).setValue(ACROSS, across).setValue(UP, up));
 	}
 
 	public static boolean fits(BlockPlaceContext context, BlockState core) {
@@ -94,30 +104,38 @@ public class LargeCasingBlock extends Block implements EntityBlock {
 	@Nullable
 	public static BlockPos coreAt(BlockGetter level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
-		return state.getBlock() instanceof Core ? pos : state.getBlock() instanceof LargeCasingBlock ? core(level, pos, state) : null;
+		return state.getBlock() instanceof Core ? pos : state.getBlock() instanceof LargeCasing ? core(level, pos, state) : null;
 	}
 
 	@Nullable
-	private static BlockPos core(BlockGetter level, BlockPos pos, BlockState casing) {
+	static BlockPos core(BlockGetter level, BlockPos pos, BlockState casing) {
 		BlockPos core = offset(pos, casing, -1);
 		BlockState state = level.getBlockState(core);
 		return state.getBlock() instanceof Core && state.getValue(BlockStateProperties.HORIZONTAL_FACING)
 			== casing.getValue(BlockStateProperties.HORIZONTAL_FACING) ? core : null;
 	}
 
+	static void brokenBy(Level level, BlockPos pos, BlockState state, Player player) {
+		BlockPos core = core(level, pos, state);
+		if (core != null && !level.isClientSide) level.destroyBlock(core, !player.isCreative());
+	}
+
+	static void removed(Level level, BlockPos pos, BlockState state) {
+		if (level.isClientSide) return;
+		BlockPos core = core(level, pos, state);
+		if (core != null) level.destroyBlock(core, true);
+	}
+
 	@Override
 	public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
 		super.playerWillDestroy(level, pos, state, player);
-		BlockPos core = core(level, pos, state);
-		if (core != null && !level.isClientSide) level.destroyBlock(core, !player.isCreative());
+		brokenBy(level, pos, state, player);
 	}
 
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
 		super.onRemove(state, level, pos, next, moving);
-		if (next.is(this) || level.isClientSide) return;
-		BlockPos core = core(level, pos, state);
-		if (core != null) level.destroyBlock(core, true);
+		if (!next.is(this)) removed(level, pos, state);
 	}
 
 	@Override
@@ -160,7 +178,7 @@ public class LargeCasingBlock extends Block implements EntityBlock {
 
 		@Override
 		public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
-			if (getBlockState().getValue(ALONG) == 0) {
+			if (along(getBlockState()) == 0) {
 				BlockEntity core = coreEntity();
 				if (core != null) return core.getCapability(cap, side);
 			}

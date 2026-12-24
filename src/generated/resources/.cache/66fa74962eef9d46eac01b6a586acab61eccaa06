@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-24T03:46:58.356286704	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-12-24T03:56:51.258309222	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 e74bcc265de398a614c8e0954b3aa364c8049e9e assets/chemicaladdon/blockstates/acid_synthesizer.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 50e7691465e69736bc16d3e2cdf2b70b6da6db21 assets/chemicaladdon/blockstates/ball_mill.json
@@ -22,6 +22,7 @@ d1f20b3f9bad28cf08fff87b655ea159b401ac14 assets/chemicaladdon/blockstates/furnac
 395586458a74a44634e68b8cd0fef7214cc74f13 assets/chemicaladdon/blockstates/hydrogen_burner.json
 94a7314daed727fd249b4b8b39b2db300ea2803f assets/chemicaladdon/blockstates/hydrogen_chloride.json
 50e7691465e69736bc16d3e2cdf2b70b6da6db21 assets/chemicaladdon/blockstates/large_casing.json
+50e7691465e69736bc16d3e2cdf2b70b6da6db21 assets/chemicaladdon/blockstates/large_gear_casing.json
 569681f73dace616f45c821d7624909f4b6366d9 assets/chemicaladdon/blockstates/liquid_level_gauge_panel.json
 21874bbff4c8407e89181fe591ee1aa55633be0d assets/chemicaladdon/blockstates/metering_inlet.json
 c1d2710de0789f30bc2938210f8cb32904024e79 assets/chemicaladdon/blockstates/mixture.json
@@ -48,8 +49,8 @@ a4ce623ae131b105827266c1e57e8cf09b79972f assets/chemicaladdon/blockstates/tower_
 40d378acb1fe28b5a870bdb236f008192b04c6dd assets/chemicaladdon/blockstates/vessel_acid_brick.json
 e34a9ed57a9da8729174288fe1879b30c728aac9 assets/chemicaladdon/blockstates/vessel_copper.json
 a7401eef451af7a5715249e4a0b97cbade452c2b assets/chemicaladdon/blockstates/vessel_steel.json
-90985c57fd77a83d38f13751f018da814efc95ea assets/chemicaladdon/lang/en_ud.json
-6eaa0826213c34238284f44a48baa4f4b27a29a2 assets/chemicaladdon/lang/en_us.json
+fb221ed8bff90c5ce8a408d5d2e01862fdc2b7f9 assets/chemicaladdon/lang/en_ud.json
+3606d90c0a419464b96dc24821c3784a22f5846a assets/chemicaladdon/lang/en_us.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 2c3d0d026a5fbc723fc88baabdb31a5156e3f71a assets/chemicaladdon/models/block/carbon_dioxide.json
 db3aa2550448a45dba2996895435de5803bb4e70 assets/chemicaladdon/models/block/catalyst_tray.json
