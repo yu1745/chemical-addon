@@ -40,15 +40,25 @@ public class JawCrusherRenderer extends SafeBlockEntityRenderer<JawCrusherBlockE
 
 	public JawCrusherRenderer(BlockEntityRendererProvider.Context context) {}
 
+	/** Shaft turn about the model's X axis in radians (shared with audio). */
+	static float turn(JawCrusherBlockEntity be) {
+		Direction front = be.front();
+		return KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), front.getClockWise().getAxis())
+			* -front.getClockWise().getAxisDirection().getStep();
+	}
+
+	/** Jaw closing fraction: 0 = open, 1 = closed at turn = pi (shared with audio). */
+	static float bite(float turn) {
+		return MachineSoundMath.jawBite(turn);
+	}
+
 	@Override
 	protected void renderSafe(JawCrusherBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
 		var state = be.getBlockState();
 		Direction front = be.front();
 		var out = buffer.getBuffer(RenderType.cutoutMipped());
 		int above = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above(2));
-		// turn about the model's X axis, which lies along the shaft but maybe the other way
-		float turn = KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), front.getClockWise().getAxis())
-			* -front.getClockWise().getAxisDirection().getStep();
+		float turn = turn(be);
 		ms.pushPose();
 		ms.translate(.5, .5, .5);
 		ms.mulPose(Axis.YP.rotationDegrees(-front.toYRot()));
@@ -60,7 +70,7 @@ public class JawCrusherRenderer extends SafeBlockEntityRenderer<JawCrusherBlockE
 			CachedBuffers.partial(FLYWHEEL, state).translate(-.5f, -.5f, -.5f).light(above).renderInto(ms, out);
 			ms.popPose();
 		}
-		float bite = .5f - .5f * Mth.cos(turn);
+		float bite = bite(turn);
 		ms.pushPose();
 		ms.translate(0, 20 / 16f, 1 / 16f);
 		ms.mulPose(Axis.XP.rotationDegrees(-SWING_DEGREES * bite));

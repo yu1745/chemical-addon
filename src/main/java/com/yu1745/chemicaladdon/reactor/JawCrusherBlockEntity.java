@@ -18,6 +18,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /** Breaks anything dug with a pickaxe that Create can crush or mill, giving only what is certain to come out. */
@@ -76,6 +78,13 @@ public class JawCrusherBlockEntity extends DrumMillBlockEntity {
 	public void tick() {
 		super.tick();
 		if (level != null && level.isClientSide && isWorking()) progress += Math.abs(getSpeed()) / 32;
+	}
+
+	@Override
+	@OnlyIn(Dist.CLIENT)
+	public void tickAudio() {
+		// Do not delegate to DrumMillBlockEntity.tickAudio(): crushers must not play mill sounds.
+		MachineSounds.hearCrusher(this);
 	}
 
 	@Override

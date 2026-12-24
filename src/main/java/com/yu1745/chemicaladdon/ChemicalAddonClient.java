@@ -80,6 +80,7 @@ public class ChemicalAddonClient {
 		BlockEntityRenderers.register(AllBlockEntities.SPRAYER.get(), com.yu1745.chemicaladdon.reactor.SprayerRenderer::new);
 		com.yu1745.chemicaladdon.reactor.DrumMillRenderer.init();
 		com.yu1745.chemicaladdon.reactor.MillSounds.init();
+		com.yu1745.chemicaladdon.reactor.MachineSounds.init();
 		BlockEntityRenderers.register(AllBlockEntities.DRUM_MILL.get(), com.yu1745.chemicaladdon.reactor.DrumMillRenderer::new);
 		com.yu1745.chemicaladdon.reactor.DrumFilterRenderer.init();
 		BlockEntityRenderers.register(AllBlockEntities.DRUM_FILTER.get(), com.yu1745.chemicaladdon.reactor.DrumFilterRenderer::new);

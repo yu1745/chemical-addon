@@ -17,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.phys.Vec3;
 
 /** The feed end draws the whole tube: tilted sections, riding rings, glowing lining and the charge inside. */
 public class RotaryKilnRenderer extends SafeBlockEntityRenderer<RotaryKilnBlockEntity> {
@@ -45,6 +46,35 @@ public class RotaryKilnRenderer extends SafeBlockEntityRenderer<RotaryKilnBlockE
 
 	public RotaryKilnRenderer(BlockEntityRendererProvider.Context context) {}
 
+	/** Drum turn in radians (shared with audio). */
+	static float turn(RotaryKilnBlockEntity be) {
+		return DrumMillRenderer.turn(be, be.front());
+	}
+
+	/** Point on the tilted kiln axis nearest to `from` (shared with audio). */
+	static Vec3 nearestPoint(RotaryKilnBlockEntity be, Vec3 from) {
+		int length = be.getLength();
+		double maxDist = Math.max(0, length - 1);
+		double middle = maxDist / 2.0;
+		Vec3 start = Vec3.atCenterOf(be.getBlockPos());
+		Vec3 dir = Vec3.atLowerCornerOf(be.front().getNormal());
+		double along = MachineSoundMath.clampAlongSegment(from.x, from.y, from.z, start.x, start.y, start.z, dir.x, dir.y, dir.z, maxDist);
+		return start.add(dir.scale(along)).add(0, -(along - middle) * MachineSoundMath.KILN_TILT_SIN, 0);
+	}
+
+	static int lumpCount(RotaryKilnBlockEntity.Parcel parcel) {
+		return Math.min(4, parcel.stack.getCount() + 1);
+	}
+
+	static int lumpSeed(int parcelIndex, int lumpIndex) {
+		return parcelIndex * 31 + lumpIndex * 17;
+	}
+
+	/** Cycle phase in [0, 1); lumps ride up until 0.7 then roll back down. */
+	static float lumpPhase(float turn, int seed) {
+		return Mth.frac(Math.abs(turn) * .8f + Mth.frac(seed * .618f));
+	}
+
 	@Override
 	public boolean shouldRenderOffScreen(RotaryKilnBlockEntity be) {
 		return true;
@@ -58,7 +88,7 @@ public class RotaryKilnRenderer extends SafeBlockEntityRenderer<RotaryKilnBlockE
 		var solid = buffer.getBuffer(RenderType.cutoutMipped());
 		Direction front = be.front();
 		int length = be.getLength();
-		float turn = DrumMillRenderer.turn(be, front);
+		float turn = turn(be);
 		ms.pushPose();
 		ms.translate(.5, .5, .5);
 		ms.mulPose(Axis.YP.rotationDegrees(-front.toYRot()));
@@ -118,9 +148,9 @@ public class RotaryKilnRenderer extends SafeBlockEntityRenderer<RotaryKilnBlockE
 		var items = Minecraft.getInstance().getItemRenderer();
 		int n = 0;
 		for (var parcel : be.getParcels()) {
-			for (int k = 0; k < Math.min(4, parcel.stack.getCount() + 1); k++) {
-				int seed = n * 31 + k * 17;
-				float phase = Mth.frac(Math.abs(turn) * .8f + Mth.frac(seed * .618f));
+			for (int k = 0; k < lumpCount(parcel); k++) {
+				int seed = lumpSeed(n, k);
+				float phase = lumpPhase(turn, seed);
 				float climb = (phase < .7f ? phase / .7f : (1 - phase) / .3f) * .8f * -Math.signum(be.getSpeed()) * be.front().getAxisDirection().getStep();
 				ms.pushPose();
 				ms.translate(0, 0, parcel.at - .5 + (k % 2) * .25);
