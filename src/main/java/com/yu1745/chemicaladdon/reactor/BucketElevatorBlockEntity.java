@@ -38,7 +38,7 @@ public class BucketElevatorBlockEntity extends SectionBlockEntity {
 	/** Items thrown against the foot from behind or the sides. */
 	@Override
 	protected AABB inlet() {
-		return new AABB(worldPosition).inflate(.35, 0, .35);
+		return new AABB(worldPosition).inflate(.5, 0, .5);
 	}
 
 	@Override

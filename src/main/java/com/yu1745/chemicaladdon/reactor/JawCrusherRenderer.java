@@ -23,7 +23,7 @@ public class JawCrusherRenderer extends SafeBlockEntityRenderer<JawCrusherBlockE
 
 	/** front = +Z, in the core block's frame; the body spans -16..32, -16..32, 0..32 */
 	private static final PartialModel FRAME = partial("jaw_crusher_frame");
-	/** the swinging jaw, hung from (y 28, z 9); drawn with that hinge at the block's centre */
+	/** the swinging jaw, drawn in place at its rearmost; hung from (y 28, z 9) */
 	private static final PartialModel JAW = partial("jaw_crusher_jaw");
 	/** centred in the block, axle along X */
 	private static final PartialModel FLYWHEEL = partial("jaw_crusher_flywheel");
@@ -64,7 +64,7 @@ public class JawCrusherRenderer extends SafeBlockEntityRenderer<JawCrusherBlockE
 		ms.pushPose();
 		ms.translate(0, 20 / 16f, 1 / 16f);
 		ms.mulPose(Axis.XP.rotationDegrees(-SWING_DEGREES * bite));
-		CachedBuffers.partial(JAW, state).translate(-.5f, -.5f, -.5f).light(above).renderInto(ms, out);
+		CachedBuffers.partial(JAW, state).translate(-.5f, -28 / 16f, -9 / 16f).light(above).renderInto(ms, out);
 		ms.popPose();
 		renderRock(be, partialTicks, bite, ms, buffer, above, overlay);
 		ms.popPose();
