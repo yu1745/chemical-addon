@@ -1,0 +1,10 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "t": "create:block/andesite_casing",
+  "particle": "create:block/andesite_casing"
+ },
+ "elements": [
+  {"from":[-14,-16,-10],"to":[30,-12,26],"faces":{"north":{"uv":[0,0,8,8],"texture":"#t"},"south":{"uv":[0,0,8,8],"texture":"#t"},"east":{"uv":[0,0,8,8],"texture":"#t"},"west":{"uv":[0,0,8,8],"texture":"#t"},"up":{"uv":[0,0,8,8],"texture":"#t"},"down":{"uv":[0,0,8,8],"texture":"#t"}}}
+ ]
+}

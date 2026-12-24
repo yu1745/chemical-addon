@@ -146,6 +146,16 @@ public class AllBlockEntities {
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.source.AcidSynthesizerBlockEntity::new, AllBlocks.ACID_SYNTHESIZER.get())
 					.build(null));
 
+	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.DrumMillBlockEntity>> DRUM_MILL =
+			REGISTER.register("drum_mill",
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.DrumMillBlockEntity::new, AllBlocks.BALL_MILL.get(), AllBlocks.ROD_MILL.get())
+					.build(null));
+
+	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.LargeCasingBlock.Entity>> LARGE_CASING =
+			REGISTER.register("large_casing",
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.LargeCasingBlock.Entity::new, AllBlocks.LARGE_CASING.get())
+					.build(null));
+
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.RotaryKilnBlockEntity>> ROTARY_KILN =
 			REGISTER.register("rotary_kiln",
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.RotaryKilnBlockEntity::new, AllBlocks.ROTARY_KILN.get())

@@ -2,7 +2,6 @@ package com.yu1745.chemicaladdon.reactor;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import com.yu1745.chemicaladdon.ChemicalAddon;
 
@@ -27,6 +26,14 @@ public class RotaryKilnRenderer extends SafeBlockEntityRenderer<RotaryKilnBlockE
 	private static final PartialModel RING = partial("rotary_kiln_ring");
 	private static final PartialModel LINING = partial("rotary_kiln_lining");
 	private static final PartialModel SUPPORT = partial("rotary_kiln_support");
+	private static final PartialModel HOT_LINING = partial("rotary_kiln_lining_hot");
+	/** girth gear, on the middle section */
+	private static final PartialModel GEAR = partial("rotary_kiln_gear");
+	/** feed hood behind and over the first section; it stands still */
+	private static final PartialModel FEED = partial("rotary_kiln_feed");
+	private static final int GLOW_C = 550;
+	/** turns of the tube per turn of the shaft: 64 RPM is a turn in twelve seconds */
+	private static final float GEARING = 1 / 12f;
 	private static final float TILT = 3;
 	/** inner radius of the tube, in blocks */
 	private static final float BORE = 1.15f;
@@ -53,8 +60,7 @@ public class RotaryKilnRenderer extends SafeBlockEntityRenderer<RotaryKilnBlockE
 		var solid = buffer.getBuffer(RenderType.cutoutMipped());
 		Direction front = be.front();
 		int length = be.getLength();
-		float turn = KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), front.getAxis())
-			* front.getAxisDirection().getStep();
+		float turn = DrumMillRenderer.turn(be.getSpeed(), front, GEARING, be.getLevel());
 		ms.pushPose();
 		ms.translate(.5, .5, .5);
 		ms.mulPose(Axis.YP.rotationDegrees(-front.toYRot()));
@@ -67,6 +73,10 @@ public class RotaryKilnRenderer extends SafeBlockEntityRenderer<RotaryKilnBlockE
 			CachedBuffers.partial(SUPPORT, state).light(lights[i]).renderInto(ms, solid);
 			ms.popPose();
 		}
+		ms.pushPose();
+		ms.translate(-.5, -.5 + middle * Mth.sin(TILT * Mth.DEG_TO_RAD), -.5);
+		CachedBuffers.partial(FEED, state).light(lights[0]).renderInto(ms, solid);
+		ms.popPose();
 		// tilt about the middle, front end down
 		ms.translate(0, 0, middle);
 		ms.mulPose(Axis.XP.rotationDegrees(TILT));
@@ -79,7 +89,8 @@ public class RotaryKilnRenderer extends SafeBlockEntityRenderer<RotaryKilnBlockE
 			ms.translate(-.5, -.5, i - .5);
 			CachedBuffers.partial(SHELL, state).light(lights[i]).renderInto(ms, solid);
 			if (ring(i, length)) CachedBuffers.partial(RING, state).light(lights[i]).renderInto(ms, solid);
-			CachedBuffers.partial(LINING, state).light(Math.max(glow, lights[i] & 0xF0)).renderInto(ms, solid);
+			if (i == length / 2) CachedBuffers.partial(GEAR, state).light(lights[i]).renderInto(ms, solid);
+			CachedBuffers.partial(be.getTemperature() >= GLOW_C ? HOT_LINING : LINING, state).light(Math.max(glow, lights[i] & 0xF0)).renderInto(ms, solid);
 			ms.popPose();
 		}
 		ms.popPose();
@@ -98,7 +109,7 @@ public class RotaryKilnRenderer extends SafeBlockEntityRenderer<RotaryKilnBlockE
 		for (var parcel : be.getParcels()) {
 			for (int k = 0; k < Math.min(4, parcel.stack.getCount() + 1); k++) {
 				int seed = n * 31 + k * 17;
-				float phase = Mth.frac(Math.abs(turn) * 1.3f + Mth.frac(seed * .618f));
+				float phase = Mth.frac(Math.abs(turn) * .8f + Mth.frac(seed * .618f));
 				float climb = (phase < .7f ? phase / .7f : (1 - phase) / .3f) * .8f * Math.signum(be.getSpeed()) * be.front().getAxisDirection().getStep();
 				ms.pushPose();
 				ms.translate(0, 0, parcel.at - .5 + (k % 2) * .25);

@@ -323,9 +323,40 @@ public class AllBlocks {
 			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion())
 			.lang("Rotary Kiln")
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
-			.item()
+			.item(com.yu1745.chemicaladdon.reactor.LargeDrumItem::new)
 			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/rotary_kiln_item")))
 			.build()
+			.register();
+
+	/** Grinds lumps to grains. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.DrumMillBlock> BALL_MILL =
+		REGISTRATE.block("ball_mill", com.yu1745.chemicaladdon.reactor.DrumMillBlock::ball)
+			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion())
+			.lang("Ball Mill")
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
+			.item(com.yu1745.chemicaladdon.reactor.LargeDrumItem::new)
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/ball_mill_item")))
+			.build()
+			.register();
+
+	/** Breaks rock to lumps. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.DrumMillBlock> ROD_MILL =
+		REGISTRATE.block("rod_mill", com.yu1745.chemicaladdon.reactor.DrumMillBlock::rod)
+			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion())
+			.lang("Rod Mill")
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
+			.item(com.yu1745.chemicaladdon.reactor.LargeDrumItem::new)
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/rod_mill_item")))
+			.build()
+			.register();
+
+	/** Unseen body of the machines three blocks across. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.LargeCasingBlock> LARGE_CASING =
+		REGISTRATE.block("large_casing", com.yu1745.chemicaladdon.reactor.LargeCasingBlock::new)
+			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion().noLootTable()
+				.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
+			.lang("Machine Casing")
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
 			.register();
 
 	/** P2: dries caustic liquor into flakes on a heated drum. */

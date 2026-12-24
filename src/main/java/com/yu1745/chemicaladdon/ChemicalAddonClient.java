@@ -78,6 +78,8 @@ public class ChemicalAddonClient {
 		// bake (same clinit-forcing pattern as VesselGaugeRenderer.init)
 		com.yu1745.chemicaladdon.reactor.SprayerRenderer.init();
 		BlockEntityRenderers.register(AllBlockEntities.SPRAYER.get(), com.yu1745.chemicaladdon.reactor.SprayerRenderer::new);
+		com.yu1745.chemicaladdon.reactor.DrumMillRenderer.init();
+		BlockEntityRenderers.register(AllBlockEntities.DRUM_MILL.get(), com.yu1745.chemicaladdon.reactor.DrumMillRenderer::new);
 		com.yu1745.chemicaladdon.reactor.RotaryKilnRenderer.init();
 		BlockEntityRenderers.register(AllBlockEntities.ROTARY_KILN.get(), com.yu1745.chemicaladdon.reactor.RotaryKilnRenderer::new);
 		com.yu1745.chemicaladdon.reactor.DrumFlakerRenderer.init();

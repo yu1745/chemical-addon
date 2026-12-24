@@ -84,4 +84,37 @@ public class KilnGameTests {
 				"raw stone " + out(helper, AllItems.LIMESTONE.get()) + ", " + kiln.getStatus()))
 			.thenSucceed();
 	}
+
+	/** Breaking any part of the body takes the machine down and gives it back once. */
+	@GameTest(template = "empty_15")
+	public static void largeMachineBreaksWhole(GameTestHelper helper) {
+		BlockPos core = new BlockPos(4, 3, 6);
+		helper.setBlock(core, AllBlocks.ROD_MILL.get().defaultBlockState().setValue(RotaryKilnBlock.HORIZONTAL_FACING, Direction.EAST));
+		helper.assertBlockPresent(AllBlocks.LARGE_CASING.get(), new BlockPos(6, 4, 7));
+		helper.getLevel().destroyBlock(helper.absolutePos(new BlockPos(6, 4, 7)), true);
+		for (BlockPos p : BlockPos.betweenClosed(4, 2, 5, 6, 4, 7)) helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, p);
+		helper.assertTrue(out(helper, AllBlocks.ROD_MILL.get().asItem()) == 1, "one item back");
+		helper.succeed();
+	}
+
+	/** Rock to lumps in the rod mill, lumps to sixteen grains each in the ball mill; neither takes the other's work. */
+	@GameTest(template = "empty_15", timeoutTicks = SECOND * 60)
+	public static void millsBreakRockAndGrindLumps(GameTestHelper helper) {
+		BlockPos rod = new BlockPos(3, 3, 3), ball = new BlockPos(3, 3, 9);
+		for (BlockPos core : new BlockPos[] {rod, ball}) {
+			helper.setBlock(core, (core == rod ? AllBlocks.ROD_MILL : AllBlocks.BALL_MILL).get().defaultBlockState()
+				.setValue(RotaryKilnBlock.HORIZONTAL_FACING, Direction.EAST));
+			helper.setBlock(core.west(), com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST));
+			((SmartBlockEntity) helper.getBlockEntity(core.west())).getBehaviour(ScrollValueBehaviour.TYPE).setValue(128);
+		}
+		// a hopper or chute works through the body round the feed end
+		var rodFeed = helper.getBlockEntity(rod.above()).getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).orElseThrow(AssertionError::new);
+		var ballFeed = helper.getBlockEntity(ball.above()).getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).orElseThrow(AssertionError::new);
+		ItemStack lump = new ItemStack(AllItems.LIMESTONE.get(), 8), rock = new ItemStack(net.minecraft.world.item.Items.CALCITE, 8);
+		helper.assertTrue(rodFeed.insertItem(0, lump, true).getCount() == 8 && ballFeed.insertItem(0, rock, true).getCount() == 8, "each mill has its own work");
+		helper.assertTrue(rodFeed.insertItem(0, rock, false).isEmpty() && ballFeed.insertItem(0, lump, false).isEmpty(), "both take their feed");
+		helper.startSequence().thenWaitUntil(() -> helper.assertTrue(out(helper, AllItems.LIMESTONE.get()) == 16
+			&& out(helper, AllItems.LIMESTONE_GRAIN.get()) == 128, out(helper, AllItems.LIMESTONE.get()) + " lumps, " + out(helper, AllItems.LIMESTONE_GRAIN.get()) + " grains"))
+			.thenSucceed();
+	}
 }

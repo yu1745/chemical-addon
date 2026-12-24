@@ -289,8 +289,8 @@ public class RotaryKilnBlockEntity extends KineticBlockEntity {
 	/** Belts may simply end over the feed hood. */
 	private void catchFalling() {
 		Vec3 along = Vec3.atLowerCornerOf(front().getNormal());
-		Vec3 back = Vec3.atCenterOf(worldPosition).add(0, .4, 0);
-		AABB hood = new AABB(back.add(along.scale(-1.5)), back.add(along.scale(1.9))).inflate(.7, 1, .7);
+		Vec3 back = Vec3.atCenterOf(worldPosition).add(0, 1.6, 0); // items come to rest on top of the drum
+		AABB hood = new AABB(back.add(along.scale(-.5)), back.add(along.scale(1.5))).inflate(.9, 1, .9);
 		for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, hood)) {
 			ItemStack rest = feed.insertItem(0, item.getItem(), false);
 			if (rest.isEmpty()) item.discard();
