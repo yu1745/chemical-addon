@@ -33,6 +33,7 @@ public class ChemicalAddonJei implements IModPlugin {
 		info(registration, AllBlocks.ROTARY_KILN.get(), "rotary_kiln");
 		info(registration, AllBlocks.BALL_MILL.get(), "ball_mill");
 		info(registration, AllBlocks.ROD_MILL.get(), "rod_mill");
+		info(registration, AllBlocks.DRUM_FILTER.get(), "drum_filter");
 		info(registration, AllBlocks.JAW_CRUSHER.get(), "jaw_crusher");
 		info(registration, AllBlocks.VIBRATING_SCREEN.get(), "vibrating_screen");
 		info(registration, AllBlocks.BUCKET_ELEVATOR.get(), "bucket_elevator");

@@ -1,0 +1,69 @@
+{
+  "type": "chemicaladdon:calcination",
+  "ingredients": [
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    },
+    {
+      "item": "chemicaladdon:sodium_bicarbonate_grain"
+    }
+  ],
+  "results": [
+    {
+      "item": "chemicaladdon:soda_ash_grain",
+      "count": 8
+    },
+    {
+      "fluid": "chemicaladdon:carbon_dioxide",
+      "amount": 500
+    },
+    {
+      "fluid": "minecraft:water",
+      "amount": 9
+    }
+  ],
+  "minTempC": 300,
+  "processingTime": 100
+}

@@ -379,6 +379,17 @@ public class AllBlocks {
 			.build()
 			.register();
 
+	/** P5: takes crystals out of a slurry and gives them off washed. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.DrumFilterBlock> DRUM_FILTER =
+		REGISTRATE.block("drum_filter", com.yu1745.chemicaladdon.reactor.DrumFilterBlock::new)
+			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion())
+			.lang("Rotary Drum Filter")
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
+			.item(com.yu1745.chemicaladdon.reactor.LargeDrumItem::new)
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/drum_filter_item")))
+			.build()
+			.register();
+
 	/** P4: lifts solids straight up. */
 	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.BucketElevatorBlock> BUCKET_ELEVATOR =
 		REGISTRATE.block("bucket_elevator", com.yu1745.chemicaladdon.reactor.BucketElevatorBlock::new)

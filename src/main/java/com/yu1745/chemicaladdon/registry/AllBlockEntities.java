@@ -156,6 +156,11 @@ public class AllBlockEntities {
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.BucketElevatorBlockEntity::new, AllBlocks.BUCKET_ELEVATOR.get())
 					.build(null));
 
+	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.DrumFilterBlockEntity>> DRUM_FILTER =
+			REGISTER.register("drum_filter",
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.DrumFilterBlockEntity::new, AllBlocks.DRUM_FILTER.get())
+					.build(null));
+
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.JawCrusherBlockEntity>> JAW_CRUSHER =
 			REGISTER.register("jaw_crusher",
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.JawCrusherBlockEntity::new, AllBlocks.JAW_CRUSHER.get())
