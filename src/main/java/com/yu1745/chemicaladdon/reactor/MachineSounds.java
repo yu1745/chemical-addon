@@ -21,28 +21,52 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 
 /**
- * Client-only sound manager for the jaw crusher and rotary kiln.
+ * Client-only sound hub for non-mill machines (jaw crusher, rotary kiln, bucket elevator,
+ * vibrating screen, rotary drum filter, and multiple hearth roaster).
  *
  * Uses only non-streamed static OpenAL sounds (0 of the 8 streaming channels, leaving all 4 mill
  * voices and music untouched). Limits active machines to the nearest few within 16 blocks, fades
- * continuous loops in and out instead of clicking, and aligns discrete crunch/thump/tumble onsets
- * directly to the renderers' own angle/phase functions via OpenAL AL_SEC_OFFSET.
+ * continuous loops in and out instead of clicking, and aligns discrete onsets directly to the
+ * renderers' own angle/phase functions via OpenAL AL_SEC_OFFSET.
  */
 public final class MachineSounds {
 
-	private static final double RANGE = 16.0;
+	static final double RANGE = 16.0;
 	/** Blocks a rival must be closer before stealing an active voice (prevents ping-pong). */
-	private static final double KEEP = 2.0;
+	static final double KEEP = 2.0;
 	private static final int MAX_CRUSHERS = 4;
 	private static final int MAX_KILNS = 3;
-	private static final int RETRY_TICKS = 5;
+	static final int RETRY_TICKS = 5;
 	/** Trigger window ahead of targetNano; wider than a 50 ms tick, narrower than LEAD_S / maxPitch. */
-	private static final double TRIGGER_WINDOW_S = 0.085;
-	private static final double LATE_GRACE_S = 0.020;
+	static final double TRIGGER_WINDOW_S = 0.085;
+	static final double LATE_GRACE_S = 0.020;
 	/** Minimum gap between rotary kiln stone-tumble one-shots per kiln (80 ms -> max ~12.5/s). */
 	private static final long MIN_TUMBLE_GAP_NS = 80_000_000L;
 	private static final double TILT_CLUSTER_S = 0.030;
-	private static final boolean LOG = Boolean.getBoolean("chemicaladdon.logMachineSounds");
+	static final boolean LOG = Boolean.getBoolean("chemicaladdon.logMachineSounds");
+
+	/** Manages one smoothly fading LoopingMachineSound slot (reused by per-machine sound modules). */
+	static final class LoopSlot {
+		private LoopingMachineSound sound;
+		private int since;
+
+		void update(net.minecraft.client.sounds.SoundManager engine, net.minecraft.sounds.SoundEvent event,
+			Vec3 at, float volume, float pitch, int ticks) {
+			if (sound == null || sound.isFadingOut() || (!engine.isActive(sound) && ticks - since >= RETRY_TICKS)) {
+				sound = new LoopingMachineSound(event, at, volume, pitch);
+				since = ticks;
+				engine.play(sound);
+			} else {
+				sound.setTarget(at, volume, pitch);
+			}
+		}
+
+		void fadeOut() {
+			if (sound != null && !sound.isFadingOut()) {
+				sound.fadeOut();
+			}
+		}
+	}
 
 	private record CrusherCandidate(JawCrusherBlockEntity be, Vec3 at, double sortDist) {}
 	private record KilnCandidate(RotaryKilnBlockEntity be, Vec3 nearest, double sortDist) {}
@@ -66,7 +90,7 @@ public final class MachineSounds {
 	private static final List<KilnCandidate> KILN_CANDIDATES = new ArrayList<>();
 	private static final Map<BlockPos, CrusherState> CRUSHERS = new HashMap<>();
 	private static final Map<BlockPos, KilnState> KILNS = new HashMap<>();
-	private static final Random RNG = new Random();
+	static final Random RNG = new Random();
 
 	private static Level lastLevel;
 	private static int ticks;
@@ -105,6 +129,10 @@ public final class MachineSounds {
 			if (state.fire != null) state.fire.fadeOut();
 		}
 		KILNS.clear();
+		BucketElevatorSounds.reset();
+		VibratingScreenSounds.reset();
+		DrumFilterSounds.reset();
+		HearthRoasterSounds.reset();
 	}
 
 	/** Called every client tick by each loaded jaw crusher. */
@@ -138,6 +166,22 @@ public final class MachineSounds {
 		}
 	}
 
+	static void hearElevator(BucketElevatorBlockEntity be) {
+		BucketElevatorSounds.hear(be);
+	}
+
+	static void hearScreen(VibratingScreenBlockEntity be) {
+		VibratingScreenSounds.hear(be);
+	}
+
+	static void hearFilter(DrumFilterBlockEntity be) {
+		DrumFilterSounds.hear(be);
+	}
+
+	static void hearRoaster(HearthRoasterBlockEntity be) {
+		HearthRoasterSounds.hear(be);
+	}
+
 	private static void tick(Minecraft mc) {
 		ticks++;
 		var engine = mc.getSoundManager();
@@ -145,6 +189,10 @@ public final class MachineSounds {
 		double nowTick = MillSounds.ticksAt(nowNano);
 		tickCrushers(engine, nowNano, nowTick);
 		tickKilns(engine, nowNano, nowTick);
+		BucketElevatorSounds.tick(engine, nowNano, ticks);
+		VibratingScreenSounds.tick(engine, ticks);
+		DrumFilterSounds.tick(engine, nowNano, ticks);
+		HearthRoasterSounds.tick(engine, nowNano, nowTick, ticks);
 	}
 
 	private static void tickCrushers(net.minecraft.client.sounds.SoundManager engine, long nowNano, double nowTick) {

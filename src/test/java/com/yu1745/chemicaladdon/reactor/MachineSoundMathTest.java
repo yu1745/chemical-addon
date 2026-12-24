@@ -116,6 +116,39 @@ class MachineSoundMathTest {
 	}
 
 	@Test
+	void fourNewMachinesScaleNaturallyAndMatchGeometry() {
+		// Bucket elevator: chain modulates with phase; dump grows with speed and item count.
+		assertTrue(MachineSoundMath.elevatorChainGain(32f, 0f) > MachineSoundMath.elevatorChainGain(32f, 0.5f));
+		assertTrue(MachineSoundMath.elevatorChainPitch(16f) < MachineSoundMath.elevatorChainPitch(256f));
+		assertTrue(MachineSoundMath.elevatorDumpGain(32f, 1) < MachineSoundMath.elevatorDumpGain(32f, 4));
+		assertTrue(MachineSoundMath.elevatorDumpGain(32f, 4) < MachineSoundMath.elevatorDumpGain(128f, 4));
+
+		// Vibrating screen: grain noise is 0 when empty and grows with material count.
+		float pace64 = MachineSoundMath.screenPaceRadPerTick(64f);
+		float pace256 = MachineSoundMath.screenPaceRadPerTick(256f);
+		assertEquals(1.6f, pace256, 1e-5f);
+		assertEquals(0f, MachineSoundMath.screenShakeGain(0f, 0f), 1e-6f);
+		assertEquals(0f, MachineSoundMath.screenGrainGain(0, pace64, 0.5f), 1e-6f);
+		assertTrue(MachineSoundMath.screenGrainGain(2, pace64, 0.5f) < MachineSoundMath.screenGrainGain(16, pace64, 0.5f));
+		assertTrue(MachineSoundMath.screenShakeGain(pace64, (float) (Math.PI / 2)) > MachineSoundMath.screenShakeGain(pace64, 0f));
+
+		// Drum filter: rumble modulates with turn; scrape grows with cake thickness.
+		assertTrue(MachineSoundMath.filterRumbleGain(32f, 0f) > MachineSoundMath.filterRumbleGain(32f, 180f));
+		assertTrue(MachineSoundMath.filterScrapeGain(32f, 0.2f) < MachineSoundMath.filterScrapeGain(32f, 1.0f));
+		assertTrue(MachineSoundMath.filterFlowGain(16f) < MachineSoundMath.filterFlowGain(64f));
+
+		// Hearth roaster: fire is 0 <= 300 C and grows smoothly above 300 C; arm sweep repeats every pi.
+		assertEquals(0f, MachineSoundMath.roasterFireGain(300), 1e-6f);
+		assertTrue(MachineSoundMath.roasterFireGain(500) > 0f && MachineSoundMath.roasterFireGain(500) < MachineSoundMath.roasterFireGain(850));
+		double omega = MachineSoundMath.roasterOmegaRadPerTick(20f);
+		assertEquals(0.0, MachineSoundMath.ticksToNextAngleStep(Math.PI, omega, Math.PI), 1e-4);
+		assertEquals((Math.PI / 2) / omega, MachineSoundMath.ticksToNextAngleStep(Math.PI / 2, omega, Math.PI), 1e-4);
+		assertEquals((Math.PI / 2) / omega, MachineSoundMath.ticksToNextAngleStep(Math.PI / 2, -omega, Math.PI), 1e-4);
+		assertTrue(MachineSoundMath.roasterScrapeGain(20f, 1) < MachineSoundMath.roasterScrapeGain(20f, 3));
+		assertTrue(MachineSoundMath.roasterGrateGain(20f) < 0.35f);
+	}
+
+	@Test
 	void soundsJsonAssetsAreStaticUnderBudgetAndHaveSubtitles() throws IOException {
 		Path soundsDir = Path.of("src/main/resources/assets/chemicaladdon/sounds");
 		JsonObject sounds = JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/chemicaladdon/sounds.json"))).getAsJsonObject();
@@ -124,7 +157,11 @@ class MachineSoundMathTest {
 
 		String[] events = {
 			"jaw_crusher_crunch", "jaw_crusher_thump", "jaw_crusher_hum",
-			"rotary_kiln_rumble", "rotary_kiln_tumble", "rotary_kiln_fire"
+			"rotary_kiln_rumble", "rotary_kiln_tumble", "rotary_kiln_fire",
+			"bucket_elevator_chain", "bucket_elevator_dump",
+			"vibrating_screen_shake", "vibrating_screen_grains",
+			"drum_filter_rumble", "drum_filter_flow", "drum_filter_scrape",
+			"hearth_roaster_fire", "hearth_roaster_scrape", "hearth_roaster_grate"
 		};
 		long totalBytes = 0;
 		for (String name : events) {

@@ -18,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.phys.Vec3;
 
 /** Four storeys of open masonry, the arms turning in each, and the ore they push round over glowing hearths. */
 public class HearthRoasterRenderer extends SafeBlockEntityRenderer<HearthRoasterBlockEntity> {
@@ -41,12 +42,24 @@ public class HearthRoasterRenderer extends SafeBlockEntityRenderer<HearthRoaster
 
 	public HearthRoasterRenderer(BlockEntityRendererProvider.Context context) {}
 
+	/** Central shaft angle in radians (shared with audio). */
+	static float turn(HearthRoasterBlockEntity be) {
+		return KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), Direction.Axis.Y);
+	}
+
+	/** Point on the 4-storey roaster column nearest to `from` (shared with audio). */
+	static Vec3 nearestPoint(HearthRoasterBlockEntity be, Vec3 from) {
+		Vec3 start = Vec3.atCenterOf(be.getBlockPos());
+		double along = MachineSoundMath.clampAlongSegment(from.x, from.y, from.z, start.x, start.y, start.z, 0, -1, 0, HearthRoasterBlockEntity.HEARTHS - 1);
+		return start.add(0, -along, 0);
+	}
+
 	@Override
 	protected void renderSafe(HearthRoasterBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
 		var state = be.getBlockState();
 		var out = buffer.getBuffer(RenderType.cutoutMipped());
 		boolean hot = be.getTemperature() >= GLOW_C;
-		float turn = KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), Direction.Axis.Y);
+		float turn = turn(be);
 		int[] lights = new int[HearthRoasterBlockEntity.HEARTHS];
 		ms.pushPose();
 		ms.translate(.5, .5, .5);

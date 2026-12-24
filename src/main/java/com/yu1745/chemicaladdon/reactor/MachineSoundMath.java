@@ -150,4 +150,132 @@ final class MachineSoundMath {
 		double dot = (px - sx) * dx + (py - sy) * dy + (pz - sz) * dz;
 		return clamp(dot, 0.0, maxDist);
 	}
+
+	// ---- Bucket elevator ----
+
+	static float elevatorChainGain(float absRpm, float chainPhase01) {
+		float base = clampf(0.22 + 0.055 * log2Ratio(absRpm, 16f), 0.18f, 0.44f);
+		float mod = (float) (0.84 + 0.16 * Math.cos(chainPhase01 * TWO_PI));
+		return base * mod;
+	}
+
+	static float elevatorChainPitch(float absRpm) {
+		return clampf(0.72 + 0.10 * log2Ratio(absRpm, 16f), 0.65f, 1.15f);
+	}
+
+	static float elevatorDumpGain(float absRpm, int itemCount) {
+		float base = clampf(0.32 + 0.055 * log2Ratio(absRpm, 16f), 0.28f, 0.56f);
+		float load = (float) clamp(0.80 + 0.10 * Math.min(4, itemCount), 0.85, 1.20);
+		return Math.min(0.64f, base * load);
+	}
+
+	static float elevatorDumpPitch(float absRpm, float jitter) {
+		return clampf(0.92 + 0.035 * log2Ratio(absRpm, 16f) + jitter, 0.84f, 1.14f);
+	}
+
+	// ---- Vibrating screen ----
+
+	/** Matches VibratingScreenRenderer: 3 shakes per shaft revolution, capped at 1.6 rad/tick. */
+	static float screenPaceRadPerTick(float absRpm) {
+		return (float) Math.min(1.6, absRpm * 0.3 * 3.0 * Math.PI / 180.0);
+	}
+
+	static float screenShakeMod(float beatRad) {
+		return (float) (0.80 + 0.20 * Math.abs(Math.sin(beatRad)));
+	}
+
+	static float screenShakeGain(float paceRadPerTick, float beatRad) {
+		if (paceRadPerTick <= 0f) return 0f;
+		float level = clampf(0.24 + 0.16 * (paceRadPerTick / 1.6), 0.20f, 0.42f);
+		return level * screenShakeMod(beatRad);
+	}
+
+	static float screenShakePitch(float paceRadPerTick) {
+		return clampf(0.72 + 0.42 * (paceRadPerTick / 1.6), 0.72f, 1.14f);
+	}
+
+	/** Grain hiss/rattle scales softly with the amount of material on the deck (0 when empty). */
+	static float screenGrainGain(int totalItems, float paceRadPerTick, float beatRad) {
+		if (totalItems <= 0 || paceRadPerTick <= 0f) return 0f;
+		double load = clamp(totalItems / 16.0, 0.0, 1.0);
+		float speedScale = clampf(0.70 + 0.30 * (paceRadPerTick / 1.6), 0.70f, 1.0f);
+		return (float) ((0.14 + 0.36 * Math.sqrt(load)) * speedScale * screenShakeMod(beatRad));
+	}
+
+	static float screenGrainPitch(float paceRadPerTick) {
+		return clampf(0.86 + 0.22 * (paceRadPerTick / 1.6), 0.86f, 1.08f);
+	}
+
+	// ---- Rotary drum filter ----
+
+	static float filterRumbleGain(float absRpm, float turnDeg) {
+		double rad = Math.toRadians(turnDeg);
+		float mod = (float) (0.80 + 0.13 * Math.cos(rad) + 0.07 * Math.cos(4.0 * rad));
+		float base = clampf(0.28 + 0.065 * log2Ratio(absRpm, 16f), 0.24f, 0.52f);
+		return base * mod;
+	}
+
+	static float filterRumblePitch(float absRpm) {
+		return clampf(0.74 + 0.08 * log2Ratio(absRpm, 16f), 0.70f, 1.12f);
+	}
+
+	static float filterFlowGain(float absRpm) {
+		return clampf(0.26 + 0.055 * log2Ratio(absRpm, 16f), 0.22f, 0.48f);
+	}
+
+	static float filterFlowPitch(float absRpm) {
+		return clampf(0.86 + 0.05 * log2Ratio(absRpm, 16f), 0.82f, 1.08f);
+	}
+
+	static float filterScrapeGain(float absRpm, float cakeThickness) {
+		float base = clampf(0.28 + 0.05 * log2Ratio(absRpm, 16f), 0.24f, 0.48f);
+		return base * clampf(0.45 + 0.55 * cakeThickness, 0.45f, 1.0f);
+	}
+
+	static float filterScrapePitch(float absRpm, float jitter) {
+		return clampf(0.90 + 0.04 * log2Ratio(absRpm, 16f) + jitter, 0.84f, 1.12f);
+	}
+
+	// ---- Multiple hearth roaster ----
+
+	/** Enclosed muffled fire roar, growing smoothly above 300 °C. */
+	static float roasterFireGain(int temperatureC) {
+		if (temperatureC <= KILN_FIRE_MIN_C) return 0f;
+		double heat = clamp((temperatureC - (double) KILN_FIRE_MIN_C) / 550.0, 0.0, 1.0);
+		return (float) (0.42 * Math.pow(heat, 0.85));
+	}
+
+	static float roasterFirePitch(int temperatureC) {
+		double heat = clamp((temperatureC - (double) KILN_FIRE_MIN_C) / 600.0, 0.0, 1.0);
+		return (float) (0.86 + 0.18 * heat);
+	}
+
+	/** Shaft angular velocity in rad/tick (Create standard: 0.3 deg/tick per RPM). */
+	static double roasterOmegaRadPerTick(float speedRpm) {
+		return speedRpm * (Math.PI / 600.0);
+	}
+
+	/** Ticks until an arm angle reaches the next multiple of `stepRad` (pi for 2 arms, 2*pi for shaft). */
+	static double ticksToNextAngleStep(double angleRad, double omegaRadPerTick, double stepRad) {
+		double mag = Math.abs(omegaRadPerTick);
+		if (mag < 1e-6) return Double.POSITIVE_INFINITY;
+		double dist = omegaRadPerTick > 0
+			? posMod(-angleRad, stepRad)
+			: posMod(angleRad, stepRad);
+		return dist / mag;
+	}
+
+	static float roasterScrapeGain(float absRpm, int lumpsOnHearth) {
+		float base = clampf(0.28 + 0.055 * log2Ratio(absRpm, 16f), 0.24f, 0.50f);
+		float load = (float) Math.min(1.35, 0.85 + 0.18 * Math.max(0, lumpsOnHearth));
+		return Math.min(0.62f, base * load);
+	}
+
+	static float roasterScrapePitch(float absRpm, float jitter) {
+		return clampf(0.88 + 0.035 * log2Ratio(absRpm, 16f) + jitter, 0.80f, 1.10f);
+	}
+
+	static float roasterGrateGain(float absRpm) {
+		return clampf(0.20 + 0.04 * log2Ratio(absRpm, 16f), 0.18f, 0.34f);
+	}
 }

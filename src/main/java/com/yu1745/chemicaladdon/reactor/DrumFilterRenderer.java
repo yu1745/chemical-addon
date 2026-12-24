@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 /** Trough and frame, the slurry, the slowly turning drum with its coat of crystals, and the pinion that drives it. */
 public class DrumFilterRenderer extends SafeBlockEntityRenderer<DrumFilterBlockEntity> {
@@ -37,12 +38,27 @@ public class DrumFilterRenderer extends SafeBlockEntityRenderer<DrumFilterBlockE
 
 	public DrumFilterRenderer(BlockEntityRendererProvider.Context context) {}
 
+	/** Drum turn in degrees (shared with audio). */
+	static float turnDeg(DrumFilterBlockEntity be, float partialTicks) {
+		return Mth.lerp(partialTicks, be.lastTurn, be.turn);
+	}
+
+	/** Drum axis centre (shared with audio). */
+	static Vec3 drumPoint(DrumFilterBlockEntity be) {
+		return Vec3.atCenterOf(be.getBlockPos()).add(Vec3.atLowerCornerOf(be.front().getNormal()).scale(AXIS));
+	}
+
+	/** Doctor blade discharge edge where cake scrapes off (shared with audio). */
+	static Vec3 bladePoint(DrumFilterBlockEntity be) {
+		return Vec3.atCenterOf(be.getBlockPos()).add(Vec3.atLowerCornerOf(be.front().getNormal()).scale(2.5)).add(0, -0.1, 0);
+	}
+
 	@Override
 	protected void renderSafe(DrumFilterBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
 		var state = be.getBlockState();
 		var out = buffer.getBuffer(RenderType.cutoutMipped());
 		int above = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().relative(be.front()).above(2));
-		float turn = Mth.lerp(partialTicks, be.lastTurn, be.turn);
+		float turn = turnDeg(be, partialTicks);
 		ms.pushPose();
 		ms.translate(.5, .5, .5);
 		ms.mulPose(Axis.YP.rotationDegrees(-be.front().toYRot()));

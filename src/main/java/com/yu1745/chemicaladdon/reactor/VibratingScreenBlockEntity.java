@@ -18,6 +18,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /** Without a filter grains fall through; a filter on the feed end names what falls through instead. */
@@ -73,6 +75,13 @@ public class VibratingScreenBlockEntity extends SectionBlockEntity {
 	@Override
 	protected Vec3 outlet() {
 		return Vec3.atCenterOf(worldPosition).add(Vec3.atLowerCornerOf(front().getNormal()).scale(getLength() - .5 + .25)).add(0, -.1, 0);
+	}
+
+	@Override
+	@OnlyIn(Dist.CLIENT)
+	public void tickAudio() {
+		super.tickAudio();
+		if (isHead()) MachineSounds.hearScreen(this);
 	}
 
 	@Override

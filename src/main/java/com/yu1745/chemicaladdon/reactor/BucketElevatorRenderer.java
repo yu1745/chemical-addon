@@ -19,6 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 /** Chain of buckets: up at the back, over the top wheel, down at the front. */
 public class BucketElevatorRenderer extends SafeBlockEntityRenderer<BucketElevatorBlockEntity> {
@@ -39,6 +40,24 @@ public class BucketElevatorRenderer extends SafeBlockEntityRenderer<BucketElevat
 	public static void init() {}
 
 	public BucketElevatorRenderer(BlockEntityRendererProvider.Context context) {}
+
+	/** Point on the vertical elevator column nearest to `from` (shared with audio). */
+	static Vec3 nearestPoint(BucketElevatorBlockEntity be, Vec3 from) {
+		Vec3 start = Vec3.atCenterOf(be.getBlockPos());
+		double along = MachineSoundMath.clampAlongSegment(from.x, from.y, from.z, start.x, start.y, start.z, 0, 1, 0, Math.max(0, be.getLength() - 1));
+		return start.add(0, along, 0);
+	}
+
+	/** Normalized bucket-pass phase in [0, 1) tied to the actual chain position (shared with audio). */
+	static float chainPhase(BucketElevatorBlockEntity be) {
+		int length = be.getLength();
+		if (length < 2) return 0f;
+		float height = length - 1, loop = 2 * height + 2 * Mth.PI * RADIUS;
+		int buckets = Math.round(loop / SPACING);
+		float apart = loop / buckets;
+		double travelled = AnimationTickHolder.getRenderTime(be.getLevel()) * be.travel();
+		return (float) (travelled % apart) / apart;
+	}
 
 	@Override
 	protected void renderSafe(BucketElevatorBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {

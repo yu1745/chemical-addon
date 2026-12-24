@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.phys.Vec3;
 
 /** The shaking deck, one piece to a block, and the items hopping along it. */
 public class VibratingScreenRenderer extends SafeBlockEntityRenderer<VibratingScreenBlockEntity> {
@@ -31,6 +32,24 @@ public class VibratingScreenRenderer extends SafeBlockEntityRenderer<VibratingSc
 
 	public VibratingScreenRenderer(BlockEntityRendererProvider.Context context) {}
 
+	/** Oscillation speed in rad/tick (shared with audio). */
+	static float pace(VibratingScreenBlockEntity be) {
+		return MachineSoundMath.screenPaceRadPerTick(Math.abs(be.getSpeed()));
+	}
+
+	/** Oscillation angle in radians (shared with audio). */
+	static float beat(VibratingScreenBlockEntity be) {
+		return (float) (AnimationTickHolder.getRenderTime(be.getLevel()) * (double) pace(be) % Mth.TWO_PI);
+	}
+
+	/** Nearest point on the screen deck surface to `from` (shared with audio). */
+	static Vec3 nearestPoint(VibratingScreenBlockEntity be, Vec3 from) {
+		Vec3 start = Vec3.atCenterOf(be.getBlockPos()).add(0, 0.2, 0);
+		Vec3 dir = Vec3.atLowerCornerOf(be.front().getNormal());
+		double along = MachineSoundMath.clampAlongSegment(from.x, from.y, from.z, start.x, start.y, start.z, dir.x, dir.y, dir.z, Math.max(0, be.getLength() - 1));
+		return start.add(dir.scale(along));
+	}
+
 	@Override
 	protected void renderSafe(VibratingScreenBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
 		var state = be.getBlockState();
@@ -41,8 +60,8 @@ public class VibratingScreenRenderer extends SafeBlockEntityRenderer<VibratingSc
 		if (be.isHead()) FilteringRenderer.renderOnBlockEntity(be, partialTicks, ms, buffer, light, overlay);
 
 		// three shakes to a turn of the shaft, but never so fast that the eye loses them
-		float pace = Math.min(1.6f, Math.abs(be.getSpeed()) * .3f * 3 * Mth.DEG_TO_RAD);
-		float beat = (float) (AnimationTickHolder.getRenderTime(be.getLevel()) * (double) pace % Mth.TWO_PI);
+		float pace = pace(be);
+		float beat = beat(be);
 		float swing = pace == 0 ? 0 : SHAKE;
 		ms.pushPose();
 		ms.translate(.5, .5, .5);

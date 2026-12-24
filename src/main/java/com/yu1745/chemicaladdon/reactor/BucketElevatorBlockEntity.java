@@ -10,6 +10,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class BucketElevatorBlockEntity extends SectionBlockEntity {
 
@@ -33,6 +35,13 @@ public class BucketElevatorBlockEntity extends SectionBlockEntity {
 	@Override
 	protected Vec3 outlet() {
 		return Vec3.atCenterOf(worldPosition).add(Vec3.atLowerCornerOf(front().getNormal()).scale(.75)).add(0, getLength() - 1.1, 0);
+	}
+
+	@Override
+	@OnlyIn(Dist.CLIENT)
+	public void tickAudio() {
+		super.tickAudio();
+		if (isHead()) MachineSounds.hearElevator(this);
 	}
 
 	/** Items thrown against the foot from behind or the sides. */
