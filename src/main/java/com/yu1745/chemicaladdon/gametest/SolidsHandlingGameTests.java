@@ -135,4 +135,20 @@ public class SolidsHandlingGameTests {
 				loose(helper, AllItems.QUICKLIME.get(), 2, 0, 7, 3) + " quicklime below, " + loose(helper, AllItems.LIMESTONE.get(), 7, 4, 10, 5) + " lumps in front"))
 			.thenSucceed();
 	}
+
+	/** Set against each other the three hand their load on without a belt. */
+	@GameTest(template = "empty_15", timeoutTicks = SECOND * 60)
+	public static void crusherElevatorAndScreenChain(GameTestHelper helper) {
+		BlockPos crusher = new BlockPos(2, 2, 5);
+		set(helper, crusher, AllBlocks.JAW_CRUSHER.get());
+		for (int y = 1; y <= 6; y++) set(helper, new BlockPos(4, y, 5), AllBlocks.BUCKET_ELEVATOR.get());
+		for (int x = 5; x <= 7; x++) set(helper, new BlockPos(x, 5, 5), AllBlocks.VIBRATING_SCREEN.get());
+		drive(helper, crusher.north(2), 128);
+		drive(helper, new BlockPos(4, 1, 4), 64);
+		drive(helper, new BlockPos(5, 5, 4), 64);
+		port(helper, crusher.above()).insertItem(0, new ItemStack(Items.CALCITE, 16), false);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(loose(helper, AllItems.LIMESTONE.get(), 8, 0, 11, 5) == 32, KilnGameTests.strays(helper)))
+			.thenSucceed();
+	}
 }
