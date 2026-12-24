@@ -26,6 +26,7 @@ import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import item_art  # noqa: E402  (pixel-art solids, grains, test papers)
+import gen_tab_icons  # noqa: E402  (upgraded non-bucket icons: solids, papers, flask, residue)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/chemicaladdon")
@@ -122,11 +123,11 @@ BLOCKS = [
     ("decant_port",       "分液口", "Decant Port",       0x8E8478),
     ("decant_hose",       "分液软管", "Decant Hose",       0xB87333),
     ("reactor_controller", "反应釜控制器", "Reactor Controller", 0x6E6E6E),
-    ("filter_press",      "丝杆压滤机动力头", "Screw Filter Press Drive",      0x7A7A8A),
-    ("filter_press_frame", "过滤机框架", "Filter Press Frame", 0x686874),
-    ("filter_press_screen", "过滤机滤面", "Filter Press Filter Screen", 0x8A7658),
-    ("filter_press_manifold", "过滤机管汇端", "Filter Press Manifold", 0x526878),
-    ("settling_basin",    "沉淀池控制器", "Settling Basin", 0x5E6E7A),
+    ("filter_press",      "压滤机动力头", "Filter Press Drive",      0x7A7A8A),
+    ("filter_press_frame", "压滤机框架", "Filter Press Frame", 0x686874),
+    ("filter_press_screen", "压滤机滤面", "Filter Press Screen", 0x8A7658),
+    ("filter_press_manifold", "压滤机管汇端", "Filter Press Manifold", 0x526878),
+    ("settling_basin",    "沉淀池控制器", "Settling Basin Controller", 0x5E6E7A),
     ("furnace_controller", "煅烧炉控制器", "Furnace Controller", 0xB05828),
     ("electrolyzer",      "电解槽", "Electrolyzer",     0x5E7A8A),
     ("thermometer_panel",  "温度计", "Thermometer", 0x6A6A72),
@@ -147,7 +148,7 @@ BLOCKS = [
 TEST_PAPERS = [
     ("litmus_paper",               "石蕊试纸",     "Litmus Paper",                  "LITMUS", 0x9B4DCA),
     ("phenolphthalein_paper",      "酚酞试纸",     "Phenolphthalein Paper",         "PHENOLPHTHALEIN", 0xE89BB8),
-    ("wide_ph_paper",              "广泛pH试纸",   "Wide-Range pH Paper",           "WIDE_PH", 0x6BB86B),
+    ("wide_ph_paper",              "广泛 pH 试纸", "Wide-Range pH Paper",           "WIDE_PH", 0x6BB86B),
     ("silver_nitrate_paper",       "硝酸银试纸",   "Silver Nitrate Paper",          "SILVER_NITRATE", 0xC8C8D8),
     ("barium_chloride_paper",      "氯化钡试纸",   "Barium Chloride Paper",         "BARIUM_CHLORIDE", 0xD8D8C0),
     ("hypochlorite_paper",          "有效氯试纸", "Effective Chlorine Paper", "HYPOCHLORITE", 0xD9E67A),
@@ -170,7 +171,7 @@ SOLUTIONS = [
     ("calcium_chloride_solution",  "氯化钙液", "Calcium Chloride Solution"),
     ("ammonia_water",            "氨水",   "Ammonia Water"),
     ("potassium_chloride_solution", "氯化钾液", "Potassium Chloride Solution"),
-    ("sodium_bicarbonate_solution", "小苏打液", "Sodium Bicarbonate Solution"),
+    ("sodium_bicarbonate_solution", "重碱液", "Sodium Bicarbonate Solution"),
     ("sodium_hypochlorite", "次氯酸钠液", "Sodium Hypochlorite Solution"),
     ("limewater", "澄清石灰水", "Limewater"),
     ("magnesium_chloride_solution", "氯化镁液", "Magnesium Chloride Solution"),
@@ -443,22 +444,16 @@ def gen_textures():
     d = os.path.join(ASSETS, "textures/item")
     os.makedirs(d, exist_ok=True)
     for sid, _, _, color in SOLIDS:
-        item_art.solid(sid, color).save(os.path.join(d, f"{sid}.png"))
+        gen_tab_icons.render_solid(sid, color).save(os.path.join(d, f"{sid}.png"))
     # grain variants (U15): 1/16 denomination of the crystallisable solids
     solid_colors = {sid: color for sid, _, _, color in SOLIDS}
     for sid in GRAINS:
-        item_art.solid(sid, solid_colors[sid], small=True).save(os.path.join(d, f"{sid}_grain.png"))
-    # mixed residue: neutral lump, tinted at runtime by its NBT composition
-    write_png(os.path.join(d, "mixed_residue.png"), make_residue_texture(0x9A9A94))
-    # test papers: paper strip + reagent pad
+        gen_tab_icons.render_solid(sid, solid_colors[sid], small=True).save(os.path.join(d, f"{sid}_grain.png"))
+    # test papers: paper strip + distinct reagent pad
     for pid, _, _, _, color in TEST_PAPERS:
-        item_art.paper(pid, color).save(os.path.join(d, f"{pid}.png"))
-    # the generic sample vial (hand-written item, not a species): glass base +
-    # fluid mask for the DynamicFluidContainerModel
-    write_png(os.path.join(d, "fluid_vial.png"), make_vial_texture())
-    # gameplay items (registered in AllGameplayItems, not species)
-    write_png(os.path.join(d, "bleaching_powder.png"), make_sack_texture(0xF2F6E4))
-    write_png(os.path.join(d, "fluid_vial_mask.png"), make_vial_mask_texture())
+        gen_tab_icons.render_paper(pid, color).save(os.path.join(d, f"{pid}.png"))
+    # special non-bucket icons: flask vial + mask, mixed residue, bleaching powder, raw/washed salt, debug stick
+    gen_tab_icons.generate_specials()
 
 def gen_atlas():
     """Register every fluid still/flow texture as a sprite source for the block
@@ -554,14 +549,59 @@ def gen_solution_bucket_models():
 # These survive regeneration; edit them here, never in the generated json.
 EXTRA_LANG_ZH = {
     "itemGroup.chemicaladdon": "化学附属",
+    "itemGroup.chemicaladdon.equipment": "化学设备",
+    "itemGroup.chemicaladdon.substances": "化学物质",
     "item.chemicaladdon.fluid_vial": "样品瓶",
+    "item.chemicaladdon.mixture_bucket": "混合液桶",
     "item.chemicaladdon.temperature_debug": "温度调试棒",
     "item.chemicaladdon.bleaching_powder": "漂白粉",
     "item.chemicaladdon.bleaching_powder.tooltip": "右键已染色的羊毛、地毯、床、混凝土、陶瓦、玻璃、蜡烛：褪回原色",
+    "block.chemicaladdon.chemical_glass": "化学玻璃",
     "block.chemicaladdon.chemical_glass_pane": "化学玻璃板",
+    "block.chemicaladdon.seawater_intake": "海水取水口",
     "block.chemicaladdon.tower_controller": "分段塔控制器",
     "block.chemicaladdon.tower_tray": "塔板",
-    "block.chemicaladdon.tower_jacket": "夹套冷却壳",
+    "block.chemicaladdon.tower_jacket": "冷却夹套壳",
+    # Create-style short Hold-Shift summaries for equipment & lab tools
+    "block.chemicaladdon.reactor_controller.tooltip.summary": "多方块_反应釜_核心，自动进行液相与气液反应。",
+    "block.chemicaladdon.settling_basin.tooltip.summary": "露天_沉淀池_核心，日晒浓缩并按波美度分批出清液。",
+    "block.chemicaladdon.furnace_controller.tooltip.summary": "多方块_煅烧炉_核心，用于高温固相煅烧与炼焦。",
+    "block.chemicaladdon.tower_controller.tooltip.summary": "分段_吸收塔_核心，与塔板和夹套壳组成气液逆流塔。",
+    "block.chemicaladdon.vessel_steel.tooltip.summary": "耐碱、耐氨、耐热 600°C 的_釜壳_，怕酸腐蚀。",
+    "block.chemicaladdon.tower_jacket.tooltip.summary": "为分段塔提供散热冷却的外壳。",
+    "block.chemicaladdon.tower_tray.tooltip.summary": "把塔内空间分隔为多个独立反应段。",
+    "block.chemicaladdon.chemical_glass.tooltip.summary": "透明连接纹理_釜壁_，可直接观察液位与沉淀。",
+    "block.chemicaladdon.stirring_head.tooltip.summary": "装于釜顶，输入_竖轴动力_加速混合与气液吸收。",
+    "block.chemicaladdon.gas_distributor.tooltip.summary": "釜壁单向_进气口_，出口须浸没在液面下。",
+    "block.chemicaladdon.metering_inlet.tooltip.summary": "釜壁_定量投料口_，滚动设置单批进液量。",
+    "block.chemicaladdon.decant_port.tooltip.summary": "釜壁单向排液口，只抽出密度最大的底相。",
+    "block.chemicaladdon.catalyst_tray.tooltip.summary": "装入_催化剂_后为反应釜提供催化加速。",
+    "block.chemicaladdon.filter_press.tooltip.summary": "丝杆压滤机前端动力头，接_旋转动力_压紧卸饼。",
+    "block.chemicaladdon.filter_press_frame.tooltip.summary": "压滤机的三层木质结构框架。",
+    "block.chemicaladdon.filter_press_screen.tooltip.summary": "压滤机中央滤面（1×1 / 3×3 / 5×5）。",
+    "block.chemicaladdon.filter_press_manifold.tooltip.summary": "压滤机后端管汇，连接浆料、洗水与滤液管道。",
+    "block.chemicaladdon.jaw_crusher.tooltip.summary": "3×3×2 _粗破机_，只出主产物，侧轴驱动。",
+    "block.chemicaladdon.rod_mill.tooltip.summary": "把岩石破碎为块状料与副产物，_外齿圈_驱动。",
+    "block.chemicaladdon.ball_mill.tooltip.summary": "把块状料研磨为_晶粒_，外齿圈驱动。",
+    "block.chemicaladdon.vibrating_screen.tooltip.summary": "2～6 段一排，按_晶粒_或过滤物品筛分物料。",
+    "block.chemicaladdon.bucket_elevator.tooltip.summary": "叠放 2～32 段，把物品垂直提升并向前抛出。",
+    "block.chemicaladdon.rotary_kiln.tooltip.summary": "3～9 段滚筒窑，下方放燃烧室连续煅烧物料。",
+    "block.chemicaladdon.hearth_roaster.tooltip.summary": "立式_焙烧炉_，焙烧黄铁矿和硫磺产生二氧化硫。",
+    "block.chemicaladdon.drum_filter.tooltip.summary": "连续过滤并洗涤_浆液_，前端落下晶粒。",
+    "block.chemicaladdon.drum_flaker.tooltip.summary": "加热烘干碱液，刮下_烧碱晶粒_与残留盐粒。",
+    "block.chemicaladdon.electrolyzer.tooltip.summary": "耗费 _FE_ 电解盐水，产氢气、氯气和碱液。",
+    "block.chemicaladdon.sprayer.tooltip.summary": "悬于传送带上方，喷淋_漂白液_或_盐酸_。",
+    "block.chemicaladdon.acid_synthesizer.tooltip.summary": "通入氢气、氯气和水，直接合成_盐酸_。",
+    "block.chemicaladdon.hydrogen_burner.tooltip.summary": "通入_氢气_提供超高热级，可替代烈焰人燃烧室。",
+    "block.chemicaladdon.seawater_intake.tooltip.summary": "放在海洋或海滩贴着水源，用泵抽取_海水_。",
+    "block.chemicaladdon.salt_rake.tooltip.summary": "挂在移动结构横梁下，把池底盐推过池壁。",
+    "block.chemicaladdon.thermometer_panel.tooltip.summary": "贴面读出_温度_，超阈值输出红石信号。",
+    "block.chemicaladdon.pressure_gauge_panel.tooltip.summary": "贴面读出_气压_，超阈值输出红石信号。",
+    "block.chemicaladdon.liquid_level_gauge_panel.tooltip.summary": "贴面读出_液位百分比_，高液位输出红石。",
+    "block.chemicaladdon.ph_gauge_panel.tooltip.summary": "贴面读出 _pH_，到达终点阈值输出红石。",
+    "block.chemicaladdon.baume_gauge_panel.tooltip.summary": "贴面读出_波美度_，在晒池上控制分批出料。",
+    "block.chemicaladdon.turbidity_gauge_panel.tooltip.summary": "贴面读出_浊度_，初浑时输出红石报警。",
+    "item.chemicaladdon.fluid_vial.tooltip.summary": "保留_温度_与_完整成分_的 1000 mB 采样瓶。",
     "goggles.chemicaladdon.tower_stage": "第 %s 段：%s/%s mB，%s°C，pH %s",
     "goggles.chemicaladdon.tower_flooding": "液泛：气量超过塔板通气上限，加大塔截面或减少进气",
     "block.chemicaladdon.salt_ore": "盐矿石",
@@ -881,6 +921,48 @@ EXTRA_LANG_ZH = {
 
 EXTRA_LANG_EN = {
     "itemGroup.chemicaladdon": "Chemical Addon",
+    "itemGroup.chemicaladdon.equipment": "Chemical Equipment",
+    "itemGroup.chemicaladdon.substances": "Chemical Substances",
+    # Create-style short Hold-Shift summaries for equipment & lab tools
+    "block.chemicaladdon.reactor_controller.tooltip.summary": "Core of a multiblock _reactor_ for liquid and gas-liquid reactions.",
+    "block.chemicaladdon.settling_basin.tooltip.summary": "Core of an open _settling pond_; evaporates by sun and releases by Baumé.",
+    "block.chemicaladdon.furnace_controller.tooltip.summary": "Core of a multiblock _calcining furnace_ for roasting and coking.",
+    "block.chemicaladdon.tower_controller.tooltip.summary": "Core of a staged _absorption tower_ built with trays and jackets.",
+    "block.chemicaladdon.vessel_steel.tooltip.summary": "_Vessel casing_ resistant to alkali, ammonia and 600°C; weak to acid.",
+    "block.chemicaladdon.tower_jacket.tooltip.summary": "Cooling jacket casing for staged absorption towers.",
+    "block.chemicaladdon.tower_tray.tooltip.summary": "Divides a tower interior into separate reaction stages.",
+    "block.chemicaladdon.chemical_glass.tooltip.summary": "Connected clear _vessel wall_ for watching levels and solids.",
+    "block.chemicaladdon.stirring_head.tooltip.summary": "Roof mount driven from above; speeds mixing and gas absorption.",
+    "block.chemicaladdon.gas_distributor.tooltip.summary": "One-way wall _gas inlet_; outlet must be submerged.",
+    "block.chemicaladdon.metering_inlet.tooltip.summary": "Wall _batch inlet_; scroll to set the liquid dose.",
+    "block.chemicaladdon.decant_port.tooltip.summary": "One-way wall drain for the densest bottom phase.",
+    "block.chemicaladdon.catalyst_tray.tooltip.summary": "Holds a _catalyst_ inside a vessel wall to accelerate reactions.",
+    "block.chemicaladdon.filter_press.tooltip.summary": "Front drive head for a screw _filter press_; takes rotational power.",
+    "block.chemicaladdon.filter_press_frame.tooltip.summary": "Three-layer wooden structural frame of a filter press.",
+    "block.chemicaladdon.filter_press_screen.tooltip.summary": "Central filter screen plane (1×1, 3×3 or 5×5).",
+    "block.chemicaladdon.filter_press_manifold.tooltip.summary": "Rear manifold connecting slurry, wash water and filtrate pipes.",
+    "block.chemicaladdon.jaw_crusher.tooltip.summary": "3×3×2 _primary crusher_; main product only, driven at the flywheel.",
+    "block.chemicaladdon.rod_mill.tooltip.summary": "Breaks rock into lumps and by-products; _ring-gear_ driven.",
+    "block.chemicaladdon.ball_mill.tooltip.summary": "Grinds lumps down to _grains_; ring-gear driven.",
+    "block.chemicaladdon.vibrating_screen.tooltip.summary": "2–6 sections in a row; separates _grains_ or a filtered item.",
+    "block.chemicaladdon.bucket_elevator.tooltip.summary": "Stack 2–32 sections to lift items vertically and throw them out.",
+    "block.chemicaladdon.rotary_kiln.tooltip.summary": "3–9 rotating tube sections; place burners below to calcine.",
+    "block.chemicaladdon.hearth_roaster.tooltip.summary": "Vertical _roaster_ that burns pyrite or sulfur to SO₂.",
+    "block.chemicaladdon.drum_filter.tooltip.summary": "Filters and washes _slurries_ continuously into front-drop grains.",
+    "block.chemicaladdon.drum_flaker.tooltip.summary": "Dries caustic liquor on a heated drum into _grains_.",
+    "block.chemicaladdon.electrolyzer.tooltip.summary": "Uses _FE_ to split brine into hydrogen, chlorine and caustic liquor.",
+    "block.chemicaladdon.sprayer.tooltip.summary": "Hangs over a belt to spray _bleach_ or _hydrochloric acid_.",
+    "block.chemicaladdon.acid_synthesizer.tooltip.summary": "Burns hydrogen and chlorine with water into _hydrochloric acid_.",
+    "block.chemicaladdon.hydrogen_burner.tooltip.summary": "Burns _hydrogen_ for superheated heat, like a Blaze Burner.",
+    "block.chemicaladdon.seawater_intake.tooltip.summary": "Place in ocean or beach touching water to pump _seawater_.",
+    "block.chemicaladdon.salt_rake.tooltip.summary": "Hangs under a moving beam to push pond salt over the wall.",
+    "block.chemicaladdon.thermometer_panel.tooltip.summary": "Reads vessel _temperature_; emits redstone past the threshold.",
+    "block.chemicaladdon.pressure_gauge_panel.tooltip.summary": "Reads vessel _pressure_; emits redstone past the threshold.",
+    "block.chemicaladdon.liquid_level_gauge_panel.tooltip.summary": "Reads liquid _fill level_; emits redstone above the threshold.",
+    "block.chemicaladdon.ph_gauge_panel.tooltip.summary": "Reads solution _pH_; emits redstone at the endpoint.",
+    "block.chemicaladdon.baume_gauge_panel.tooltip.summary": "Reads _Baumé density_; sets pond batch release strength.",
+    "block.chemicaladdon.turbidity_gauge_panel.tooltip.summary": "Reads _turbidity_; emits redstone when solids cloud up.",
+    "item.chemicaladdon.fluid_vial.tooltip.summary": "1000 mB sample flask that keeps _temperature_ and full _composition_.",
     # NOTE: no "item.chemicaladdon.mixed_residue" here — the registrate .lang()
     # call on the item already emits the en_us key; a duplicate crashes datagen.
     # The zh name lives in EXTRA_LANG_ZH (zh_cn.json is fully py-generated).
