@@ -70,6 +70,26 @@ public class RoasterGameTests {
 			.thenSucceed();
 	}
 
+	/** The gas leaves through a pump at the flange in the back of the top storey. */
+	@GameTest(template = "empty_15", timeoutTicks = SECOND * 60)
+	public static void roasterGasIsPumpedIntoATank(GameTestHelper helper) {
+		var roaster = roaster(helper, 20);
+		BlockPos pump = CORE.west(2), store = CORE.west(3);
+		helper.setBlock(store, com.simibubi.create.AllBlocks.FLUID_TANK.getDefaultState());
+		helper.setBlock(pump, com.simibubi.create.AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.WEST));
+		helper.setBlock(pump.above(), com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+		helper.setBlock(pump.above().west(), com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST));
+		((SmartBlockEntity) helper.getBlockEntity(pump.above().west())).getBehaviour(ScrollValueBehaviour.TYPE).setValue(64);
+		feed(helper, 3);
+		helper.startSequence()
+			.thenWaitUntil(() -> {
+				var held = helper.getBlockEntity(store).getCapability(ForgeCapabilities.FLUID_HANDLER).orElseThrow(AssertionError::new).getFluidInTank(0);
+				helper.assertTrue(held.getAmount() == 6000 && held.getFluid() == com.yu1745.chemicaladdon.registry.AllFluids.SULFUR_DIOXIDE.get().getSource(),
+					held.getAmount() + " mB stored, " + roaster.getGas().getTotalAmount() + " inside, " + roaster.getStatus());
+			})
+			.thenSucceed();
+	}
+
 	/** Too fast, ore drops out raw; broken anywhere, the whole tower comes down and gives one item back. */
 	@GameTest(template = "empty_15", timeoutTicks = SECOND * 60)
 	public static void hastyRoasterDropsRawOre(GameTestHelper helper) {

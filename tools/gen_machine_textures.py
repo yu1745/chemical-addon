@@ -1735,7 +1735,7 @@ def make_roaster_brick():
 
 def make_roaster_bed_cold():
     """Dark cold pyrite ore & iron-oxide cinder bed with sparse metallic brassy pyrite flecks."""
-    n = 16
+    n = 32  # stretched over a slab of about 38 units
     img = Image.new("RGBA", (n, n))
     px = img.load()
     for y in range(n):
@@ -1754,7 +1754,7 @@ def make_roaster_bed_cold():
 
 def make_roaster_bed_embers():
     """Incandescent roasting pyrite bed (deep red/orange glowing veins on black cinder, NOT plain magma)."""
-    n = 16
+    n = 32  # stretched over a slab of about 38 units
     img = Image.new("RGBA", (n, n))
     px = img.load()
     for y in range(n):
