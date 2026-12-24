@@ -132,8 +132,8 @@ public class SodaGameTests {
 		var tower = TowerGameTests.buildTower(helper, 9, java.util.Set.of(3, 6), java.util.Set.of(1, 2));
 		IFluidHandler sides = tower.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH).orElseThrow(AssertionError::new);
 		// trays hold liquor back, so the tower has to be topped up before any reaches the bottom
-		Runnable brine = () -> sides.fill(GameTestFixtures.declared(40, Map.of("NaCl", 200d, "NH3", 200d), 40000), FluidAction.EXECUTE);
-		brine.run();
+		Runnable brine = () -> sides.fill(GameTestFixtures.declared(4, Map.of("NaCl", 20d, "NH3", 20d), 4000), FluidAction.EXECUTE);
+		for (int i = 0; i < 3; i++) brine.run();
 		BlockPos core = new BlockPos(6, 2, 2);
 		var filter = filter(helper, core, 64);
 		// the pump sits between tower and filter; cogwheels beside it bring in the drive
@@ -145,7 +145,8 @@ public class SodaGameTests {
 		java.util.function.BooleanSupplier carbonate = () -> {
 			if (tower.getTank().getFluids().stream().filter(com.yu1745.chemicaladdon.fluid.Miscibility::isGas).mapToInt(FluidStack::getAmount).sum() < 2000)
 				sides.fill(new FluidStack(com.yu1745.chemicaladdon.registry.AllFluids.CARBON_DIOXIDE.get().getSource(), 1000), FluidAction.EXECUTE);
-			if (tower.topTank().getTotalAmount() < tower.topTank().getTankCapacity(0) * .8) brine.run();
+			// leave the gas room at the bottom
+			if (tower.getTank().getTotalAmount() < 8000 && tower.topTank().getTotalAmount() < tower.topTank().getTankCapacity(0) * .7) brine.run();
 			return GameTestFixtures.solids(tower.getTank()).getOrDefault(soda, 0) > 1000;
 		};
 		int[] liquor = {0};
