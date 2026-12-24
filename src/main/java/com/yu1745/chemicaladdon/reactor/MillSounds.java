@@ -35,15 +35,20 @@ public final class MillSounds {
 	private static final List<Mill> TURNING = new ArrayList<>();
 	private static final Map<BlockPos, Playing> PLAYING = new HashMap<>();
 	private static int ticks;
-	/** animation ticks less nanoTime in ticks, evened out over some frames */
+	/** animation ticks less nanoTime in ticks, for the last frames; a slow frame shows its time late, none shows it early */
+	private static final double[] FRAMES = new double[8];
+	private static int framesSeen;
 	private static volatile double clock;
+	/** false for the first frames after a pause */
+	private static volatile boolean steady;
 
 	public static void init() {
 		MinecraftForge.EVENT_BUS.addListener((TickEvent.RenderTickEvent event) -> {
 			// at its end, when the frame drawn for this time is about to be shown
-			if (event.phase != TickEvent.Phase.END || Minecraft.getInstance().isPaused()) return;
-			double now = AnimationTickHolder.getRenderTime() - System.nanoTime() / 5e7;
-			clock = Math.abs(now - clock) > 2 ? now : clock + (now - clock) * .1;
+			if (event.phase != TickEvent.Phase.END) return;
+			if (Minecraft.getInstance().isPaused()) framesSeen = 0;
+			else keepTime(AnimationTickHolder.getRenderTime() - System.nanoTime() / 5e7);
+			steady = framesSeen >= FRAMES.length;
 		});
 		MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent event) -> {
 			if (event.phase == TickEvent.Phase.END && !Minecraft.getInstance().isPaused()) tick();
@@ -51,6 +56,18 @@ public final class MillSounds {
 		MinecraftForge.EVENT_BUS.addListener((PlayStreamingSourceEvent event) -> {
 			if (event.getSound() instanceof MillVoice voice) voice.playing(event.getChannel());
 		});
+	}
+
+	private static void keepTime(double now) {
+		if (framesSeen == 0) java.util.Arrays.fill(FRAMES, now);
+		FRAMES[framesSeen++ % FRAMES.length] = now;
+		double best = java.util.Arrays.stream(FRAMES).max().getAsDouble();
+		// more than half a tick off: the game has dropped ticks
+		clock = framesSeen <= FRAMES.length || Math.abs(best - clock) > .5 ? best : clock + (best - clock) * .03;
+	}
+
+	static boolean steady() {
+		return steady;
 	}
 
 	/** What the picture's clock (AnimationTickHolder.getRenderTime) shows at a System.nanoTime. */
@@ -89,11 +106,12 @@ public final class MillSounds {
 			return new Playing(voice, ticks);
 		}));
 		if (LOG && ticks % 20 == 0) {
+			long now = System.nanoTime();
 			StringBuilder line = new StringBuilder();
-			PLAYING.forEach((pos, playing) -> line.append(String.format(" [%s %s rpm, %d impacts, %.1f ms ahead]", pos.toShortString(),
-				playing.voice.speed, playing.voice.struck(), playing.voice.off() * 1000)));
-			ChemicalAddon.LOGGER.info("mill sounds: nanoTime {} shows tick {}; {} voices, engine {}{}", System.nanoTime(),
-				AnimationTickHolder.getRenderTime(), PLAYING.size(), engine.getDebugString(), line);
+			PLAYING.forEach((pos, playing) -> line.append(String.format(" [%s %s rpm, %d impacts, %.1f ms ahead, card %.1f ms behind]", pos.toShortString(),
+				playing.voice.speed, playing.voice.struck(), playing.voice.off() * 1000, playing.voice.latency() * 1000)));
+			ChemicalAddon.LOGGER.info("mill sounds: nanoTime {} shows tick {}; {} voices, engine {}{}", now, ticksAt(now),
+				PLAYING.size(), engine.getDebugString(), line);
 		}
 	}
 }

@@ -11,7 +11,7 @@ final class MillMixer {
 	private static final int VARIANTS = 4, BED = 2 * RATE;
 	/** strength from which a blow rings brightly */
 	private static final float HARD = .12f;
-	private static final float BLOWS = .75f, ROLLING = .26f;
+	private static final float BLOWS = .95f, ROLLING = .33f;
 
 	private final MillHits hits;
 	private final float[] grains;

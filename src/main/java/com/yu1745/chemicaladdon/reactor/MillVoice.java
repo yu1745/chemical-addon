@@ -58,7 +58,7 @@ final class MillVoice extends AbstractSoundInstance implements AudioStream {
 	private long began;
 	/** OpenAL source once it plays, else 0 */
 	private int source;
-	private volatile double off;
+	private volatile double off, latency;
 
 	MillVoice(boolean fine, float speed, Vec3 at) {
 		super((fine ? AllSoundEvents.BALL_MILL : AllSoundEvents.ROD_MILL).get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
@@ -73,6 +73,11 @@ final class MillVoice extends AbstractSoundInstance implements AudioStream {
 	/** Seconds the sound was ahead of the picture when last measured, and impacts struck, for the log. */
 	double off() {
 		return off;
+	}
+
+	/** Seconds the sound card says it is behind what it has been given. */
+	double latency() {
+		return latency;
 	}
 
 	int struck() {
@@ -119,8 +124,8 @@ final class MillVoice extends AbstractSoundInstance implements AudioStream {
 		double at = charge.at(MillSounds.ticksAt(now) + ahead * 20, speed), perSecond = charge.framesPerSecond(speed);
 		int frames = charge.hits().frames();
 		double late = (Mth.positiveModulo(at - mixer.at() + frames / 2., frames) - frames / 2.) / perSecond, stretch = 0;
-		if (buffers == 0 || Math.abs(late) > JUMP) mixer.jump(at);
-		else stretch = Mth.clamp(late * 2, -.03, .03);
+		if (buffers == 0 || MillSounds.steady() && Math.abs(late) > JUMP) mixer.jump(at);
+		else if (MillSounds.steady()) stretch = Mth.clamp(late * .4, -.03, .03);
 		if (measured) {
 			if (off == 0) startDelay = Mth.clamp((now - began) / 1e9 + ahead - buffers * (double) BUFFER / MillMixer.RATE, 0, .4);
 			off = -late;
@@ -138,7 +143,8 @@ final class MillVoice extends AbstractSoundInstance implements AudioStream {
 		if (!AL.getCapabilities().AL_SOFT_source_latency) return left - AL10.alGetSourcef(source, AL11.AL_SEC_OFFSET);
 		double[] offsetAndLatency = new double[2];
 		SOFTSourceLatency.alGetSourcedvSOFT(source, SOFTSourceLatency.AL_SEC_OFFSET_LATENCY_SOFT, offsetAndLatency);
-		return left - offsetAndLatency[0] + offsetAndLatency[1];
+		latency = offsetAndLatency[1];
+		return left - offsetAndLatency[0] + latency;
 	}
 
 	@Override
