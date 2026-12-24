@@ -439,7 +439,7 @@
   "control.chemicaladdon.card.switch": "Switch",
   "control.chemicaladdon.card.switch.tip": "Flip it here by hand",
   "control.chemicaladdon.card.redstone_in": "Redstone In",
-  "control.chemicaladdon.card.redstone_in.tip": "Redstone at the controller's front or on the casings beside it",
+  "control.chemicaladdon.card.redstone_in.tip": "Redstone at the controller's front, or a lever or button\non the same wall",
   "control.chemicaladdon.card.redstone_out": "Redstone Out",
   "control.chemicaladdon.card.redstone_out.tip": "Powers the controller's front, which then no longer reads input",
   "control.chemicaladdon.pin.temperature": "Temp.",

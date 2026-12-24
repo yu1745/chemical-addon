@@ -471,7 +471,7 @@
   "control.chemicaladdon.card.switch": "开关",
   "control.chemicaladdon.card.switch.tip": "在这里手动拨动",
   "control.chemicaladdon.card.redstone_in": "红石输入",
-  "control.chemicaladdon.card.redstone_in.tip": "控制器正面，或旁边壳板上的红石信号",
+  "control.chemicaladdon.card.redstone_in.tip": "控制器正面的红石信号，\n或装在同一面壁上的拉杆、按钮",
   "control.chemicaladdon.card.redstone_out": "红石输出",
   "control.chemicaladdon.card.redstone_out.tip": "从控制器正面输出。使用后正面不再读取输入。",
   "control.chemicaladdon.pin.temperature": "温度",

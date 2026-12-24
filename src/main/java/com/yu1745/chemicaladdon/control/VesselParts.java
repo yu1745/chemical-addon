@@ -34,7 +34,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 
 /** What is mounted on a vessel, and what it reads right now (values the parts already hold; no chemistry is run). */
 final class VesselParts {
@@ -168,32 +167,24 @@ final class VesselParts {
 	}
 
 	/**
-	 * Redstone arriving at the controller: from its front (unless the graph uses
-	 * the front as an output), and through the casings next to it. The vessel's
-	 * own instruments are left out: they have cards.
+	 * Redstone arriving at the controller's wall: anything that powers one of its
+	 * outer faces (lever, button, repeater, dust running into it), and any signal
+	 * right in front of the controller unless the graph uses the front as an
+	 * output. The vessel's own instruments are left out: they have cards.
 	 */
 	static int redstone(VesselBlockEntity vessel, boolean frontIsOutput) {
 		Level level = vessel.getLevel();
-		Direction inward = vessel.getInward();
-		if (level == null || inward == null) return 0;
-		BlockPos at = vessel.getBlockPos();
-		int best = 0;
-		for (Direction d : Direction.values()) {
-			if (d == inward) continue;
-			BlockPos n = at.relative(d);
-			BlockState state = level.getBlockState(n);
-			if (d == inward.getOpposite()) {
-				if (!frontIsOutput && !isInstrument(level, n)) best = Math.max(best, level.getSignal(n, d));
-				continue;
+		if (level == null || vessel.getInward() == null) return 0;
+		Direction out = vessel.getInward().getOpposite();
+		BlockPos front = vessel.getBlockPos().relative(out);
+		int[] best = { frontIsOutput || isInstrument(level, front) ? 0 : level.getSignal(front, out) };
+		vessel.forEachShellPosition(p -> {
+			BlockPos before = p.relative(out);
+			if (before.get(out.getAxis()) == front.get(out.getAxis()) && !isInstrument(level, before)) {
+				best[0] = Math.max(best[0], level.getDirectSignal(before, out));
 			}
-			if (!state.isRedstoneConductor(level, n)) continue;
-			for (Direction f : Direction.values()) {
-				BlockPos q = n.relative(f);
-				if (f == d.getOpposite() || isInstrument(level, q) || frontIsOutput && q.equals(at.relative(inward.getOpposite()))) continue;
-				best = Math.max(best, level.getDirectSignal(q, f));
-			}
-		}
-		return best;
+		});
+		return best[0];
 	}
 
 	private static boolean isInstrument(Level level, BlockPos pos) {
