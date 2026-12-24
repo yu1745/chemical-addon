@@ -12,7 +12,7 @@ import java.util.Set;
 public final class AutoLayout {
 
 	public static final int COLUMN_GAP = 32;
-	public static final int ROW_GAP = 8;
+	public static final int ROW_GAP = 4;
 	/** Column for parts found before any logic exists: leaves room for one logic card in between. */
 	public static final int ACTUATOR_X = 100 + 96 + 2 * COLUMN_GAP;
 
@@ -77,7 +77,7 @@ public final class AutoLayout {
 				width = Math.max(width, CardLayout.width(c.type()));
 			}
 			if (width > 0) x = snap(x + width + COLUMN_GAP);
-			else if (i == 1) x = ACTUATOR_X;
+			if (deepest == 0) x = ACTUATOR_X;
 		}
 		return ops;
 	}

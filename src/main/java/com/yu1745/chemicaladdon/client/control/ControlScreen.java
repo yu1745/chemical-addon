@@ -129,16 +129,22 @@ public class ControlScreen extends AbstractSimiScreen {
 		}
 	}
 
+	/** The first readings can arrive before the screen they are for is shown. */
+	private static ControlPackets.Values early;
+
 	public static void receive(ControlPackets.Values m) {
-		if (Minecraft.getInstance().screen instanceof ControlScreen s && s.pos.equals(m.pos())) {
-			Map<Integer, ControlPackets.CardValues> next = new HashMap<>();
-			m.cards().forEach(v -> next.put(v.id(), v));
-			s.values = next;
-			s.running = m.running();
-			s.faulted = m.faulted();
-			s.assembled = m.assembled();
-			s.updateButtons();
-		}
+		if (Minecraft.getInstance().screen instanceof ControlScreen s && s.pos.equals(m.pos())) s.onValues(m);
+		else early = m;
+	}
+
+	private void onValues(ControlPackets.Values m) {
+		Map<Integer, ControlPackets.CardValues> next = new HashMap<>();
+		m.cards().forEach(v -> next.put(v.id(), v));
+		values = next;
+		running = m.running();
+		faulted = m.faulted();
+		assembled = m.assembled();
+		updateButtons();
 	}
 
 	private void onGraph(ControlPackets.GraphSync m) {
@@ -241,6 +247,8 @@ public class ControlScreen extends AbstractSimiScreen {
 	protected void init() {
 		setWindowSize(width, height);
 		super.init();
+		if (early != null && early.pos().equals(pos)) onValues(early);
+		early = null;
 		clearWidgets();
 		closeEditor(false);
 		menu = null;
@@ -276,7 +284,7 @@ public class ControlScreen extends AbstractSimiScreen {
 		updateButtons();
 		if (!viewSet) {
 			viewSet = true;
-			fitView();
+			fitView(READABLE);
 		} else {
 			pixels = Math.max(1, Math.min(maxPixels(), pixels));
 		}
@@ -312,6 +320,8 @@ public class ControlScreen extends AbstractSimiScreen {
 		return Math.max(2, guiScale() * 2);
 	}
 
+	private static final int READABLE = 2;
+
 	private double zoom() {
 		return pixels / (double) guiScale();
 	}
@@ -336,8 +346,17 @@ public class ControlScreen extends AbstractSimiScreen {
 		return x >= areaX && x < areaX + areaW && y >= areaY && y < areaY + areaH;
 	}
 
-	/** Largest sharp zoom, up to 1:1, at which everything is in view. */
 	private void fitView() {
+		fitView(1);
+	}
+
+	/**
+	 * Largest sharp zoom, up to the size of the other GUI text (or readable, if that is not), at which everything is in view, but not
+	 * below {@code least}: at one pixel per unit Chinese text cannot be read, so
+	 * only an explicit request goes that far. What does not fit is cut off at the
+	 * bottom and right.
+	 */
+	private void fitView(int least) {
 		int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE;
 		for (Card c : graph.cards()) {
 			x0 = Math.min(x0, c.x());
@@ -345,19 +364,21 @@ public class ControlScreen extends AbstractSimiScreen {
 			x1 = Math.max(x1, c.x() + CardLayout.width(c.type()));
 			y1 = Math.max(y1, c.y() + CardLayout.height(graph, c));
 		}
-		pixels = guiScale();
+		pixels = Math.max(READABLE, guiScale());
 		if (x0 > x1) {
 			panX = panY = -10;
 			return;
 		}
-		while (pixels > 1 && ((x1 - x0 + 16) * zoom() > areaW || (y1 - y0 + 12) * zoom() > areaH)) pixels--;
-		panX = (x0 + x1) / 2.0 - areaW / zoom() / 2;
-		panY = (y0 + y1) / 2.0 - areaH / zoom() / 2;
+		while (pixels > least && ((x1 - x0 + 16) * zoom() > areaW || (y1 - y0 + 12) * zoom() > areaH)) pixels--;
+		panX = Math.min(x0 - 8, (x0 + x1) / 2.0 - areaW / zoom() / 2);
+		panY = Math.min(y0 - 6, (y0 + y1) / 2.0 - areaH / zoom() / 2);
+		if ((x1 - x0 + 16) * zoom() > areaW) panX = x0 - 8;
+		if ((y1 - y0 + 12) * zoom() > areaH) panY = y0 - 6;
 	}
 
 	private void arrange() {
 		commit(AutoLayout.arrange(graph));
-		fitView();
+		fitView(READABLE);
 	}
 
 	// ------------------------------------------------------------------ parts
@@ -541,7 +562,8 @@ public class ControlScreen extends AbstractSimiScreen {
 				if (commit(List.of(new GraphOp.PutCard(c), new GraphOp.Connect(w)))) select(c.id());
 			}));
 		}
-		openMenu(entries, sx, sy);
+		if (entries.size() == 1) entries.get(0).action().run();
+		else openMenu(entries, sx, sy);
 	}
 
 	private void select(int id) {
@@ -569,7 +591,7 @@ public class ControlScreen extends AbstractSimiScreen {
 			entries.add(new MenuEntry(tr("template." + t.key()), null, () -> {
 				Template.Result r = t.build(graph);
 				if (!commit(r.ops())) return;
-				fitView();
+				fitView(READABLE);
 				if (r.missing().isEmpty()) {
 					say(tr("template.done").withStyle(ChatFormatting.GREEN));
 				} else {
@@ -1116,6 +1138,7 @@ public class ControlScreen extends AbstractSimiScreen {
 		g.enableScissor(areaX, areaY, areaX + areaW, areaY + areaH);
 		drawCanvas(g, mx, my, partial);
 		g.disableScissor();
+		drawOffscreen(g);
 		drawHint(g, mx, my);
 	}
 
@@ -1240,6 +1263,33 @@ public class ControlScreen extends AbstractSimiScreen {
 		cards.wire(g, wireStart.input() ? CardRenderer.curve(x, y, sx, sy) : CardRenderer.curve(sx, sy, x, y), color, false, bad, false, time);
 	}
 
+	/** At each edge, how many cards lie wholly beyond it. */
+	private void drawOffscreen(GuiGraphics g) {
+		int left = 0, right = 0, up = 0, down = 0;
+		for (Card c : graph.cards()) {
+			if (toScreenX(c.x() + CardLayout.width(c.type())) <= areaX) left++;
+			else if (toScreenX(c.x()) >= areaX + areaW) right++;
+			else if (toScreenY(c.y() + CardLayout.height(graph, c)) <= areaY) up++;
+			else if (toScreenY(c.y()) >= areaY + areaH) down++;
+		}
+		if (left > 0) edgeTag(g, "← " + left, areaX + 2, areaY + areaH - 14, 0);
+		if (right > 0) edgeTag(g, right + " →", areaX + areaW - 2, areaY + areaH - 14, 2);
+		if (up > 0) edgeTag(g, "↑ " + up, areaX + areaW / 2, areaY + 2, 1);
+		if (down > 0) edgeTag(g, "↓ " + down, areaX + areaW / 2, areaY + areaH - 14, 1);
+	}
+
+	/** {@code align}: how many halves of its width the tag lies left of {@code x}. */
+	private void edgeTag(GuiGraphics g, String s, int x, int y, int align) {
+		int w = font.width(s) + 8;
+		x -= w * align / 2;
+		g.pose().pushPose();
+		g.pose().translate(0, 0, 200);
+		g.fill(x, y, x + w, y + 12, 0xFFC9A25A);
+		g.fill(x + 1, y + 1, x + w - 1, y + 11, 0xFF3A2F29);
+		g.drawString(font, s, x + 4, y + 2, CardRenderer.GOLD, false);
+		g.pose().popPose();
+	}
+
 	private void drawHint(GuiGraphics g, int mx, int my) {
 		Component c;
 		int color = CardRenderer.DIM;
@@ -1258,6 +1308,7 @@ public class ControlScreen extends AbstractSimiScreen {
 		} else {
 			c = tr("hint.idle");
 		}
+		g.fill(0, height - HINT, width, height, 0xE0241A15);
 		g.drawString(font, cards.clip(c.getString(), width - 2 * MARGIN), MARGIN, height - 11,
 			c.getStyle().getColor() != null && c == message ? 0xFF000000 | c.getStyle().getColor().getValue() : color, false);
 	}
@@ -1299,9 +1350,12 @@ public class ControlScreen extends AbstractSimiScreen {
 		if (help) drawHelp(g);
 		g.pose().popPose();
 		if (menu != null || help || drag != Drag.NONE || editor != null) return;
-		super.renderWindowForeground(g, mx, my, partial);
 		List<Component> tip = tooltip(mx, my);
-		if (!tip.isEmpty()) g.renderComponentTooltip(font, tip, mx, my);
+		for (var child : children()) {
+			if (child instanceof IconButton b && b.isMouseOver(mx, my)) tip = b.getToolTip();
+		}
+		// vanilla keeps tooltips in at the sides and the bottom only
+		if (!tip.isEmpty()) g.renderComponentTooltip(font, tip, mx, Math.max(my, 18));
 	}
 
 	private static final String[] HELP = { "wire", "drop", "unplug", "move", "box", "zoom", "value", "rename", "delete", "undo", "copy", "view", "peek", "clipboard" };

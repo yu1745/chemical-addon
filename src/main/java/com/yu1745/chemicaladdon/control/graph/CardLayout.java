@@ -32,9 +32,9 @@ public final class CardLayout {
 		};
 	}
 
-	/** First row's top. */
+	/** First row's top. A gauge names its place in the row of its reading, so a stack of them stays short. */
 	public static int top(CardType type) {
-		return HEADER + 2 + (type.isDevice() ? SUBTITLE : 0);
+		return HEADER + 2 + (type.group == CardType.Group.ACTUATOR ? SUBTITLE : 0);
 	}
 
 	public static int height(Graph graph, Card card) {
@@ -68,7 +68,9 @@ public final class CardLayout {
 
 	/** Centre line of an input or output pin. Inputs sit on the left edge, outputs on the right. */
 	public static int pinY(CardType type, boolean input, int pin) {
-		int row = type == CardType.SEQUENCE && !input ? pin + CardType.SEQ_NEXT : pin;
+		int row = type == CardType.SEQUENCE && !input ? pin + CardType.SEQ_NEXT
+			: type == CardType.INLET && !input ? pin + 1 // the first row shows whether it is open
+			: pin;
 		return top(type) + row * ROW + ROW / 2 - 1;
 	}
 
@@ -79,8 +81,8 @@ public final class CardLayout {
 		switch (card.type()) {
 			case COMPARE -> {
 				out.add(new Field(Kind.CYCLE, 0, 8, top + ROW, 14));
-				out.add(new Field(Kind.NUMBER, 1, 24, top + ROW, 34));
-				out.add(new Field(Kind.NUMBER, 2, 24, top + 2 * ROW, 34));
+				out.add(new Field(Kind.NUMBER, 1, 24, top + ROW, 44));
+				out.add(new Field(Kind.NUMBER, 2, 24, top + 2 * ROW, 44));
 			}
 			case TIMER -> {
 				out.add(new Field(Kind.CYCLE, 0, 8, top + ROW, w - 16));

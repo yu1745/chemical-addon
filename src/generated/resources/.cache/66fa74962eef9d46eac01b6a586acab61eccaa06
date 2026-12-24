@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-24T05:34:37.408843287	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-12-24T06:25:20.750840199	Registrate Provider for chemicaladdon [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 e74bcc265de398a614c8e0954b3aa364c8049e9e assets/chemicaladdon/blockstates/acid_synthesizer.json
 5398f4a42a9384736e88ebf696b792477ed35819 assets/chemicaladdon/blockstates/ammonia.json
 50e7691465e69736bc16d3e2cdf2b70b6da6db21 assets/chemicaladdon/blockstates/ball_mill.json
@@ -53,8 +53,8 @@ a4ce623ae131b105827266c1e57e8cf09b79972f assets/chemicaladdon/blockstates/tower_
 e34a9ed57a9da8729174288fe1879b30c728aac9 assets/chemicaladdon/blockstates/vessel_copper.json
 a7401eef451af7a5715249e4a0b97cbade452c2b assets/chemicaladdon/blockstates/vessel_steel.json
 92632f1f1b193ef32cab69c06f7e730500f68dbd assets/chemicaladdon/blockstates/vibrating_screen.json
-337b690ef483d2b83beb64964ee9ec55f828e70d assets/chemicaladdon/lang/en_ud.json
-85a30bdf1869dc17d8d44e98f18b5069ea39c6c2 assets/chemicaladdon/lang/en_us.json
+883dbdb7729be842d20ed6705242b08b4e80cc64 assets/chemicaladdon/lang/en_ud.json
+0c30292773937b27fca81b9611e936c0b876737e assets/chemicaladdon/lang/en_us.json
 87e1eda6ed5b3bcf841040ce4a18402e9e9ca9e8 assets/chemicaladdon/models/block/ammonia.json
 2c3d0d026a5fbc723fc88baabdb31a5156e3f71a assets/chemicaladdon/models/block/carbon_dioxide.json
 db3aa2550448a45dba2996895435de5803bb4e70 assets/chemicaladdon/models/block/catalyst_tray.json

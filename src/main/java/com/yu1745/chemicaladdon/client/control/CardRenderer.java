@@ -85,9 +85,13 @@ final class CardRenderer {
 		g.drawString(font, clip(ControlText.name(card), w - 20), x + 17, y + 4, TEXT, false);
 
 		int top = CardLayout.top(type);
-		if (type.isDevice()) {
+		if (type.group == CardType.Group.ACTUATOR) {
 			String sub = live.missing() ? ControlText.text("missing", place) : place;
 			g.drawString(font, clip(sub, w - 8), x + 5, y + CardLayout.HEADER + 3, live.missing() ? RED : DIM, false);
+		}
+		if (type == CardType.SEQUENCE && live.own() != null && live.own().step() > 0) {
+			int row = y + CardLayout.pinY(type, false, live.own().step() - 1);
+			g.fill(x + 1, row - 6, x + w - 1, row + 6, 0xFF6A3428);
 		}
 		int ins = CardLayout.visibleInputs(graph, card);
 		for (int i = 0; i < ins; i++) {
@@ -110,16 +114,17 @@ final class CardRenderer {
 			int color = pin.type() == Signal.NUMBER ? 0xFF9AD8FA : Signal.isOn(v) ? 0xFFFFA08C : DIM;
 			if (type == CardType.SEQUENCE) {
 				text = ControlText.text("step_n", i + 1);
-				if (Signal.isOn(v)) {
-					g.fill(x + 5, py + 5, x + w - 5, py + 6, BOOL_ON);
-				}
 			} else {
-				text = ControlText.value(type, pin.type(), v);
+				// a comparison without a reading says so at its input already
+				text = type == CardType.COMPARE && Signal.isNone(v) ? ""
+					: live.missing() && i == 0 ? ControlText.text("missing_reading") : ControlText.value(type, pin.type(), v);
+				if (live.missing() && i == 0) color = RED;
 				if (type.isDevice() || type == CardType.REDSTONE_IN) {
 					int room = w - 14 - font.width(text) - (type == CardType.INLET ? 40 : 0);
-					String label = clip(ControlText.text("pin." + pin.id()), room);
+					boolean gauge = type.group == CardType.Group.SENSOR && i == 0;
+					String label = clip(gauge ? place : ControlText.text("pin." + pin.id()), room);
 					if (type == CardType.INLET) text = label;
-					else g.drawString(font, label, x + 5, py - 4, DIM, false);
+					else g.drawString(font, label, x + 5, py - 4, gauge && live.missing() ? RED : DIM, false);
 				}
 			}
 			g.drawString(font, text, x + w - 7 - font.width(text), py - 4, color, false);
@@ -129,8 +134,7 @@ final class CardRenderer {
 			boolean open = live.own().open();
 			String word = type == CardType.STIRRER || type == CardType.BURNER ? "state.run" : "state.valve";
 			String text = ControlText.text(!controlled ? "state.free" : word + (open ? ".on" : ".off"));
-			int row = type == CardType.INLET ? 1 : 0;
-			g.drawString(font, text, x + w - 5 - font.width(text), y + top + row * CardLayout.ROW + 1,
+			g.drawString(font, text, x + w - 5 - font.width(text), y + top + 1,
 				!controlled ? DIM : open ? GREEN : RED, false);
 		}
 		for (CardLayout.Field f : CardLayout.fields(card)) field(g, graph, card, f, x, y, live, f.equals(hot));
@@ -140,8 +144,8 @@ final class CardRenderer {
 	private void decorations(GuiGraphics g, Card card, int x, int y) {
 		if (card.type() == CardType.COMPARE) {
 			g.drawString(font, card.param(0) == 0 ? "<" : ">", x + 13, y + 2 * CardLayout.ROW + 1, DIM, false);
-			g.drawString(font, ControlText.text("on"), x + 63, y + CardLayout.ROW + 1, 0xFFFFA08C, false);
-			g.drawString(font, ControlText.text("off"), x + 63, y + 2 * CardLayout.ROW + 1, DIM, false);
+			g.drawString(font, ControlText.text("on"), x + 71, y + CardLayout.ROW + 1, 0xFFFFA08C, false);
+			g.drawString(font, ControlText.text("off"), x + 71, y + 2 * CardLayout.ROW + 1, DIM, false);
 		} else if (card.type() == CardType.SEQUENCE) {
 			g.drawString(font, ControlText.text("steps"), x + 7, y + (2 + card.param(CardType.SEQ_STEPS)) * CardLayout.ROW + 1, DIM, false);
 		}
