@@ -82,7 +82,17 @@ public class DecantPortBlockEntity extends ChemicalBrickBlockEntity {
 	@Nullable
 	private LiquidProcessAccess liquidProcess() {
 		BlockEntity master = getValidMaster();
+		if (master instanceof com.yu1745.chemicaladdon.vessel.VesselBlockEntity vessel
+			&& vessel.isBlocked(com.yu1745.chemicaladdon.control.graph.CardType.DECANT_PORT, worldPosition)) {
+			return null; // shut by the controller: the endpoint stays, nothing flows
+		}
 		return master instanceof LiquidProcessAccess access ? access : null;
+	}
+
+	/** Forget the chosen phase, so the next draw settles on what is in the vessel then. */
+	public void relatch() {
+		latched = FluidStack.EMPTY;
+		setChanged();
 	}
 
 	private void ensureLatched() {

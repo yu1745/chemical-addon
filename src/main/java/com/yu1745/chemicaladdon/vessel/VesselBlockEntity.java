@@ -740,6 +740,14 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 		}
 	}
 
+	/** Every shell block of the assembled vessel except the controller. */
+	public void forEachShellPosition(Consumer<BlockPos> action) {
+		if (assembled && inward != null) {
+			Direction side = inward.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
+			forEachShellCell(side, inward, size, height, shellCell -> action.accept(shellCell.pos()));
+		}
+	}
+
 	private void bindBrick(BlockPos pos, @Nullable BlockPos masterPos) {
 		if (level == null) {
 			return;
@@ -1429,6 +1437,25 @@ public abstract class VesselBlockEntity extends SmartBlockEntity
 	}
 
 	// --------------------------------------------- capability + serialization
+
+	/** The wiring graph of this controller, or null for controllers that have none. */
+	@Nullable
+	public com.yu1745.chemicaladdon.control.GraphController control() {
+		return null;
+	}
+
+	/** A part the graph controls opened, shut, or came under or out of control. */
+	public void onControlGateChanged(com.yu1745.chemicaladdon.control.graph.CardType type, BlockPos pos) {}
+
+	/** Whether the graph keeps this part shut; a part no graph controls never is. */
+	public boolean isBlocked(com.yu1745.chemicaladdon.control.graph.CardType type, BlockPos pos) {
+		return control() != null && control().isBlocked(type, pos);
+	}
+
+	/** What the shell block at {@code cell} hands out for this vessel. */
+	public <T> LazyOptional<T> shellCapability(BlockPos cell, Capability<T> cap, @Nullable Direction side) {
+		return getCapability(cap, side);
+	}
 
 	/** Subclasses may reserve selected inputs for a dedicated physical port. */
 	protected boolean allowsExternalFill(FluidStack stack) {

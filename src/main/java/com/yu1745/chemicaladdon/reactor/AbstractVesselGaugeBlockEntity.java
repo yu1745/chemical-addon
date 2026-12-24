@@ -114,6 +114,11 @@ public abstract class AbstractVesselGaugeBlockEntity extends SmartBlockEntity im
 		return be instanceof IMasterBound bound ? bound.getValidMaster() : be;
 	}
 
+	/** Whether this gauge is mounted on (and reads) this vessel. */
+	public boolean reads(BlockEntity vessel) {
+		return masterBehind() == vessel;
+	}
+
 	/** The reactor this gauge reads, or null when not attached to one (server-side). */
 	@Nullable
 	protected ReactorControllerBlockEntity findReactor() {

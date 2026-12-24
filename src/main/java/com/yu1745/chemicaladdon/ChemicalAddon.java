@@ -112,6 +112,8 @@ public class ChemicalAddon {
 			.consumerMainThread(AssaySyncPacket::handle)
 			.add();
 
+		com.yu1745.chemicaladdon.control.ControlPackets.register(NETWORK_CHANNEL, 1);
+
 		// /chemicaladdon assay (and /ca assay) — creative/op only, toggles the assay overlay
 		MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> registerAssayCommand(event.getDispatcher()));
 		MinecraftForge.EVENT_BUS.addListener(com.yu1745.chemicaladdon.source.SaltTrades::onVillagerTrades);

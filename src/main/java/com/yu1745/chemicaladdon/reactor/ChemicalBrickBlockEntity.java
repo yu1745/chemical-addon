@@ -28,7 +28,8 @@ import com.yu1745.chemicaladdon.vessel.VesselBlockEntity;
  * the Create FluidTank pattern (every structural block is a BE that delegates
  * to the controller; master position is stored and validated lazily).
  */
-public class ChemicalBrickBlockEntity extends BlockEntity implements IMasterBound {
+public class ChemicalBrickBlockEntity extends BlockEntity implements IMasterBound,
+	com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation {
 
 	@Nullable
 	private BlockPos masterPos;
@@ -39,6 +40,13 @@ public class ChemicalBrickBlockEntity extends BlockEntity implements IMasterBoun
 
 	public ChemicalBrickBlockEntity(BlockPos pos, BlockState state) {
 		this(AllBlockEntities.VESSEL_CASING.get(), pos, state);
+	}
+
+	/** Only a port under the controller's graph has something to say. */
+	@Override
+	public boolean addToGoggleTooltip(java.util.List<net.minecraft.network.chat.Component> tooltip, boolean isPlayerSneaking) {
+		return getValidMaster() instanceof VesselBlockEntity vessel && vessel.control() != null
+			&& vessel.control().addPartGoggle(tooltip, worldPosition);
 	}
 
 	/** Called by the master controller on assembly / disassembly. */
@@ -108,7 +116,7 @@ public class ChemicalBrickBlockEntity extends BlockEntity implements IMasterBoun
 			return wallPort.cast();
 		}
 		if (master != null && (cap == ForgeCapabilities.FLUID_HANDLER || cap == ForgeCapabilities.ITEM_HANDLER)) {
-			return master.getCapability(cap, side);
+			return ((VesselBlockEntity) master).shellCapability(worldPosition, cap, side);
 		}
 		return super.getCapability(cap, side);
 	}

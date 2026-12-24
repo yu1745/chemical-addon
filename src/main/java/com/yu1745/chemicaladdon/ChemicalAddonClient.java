@@ -65,6 +65,7 @@ public class ChemicalAddonClient {
 	public static void init() {
 		// render the vessel's item buffer + fluid surface inside the hollow interior
 		ReactorControllerRenderer.init();
+		com.yu1745.chemicaladdon.client.control.ControlLampRenderer.init();
 		BlockEntityRenderers.register(AllBlockEntities.REACTOR_CONTROLLER.get(), ReactorControllerRenderer::new);
 		BlockEntityRenderers.register(AllBlockEntities.TOWER_CONTROLLER.get(), ReactorControllerRenderer::new);
 		BlockEntityRenderers.register(AllBlockEntities.SETTLING_BASIN.get(), SettlingBasinRenderer::new);

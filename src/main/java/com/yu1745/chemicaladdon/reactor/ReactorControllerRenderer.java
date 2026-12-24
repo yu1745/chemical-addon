@@ -131,6 +131,7 @@ public class ReactorControllerRenderer extends SmartBlockEntityRenderer<ReactorC
 				reactor.getBlockPos().relative(inward.getOpposite())));
 			renderOuterVesselHardware(reactor, size, height, floorY, cx, cz, ms, buffer, outerLight);
 			renderControllerConsole(reactor, inward, ms, buffer, outerLight);
+			com.yu1745.chemicaladdon.client.control.ControlLampRenderer.render(reactor, ms, buffer);
 		}
 
 		ms.pushPose();

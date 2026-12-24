@@ -42,7 +42,8 @@ public class GasDistributorBlockEntity extends BlockEntity implements IMasterBou
 		NON_GAS,
 		NO_CAPACITY,
 		RATE_LIMITED,
-		ACCEPTING
+		ACCEPTING,
+		CLOSED
 	}
 
 	@Nullable
@@ -208,6 +209,9 @@ public class GasDistributorBlockEntity extends BlockEntity implements IMasterBou
 		}
 		if (inputFace() == null) {
 			return Status.WRONG_POSITION_OR_FACING;
+		}
+		if (vessel.isBlocked(com.yu1745.chemicaladdon.control.graph.CardType.GAS, worldPosition)) {
+			return Status.CLOSED;
 		}
 		if (!isSubmerged(vessel)) {
 			return Status.NOT_SUBMERGED;
@@ -385,13 +389,16 @@ public class GasDistributorBlockEntity extends BlockEntity implements IMasterBou
 		tooltip.add(Component.literal(" ").append(Component.translatable("goggles.chemicaladdon.gas_distributor")));
 		ChatFormatting color = switch (status) {
 			case ACCEPTING -> ChatFormatting.GREEN;
-			case RATE_LIMITED -> ChatFormatting.GOLD;
+			case RATE_LIMITED, CLOSED -> ChatFormatting.GOLD;
 			case NO_CAPACITY, NON_GAS, NOT_SUBMERGED, WRONG_POSITION_OR_FACING, UNBOUND -> ChatFormatting.RED;
 		};
 		tooltip.add(Component.literal(" ").append(Component.translatable(
 			"gas_distributor.chemicaladdon.status." + status.name().toLowerCase())).withStyle(color));
 		tooltip.add(Component.literal(" ").append(Component.translatable("goggles.chemicaladdon.gas_distributor.rate",
 			acceptedInWindow, GasDistributorMath.WINDOW_LIMIT_MB)).withStyle(ChatFormatting.GRAY));
+		if (validVessel() != null && validVessel().control() != null) {
+			validVessel().control().addPartGoggle(tooltip, worldPosition);
+		}
 		return true;
 	}
 }

@@ -202,6 +202,13 @@ public class StirringHeadBlockEntity extends KineticBlockEntity
 		return new AABB(worldPosition).expandTowards(0, -RENDER_REACH_BELOW, 0).inflate(2, 0, 2);
 	}
 
+	@Override
+	public boolean addToGoggleTooltip(java.util.List<net.minecraft.network.chat.Component> tooltip, boolean isPlayerSneaking) {
+		boolean any = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+		return getValidMaster() instanceof VesselBlockEntity vessel && vessel.control() != null
+			&& vessel.control().addPartGoggle(tooltip, worldPosition) || any;
+	}
+
 	// ------------------------------------------------------------- shell part
 
 	@Override
@@ -243,6 +250,10 @@ public class StirringHeadBlockEntity extends KineticBlockEntity
 	 * (zero when overstressed or halted), or the debug pin when one is set.
 	 */
 	public float effectiveRotation() {
+		if (getValidMaster() instanceof VesselBlockEntity vessel
+			&& vessel.isBlocked(com.yu1745.chemicaladdon.control.graph.CardType.STIRRER, worldPosition)) {
+			return 0f; // clutch disengaged by the controller; the shaft outside keeps turning
+		}
 		if (pinnedSpeed >= 0f) {
 			return isOverStressed() ? 0f : pinnedSpeed;
 		}
@@ -311,7 +322,7 @@ public class StirringHeadBlockEntity extends KineticBlockEntity
 		}
 		BlockEntity master = getValidMaster();
 		if (master != null && (cap == ForgeCapabilities.FLUID_HANDLER || cap == ForgeCapabilities.ITEM_HANDLER)) {
-			return master.getCapability(cap, side);
+			return ((VesselBlockEntity) master).shellCapability(worldPosition, cap, side);
 		}
 		return super.getCapability(cap, side);
 	}

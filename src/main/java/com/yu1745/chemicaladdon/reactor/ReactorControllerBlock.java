@@ -38,7 +38,8 @@ import net.minecraft.world.phys.BlockHitResult;
  * Controller of the reaction vessel multiblock (M1 template: 3x3x3 hollow
  * brick shell, controller embedded in a wall). Right-click while un-assembled
  * attempts structure validation with a diagnostic failure message (which face
- * / which brick is missing); once assembled it opens the item panel.
+ * / which brick is missing); once assembled an empty hand opens the wiring
+ * editor, and sneaking with an empty hand takes the items back.
  */
 public class ReactorControllerBlock extends Block implements EntityBlock {
 
@@ -146,8 +147,15 @@ public class ReactorControllerBlock extends Block implements EntityBlock {
 					return InteractionResult.SUCCESS; // buffer full: swallow the click
 				}
 
+				if (held.isEmpty() && !player.isShiftKeyDown() && controller.control() != null) {
+					if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+						controller.control().open(serverPlayer);
+					}
+					return InteractionResult.SUCCESS;
+				}
+
 				if (held.isEmpty()) {
-					// empty hand: take the vessel's items back (Basin behaviour)
+					// sneaking with an empty hand: take the vessel's items back (Basin behaviour)
 					boolean success = false;
 					for (int i = 0; i < controller.getItems().getSlots(); i++) {
 						ItemStack stack = controller.getItems().getStackInSlot(i);
@@ -195,6 +203,27 @@ public class ReactorControllerBlock extends Block implements EntityBlock {
 			}
 		}
 		return InteractionResult.sidedSuccess(level.isClientSide);
+	}
+
+	// ------------------------------------------------------- redstone (wiring graph)
+
+	@Override
+	public boolean isSignalSource(BlockState state) {
+		return true;
+	}
+
+	/** Only at the front; {@code side} points from the asking neighbour to this block. */
+	@Override
+	public int getSignal(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, Direction side) {
+		return level.getBlockEntity(pos) instanceof ReactorControllerBlockEntity controller && controller.control() != null
+			&& side == controller.getInward() ? controller.control().emittedSignal() : 0;
+	}
+
+	@Override
+	public boolean canConnectRedstone(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
+		@Nullable Direction side) {
+		return side != null && level.getBlockEntity(pos) instanceof ReactorControllerBlockEntity controller
+			&& controller.control() != null && side == controller.getInward();
 	}
 
 	/** "§c结构不完整（北侧）：壁层缺少化工砖 @ (x,y,z)" */

@@ -9,11 +9,15 @@ import java.util.Set;
 import javax.annotation.Nullable;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.content.equipment.clipboard.ClipboardCloneable;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.yu1745.chemicaladdon.ChemicalAddon;
 import com.yu1745.chemicaladdon.composition.Chemistry;
 import com.yu1745.chemicaladdon.composition.Speciation;
 import com.yu1745.chemicaladdon.composition.parity.GasExchange;
+import com.yu1745.chemicaladdon.control.ClosedPort;
+import com.yu1745.chemicaladdon.control.GraphController;
+import com.yu1745.chemicaladdon.control.graph.CardType;
 import com.yu1745.chemicaladdon.fluid.Miscibility;
 import com.yu1745.chemicaladdon.fluid.Mixture;
 import com.yu1745.chemicaladdon.vessel.ShellCorrosion;
@@ -39,6 +43,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.fluids.capability.IFluidHandler;
@@ -53,7 +60,67 @@ import net.minecraftforge.items.ItemHandlerHelper;
  * delta-heat). Shape: hollow W x W x H shell, W,H = 3..7, open or sealed top.
  */
 public class ReactorControllerBlockEntity extends VesselBlockEntity
-	implements IHaveGoggleInformation, ProcessReadings {
+	implements IHaveGoggleInformation, ProcessReadings, ClipboardCloneable {
+
+	private final GraphController control = hasControlGraph() ? new GraphController(this) : null;
+	/** One per shell cell with a pipe query, all backed by the same tank handler, so shutting a port can revoke just that one. */
+	private final Map<BlockPos, LazyOptional<IFluidHandler>> ports = new java.util.HashMap<>();
+
+	/** Subclasses that are not wired yet return false. */
+	protected boolean hasControlGraph() {
+		return true;
+	}
+
+	@Nullable
+	@Override
+	public GraphController control() {
+		return control;
+	}
+
+	@Override
+	public void onControlGateChanged(CardType type, BlockPos pos) {
+		LazyOptional<IFluidHandler> old = type == CardType.PORT ? ports.remove(pos) : null;
+		if (old != null) {
+			old.invalidate(); // pipes ask again at once instead of at their next refresh
+		}
+	}
+
+	@Override
+	public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
+		return shellCapability(worldPosition, cap, side);
+	}
+
+	@Override
+	public <T> LazyOptional<T> shellCapability(BlockPos cell, Capability<T> cap, @Nullable Direction side) {
+		LazyOptional<T> tankAccess = super.getCapability(cap, side);
+		if (control == null || cap != ForgeCapabilities.FLUID_HANDLER || side == null || !tankAccess.isPresent()) {
+			return tankAccess; // side-less queries are hands and buckets: never shut
+		}
+		return ports.computeIfAbsent(cell.immutable(), p -> isBlocked(CardType.PORT, p) ? LazyOptional.of(() -> ClosedPort.INSTANCE)
+			: LazyOptional.of(() -> super.getCapability(ForgeCapabilities.FLUID_HANDLER, null).orElse(ClosedPort.INSTANCE))).cast();
+	}
+
+	@Override
+	public void invalidateCaps() {
+		super.invalidateCaps();
+		ports.values().forEach(LazyOptional::invalidate);
+		ports.clear();
+	}
+
+	@Override
+	public String getClipboardKey() {
+		return "chemicaladdon_control";
+	}
+
+	@Override
+	public boolean writeToClipboard(CompoundTag tag, Direction side) {
+		return control != null && control.copyTo(tag);
+	}
+
+	@Override
+	public boolean readFromClipboard(CompoundTag tag, Player player, Direction side, boolean simulate) {
+		return control != null && control.pasteFrom(tag, simulate);
+	}
 
 	@Override
 	protected boolean allowsExternalFill(FluidStack stack) {
@@ -139,6 +206,9 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 	protected void onStructureInvalidated() {
 		setStatus(ReactorStatus.NOT_ASSEMBLED);
 		setProgress(0, null);
+		if (control != null) {
+			control.onStructureLost();
+		}
 	}
 
 	@Override
@@ -175,6 +245,9 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 			tickReaction();
 		}
 		absorbFromWorld();
+		if (control != null) {
+			control.tick();
+		}
 		// settle multi-fluid contents into a single mixture (or degrade to pure);
 		// runs after absorb/fill so coexisting species collapse same-tick
 		tank.collapseIfNeeded();
@@ -299,7 +372,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		}
 		pendingHeatJ = 0;
 		double[] burners = burnerHeat(); // {watts, hottest flame}
-		boolean burnersOn = heatTarget() > AMBIENT_TEMP; // the crystalliser gates its burners off at the endpoint
+		boolean burnersOn = heatTarget() > AMBIENT_TEMP && (control == null || !control.isHeatBlocked()); // the crystalliser gates its burners off at the endpoint
 		ShellMaterial.Profile shell = getShellProfile();
 		double lossWPerK = com.yu1745.chemicaladdon.vessel.VesselThermal.shellFaces(getSize(), heatRings())
 			* com.yu1745.chemicaladdon.vessel.VesselThermal.LOSS_W_PER_FACE_K
@@ -852,6 +925,9 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 	@Override
 	protected void write(CompoundTag tag, boolean clientPacket) {
 		super.write(tag, clientPacket);
+		if (control != null) {
+			control.write(tag, clientPacket);
+		}
 		tag.putFloat("progress", progress);
 		if (activeRecipe != null) {
 			tag.putString("activeRecipe", activeRecipe.toString());
@@ -878,6 +954,9 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 	@Override
 	protected void read(CompoundTag tag, boolean clientPacket) {
 		super.read(tag, clientPacket);
+		if (control != null) {
+			control.read(tag, clientPacket);
+		}
 		progress = tag.getFloat("progress");
 		activeRecipe = tag.contains("activeRecipe") ? ResourceLocation.tryParse(tag.getString("activeRecipe")) : null;
 		// mirror of write(): restore status so the client HUD shows the real server value
@@ -968,6 +1047,9 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 
 		// status (why it is / is not reacting)
 		addGoggleStatus(tooltip, spacing);
+		if (control != null) {
+			control.addControllerGoggle(tooltip);
+		}
 
 		// saturation lines (speciation diagnostics): U17 measurement honesty —
 		// engine-internal knowledge is dev-assay only. A player reads endpoints

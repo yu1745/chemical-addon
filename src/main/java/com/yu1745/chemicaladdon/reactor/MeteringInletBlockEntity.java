@@ -64,7 +64,8 @@ public class MeteringInletBlockEntity extends SmartBlockEntity
 		DONE,
 		NO_CAPACITY,
 		METERING,
-		READY
+		READY,
+		CLOSED
 	}
 
 	@Nullable
@@ -250,6 +251,9 @@ public class MeteringInletBlockEntity extends SmartBlockEntity
 		if (MeteringInletMath.isDone(getDoseMb(), admittedMb)) {
 			return Status.DONE;
 		}
+		if (vessel.isBlocked(com.yu1745.chemicaladdon.control.graph.CardType.INLET, worldPosition)) {
+			return Status.CLOSED;
+		}
 		if (vessel.getTank().getTotalAmount() >= vessel.getTank().getTankCapacity(0)) {
 			return Status.NO_CAPACITY;
 		}
@@ -365,6 +369,12 @@ public class MeteringInletBlockEntity extends SmartBlockEntity
 				}
 				return 0;
 			}
+			if (vessel.isBlocked(com.yu1745.chemicaladdon.control.graph.CardType.INLET, worldPosition)) {
+				if (action.execute()) {
+					setStatus(evaluate(null));
+				}
+				return 0;
+			}
 			int allowed = MeteringInletMath.remainingMb(getDoseMb(), admittedMb);
 			if (allowed <= 0) {
 				if (action.execute()) {
@@ -453,7 +463,7 @@ public class MeteringInletBlockEntity extends SmartBlockEntity
 		tooltip.add(Component.literal(" ").append(Component.translatable("goggles.chemicaladdon.metering_inlet")));
 		ChatFormatting color = switch (status) {
 			case READY, METERING -> status == Status.READY ? ChatFormatting.GREEN : ChatFormatting.AQUA;
-			case DONE -> ChatFormatting.GOLD;
+			case DONE, CLOSED -> ChatFormatting.GOLD;
 			case UNBOUND, MISPLACED, NON_LIQUID, NO_CAPACITY -> ChatFormatting.RED;
 		};
 		tooltip.add(Component.literal(" ").append(Component.translatable(
@@ -461,6 +471,9 @@ public class MeteringInletBlockEntity extends SmartBlockEntity
 		tooltip.add(Component.literal(" ").append(Component.translatable(
 			"metering_inlet.chemicaladdon.progress", admittedMb, getDoseMb(),
 			MeteringInletMath.remainingMb(getDoseMb(), admittedMb))).withStyle(ChatFormatting.GRAY));
+		if (validVessel() != null && validVessel().control() != null) {
+			validVessel().control().addPartGoggle(tooltip, worldPosition);
+		}
 		return true;
 	}
 }

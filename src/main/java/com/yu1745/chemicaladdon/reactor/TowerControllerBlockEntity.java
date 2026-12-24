@@ -35,6 +35,11 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
  */
 public class TowerControllerBlockEntity extends ReactorControllerBlockEntity {
 
+	@Override
+	protected boolean hasControlGraph() {
+		return false; // several stages per shell: ports and readings would need a stage each
+	}
+
 	public static final int MAX_RINGS = 24;
 	public static final int MAX_STAGES = 6;
 	/** An upper stage keeps this fraction of its volume as liquid (a shallow pool on the tray); the rest overflows down. */

@@ -11,6 +11,7 @@ import net.createmod.catnip.animation.LerpedFloat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -31,7 +32,8 @@ import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
  *   <li><b>drain all</b> — {@code ReactorTank#drainLightest}, empties light-first.</li>
  * </ul>
  */
-public class DecantHoseBlockEntity extends BlockEntity {
+public class DecantHoseBlockEntity extends BlockEntity
+	implements com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation {
 
 	/** true = only the top (lightest) phase, latched; false = drain everything light-first. */
 	private boolean onlyTop = true;
@@ -84,6 +86,25 @@ public class DecantHoseBlockEntity extends BlockEntity {
 		return level == null ? null : findReactorBelow(level, worldPosition);
 	}
 
+	/** The vessel to draw from or feed: null while the controller keeps this hose shut. */
+	@Nullable
+	private ReactorControllerBlockEntity openReactor() {
+		ReactorControllerBlockEntity r = reactor();
+		return r != null && r.isBlocked(com.yu1745.chemicaladdon.control.graph.CardType.HOSE, worldPosition) ? null : r;
+	}
+
+	@Override
+	public boolean addToGoggleTooltip(java.util.List<Component> tooltip, boolean isPlayerSneaking) {
+		ReactorControllerBlockEntity r = reactor();
+		return r != null && r.control() != null && r.control().addPartGoggle(tooltip, worldPosition);
+	}
+
+	/** Forget the chosen phase, so the next draw settles on what is on top then. */
+	public void relatch() {
+		latched = FluidStack.EMPTY;
+		setChanged();
+	}
+
 	/** Client tick: ease the hose toward the liquid surface (or retract when there is none). */
 	public void tick() {
 		if (level == null || !level.isClientSide) {
@@ -124,7 +145,7 @@ public class DecantHoseBlockEntity extends BlockEntity {
 		if (!latched.isEmpty()) {
 			return;
 		}
-		ReactorControllerBlockEntity r = reactor();
+		ReactorControllerBlockEntity r = openReactor();
 		if (r == null) {
 			return;
 		}
@@ -186,7 +207,7 @@ public class DecantHoseBlockEntity extends BlockEntity {
 
 		@Override
 		public FluidStack getFluidInTank(int tank) {
-			ReactorControllerBlockEntity r = reactor();
+			ReactorControllerBlockEntity r = openReactor();
 			if (r == null) {
 				return FluidStack.EMPTY;
 			}
@@ -203,7 +224,7 @@ public class DecantHoseBlockEntity extends BlockEntity {
 
 		@Override
 		public int getTankCapacity(int tank) {
-			ReactorControllerBlockEntity r = reactor();
+			ReactorControllerBlockEntity r = openReactor();
 			return r == null ? 0 : r.getTank().getTankCapacity(0);
 		}
 
@@ -216,7 +237,7 @@ public class DecantHoseBlockEntity extends BlockEntity {
 		public int fill(FluidStack resource, FluidAction action) {
 			// A hose is bidirectional: a pump can also push fluid back into the vessel
 			// (it re-separates into phases on the next settle).
-			ReactorControllerBlockEntity r = reactor();
+			ReactorControllerBlockEntity r = openReactor();
 			return r == null ? 0 : r.getTank().fill(resource, action);
 		}
 
@@ -228,7 +249,7 @@ public class DecantHoseBlockEntity extends BlockEntity {
 					return FluidStack.EMPTY;
 				}
 			}
-			ReactorControllerBlockEntity r = reactor();
+			ReactorControllerBlockEntity r = openReactor();
 			if (r == null) {
 				return FluidStack.EMPTY;
 			}
@@ -242,7 +263,7 @@ public class DecantHoseBlockEntity extends BlockEntity {
 
 		@Override
 		public FluidStack drain(int maxDrain, FluidAction action) {
-			ReactorControllerBlockEntity r = reactor();
+			ReactorControllerBlockEntity r = openReactor();
 			if (r == null) {
 				return FluidStack.EMPTY;
 			}
