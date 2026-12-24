@@ -66,6 +66,9 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 	/** One per shell cell with a pipe query, all backed by the same tank handler, so shutting a port can revoke just that one. */
 	private final Map<BlockPos, LazyOptional<IFluidHandler>> ports = new java.util.HashMap<>();
 
+	/** Wall ports that have drawn gas, see {@link KettlePort}. */
+	private final java.util.Set<BlockPos> gasPorts = new java.util.HashSet<>();
+
 	/** Subclasses that are not wired yet return false. */
 	protected boolean hasControlGraph() {
 		return true;
@@ -97,7 +100,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 			return tankAccess; // side-less queries are hands and buckets: never shut
 		}
 		return ports.computeIfAbsent(cell.immutable(), p -> isBlocked(CardType.PORT, p) ? LazyOptional.of(() -> ClosedPort.INSTANCE)
-			: LazyOptional.of(() -> super.getCapability(ForgeCapabilities.FLUID_HANDLER, null).orElse(ClosedPort.INSTANCE))).cast();
+			: LazyOptional.of(() -> new KettlePort(this, p, super.getCapability(ForgeCapabilities.FLUID_HANDLER, null).orElse(ClosedPort.INSTANCE), gasPorts))).cast();
 	}
 
 	@Override
@@ -939,6 +942,7 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		tag.putInt("corrosion", corrosion);
 		tag.putBoolean("boiling", boiling);
 		tag.putBoolean("gasEscaping", gasEscaping);
+		tag.putLongArray("GasPorts", gasPorts.stream().mapToLong(BlockPos::asLong).toArray());
 		tag.putInt("netHeatW", netHeatW);
 		tag.putDouble("boilOffMb", boilOffMb);
 		int attackMask = 0;
@@ -973,6 +977,8 @@ public class ReactorControllerBlockEntity extends VesselBlockEntity
 		corrosion = tag.getInt("corrosion");
 		boiling = tag.getBoolean("boiling");
 		gasEscaping = tag.getBoolean("gasEscaping");
+		gasPorts.clear();
+		for (long port : tag.getLongArray("GasPorts")) gasPorts.add(BlockPos.of(port));
 		netHeatW = tag.getInt("netHeatW");
 		boilOffMb = tag.getDouble("boilOffMb");
 		int attackMask = tag.getInt("corrosionMedia");
