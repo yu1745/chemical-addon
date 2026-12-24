@@ -1,1 +1,28 @@
-{"parent": "minecraft:block/block", "textures": {"a": "create:block/andesite_casing", "b": "minecraft:block/bricks", "m": "minecraft:block/magma", "d": "minecraft:block/deepslate_tiles", "particle": "minecraft:block/bricks"}, "elements": [{"from": [-14, 2, -14], "to": [30, 3, 30], "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#m"}, "down": {"uv": [0, 0, 16, 16], "texture": "#m"}, "north": {"uv": [0, 0, 16, 16], "texture": "#m"}, "south": {"uv": [0, 0, 16, 16], "texture": "#m"}, "east": {"uv": [0, 0, 16, 16], "texture": "#m"}, "west": {"uv": [0, 0, 16, 16], "texture": "#m"}}}]}
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "brick": "chemicaladdon:block/roaster_brick",
+  "frame": "chemicaladdon:block/heavy_frame_iron",
+  "frame_top": "chemicaladdon:block/heavy_frame_top",
+  "hood": "chemicaladdon:block/kiln_hood_steel",
+  "inner": "chemicaladdon:block/acid_chimney_inner",
+  "flange": "chemicaladdon:block/acid_flange_side",
+  "flange_top": "chemicaladdon:block/acid_flange_top",
+  "brass": "chemicaladdon:block/acid_brass_trim",
+  "brass_r": "chemicaladdon:block/sprayer_brass",
+  "bearing": "chemicaladdon:block/bearing_block",
+  "endp": "chemicaladdon:block/mill_end_plate",
+  "gear": "chemicaladdon:block/ring_gear_iron",
+  "port_face": "chemicaladdon:block/pipe_flange_face",
+  "bed": "chemicaladdon:block/roaster_bed_cold",
+  "embers": "chemicaladdon:block/roaster_bed_embers",
+  "grate": "chemicaladdon:block/roaster_grate",
+  "particle": "chemicaladdon:block/roaster_brick"
+ },
+ "elements": [
+  {"name":"hre_a","from":[-11.2,2.04,0.0],"to":[27.2,3.0,16.0],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"}}},
+  {"name":"hre_b","from":[0.0,2.05,-11.2],"to":[16.0,2.99,27.2],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"}}},
+  {"name":"hre_c","from":[-11.2,2.06,0.0],"to":[27.2,2.98,16.0],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"}},"rotation":{"origin":[8.0,8.0,8.0],"axis":"y","angle":45}},
+  {"name":"hre_d","from":[0.0,2.07,-11.2],"to":[16.0,2.97,27.2],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#embers"}},"rotation":{"origin":[8.0,8.0,8.0],"axis":"y","angle":45}}
+ ]
+}

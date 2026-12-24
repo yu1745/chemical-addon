@@ -1327,6 +1327,269 @@ def build_drum_filter_item(frame_els, drum_els, pinion_els, cake_els):
     return els
 
 
+# ==============================================================================
+# 5. MULTIPLE HEARTH ROASTER (Herreshoff Pyrite Furnace, 3x3 wide, 4 storeys high)
+# ==============================================================================
+
+HR_TEX = {
+    "brick": "chemicaladdon:block/roaster_brick",
+    "frame": "chemicaladdon:block/heavy_frame_iron",
+    "frame_top": "chemicaladdon:block/heavy_frame_top",
+    "hood": "chemicaladdon:block/kiln_hood_steel",
+    "inner": "chemicaladdon:block/acid_chimney_inner",
+    "flange": "chemicaladdon:block/acid_flange_side",
+    "flange_top": "chemicaladdon:block/acid_flange_top",
+    "brass": "chemicaladdon:block/acid_brass_trim",
+    "brass_r": "chemicaladdon:block/sprayer_brass",
+    "bearing": "chemicaladdon:block/bearing_block",
+    "endp": "chemicaladdon:block/mill_end_plate",
+    "gear": "chemicaladdon:block/ring_gear_iron",
+    "port_face": "chemicaladdon:block/pipe_flange_face",
+    "bed": "chemicaladdon:block/roaster_bed_cold",
+    "embers": "chemicaladdon:block/roaster_bed_embers",
+    "grate": "chemicaladdon:block/roaster_grate",
+    "particle": "chemicaladdon:block/roaster_brick",
+}
+
+
+def _hr_oct_floor(e, prefix, y0, y1, tex_top, tex_bot, grated_center=False):
+    """Regular octagonal masonry floor slab (flat faces facing all 4 cardinal archways & 4 diagonals)."""
+    if grated_center:
+        # Leave central 16x16 (x=0..16, z=0..16) open with a cutout cast-iron burner grate!
+        e.append(box(f"{prefix}_fl_n", (-14.0, y0, -14.0), (30.0, y1, 0.0),
+                     {"up": tex_top, "down": tex_bot, "default": "brick"}, uv_mode="full"))
+        e.append(box(f"{prefix}_fl_s", (-14.0, y0, 16.0), (30.0, y1, 30.0),
+                     {"up": tex_top, "down": tex_bot, "default": "brick"}, uv_mode="full"))
+        e.append(box(f"{prefix}_fl_w", (-14.0, y0, 0.0), (0.0, y1, 16.0),
+                     {"up": tex_top, "down": tex_bot, "default": "brick"}, uv_mode="full"))
+        e.append(box(f"{prefix}_fl_e", (16.0, y0, 0.0), (30.0, y1, 16.0),
+                     {"up": tex_top, "down": tex_bot, "default": "brick"}, uv_mode="full"))
+        e.append(box(f"{prefix}_grate", (0.0, y0 + 0.5, 0.0), (16.0, y1 - 0.15, 16.0),
+                     "grate", sides=("up", "down"), uv_mode="full"))
+    else:
+        # Regular octagon (apothem 22.0, corner width 18.2) matching inner masonry shell cleanly
+        e.append(box(f"{prefix}_fl_a", (-14.0, y0, -1.1), (30.0, y1, 17.1),
+                     {"up": tex_top, "down": tex_bot, "default": "brick"}, uv_mode="full"))
+        e.append(box(f"{prefix}_fl_b", (-1.1, y0 + 0.02, -14.0), (17.1, y1 - 0.02, 30.0),
+                     {"up": tex_top, "down": tex_bot, "default": "brick"}, uv_mode="full"))
+        e.append(box(f"{prefix}_fl_c", (-14.0, y0 + 0.04, -1.1), (30.0, y1 - 0.04, 17.1),
+                     {"up": tex_top, "down": tex_bot, "default": "brick"},
+                     rot=(8, 8, 8, "y", 45), uv_mode="full"))
+        e.append(box(f"{prefix}_fl_d", (-1.1, y0 + 0.06, -14.0), (17.1, y1 - 0.06, 30.0),
+                     {"up": tex_top, "down": tex_bot, "default": "brick"},
+                     rot=(8, 8, 8, "y", 45), uv_mode="full"))
+
+
+def _hr_storey_shell(e, prefix, sill_y=2.0, hoop_bot_y0=1.6, hoop_bot_y1=3.6, arch_top=13.0):
+    """Octagonal red-brown brick masonry shell with wide arched openings (~20 wide, y=4..13) on ALL 4 sides,
+    bound with riveted iron hoops and vertical buckstay tie bars."""
+    # 4 chamfered diagonal brick corner piers (45 deg about (8, 8))
+    # Width 18.6, outer radius ~23.2 -> strictly inside [-16, 32]!
+    for idx, (f, t, ang) in enumerate((
+        ((-1.0, 0.0, 29.2), (17.0, 16.0, 31.2), 45),
+        ((-1.0, 0.0, 29.2), (17.0, 16.0, 31.2), -45),
+        ((-1.0, 0.0, -15.2), (17.0, 16.0, -13.2), 45),
+        ((-1.0, 0.0, -15.2), (17.0, 16.0, -13.2), -45),
+    )):
+        e.append(box(f"{prefix}_diag_{idx}", f, t,
+                     {"north": "brick", "south": "brick", "default": "brick"},
+                     rot=(8, 8, 8, "y", ang), uv_mode="full"))
+        # Riveted iron hoops wrapping diagonal corner piers (proud 0.4 outward, staggered cleanly)
+        hb_f = (f[0] - 0.1, hoop_bot_y0, f[2] - (0.35 if f[2] < 8 else 0.0))
+        hb_t = (t[0] + 0.1, hoop_bot_y1, t[2] + (0.35 if t[2] > 8 else 0.0))
+        ht_f = (f[0] - 0.1, arch_top + 0.1, f[2] - (0.35 if f[2] < 8 else 0.0))
+        ht_t = (t[0] + 0.1, arch_top + 1.9, t[2] + (0.35 if t[2] > 8 else 0.0))
+        e.append(box(f"{prefix}_dhb_{idx}", hb_f, hb_t, "flange", rot=(8, 8, 8, "y", ang), uv_mode="full"))
+        e.append(box(f"{prefix}_dht_{idx}", ht_f, ht_t, "flange", rot=(8, 8, 8, "y", ang), uv_mode="full"))
+
+    # 4 cardinal sides: wide arched opening (-2..18, y=4..13), masonry piers, iron frame & buckstays!
+    sides_cfg = (
+        ("n", -16.0, -13.8, "z"),
+        ("s", 29.8, 32.0, "z"),
+        ("w", -16.0, -13.8, "x"),
+        ("e", 29.8, 32.0, "x"),
+    )
+    for tag, p0, p1, axis in sides_cfg:
+        if axis == "z":
+            # Left & right arch jamb piers (x=-6.0..-2.0 and 18.0..22.0)
+            e.append(box(f"{prefix}_jl_{tag}", (-6.0, 0.0, p0 + 0.2), (-2.0, 16.0, p1 - 0.2), "brick", uv_mode="full"))
+            e.append(box(f"{prefix}_jr_{tag}", (18.0, 0.0, p0 + 0.2), (22.0, 16.0, p1 - 0.2), "brick", uv_mode="full"))
+            # Vertical iron buckstay tie-bars flanking the arch (proud to p0/p1!)
+            e.append(box(f"{prefix}_bl_{tag}", (-3.4, 0.0, p0), (-1.9, 16.0, p1), "frame", uv_mode="full"))
+            e.append(box(f"{prefix}_br_{tag}", (17.9, 0.0, p0), (19.4, 16.0, p1), "frame", uv_mode="full"))
+            # Bottom brick sill + riveted hoop band across opening (y=sill_y..4.0)
+            e.append(box(f"{prefix}_sill_{tag}", (-2.0, sill_y, p0 + 0.3), (18.0, 3.8, p1 - 0.3), "brick", uv_mode="full"))
+            e.append(box(f"{prefix}_hb_{tag}", (-6.2, hoop_bot_y0, p0), (22.2, hoop_bot_y1, p1), "flange", uv_mode="full"))
+            # Upper masonry header + iron arch lintel + stepped corner arch corbels
+            e.append(box(f"{prefix}_hdr_{tag}", (-2.0, arch_top + 0.2, p0 + 0.25), (18.0, 16.0, p1 - 0.25), "brick", uv_mode="full"))
+            e.append(box(f"{prefix}_ht_{tag}", (-6.2, arch_top + 0.1, p0), (22.2, arch_top + 1.9, p1), "flange", uv_mode="full"))
+            e.append(box(f"{prefix}_lin_{tag}", (-2.0, arch_top - 0.4, p0 + 0.15), (18.0, arch_top + 0.25, p1 - 0.15), "endp", uv_mode="full"))
+            e.append(box(f"{prefix}_cr1_{tag}", (-2.0, arch_top - 1.9, p0 + 0.2), (1.0, arch_top - 0.4, p1 - 0.2), "brick", uv_mode="full"))
+            e.append(box(f"{prefix}_cr2_{tag}", (15.0, arch_top - 1.9, p0 + 0.2), (18.0, arch_top - 0.4, p1 - 0.2), "brick", uv_mode="full"))
+        else:
+            e.append(box(f"{prefix}_jl_{tag}", (p0 + 0.2, 0.0, -6.0), (p1 - 0.2, 16.0, -2.0), "brick", uv_mode="full"))
+            e.append(box(f"{prefix}_jr_{tag}", (p0 + 0.2, 0.0, 18.0), (p1 - 0.2, 16.0, 22.0), "brick", uv_mode="full"))
+            e.append(box(f"{prefix}_bl_{tag}", (p0, 0.0, -3.4), (p1, 16.0, -1.9), "frame", uv_mode="full"))
+            e.append(box(f"{prefix}_br_{tag}", (p0, 0.0, 17.9), (p1, 16.0, 19.4), "frame", uv_mode="full"))
+            e.append(box(f"{prefix}_sill_{tag}", (p0 + 0.3, sill_y, -2.0), (p1 - 0.3, 3.8, 18.0), "brick", uv_mode="full"))
+            e.append(box(f"{prefix}_hb_{tag}", (p0, hoop_bot_y0, -6.2), (p1, hoop_bot_y1, 22.2), "flange", uv_mode="full"))
+            e.append(box(f"{prefix}_hdr_{tag}", (p0 + 0.25, arch_top + 0.2, -2.0), (p1 - 0.25, 16.0, 18.0), "brick", uv_mode="full"))
+            e.append(box(f"{prefix}_ht_{tag}", (p0, arch_top + 0.1, -6.2), (p1, arch_top + 1.9, 22.2), "flange", uv_mode="full"))
+            e.append(box(f"{prefix}_lin_{tag}", (p0 + 0.15, arch_top - 0.4, -2.0), (p1 - 0.15, arch_top + 0.25, 18.0), "endp", uv_mode="full"))
+            e.append(box(f"{prefix}_cr1_{tag}", (p0 + 0.2, arch_top - 1.9, -2.0), (p1 - 0.2, arch_top - 0.4, 1.0), "brick", uv_mode="full"))
+            e.append(box(f"{prefix}_cr2_{tag}", (p0 + 0.2, arch_top - 1.9, 15.0), (p1 - 0.2, arch_top - 0.4, 18.0), "brick", uv_mode="full"))
+
+
+def build_hearth_roaster_top():
+    """Storey 0 (uppermost): open arched masonry + low domed iron cover, center shaft bearing,
+    top feed hopper mouth ring, and gas pipe flanges on left, right, and back at y=8."""
+    e = []
+    _hr_oct_floor(e, "hrt", 0.0, 2.0, "inner", "hood", grated_center=False)
+    _hr_storey_shell(e, "hrt")
+
+    # Low domed OCTAGONAL iron cover (y=14.2..16.0) tucked flush inside brick parapet — zero overhanging eaves!
+    # Lower octagonal skirt split cleanly around central shaft opening (5.4..10.6)
+    e.append(box("hrt_dm_n", (-2.0, 14.2, -14.2), (18.0, 15.15, 5.2), "hood", uv_mode="full"))
+    e.append(box("hrt_dm_s", (-2.0, 14.2, 10.8), (18.0, 15.15, 30.2), "hood", uv_mode="full"))
+    e.append(box("hrt_dm_w", (-14.2, 14.22, -2.0), (5.2, 15.13, 18.0), "hood", uv_mode="full"))
+    e.append(box("hrt_dm_e", (10.8, 14.22, -2.0), (30.2, 15.13, 18.0), "hood", uv_mode="full"))
+    # 45-degree corner dome fill strips (strictly inside octagonal parapet!)
+    e.append(box("hrt_dm_d1", (-1.8, 14.24, -14.0), (17.8, 15.11, 5.0), "hood", rot=(8, 8, 8, "y", 45), uv_mode="full"))
+    e.append(box("hrt_dm_d2", (-1.8, 14.24, 11.0), (17.8, 15.11, 30.0), "hood", rot=(8, 8, 8, "y", 45), uv_mode="full"))
+    e.append(box("hrt_dm_d3", (-14.0, 14.26, -1.8), (5.0, 15.09, 17.8), "hood", rot=(8, 8, 8, "y", 45), uv_mode="full"))
+    e.append(box("hrt_dm_d4", (11.0, 14.26, -1.8), (30.0, 15.09, 17.8), "hood", rot=(8, 8, 8, "y", 45), uv_mode="full"))
+    # Raised inner dome crown (staggered slightly above skirt)
+    e.append(box("hrt_dm_c1", (-7.0, 15.15, -7.0), (23.0, 15.75, 5.0), "frame_top", uv_mode="full"))
+    e.append(box("hrt_dm_c2", (-7.0, 15.15, 11.0), (23.0, 15.75, 23.0), "frame_top", uv_mode="full"))
+    e.append(box("hrt_dm_c3", (-7.0, 15.17, 5.0), (5.0, 15.73, 11.0), "frame_top", uv_mode="full"))
+    e.append(box("hrt_dm_c4", (11.0, 15.17, 5.0), (23.0, 15.73, 11.0), "frame_top", uv_mode="full"))
+    # Central shaft bearing collar (leaves 5.8..10.2 open for incoming 4x4 drive shaft!)
+    e.append(box("hrt_brg_n", (4.0, 14.8, 4.0), (12.0, 16.0, 5.8), "flange_top", uv_mode="full"))
+    e.append(box("hrt_brg_s", (4.0, 14.8, 10.2), (12.0, 16.0, 12.0), "flange_top", uv_mode="full"))
+    e.append(box("hrt_brg_w", (4.0, 14.8, 5.8), (5.8, 16.0, 10.2), "flange_top", uv_mode="full"))
+    e.append(box("hrt_brg_e", (10.2, 14.8, 5.8), (12.0, 16.0, 10.2), "flange_top", uv_mode="full"))
+    # Brass bearing ring rim dots
+    e.append(box("hrt_brg_br1", (4.2, 15.75, 4.2), (11.8, 16.0, 4.8), "brass", uv_mode="full"))
+    e.append(box("hrt_brg_br2", (4.2, 15.75, 11.2), (11.8, 16.0, 11.8), "brass", uv_mode="full"))
+
+    # Top feed hopper mouth ring (positioned at roaster.py drop zone x~20.8, z~8!)
+    e.append(box("hrt_hop_n", (16.4, 15.2, 3.6), (25.2, 16.0, 4.8), "brass", uv_mode="full"))
+    e.append(box("hrt_hop_s", (16.4, 15.2, 11.2), (25.2, 16.0, 12.4), "brass", uv_mode="full"))
+    e.append(box("hrt_hop_w", (16.4, 15.2, 4.8), (17.6, 16.0, 11.2), "brass", uv_mode="full"))
+    e.append(box("hrt_hop_e", (24.0, 15.2, 4.8), (25.2, 16.0, 11.2), "brass", uv_mode="full"))
+    # Dark hopper throat inside ring
+    e.append(box("hrt_hop_in", (17.6, 15.2, 4.8), (24.0, 15.35, 11.2), "inner", uv_mode="full"))
+
+    # Gas pipe flanges on LEFT (x=-16), RIGHT (x=32), and BACK (z=-16) at y=8 beside the openings!
+    e.append(box("hrt_gas_w", (-16.0, 5.0, 18.2), (-14.4, 11.0, 24.2),
+                 {"west": "port_face", "default": "flange"}, uv_mode="full"))
+    e.append(box("hrt_gas_e", (30.4, 5.0, 18.2), (32.0, 11.0, 24.2),
+                 {"east": "port_face", "default": "flange"}, uv_mode="full"))
+    e.append(box("hrt_gas_n", (18.2, 5.0, -16.0), (24.2, 11.0, -14.4),
+                 {"north": "port_face", "default": "flange"}, uv_mode="full"))
+    return e
+
+
+def build_hearth_roaster_middle():
+    """Storeys 1 & 2: seamless repeating open-arched masonry drum bound with riveted hoops."""
+    e = []
+    _hr_oct_floor(e, "hrm", 0.0, 2.0, "inner", "hood", grated_center=False)
+    _hr_storey_shell(e, "hrm")
+    return e
+
+
+def build_hearth_roaster_base():
+    """Storey 3 (on ground): grated burner opening in center floor, heavy base ring + feet,
+    and front discharge chute within z=32."""
+    e = []
+    _hr_oct_floor(e, "hrb", 0.0, 2.0, "inner", "hood", grated_center=True)
+    _hr_storey_shell(e, "hrb", sill_y=1.6, hoop_bot_y0=0.0, hoop_bot_y1=2.2, arch_top=13.0)
+
+    # Heavy corner anchor footpads seating the furnace cleanly on the ground (y=0..1.4)
+    for idx, (fx, fz) in enumerate(((-15.5, -15.5), (-15.5, 27.5), (27.5, -15.5), (27.5, 27.5))):
+        e.append(box(f"hrb_pad_{idx}", (fx, 0.0, fz), (fx + 4.0, 1.4, fz + 4.0), "flange_top", uv_mode="full"))
+
+    # Front discharge chute (mouth within z=32; clear of spinning arms at z<=27.8!)
+    e.append(box("hrb_ch_bed", (2.0, 3.6, 27.8), (14.0, 4.6, 32.0),
+                 {"up": "inner", "down": "hood", "south": "brass", "default": "endp"},
+                 rot=(8, 4.6, 27.8, "x", 22.5), uv_mode="full"))
+    e.append(box("hrb_ch_wl", (1.2, 2.0, 28.2), (2.2, 6.2, 32.0), "hood", uv_mode="full"))
+    e.append(box("hrb_ch_wr", (13.8, 2.0, 28.2), (14.8, 6.2, 32.0), "hood", uv_mode="full"))
+    e.append(box("hrb_ch_lip", (2.0, 2.2, 31.2), (14.0, 2.95, 32.0), "brass", uv_mode="full"))
+    return e
+
+
+def _hr_bed_disc(prefix, tex):
+    """Exact same geometry for hearth_roaster_bed and hearth_roaster_embers:
+    regular flat-faced octagonal ore layer disc within radius 21 (apothem 19.2, r=20.8), y=2.04..3.0.
+    Staggered by 0.02 in Y so zero z-fighting and zero pointy vertices facing archways!"""
+    e = []
+    e.append(box(f"{prefix}_a", (-11.2, 2.04, 0.0), (27.2, 3.00, 16.0), tex, uv_mode="full"))
+    e.append(box(f"{prefix}_b", (0.0, 2.05, -11.2), (16.0, 2.99, 27.2), tex, uv_mode="full"))
+    e.append(box(f"{prefix}_c", (-11.2, 2.06, 0.0), (27.2, 2.98, 16.0), tex,
+                 rot=(8, 8, 8, "y", 45), uv_mode="full"))
+    e.append(box(f"{prefix}_d", (0.0, 2.07, -11.2), (16.0, 2.97, 27.2), tex,
+                 rot=(8, 8, 8, "y", 45), uv_mode="full"))
+    return e
+
+
+def build_hearth_roaster_bed():
+    return _hr_bed_disc("hrd", "bed")
+
+
+def build_hearth_roaster_embers():
+    return _hr_bed_disc("hre", "embers")
+
+
+def build_hearth_roaster_arms():
+    """Hollow cast-iron upright shaft (5.2 thick, y=0..16 seamless across storeys),
+    two opposite rabble arms reaching radius 19.8, 5 slanting plough blades per arm down to y=3.2."""
+    e = []
+    # Central shaft (seamless y=0..16!)
+    e.append(box("hra_sh_a", (5.4, 0.0, 5.4), (10.6, 16.0, 10.6), "frame", uv_mode="full"))
+    e.append(box("hra_sh_b", (5.45, 0.05, 5.45), (10.55, 15.95, 10.55), "gear",
+                 rot=(8, 8, 8, "y", 45), uv_mode="full"))
+    # Brass storey coupling collars near top and bottom of shaft
+    e.append(box("hra_col_b", (4.9, 0.4, 4.9), (11.1, 1.3, 11.1), "brass", uv_mode="full"))
+    e.append(box("hra_col_t", (4.9, 14.7, 4.9), (11.1, 15.6, 11.1), "brass", uv_mode="full"))
+    # Central rabble-arm socket hub boss
+    e.append(box("hra_hub", (4.4, 6.2, 5.6), (11.6, 9.8, 10.4), "endp", uv_mode="full"))
+
+    # Two opposite rabble arms along X reaching radius 19.6 (x=-11.6..27.6, clears walls r>=22!)
+    e.append(box("hra_arm_l", (-11.6, 7.2, 6.9), (4.4, 9.1, 9.1), "endp", uv_mode="full"))
+    e.append(box("hra_arm_r", (11.6, 7.2, 6.9), (27.6, 9.1, 9.1), "endp", uv_mode="full"))
+    # Brass end caps on rabble arms
+    e.append(box("hra_cap_l", (-11.8, 7.0, 6.7), (-11.2, 9.3, 9.3), "brass", uv_mode="full"))
+    e.append(box("hra_cap_r", (27.2, 7.0, 6.7), (27.8, 9.3, 9.3), "brass", uv_mode="full"))
+
+    # 5 slanting cast-iron plough blades per arm reaching down to y=3.2 (clears ore bed y=3.0!)
+    for idx, bx in enumerate((-10.0, -6.5, -3.0, 0.5, 3.2)):
+        e.append(box(f"hra_pl_l_{idx}", (bx - 0.5, 3.2, 6.1), (bx + 0.5, 7.4, 9.9), "frame",
+                     rot=(bx, 5.3, 8.0, "y", 22.5), uv_mode="full"))
+    for idx, bx in enumerate((12.8, 15.5, 19.0, 22.5, 26.0)):
+        e.append(box(f"hra_pl_r_{idx}", (bx - 0.5, 3.2, 6.1), (bx + 0.5, 7.4, 9.9), "frame",
+                     rot=(bx, 5.3, 8.0, "y", -22.5), uv_mode="full"))
+    return e
+
+
+def build_hearth_roaster_item(top_els, mid_els, base_els, embers_els, arms_els):
+    # Stack 4 storeys (y=0..64) scaled by 1/4 centered into (8, 8, 8)
+    s = 0.25
+    els = []
+    # Storeys from bottom (0) to top (3)
+    for i, src in enumerate((base_els, mid_els, mid_els, top_els)):
+        st = _translate_elements(src, 0, i * 16, 0)
+        els += _scale_translate_elements(st, s, s, s, 8, 0, 8, 8, 0, 8, f"s{i}")
+        # Add glowing embers disc on each storey so item icon reads unmistakably as a hot roaster!
+        em = _translate_elements(embers_els, 0, i * 16, 0)
+        els += _scale_translate_elements(em, s, s, s, 8, 0, 8, 8, 0, 8, f"em{i}")
+    # Include unrotated arms on alternate storeys (0 and 2) so blades are visible cleanly
+    for i in (0, 2):
+        ar = _translate_elements([a for a in arms_els if a["name"].startswith(("hra_sh_", "hra_arm_"))], 0, i * 16, 0)
+        els += _scale_translate_elements(ar, s, s, s, 8, 0, 8, 8, 0, 8, f"ar{i}")
+    return els
+
+
 def main():
     # 1. Jaw crusher
     jc_frame = build_jaw_crusher_frame()
@@ -1376,6 +1639,22 @@ def main():
     write_model("drum_filter_pinion", DF_TEX, df_pinion)
     write_model("drum_filter_item", DF_TEX, df_item, display=ITEM_DISPLAY_LARGE)
 
+    # 5. Multiple hearth roaster (4 storeys)
+    hr_top = build_hearth_roaster_top()
+    hr_mid = build_hearth_roaster_middle()
+    hr_base = build_hearth_roaster_base()
+    hr_bed = build_hearth_roaster_bed()
+    hr_embers = build_hearth_roaster_embers()
+    hr_arms = build_hearth_roaster_arms()
+    hr_item = build_hearth_roaster_item(hr_top, hr_mid, hr_base, hr_embers, hr_arms)
+    write_model("hearth_roaster_top", HR_TEX, hr_top)
+    write_model("hearth_roaster_middle", HR_TEX, hr_mid)
+    write_model("hearth_roaster_base", HR_TEX, hr_base)
+    write_model("hearth_roaster_bed", HR_TEX, hr_bed)
+    write_model("hearth_roaster_embers", HR_TEX, hr_embers)
+    write_model("hearth_roaster_arms", HR_TEX, hr_arms)
+    write_model("hearth_roaster_item", HR_TEX, hr_item, display=ITEM_DISPLAY_LARGE)
+
     counts = {
         "jaw_crusher_frame": len(jc_frame),
         "jaw_crusher_jaw": len(jc_jaw),
@@ -1397,6 +1676,13 @@ def main():
         "drum_filter_cake": len(df_cake),
         "drum_filter_pinion": len(df_pinion),
         "drum_filter_item": len(df_item),
+        "hearth_roaster_top": len(hr_top),
+        "hearth_roaster_middle": len(hr_mid),
+        "hearth_roaster_base": len(hr_base),
+        "hearth_roaster_bed": len(hr_bed),
+        "hearth_roaster_embers": len(hr_embers),
+        "hearth_roaster_arms": len(hr_arms),
+        "hearth_roaster_item": len(hr_item),
     }
     print(f"Generated {len(counts)} machine models:")
     for k, v in counts.items():

@@ -1691,6 +1691,114 @@ def make_filter_pipe_flanges():
     _make_colored_pipe_flange("filter_flange_filtrate.png", RD_DEEP, RD_MID, RD_HI)
 
 
+# ==============================================================================
+# Multiple Hearth Roaster (Herreshoff Pyrite Furnace)
+# ==============================================================================
+
+
+def make_roaster_brick():
+    """Industrial red-brown refractory masonry brick with soot weathering and crisp recessed mortar."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    RB_MORTAR = hex_rgba("#231915")
+    RB_DEEP = hex_rgba("#4a251a")
+    RB_DARK = hex_rgba("#643222")
+    RB_MID = hex_rgba("#7f412c")
+    RB_HI = hex_rgba("#995238")
+    for y in range(n):
+        row = y // 4
+        ly = y % 4
+        offset = 4 if (row % 2 == 1) else 0
+        for x in range(n):
+            sx = (x + offset) % 16
+            col = sx // 8
+            lx = sx % 8
+            if ly == 3 or lx == 7:
+                v = (hash2(x, y, 701) - 0.5) * 0.14
+                px[x, y] = mix(RB_MORTAR, RB_DEEP, 0.25 + v)
+            else:
+                bid = row * 3 + col * 5
+                bt = hash2(bid, 11, 709)
+                v = (hash2(x, y, 719) - 0.5) * 0.12
+                c = mix(RB_DARK, RB_HI, 0.22 + bt * 0.58 + v)
+                if ly == 0 or lx == 0:
+                    c = mix(c, RB_HI, 0.28)
+                elif ly == 2 or lx == 6:
+                    c = mix(c, RB_DEEP, 0.36)
+                # Subtle furnace soot patchiness
+                if hash2(x // 2, y // 2, 727) > 0.72:
+                    c = mix(c, hex_rgba("#2a1c17"), 0.28)
+                px[x, y] = c
+    save("roaster_brick.png", img)
+
+
+def make_roaster_bed_cold():
+    """Dark cold pyrite ore & iron-oxide cinder bed with sparse metallic brassy pyrite flecks."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            v = hash2(x, y, 733)
+            clump = hash2(x // 2, y // 2, 739)
+            c = mix(hex_rgba("#1c1715"), hex_rgba("#4a3e37"), clump * 0.65 + v * 0.35)
+            # Sparse unburned brass-gold pyrite specks
+            if v > 0.90:
+                c = mix(c, hex_rgba("#a88b3a"), 0.72)
+            elif v < 0.12:
+                c = mix(c, hex_rgba("#6a3b2a"), 0.45)  # reddish ferric oxide cinder hint
+            px[x, y] = c
+    save("roaster_bed_cold.png", img)
+
+
+def make_roaster_bed_embers():
+    """Incandescent roasting pyrite bed (deep red/orange glowing veins on black cinder, NOT plain magma)."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            # Smooth branching glowing patch field with sharp dark charred islands
+            f1 = math.sin(x * 0.62 + y * 0.45) * 0.5 + 0.5
+            f2 = math.cos(x * 0.41 - y * 0.73 + 1.2) * 0.5 + 0.5
+            n1 = hash2(x // 2, y // 2, 743)
+            n2 = hash2(x, y, 751)
+            heat = f1 * 0.36 + f2 * 0.34 + n1 * 0.22 + (n2 - 0.5) * 0.22
+            if heat < 0.46:
+                # Cool black/dark-charred cinder crust (leaves strong dark contrast!)
+                px[x, y] = mix(hex_rgba("#160d09"), hex_rgba("#2d160e"), max(0.0, heat / 0.46))
+            elif heat < 0.66:
+                # Deep smouldering cherry red
+                t = (heat - 0.46) / 0.20
+                px[x, y] = mix(hex_rgba("#521208"), hex_rgba("#b8290b"), t)
+            elif heat < 0.84:
+                # Fiery roasting orange
+                t = (heat - 0.66) / 0.18
+                px[x, y] = mix(hex_rgba("#d4470c"), hex_rgba("#f58319"), t)
+            else:
+                # Sparse golden-amber hotspots
+                t = min(1.0, (heat - 0.84) / 0.16)
+                px[x, y] = mix(hex_rgba("#ff9f24"), hex_rgba("#ffe07d"), t)
+    save("roaster_bed_embers.png", img)
+
+
+def make_roaster_grate():
+    """Cutout cast-iron burner grate (alpha-0 slots) for center of base hearth floor."""
+    n = 16
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            b = min(x, y, n - 1 - x, n - 1 - y)
+            if b <= 1:
+                px[x, y] = IR_HI if (x <= 1 or y <= 1) else IR_DEEP
+            elif x % 4 == 0 or y in (7, 8):
+                v = (hash2(x, y, 757) - 0.5) * 0.10
+                px[x, y] = mix(IR_DEEP, IR_MID, 0.55 + v)
+    save("roaster_grate.png", img)
+
+
 def main():
     make_electrolyzer()
     make_settling_basin()
@@ -1750,6 +1858,10 @@ def main():
     make_filter_cloth_seam()
     make_filter_cake()
     make_filter_pipe_flanges()
+    make_roaster_brick()
+    make_roaster_bed_cold()
+    make_roaster_bed_embers()
+    make_roaster_grate()
     print("Generated machine textures in", TEX)
 
 
