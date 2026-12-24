@@ -77,14 +77,15 @@ public class RotaryKilnRenderer extends SafeBlockEntityRenderer<RotaryKilnBlockE
 			DrumMillRenderer.renderRollers(state, ms, solid, turn, lights[i]);
 			ms.popPose();
 		}
-		ms.pushPose();
-		ms.translate(-.5, -.5 + middle * Mth.sin(TILT * Mth.DEG_TO_RAD), -.5);
-		CachedBuffers.partial(FEED, state).light(lights[0]).renderInto(ms, solid);
-		ms.popPose();
 		// tilt about the middle, front end down
 		ms.translate(0, 0, middle);
 		ms.mulPose(Axis.XP.rotationDegrees(TILT));
 		ms.translate(0, 0, -middle);
+		// the hood leans with the tube, so that its seal lies flat against the end
+		ms.pushPose();
+		ms.translate(-.5, -.5, -.5 + .15 / 16);
+		CachedBuffers.partial(FEED, state).light(lights[0]).renderInto(ms, solid);
+		ms.popPose();
 		ms.pushPose();
 		ms.mulPose(Axis.ZP.rotation(turn));
 		int glow = LightTexture.pack(Mth.clamp((be.getTemperature() - 200) / 45, 0, 15), 0);
