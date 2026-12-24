@@ -50,27 +50,27 @@
 |---|---|---|
 | 氯化铵 `ammonium_chloride` | `textures/item/ammonium_chloride.png`；固体通用模板按物种着色 | 临时站位 |
 | 氯化铵晶粒 `ammonium_chloride_grain` | `textures/item/ammonium_chloride_grain.png`；晶粒模板按物种着色 | 临时站位 |
-| 铵离子试纸 `ammonium_paper` | `textures/item/ammonium_paper.png`；试纸模板 / 指示色 | 临时站位 |
-| 氯化钡试纸 `barium_chloride_paper` | `textures/item/barium_chloride_paper.png`；试纸模板 / 指示色 | 临时站位 |
+| 铵离子试纸 `ammonium_paper` | `textures/item/ammonium_paper.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成 | Helium 稿（2026-12-24，待用户验收） |
+| 氯化钡试纸 `barium_chloride_paper` | `textures/item/barium_chloride_paper.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成 | Helium 稿（2026-12-24，待用户验收） |
 | 氯化钙 `calcium_chloride` | `textures/item/calcium_chloride.png`；固体通用模板按物种着色 | 临时站位 |
 | 氯化钙晶粒 `calcium_chloride_grain` | `textures/item/calcium_chloride_grain.png`；晶粒模板按物种着色 | 临时站位 |
-| 碱式碳酸铜 `copper_carbonate` | `textures/item/copper_carbonate.png`；固体通用模板按物种着色 | 临时站位 |
-| 样品瓶 `fluid_vial` | `textures/item/fluid_vial.png`；脚本生成的物品图案 | 临时站位 |
-| fluid_vial_mask `fluid_vial_mask` | `textures/item/fluid_vial_mask.png`；采样瓶液体蒙版，与 fluid_vial 一起验收 | 临时站位 |
-| 石膏 `gypsum` | `textures/item/gypsum.png`；固体通用模板按物种着色 | 临时站位 |
-| 硬度试纸 `hardness_paper` | `textures/item/hardness_paper.png`；试纸模板 / 指示色 | 临时站位 |
-| 有效氯试纸 `hypochlorite_paper` | `textures/item/hypochlorite_paper.png`；试纸模板 / 指示色 | 临时站位 |
-| 石灰石 `limestone` | `textures/item/limestone.png`；固体通用模板按物种着色 | 临时站位 |
-| 石蕊试纸 `litmus_paper` | `textures/item/litmus_paper.png`；试纸模板 / 指示色 | 临时站位 |
+| 碱式碳酸铜 `copper_carbonate` | `textures/item/copper_carbonate.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成 | Helium 稿（2026-12-24，待用户验收） |
+| 样品瓶 `fluid_vial` | `textures/item/fluid_vial.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成锥形瓶轮廓 | Helium 稿（2026-12-24，待用户验收） |
+| fluid_vial_mask `fluid_vial_mask` | `textures/item/fluid_vial_mask.png`；锥形瓶液体蒙版，与 `fluid_vial` 一起验收 | Helium 稿（2026-12-24，待用户验收） |
+| 石膏 `gypsum` | `textures/item/gypsum.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成片状石膏晶体 | Helium 稿（2026-12-24，待用户验收） |
+| 硬度试纸 `hardness_paper` | `textures/item/hardness_paper.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成双色指示区 | Helium 稿（2026-12-24，待用户验收） |
+| 有效氯试纸 `hypochlorite_paper` | `textures/item/hypochlorite_paper.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成 | Helium 稿（2026-12-24，待用户验收） |
+| 石灰石 `limestone` | `textures/item/limestone.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成层理灰岩块 | Helium 稿（2026-12-24，待用户验收） |
+| 石蕊试纸 `litmus_paper` | `textures/item/litmus_paper.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成红紫蓝分区 | Helium 稿（2026-12-24，待用户验收） |
 | 氯化镁 `magnesium_chloride` | `textures/item/magnesium_chloride.png`；固体通用模板按物种着色 | 临时站位 |
 | 氯化镁晶粒 `magnesium_chloride_grain` | `textures/item/magnesium_chloride_grain.png`；晶粒模板按物种着色 | 临时站位 |
-| 混合盐渣 `mixed_residue` | `textures/item/mixed_residue.png`；脚本生成的物品图案 | 临时站位 |
-| 酚酞试纸 `phenolphthalein_paper` | `textures/item/phenolphthalein_paper.png`；试纸模板 / 指示色 | 临时站位 |
-| 氯化钾 `potassium_chloride` | `textures/item/potassium_chloride.png`；固体通用模板按物种着色 | 临时站位 |
-| 氯化钾晶粒 `potassium_chloride_grain` | `textures/item/potassium_chloride_grain.png`；晶粒模板按物种着色 | 临时站位 |
-| 生石灰 `quicklime` | `textures/item/quicklime.png`；固体通用模板按物种着色 | 临时站位 |
-| 岩盐 `rock_salt` | `textures/item/rock_salt.png`；固体通用模板按物种着色 | 临时站位 |
-| 粗海盐 `raw_salt`、洗涤海盐 `washed_salt` | `textures/item/`；由岩盐贴图调色 | 临时站位 |
+| 混合盐渣 `mixed_residue` | `textures/item/mixed_residue.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成描边盐渣块 | Helium 稿（2026-12-24，待用户验收） |
+| 酚酞试纸 `phenolphthalein_paper` | `textures/item/phenolphthalein_paper.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成 | Helium 稿（2026-12-24，待用户验收） |
+| 氯化钾 `potassium_chloride` | `textures/item/potassium_chloride.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成浅粉菱形钾盐晶 | Helium 稿（2026-12-24，待用户验收） |
+| 氯化钾晶粒 `potassium_chloride_grain` | `textures/item/potassium_chloride_grain.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成 | Helium 稿（2026-12-24，待用户验收） |
+| 生石灰 `quicklime` | `textures/item/quicklime.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成多孔熟料块 | Helium 稿（2026-12-24，待用户验收） |
+| 岩盐 `rock_salt` | `textures/item/rock_salt.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成立方岩盐晶 | Helium 稿（2026-12-24，待用户验收） |
+| 粗海盐 `raw_salt`、洗涤海盐 `washed_salt` | `textures/item/`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）分别生成湿结盐块与结晶盐堆 | Helium 稿（2026-12-24，待用户验收） |
 | 转鼓刮片机 `drum_flaker` | `models/block/drum_flaker*.json`、`textures/block/drum_flaker_drum.png`，其余借用 Create 与原版贴图 | 临时站位 |
 | 旋转喷淋器 `sprayer` | `models/block/sprayer*.json`、`textures/block/sprayer_*.png`、`pipe_flange_face.png`，由 `tools/gen_machine_textures.py` 生成 | 重做稿（2026-12-23，待用户验收） |
 | 盐酸合成炉 `acid_synthesizer` | `models/block/acid_synthesizer_*.json`、`textures/block/acid_*.png`、`chlorine_flame*.png`、`copper_band.png`，同上脚本 | 重做稿（2026-12-23，待用户验收） |
@@ -79,15 +79,17 @@
 | 转鼓过滤机 `drum_filter` | `models/block/drum_filter*.json`、`textures/block/filter_*.png`，由 `tools/gen_solids_models.py` 与 `tools/gen_machine_textures.py` 生成 | Helium 稿（2026-12-24，待用户验收） |
 | 多层焙烧炉 `hearth_roaster` | `models/block/hearth_roaster_*.json`、`textures/block/roaster_*.png`，同上两个脚本 | Helium 稿（2026-12-24，待用户验收） |
 | 盐耙 `salt_rake` | `models/block/salt_rake.json`，借用 Create 与原版贴图 | 临时站位 |
-| 岩盐晶粒 `rock_salt_grain` | `textures/item/rock_salt_grain.png`；晶粒模板按物种着色 | 临时站位 |
-| 硝酸银试纸 `silver_nitrate_paper` | `textures/item/silver_nitrate_paper.png`；试纸模板 / 指示色 | 临时站位 |
-| 熟石灰 `slaked_lime` | `textures/item/slaked_lime.png`；固体通用模板按物种着色 | 临时站位 |
-| 纯碱 `soda_ash` | `textures/item/soda_ash.png`；固体通用模板按物种着色 | 临时站位 |
-| 重碱 `sodium_bicarbonate` | `textures/item/sodium_bicarbonate.png`；固体通用模板按物种着色 | 临时站位 |
-| 硫磺 `sulfur` | `textures/item/sulfur.png`；固体通用模板按物种着色 | 临时站位 |
-| 温度调试棒 `temperature_debug` | `textures/item/temperature_debug.png`；调试物品贴图，单独保留登记 | 临时站位 |
+| 岩盐晶粒 `rock_salt_grain` | `textures/item/rock_salt_grain.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成 | Helium 稿（2026-12-24，待用户验收） |
+| 硝酸银试纸 `silver_nitrate_paper` | `textures/item/silver_nitrate_paper.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成 | Helium 稿（2026-12-24，待用户验收） |
+| 熟石灰 `slaked_lime` | `textures/item/slaked_lime.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成 | Helium 稿（2026-12-24，待用户验收） |
+| 纯碱 `soda_ash` | `textures/item/soda_ash.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成平顶白粉堆 | Helium 稿（2026-12-24，待用户验收） |
+| 重碱 `sodium_bicarbonate` | `textures/item/sodium_bicarbonate.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成高尖白粉堆 | Helium 稿（2026-12-24，待用户验收） |
+| 硫磺 `sulfur` | `textures/item/sulfur.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成不规则黄色晶体 | Helium 稿（2026-12-24，待用户验收） |
+| 温度调试棒 `temperature_debug` | `textures/item/temperature_debug.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成玻璃温度计（创造栏已隐藏） | Helium 稿（2026-12-24，待用户验收） |
 | 五氧化二钒催化剂 `vanadium_pentoxide` | `textures/item/vanadium_pentoxide.png`；固体通用模板按物种着色 | 临时站位 |
-| 广泛pH试纸 `wide_ph_paper` | `textures/item/wide_ph_paper.png`；试纸模板 / 指示色 | 临时站位 |
+| 广泛 pH 试纸 `wide_ph_paper` | `textures/item/wide_ph_paper.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成五段比色条 | Helium 稿（2026-12-24，待用户验收） |
+| 漂白粉 `bleaching_powder` | `textures/item/bleaching_powder.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成绑口麻袋与浅青标签 | Helium 稿（2026-12-24，待用户验收） |
+| 碳酸镁 / 氢氧化镁 / 氢氧化铁 / 氢氧化亚铁 / 氢氧化铜及其晶粒、十水碳酸钠及晶粒、石膏/石灰石/生石灰/熟石灰/纯碱/重碱/硫磺/碱式碳酸铜晶粒 | `textures/item/*.png`；由 `tools/gen_tab_icons.py`（经 `gen_species.py`）生成差异化形体 | Helium 稿（2026-12-24，待用户验收） |
 
 ## 物品外观补充（动态桶与方块物品）
 
