@@ -24,6 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -50,7 +51,7 @@ public class DrumMillBlockEntity extends KineticBlockEntity {
 		NO_ROTATION, EMPTY, BLOCKED, RUNNING
 	}
 
-	private final ItemStackHandler feed = new ItemStackHandler(1) {
+	protected final ItemStackHandler feed = new ItemStackHandler(1) {
 		@Override
 		protected void onContentsChanged(int slot) {
 			setChanged();
@@ -62,19 +63,23 @@ public class DrumMillBlockEntity extends KineticBlockEntity {
 		}
 	};
 	private final LazyOptional<IItemHandler> feedPort = LazyOptional.of(FeedPort::new);
-	private ItemStack charge = ItemStack.EMPTY;
+	protected ItemStack charge = ItemStack.EMPTY;
 	private final List<ItemStack> ground = new ArrayList<>();
-	private double progress;
+	protected double progress;
 	private double pour;
 	private int ticks;
 	private Status status = Status.EMPTY;
 
 	public DrumMillBlockEntity(BlockPos pos, BlockState state) {
-		super(AllBlockEntities.DRUM_MILL.get(), pos, state);
+		this(AllBlockEntities.DRUM_MILL.get(), pos, state);
+	}
+
+	protected DrumMillBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+		super(type, pos, state);
 	}
 
 	public Direction front() {
-		return getBlockState().getValue(DrumMillBlock.HORIZONTAL_FACING);
+		return getBlockState().getValue(LargeDrumBlock.HORIZONTAL_FACING);
 	}
 
 	private DrumMillBlock mill() {
@@ -90,7 +95,7 @@ public class DrumMillBlockEntity extends KineticBlockEntity {
 	}
 
 	@Nullable
-	private ProcessingRecipe<?> recipeFor(ItemStack stack) {
+	protected ProcessingRecipe<?> recipeFor(ItemStack stack) {
 		if (level == null || stack.isEmpty()) return null;
 		for (var recipe : level.getRecipeManager().getAllRecipesFor(AllRecipeTypes.CRUSHING.getType())) {
 			if (!(recipe instanceof ProcessingRecipe<?> crushing) || !recipe.getId().getNamespace().equals(ChemicalAddon.MODID)
@@ -133,7 +138,7 @@ public class DrumMillBlockEntity extends KineticBlockEntity {
 		}
 		// the next batch waits for the last to be poured out
 		if ((progress += pace) >= Math.max(1, recipe.getProcessingDuration()) && ground.isEmpty()) {
-			for (int i = 0; i < charge.getCount(); i++) for (ItemStack made : recipe.rollResults()) {
+			for (int i = 0; i < charge.getCount(); i++) for (ItemStack made : results(recipe)) {
 				ItemStack same = ground.stream().filter(g -> ItemStack.isSameItemSameTags(g, made)).findFirst().orElse(null);
 				if (same != null) same.grow(made.getCount());
 				else ground.add(made.copy());
@@ -143,7 +148,17 @@ public class DrumMillBlockEntity extends KineticBlockEntity {
 		return Status.RUNNING;
 	}
 
-	private Vec3 mouth() {
+	protected List<ItemStack> results(ProcessingRecipe<?> recipe) {
+		return recipe.rollResults();
+	}
+
+	/** Lang key of the goggle line for a status. */
+	protected String statusKey(Status status) {
+		return "drum_mill." + status.name().toLowerCase(Locale.ROOT) + (status == Status.EMPTY ? mill().isFine() ? "_ball" : "_rod" : "");
+	}
+
+	/** Where the product comes out. */
+	protected Vec3 mouth() {
 		return Vec3.atCenterOf(worldPosition).add(Vec3.atLowerCornerOf(front().getNormal()).scale(mill().depth() - .5 + .3)).add(0, -.7, 0);
 	}
 
@@ -254,8 +269,7 @@ public class DrumMillBlockEntity extends KineticBlockEntity {
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 		tooltip.add(Component.literal(" ").append(getBlockState().getBlock().getName()));
-		tooltip.add(Component.literal(" ").append(Component.translatable("goggles.chemicaladdon.drum_mill."
-			+ status.name().toLowerCase(Locale.ROOT) + (status == Status.EMPTY ? mill().isFine() ? "_ball" : "_rod" : "")))
+		tooltip.add(Component.literal(" ").append(Component.translatable("goggles.chemicaladdon." + statusKey(status)))
 			.withStyle(status == Status.RUNNING ? ChatFormatting.GREEN : ChatFormatting.RED));
 		ItemStack waiting = feed.getStackInSlot(0);
 		if (!waiting.isEmpty()) tooltip.add(Component.literal(" ").append(waiting.getHoverName()).append(" x" + (waiting.getCount() + charge.getCount()))

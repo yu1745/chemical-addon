@@ -33,6 +33,9 @@ public class ChemicalAddonJei implements IModPlugin {
 		info(registration, AllBlocks.ROTARY_KILN.get(), "rotary_kiln");
 		info(registration, AllBlocks.BALL_MILL.get(), "ball_mill");
 		info(registration, AllBlocks.ROD_MILL.get(), "rod_mill");
+		info(registration, AllBlocks.JAW_CRUSHER.get(), "jaw_crusher");
+		info(registration, AllBlocks.VIBRATING_SCREEN.get(), "vibrating_screen");
+		info(registration, AllBlocks.BUCKET_ELEVATOR.get(), "bucket_elevator");
 		info(registration, AllBlocks.SPRAYER.get(), "sprayer");
 		info(registration, AllBlocks.ACID_SYNTHESIZER.get(), "acid_synthesizer");
 		info(registration, AllBlocks.GAS_DISTRIBUTOR.get(), "bleach");

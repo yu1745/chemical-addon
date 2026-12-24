@@ -161,7 +161,7 @@ public class KilnGameTests {
 	}
 
 	/** Loose items anywhere near, with positions relative to the test. */
-	private static String strays(GameTestHelper helper) {
+	static String strays(GameTestHelper helper) {
 		BlockPos zero = helper.absolutePos(BlockPos.ZERO);
 		return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(zero).inflate(60)).stream()
 			.map(e -> e.getItem() + String.format("@%.1f,%.1f,%.1f", e.getX() - zero.getX(), e.getY() - zero.getY(), e.getZ() - zero.getZ())).toList().toString();

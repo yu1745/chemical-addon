@@ -80,6 +80,12 @@ public class ChemicalAddonClient {
 		BlockEntityRenderers.register(AllBlockEntities.SPRAYER.get(), com.yu1745.chemicaladdon.reactor.SprayerRenderer::new);
 		com.yu1745.chemicaladdon.reactor.DrumMillRenderer.init();
 		BlockEntityRenderers.register(AllBlockEntities.DRUM_MILL.get(), com.yu1745.chemicaladdon.reactor.DrumMillRenderer::new);
+		com.yu1745.chemicaladdon.reactor.JawCrusherRenderer.init();
+		BlockEntityRenderers.register(AllBlockEntities.JAW_CRUSHER.get(), com.yu1745.chemicaladdon.reactor.JawCrusherRenderer::new);
+		com.yu1745.chemicaladdon.reactor.BucketElevatorRenderer.init();
+		BlockEntityRenderers.register(AllBlockEntities.BUCKET_ELEVATOR.get(), com.yu1745.chemicaladdon.reactor.BucketElevatorRenderer::new);
+		com.yu1745.chemicaladdon.reactor.VibratingScreenRenderer.init();
+		BlockEntityRenderers.register(AllBlockEntities.VIBRATING_SCREEN.get(), com.yu1745.chemicaladdon.reactor.VibratingScreenRenderer::new);
 		com.yu1745.chemicaladdon.reactor.RotaryKilnRenderer.init();
 		BlockEntityRenderers.register(AllBlockEntities.ROTARY_KILN.get(), com.yu1745.chemicaladdon.reactor.RotaryKilnRenderer::new);
 		com.yu1745.chemicaladdon.reactor.DrumFlakerRenderer.init();

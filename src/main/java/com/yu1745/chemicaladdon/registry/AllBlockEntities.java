@@ -146,6 +146,21 @@ public class AllBlockEntities {
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.source.AcidSynthesizerBlockEntity::new, AllBlocks.ACID_SYNTHESIZER.get())
 					.build(null));
 
+	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.VibratingScreenBlockEntity>> VIBRATING_SCREEN =
+			REGISTER.register("vibrating_screen",
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.VibratingScreenBlockEntity::new, AllBlocks.VIBRATING_SCREEN.get())
+					.build(null));
+
+	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.BucketElevatorBlockEntity>> BUCKET_ELEVATOR =
+			REGISTER.register("bucket_elevator",
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.BucketElevatorBlockEntity::new, AllBlocks.BUCKET_ELEVATOR.get())
+					.build(null));
+
+	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.JawCrusherBlockEntity>> JAW_CRUSHER =
+			REGISTER.register("jaw_crusher",
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.JawCrusherBlockEntity::new, AllBlocks.JAW_CRUSHER.get())
+					.build(null));
+
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.DrumMillBlockEntity>> DRUM_MILL =
 			REGISTER.register("drum_mill",
 				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.DrumMillBlockEntity::new, AllBlocks.BALL_MILL.get(), AllBlocks.ROD_MILL.get())
@@ -153,7 +168,8 @@ public class AllBlockEntities {
 
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.LargeGearCasingBlock.Entity>> LARGE_GEAR_CASING =
 			REGISTER.register("large_gear_casing",
-				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.LargeGearCasingBlock.Entity::new, AllBlocks.LARGE_GEAR_CASING.get())
+				() -> BlockEntityType.Builder.of(com.yu1745.chemicaladdon.reactor.LargeGearCasingBlock.Entity::new, AllBlocks.LARGE_GEAR_CASING.get(),
+					AllBlocks.LARGE_SHAFT_CASING.get())
 					.build(null));
 
 	public static final RegistryObject<BlockEntityType<com.yu1745.chemicaladdon.reactor.LargeCasingBlock.Entity>> LARGE_CASING =

@@ -49,6 +49,11 @@ public class LargeGearCasingBlock extends HorizontalKineticBlock implements IBE<
 	}
 
 	@Override
+	public String getDescriptionId() {
+		return LargeCasingBlock.UNNAMED;
+	}
+
+	@Override
 	public boolean isSmallCog() {
 		return true;
 	}

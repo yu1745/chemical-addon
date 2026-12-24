@@ -37,11 +37,17 @@ public class LargeCasingBlock extends Block implements EntityBlock, LargeCasing 
 	/**
 	 * Core blocks whose machine fills 3 x 3 x {@link #depth()} blocks from the core towards its facing. A ring gear
 	 * runs round the core's own slice; it reaches the outside of the body, so cogwheels beside it drive the machine.
+	 * Machines with {@link #hasCrossShaft()} have a shaft through the core instead, coming out at both sides.
 	 */
 	public interface Core {
 		int depth();
+
+		default boolean hasCrossShaft() {
+			return false;
+		}
 	}
 
+	static final String UNNAMED = "block.chemicaladdon.machine_part";
 	private static final int MAX_DEPTH = 3;
 	/** offset from the core: along its facing, across (0..2 = -1..1, to its clockwise side) and up (0..2 = -1..1) */
 	static final IntegerProperty ALONG = IntegerProperty.create("along", 0, MAX_DEPTH - 1);
@@ -55,6 +61,12 @@ public class LargeCasingBlock extends Block implements EntityBlock, LargeCasing 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(BlockStateProperties.HORIZONTAL_FACING, ALONG, ACROSS, UP);
+	}
+
+	/** Tooltips name the machine, which they learn from the picked item, rather than an unseen part of it. */
+	@Override
+	public String getDescriptionId() {
+		return UNNAMED;
 	}
 
 	/** The gear casings are all in the core's own slice. */
@@ -72,8 +84,11 @@ public class LargeCasingBlock extends Block implements EntityBlock, LargeCasing 
 		Direction front = core.getValue(BlockStateProperties.HORIZONTAL_FACING);
 		BlockState gear = AllBlocks.LARGE_GEAR_CASING.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, front);
 		BlockState base = AllBlocks.LARGE_CASING.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, front);
+		boolean shaft = ((Core) core.getBlock()).hasCrossShaft();
 		for (int along = 0; along < ((Core) core.getBlock()).depth(); along++) for (int across = 0; across < 3; across++) for (int up = 0; up < 3; up++)
-			if (along == 0 && (across == 1) != (up == 1)) casing.accept(gear.setValue(ACROSS, across).setValue(UP, up));
+			if (shaft && along == 0 && across != 1 && up == 1) casing.accept(AllBlocks.LARGE_SHAFT_CASING.get().defaultBlockState()
+				.setValue(BlockStateProperties.HORIZONTAL_FACING, front).setValue(ACROSS, across).setValue(UP, up));
+			else if (!shaft && along == 0 && (across == 1) != (up == 1)) casing.accept(gear.setValue(ACROSS, across).setValue(UP, up));
 			else if (along != 0 || across != 1 || up != 1) casing.accept(base.setValue(ALONG, along).setValue(ACROSS, across).setValue(UP, up));
 	}
 

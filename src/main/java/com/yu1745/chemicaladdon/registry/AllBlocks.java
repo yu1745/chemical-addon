@@ -355,16 +355,66 @@ public class AllBlocks {
 		REGISTRATE.block("large_gear_casing", com.yu1745.chemicaladdon.reactor.LargeGearCasingBlock::new)
 			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion().noLootTable()
 				.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
-			.lang("Ring Gear")
+			.setData(com.tterrag.registrate.providers.ProviderType.LANG, com.tterrag.registrate.util.nullness.NonNullBiConsumer.noop())
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
 			.register();
+
+	/** The part of a large machine's body its cross shaft comes out of. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.LargeShaftCasingBlock> LARGE_SHAFT_CASING =
+		REGISTRATE.block("large_shaft_casing", com.yu1745.chemicaladdon.reactor.LargeShaftCasingBlock::new)
+			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion().noLootTable()
+				.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
+			.setData(com.tterrag.registrate.providers.ProviderType.LANG, com.tterrag.registrate.util.nullness.NonNullBiConsumer.noop())
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
+			.register();
+
+	/** P4: breaks whole rock to lumps, without by-products. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.JawCrusherBlock> JAW_CRUSHER =
+		REGISTRATE.block("jaw_crusher", com.yu1745.chemicaladdon.reactor.JawCrusherBlock::new)
+			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion())
+			.lang("Jaw Crusher")
+			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
+			.item(com.yu1745.chemicaladdon.reactor.LargeDrumItem::new)
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/jaw_crusher_item")))
+			.build()
+			.register();
+
+	/** P4: lifts solids straight up. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.BucketElevatorBlock> BUCKET_ELEVATOR =
+		REGISTRATE.block("bucket_elevator", com.yu1745.chemicaladdon.reactor.BucketElevatorBlock::new)
+			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion())
+			.lang("Bucket Elevator")
+			.blockstate(sections("boot", "middle", "head"))
+			.item()
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/bucket_elevator_item")))
+			.build()
+			.register();
+
+	/** P4: parts grains from lumps. */
+	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.VibratingScreenBlock> VIBRATING_SCREEN =
+		REGISTRATE.block("vibrating_screen", com.yu1745.chemicaladdon.reactor.VibratingScreenBlock::new)
+			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion())
+			.lang("Vibrating Screen")
+			.blockstate(sections("feed", "middle", "outlet"))
+			.item()
+			.model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/vibrating_screen_item")))
+			.build()
+			.register();
+
+	/** Models of a machine's feed end, middle and outlet end, drawn with the front towards south. */
+	private static <T extends com.yu1745.chemicaladdon.reactor.SectionBlock> com.tterrag.registrate.util.nullness.NonNullBiConsumer<com.tterrag.registrate.providers.DataGenContext<net.minecraft.world.level.block.Block, T>, com.tterrag.registrate.providers.RegistrateBlockstateProvider> sections(String feed, String middle, String outlet) {
+		return (ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStates(state -> net.minecraftforge.client.model.generators.ConfiguredModel.builder()
+			.modelFile(prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName() + "_" + (!state.getValue(com.yu1745.chemicaladdon.reactor.SectionBlock.BACK) ? feed
+				: state.getValue(com.yu1745.chemicaladdon.reactor.SectionBlock.FRONT) ? middle : outlet))))
+			.rotationY((int) state.getValue(com.yu1745.chemicaladdon.reactor.SectionBlock.HORIZONTAL_FACING).toYRot()).build());
+	}
 
 	/** Unseen body of the machines three blocks across. */
 	public static final BlockEntry<com.yu1745.chemicaladdon.reactor.LargeCasingBlock> LARGE_CASING =
 		REGISTRATE.block("large_casing", com.yu1745.chemicaladdon.reactor.LargeCasingBlock::new)
 			.properties(p -> p.mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion().noLootTable()
 				.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
-			.lang("Machine Casing")
+			.setData(com.tterrag.registrate.providers.ProviderType.LANG, com.tterrag.registrate.util.nullness.NonNullBiConsumer.noop())
 			.blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getExistingFile(prov.modLoc("block/rotary_kiln"))))
 			.register();
 
