@@ -951,6 +951,382 @@ def build_vibrating_screen_item(feed_els, outlet_els, deck_els):
     return els
 
 
+# ==============================================================================
+# 4. ROTARY DRUM VACUUM FILTER (3x3x3 body, FRAME space -16..32 each way)
+# ==============================================================================
+
+DF_TEX = {
+    "frame": "chemicaladdon:block/heavy_frame_iron",
+    "frame_top": "chemicaladdon:block/heavy_frame_top",
+    "bearing": "chemicaladdon:block/bearing_block",
+    "hood": "chemicaladdon:block/kiln_hood_steel",
+    "inner": "chemicaladdon:block/acid_chimney_inner",
+    "flange": "chemicaladdon:block/acid_flange_side",
+    "flange_top": "chemicaladdon:block/acid_flange_top",
+    "brass": "chemicaladdon:block/acid_brass_trim",
+    "brass_r": "chemicaladdon:block/sprayer_brass",
+    "copper": "chemicaladdon:block/sprayer_pipe_copper",
+    "endp": "chemicaladdon:block/mill_end_plate",
+    "gear": "chemicaladdon:block/ring_gear_iron",
+    "tooth": "chemicaladdon:block/ring_gear_tooth",
+    "roller": "chemicaladdon:block/drum_roller_face",
+    "roller_side": "chemicaladdon:block/drum_roller_side",
+    "cloth": "chemicaladdon:block/filter_cloth",
+    "cloth_seam": "chemicaladdon:block/filter_cloth_seam",
+    "cake": "chemicaladdon:block/filter_cake",
+    "flg_slurry": "chemicaladdon:block/filter_flange_slurry",
+    "flg_water": "chemicaladdon:block/filter_flange_water",
+    "flg_filtrate": "chemicaladdon:block/filter_flange_filtrate",
+    "particle": "chemicaladdon:block/heavy_frame_iron",
+}
+
+
+def build_drum_filter_frame():
+    """Static 3x3x3 frame (x,y,z in -16..32). Drum axis (y=8, z=12); shaft axis (y=8, z=-8).
+    Widely open above the trough so the cloth drum, white cake, sprays and blade are the showpiece."""
+    e = []
+    # --- Heavy foundation bedplate standing on y=-16 ---
+    e.append(box("df_base_l", (-16.0, -16.0, -16.0), (-9.2, -13.6, 32.0),
+                 {"up": "frame_top", "default": "frame"}, uv_mode="full"))
+    e.append(box("df_base_r", (25.2, -16.0, -16.0), (32.0, -13.6, 32.0),
+                 {"up": "frame_top", "default": "frame"}, uv_mode="full"))
+    e.append(box("df_base_b", (-9.2, -16.0, -16.0), (25.2, -13.6, -6.4),
+                 {"up": "frame_top", "default": "frame"}, uv_mode="full"))
+    e.append(box("df_base_f", (-9.2, -16.0, 30.2), (25.2, -13.6, 32.0),
+                 {"up": "frame_top", "default": "frame"}, uv_mode="full"))
+    # Sub-trough floor plate keeping slurry bottom (y=-13) completely enclosed
+    e.append(box("df_vat_floor", (-9.5, -16.0, -6.5), (25.5, -13.5, 30.3),
+                 {"up": "inner", "default": "frame"}, uv_mode="full"))
+    # Corner anchor bolt pads
+    for idx, (px, pz) in enumerate(((-15.5, -15.5), (-15.5, 27.5), (27.5, -15.5), (27.5, 27.5))):
+        e.append(box(f"df_pad_{idx}", (px, -13.6, pz), (px + 4.0, -12.9, pz + 4.0), "flange_top", uv_mode="full"))
+
+    # --- Semicircular steel slurry trough (x=-9.5..25.5, inner radius >= 18.5 around (y=8, z=12)) ---
+    cy, cz = 8.0, 12.0
+    r_in, r_out = 18.6, 20.0
+    half_chord = r_out * math.tan(math.pi / 16) + 0.08
+    # 7 lower arc segments from 112.5 deg (front +Z) through 180 deg (bottom) to 247.5 deg (back -Z)
+    for idx, ang_deg in enumerate((112.5, 135.0, 157.5, 180.0, 202.5, 225.0, 247.5)):
+        card = round(ang_deg / 90.0) * 90 % 360
+        rem = ang_deg - card
+        stagger = 0.02 if idx % 2 == 1 else 0.0
+        tx0, tx1 = -9.5 + stagger, 25.5 - stagger
+        if card == 90:  # front (+Z)
+            f, t = (tx0, cy - half_chord, cz + r_in), (tx1, cy + half_chord, cz + r_out)
+            tex = {"south": "hood", "north": "inner", "default": "frame"}
+        elif card == 180:  # bottom (-Y)
+            f, t = (tx0, cy - r_out, cz - half_chord), (tx1, cy - r_in, cz + half_chord)
+            tex = {"down": "hood", "up": "inner", "default": "frame"}
+        else:  # back (-Z)
+            f, t = (tx0, cy - half_chord, cz - r_out), (tx1, cy + half_chord, cz - r_in)
+            tex = {"north": "hood", "south": "inner", "default": "frame"}
+        rot = (8, cy, cz, "x", rem) if rem != 0 else None
+        e.append(box(f"df_vat_arc_{idx}", f, t, tex, rot=rot, uv_mode="full"))
+
+    # Full-height front/back trough enclosure walls (y=-13.6..2.6) so code-drawn rectangular slurry
+    # box (x=-9..25, y=-13..2, z=-6..30) never pokes out through the curved lower arc!
+    e.append(box("df_vat_bk", (-9.5, -13.6, -7.8), (25.5, 2.6, -6.1),
+                 {"north": "hood", "south": "inner", "up": "flange_top", "default": "frame"}, uv_mode="full"))
+    e.append(box("df_vat_fr", (-9.5, -13.6, 30.1), (25.5, 2.6, 31.6),
+                 {"south": "hood", "north": "inner", "up": "flange_top", "default": "frame"}, uv_mode="full"))
+    # Brass rim trim along top of back trough wall
+    e.append(box("df_vat_br_b", (-9.2, 2.2, -7.9), (25.2, 2.8, -7.1), "brass", uv_mode="full"))
+
+    # Watertight trough end walls enclosing left (x=-10.6..-9.0) & right (x=25.0..26.6)
+    e.append(box("df_vat_wl", (-10.6, -13.6, -7.6), (-9.1, 2.7, 31.4),
+                 {"west": "hood", "east": "inner", "up": "flange_top", "default": "frame"}, uv_mode="full"))
+    e.append(box("df_vat_wr", (25.1, -13.6, -7.6), (26.6, 2.7, 31.4),
+                 {"east": "hood", "west": "inner", "up": "flange_top", "default": "frame"}, uv_mode="full"))
+
+    # Saddle cradle bolsters supporting trough belly down to bedplate
+    for idx, sx in enumerate((-4.0, 7.0, 18.0)):
+        e.append(box(f"df_cradle_{idx}", (sx, -13.5, -2.0), (sx + 2.2, -11.4, 26.0), "endp", uv_mode="full"))
+        e.append(box(f"df_srib_b_{idx}", (sx + 0.1, -13.5, -6.5), (sx + 2.1, -2.0, -4.8), "flange", uv_mode="full"))
+        e.append(box(f"df_srib_f_{idx}", (sx + 0.1, -13.5, 28.8), (sx + 2.1, -2.0, 30.2), "flange", uv_mode="full"))
+
+    # --- Heavy end frames & bearings ---
+    # LEFT SIDE: keep x=-14.2..-10.8 WIDE OPEN so the ring gear & meshing pinion are 100% visible!
+    # Left drum bearing pedestal strictly inside ring gear (x=-10.7..-8.4)
+    e.append(box("df_ped_dl", (-10.7, 2.7, 7.2), (-8.4, 4.6, 16.8), "frame", uv_mode="full"))
+    e.append(box("df_brg_dl", (-10.7, 4.6, 8.2), (-8.4, 11.4, 15.8),
+                 {"west": "bearing", "east": "bearing", "default": "endp"}, uv_mode="full"))
+    e.append(box("df_oil_dl", (-10.1, 11.4, 11.3), (-8.9, 12.6, 12.7), "brass_r", uv_mode="full"))
+
+    # Left outer drive shaft bearing pedestal (x=-15.92..-14.2, inset 0.08 so shaft exits cleanly!)
+    e.append(box("df_ped_sl", (-15.9, -13.6, -12.0), (-14.2, 4.9, -4.0), "frame", uv_mode="full"))
+    e.append(box("df_brg_sl", (-15.92, 4.9, -11.1), (-14.2, 11.1, -4.9),
+                 {"west": "bearing", "east": "bearing", "default": "endp"}, uv_mode="full"))
+    e.append(box("df_oil_sl", (-15.5, 11.1, -8.6), (-14.5, 12.2, -7.4), "brass_r", uv_mode="full"))
+    # Low rear stiffener foot along left outer side clear of ring gear (z=16..31)
+    e.append(box("df_lfoot_f", (-15.6, -13.6, 26.8), (-10.6, 2.7, 30.8), "frame", uv_mode="full"))
+
+    # RIGHT SIDE: beefy drum pedestal (x=25.3..29.6) + rear drive shaft pedestal (x=26.6..31.9)
+    e.append(box("df_ped_dr", (25.3, 2.7, 6.2), (29.6, 4.4, 17.8), "frame", uv_mode="full"))
+    e.append(box("df_ped_dr_leg", (26.6, -13.6, 7.2), (30.8, 2.7, 16.8), "frame", uv_mode="full"))
+    e.append(box("df_brg_dr", (25.3, 4.4, 8.2), (29.2, 11.6, 15.8),
+                 {"west": "bearing", "east": "bearing", "default": "endp"}, uv_mode="full"))
+    e.append(box("df_oil_dr", (26.6, 11.6, 11.3), (27.8, 12.8, 12.7), "brass_r", uv_mode="full"))
+    # Right outer drive shaft bearing pedestal (x=27.0..31.92, inset 0.08 from x=32!)
+    e.append(box("df_ped_sr", (27.0, -13.6, -12.0), (31.8, 4.9, -4.0), "frame", uv_mode="full"))
+    e.append(box("df_brg_sr", (27.0, 4.9, -11.1), (31.92, 11.1, -4.9),
+                 {"west": "bearing", "east": "bearing", "default": "endp"}, uv_mode="full"))
+    e.append(box("df_oil_sr", (29.0, 11.1, -8.6), (30.2, 12.2, -7.4), "brass_r", uv_mode="full"))
+    # Diagonal strut tying front right leg cleanly to right end wall
+    e.append(box("df_rfoot_f", (26.6, -13.6, 26.8), (31.4, 2.7, 30.8), "frame", uv_mode="full"))
+
+    # --- Slender side stanchions + two rear-upper spray pipes with brass nozzles ---
+    # Left & right stanchion posts at z=-0.5..0.8 rising cleanly to y=27.4 (never hides the drum!)
+    for tag, x0, x1 in (("l", -10.5, -9.3), ("r", 25.3, 26.5)):
+        e.append(box(f"df_st_{tag}", (x0, 2.7, -0.8), (x1, 27.6, 0.8), "frame", uv_mode="full"))
+        e.append(box(f"df_st_arm_{tag}", (x0 + 0.1, 26.3, 0.8), (x1 - 0.1, 27.6, 7.0), "flange", uv_mode="full"))
+
+    # Upper spray pipe along X at (y=27, z=6)
+    e.append(box("df_sp_hi", (-9.4, 26.15, 5.15), (25.4, 27.85, 6.85), "copper", uv_mode="full"))
+    # Rear spray pipe along X at (y=25, z=0)
+    e.append(box("df_sp_lo", (-9.4, 24.15, -0.85), (25.4, 25.85, 0.85), "copper", uv_mode="full"))
+    # Brass collar bands + 6 angled downward nozzles along each spray pipe
+    for i, nx in enumerate((-5.0, 0.2, 5.4, 10.6, 15.8, 21.0)):
+        # Upper nozzles aimed steeply down onto top cake
+        e.append(box(f"df_nzh_{i}", (nx - 0.45, 24.5, 5.7), (nx + 0.45, 26.15, 6.6), "brass_r",
+                     rot=(nx, 26.15, 6.0, "x", 22.5), uv_mode="full"))
+        # Lower rear nozzles aimed slightly forward onto rising cake
+        e.append(box(f"df_nzl_{i}", (nx - 0.45, 22.7, -0.3), (nx + 0.45, 24.15, 0.6), "brass_r",
+                     rot=(nx, 24.15, 0.0, "x", 45), uv_mode="full"))
+    # Connecting pipe bridge between rear & upper spray headers on right side
+    e.append(box("df_sp_link", (24.4, 24.3, 0.85), (25.6, 26.15, 5.15), "copper", uv_mode="full"))
+    # Copper wash-water riser shifted cleanly behind filtrate pipe (z=-14.6..-13.2)
+    e.append(box("df_wpipe_v", (24.0, 7.2, -14.6), (25.4, 25.6, -13.2), "copper", uv_mode="full"))
+    e.append(box("df_wpipe_t", (24.0, 24.2, -13.2), (25.4, 25.6, -0.85), "copper", uv_mode="full"))
+    e.append(box("df_wpipe_b", (8.0, 7.2, -14.6), (24.0, 8.6, -13.2), "copper", uv_mode="full"))
+    e.append(box("df_wpipe_s", (7.15, 7.15, -14.8), (8.85, 8.85, -13.2), "copper", uv_mode="full"))
+
+    # --- Front tilted scraper blade + full-width sloped discharge chute ---
+    # Scraper blade edge touches front of drum around (y=7.0, z=28.8), x=-7.8..23.8
+    e.append(box("df_blade", (-7.8, 6.2, 28.05), (23.8, 7.1, 30.2),
+                 {"north": "roller", "south": "endp", "default": "roller"},
+                 rot=(8, 6.8, 29.0, "x", 22.5), uv_mode="full"))
+    # Riveted blade holder bar & brass clamp strip
+    e.append(box("df_bhold", (-9.4, 6.5, 29.9), (25.4, 8.0, 31.3), "frame", uv_mode="full"))
+    e.append(box("df_bclamp", (-7.8, 7.0, 29.6), (23.8, 7.6, 30.0), "brass", uv_mode="full"))
+    # Blade mount ears tying blade holder solidly onto left/right front pilasters
+    e.append(box("df_bear_l", (-10.6, 2.7, 28.2), (-9.0, 8.2, 31.4), "endp", uv_mode="full"))
+    e.append(box("df_bear_r", (25.0, 2.7, 28.2), (26.6, 8.2, 31.4), "endp", uv_mode="full"))
+
+    # Full-width sloped discharge chute underneath the blade (y=5.4 -> 2.0 at z=32.0!)
+    e.append(box("df_ch_bed", (-7.8, 4.1, 27.6), (23.8, 5.2, 32.0),
+                 {"up": "inner", "down": "hood", "south": "brass", "default": "endp"},
+                 rot=(8, 5.2, 27.6, "x", 22.5), uv_mode="full"))
+    # Chute side cheek plates
+    e.append(box("df_ch_wl", (-8.8, 2.4, 28.0), (-7.8, 6.6, 32.0), "hood", uv_mode="full"))
+    e.append(box("df_ch_wr", (23.8, 2.4, 28.0), (24.8, 6.6, 32.0), "hood", uv_mode="full"))
+    # Brass front discharge lip trim
+    e.append(box("df_ch_lip", (-7.8, 2.6, 31.2), (23.8, 3.35, 32.0), "brass", uv_mode="full"))
+
+    # --- Three color-coded pipe flanges at back (z=-16), middle of each block at y=8 ---
+    flanges = (
+        ("slurry", -8.0, "flg_slurry", "frame"),
+        ("water", 8.0, "flg_water", "copper"),
+        ("filtrate", 24.0, "flg_filtrate", "endp"),
+    )
+    for tag, fx, ftex, ptex in flanges:
+        # Bolted face flange flush on back edge z=-16..-14.8
+        e.append(box(f"df_flg_{tag}", (fx - 3.6, 4.4, -16.0), (fx + 3.6, 11.6, -14.8),
+                     {"north": ftex, "south": "flange", "default": "flange"}, uv_mode="full"))
+        # Connecting stub pipe running forward into trough / manifold
+        if tag == "slurry":
+            e.append(box("df_spipe_in", (fx - 1.5, 6.5, -14.8), (fx + 1.5, 9.5, -7.8), ptex, uv_mode="full"))
+            e.append(box("df_spipe_dn", (fx - 1.5, 0.5, -8.8), (fx + 1.5, 9.5, -6.4), ptex, uv_mode="full"))
+        elif tag == "filtrate":
+            e.append(box("df_fpipe_in", (fx - 1.5, 6.5, -14.8), (fx + 1.5, 9.5, -11.0), ptex, uv_mode="full"))
+            e.append(box("df_fpipe_dn", (fx - 1.5, -13.6, -12.8), (fx + 1.5, 9.5, -10.8), ptex, uv_mode="full"))
+            e.append(box("df_fpipe_br", (fx - 1.7, 2.0, -13.0), (fx + 1.7, 2.9, -10.6), "brass", uv_mode="full"))
+
+    # Structural flange manifold rack anchoring all 3 back flanges firmly to the rear bedplate
+    e.append(box("df_flg_rack", (-11.6, 7.0, -14.8), (27.6, 9.0, -14.0), "flange", uv_mode="full"))
+    e.append(box("df_flg_leg_l", (-11.4, -13.6, -15.4), (-9.8, 4.4, -14.2), "frame", uv_mode="full"))
+    e.append(box("df_flg_leg_r", (25.8, -13.6, -15.4), (27.4, 4.4, -14.2), "frame", uv_mode="full"))
+    e.append(box("df_flg_leg_c", (7.2, -13.6, -15.4), (8.8, 4.4, -14.2), "frame", uv_mode="full"))
+    return e
+
+
+def build_drum_filter_drum():
+    """16-sided cloth-covered drum turning about X, pivot (8,8,8), radius 16, x=-8..24.
+    Ring gear at x=-14..-11 (radius 16, teeth to 16.8)."""
+    e = []
+    cy, cz = 8.0, 8.0
+    n = 16
+    r_in, r_out = 14.8, 16.0
+    half_chord = r_out * math.tan(math.pi / n) + 0.04
+    for i in range(n):
+        ang_deg = i * (360.0 / n)
+        card = round(ang_deg / 90.0) * 90 % 360
+        rem = ang_deg - card
+        if rem > 180:
+            rem -= 360
+        if rem < -180:
+            rem += 360
+        # Put darker stitched brass-studded seam panels every 4th panel so rotation is unmistakable!
+        stex = "cloth_seam" if (i % 4 == 0) else "cloth"
+        sx0 = -8.0 + (0.025 if i % 2 == 1 else 0.0)
+        sx1 = 24.0 - (0.025 if i % 2 == 1 else 0.0)
+        if card == 0:
+            f, t = (sx0, cy + r_in, cz - half_chord), (sx1, cy + r_out, cz + half_chord)
+            tex = {"up": stex, "down": "inner", "east": "endp", "west": "endp"}
+            rm = {}
+        elif card == 90:
+            f, t = (sx0, cy - half_chord, cz + r_in), (sx1, cy + half_chord, cz + r_out)
+            tex = {"south": stex, "north": "inner", "east": "endp", "west": "endp"}
+            rm = {}
+        elif card == 180:
+            f, t = (sx0, cy - r_out, cz - half_chord), (sx1, cy - r_in, cz + half_chord)
+            tex = {"down": stex, "up": "inner", "east": "endp", "west": "endp"}
+            rm = {}
+        else:
+            f, t = (sx0, cy - half_chord, cz - r_out), (sx1, cy + half_chord, cz - r_in)
+            tex = {"north": stex, "south": "inner", "east": "endp", "west": "endp"}
+            rm = {}
+        rot = (8, cy, cz, "x", rem) if rem != 0 else None
+        e.append(box(f"dfd_sh_{i}", f, t, tex, rot=rot, uv_mode="full", rot_map=rm))
+
+    # 4 crisp brass division-bar ribs running the length of the drum (just barely proud to catch light)
+    for tag, f, t, rot in (
+        ("t", (-7.9, 23.85, 7.65), (23.9, 24.18, 8.35), None),
+        ("b", (-7.9, -8.18, 7.65), (23.9, -7.85, 8.35), None),
+        ("f", (-7.9, 7.65, 23.85), (23.9, 8.35, 24.18), None),
+        ("k", (-7.9, 7.65, -8.18), (23.9, 8.35, -7.85), None),
+    ):
+        e.append(box(f"dfd_rib_{tag}", f, t, "brass", rot=rot, uv_mode="full"))
+
+    # Recessed end discs + radial cast-iron spoke webs + axle stubs
+    for tag, x0, x1 in (("l", -7.8, -6.6), ("r", 22.6, 23.8)):
+        # 8 radial spokes (staggered in X so crossing hub never z-fights!)
+        e.append(box(f"dfd_spk_a_{tag}", (x0 + 0.1, -6.8, 6.7), (x1 - 0.1, 22.8, 9.3), "endp", uv_mode="full"))
+        e.append(box(f"dfd_spk_b_{tag}", (x0 + 0.15, 6.7, -6.8), (x1 - 0.15, 9.3, 22.8), "endp", uv_mode="full"))
+        e.append(box(f"dfd_spk_c_{tag}", (x0 + 0.2, -6.6, 7.0), (x1 - 0.2, 22.6, 9.0), "gear",
+                     rot=(8, 8, 8, "x", 45), uv_mode="full"))
+        e.append(box(f"dfd_spk_d_{tag}", (x0 + 0.25, 7.0, -6.6), (x1 - 0.25, 9.0, 22.6), "gear",
+                     rot=(8, 8, 8, "x", 45), uv_mode="full"))
+        # Solid inner web plate (inset cleanly inside spokes)
+        wx0, wx1 = (x0 + 0.35, x1 - 0.35)
+        e.append(box(f"dfd_web_{tag}", (wx0, -2.5, -2.5), (wx1, 18.5, 18.5), "gear", uv_mode="full"))
+        e.append(box(f"dfd_web2_{tag}", (wx0 + 0.05, -2.5, -2.5), (wx1 - 0.05, 18.5, 18.5), "gear",
+                     rot=(8, 8, 8, "x", 45), uv_mode="full"))
+        # Central brass hub ring
+        hx0, hx1 = (x0 - 0.2, x0 + 0.3) if tag == "l" else (x1 - 0.3, x1 + 0.2)
+        e.append(box(f"dfd_hub_{tag}", (hx0, 4.4, 4.4), (hx1, 11.6, 11.6), "brass", uv_mode="full"))
+
+    # Axle stubs running cleanly through bearings on both sides
+    e.append(box("dfd_ax_l", (-11.6, 5.6, 5.6), (-7.8, 10.4, 10.4), "roller", uv_mode="full"))
+    e.append(box("dfd_ax_r", (23.8, 5.6, 5.6), (26.6, 10.4, 10.4), "roller", uv_mode="full"))
+
+    # --- Ring gear at x=-14..-11 (radius 16.0, 16 teeth out to 16.8!) ---
+    e += ring_segments_x("dfd_rg", -14.0, -11.0, 14.3, 16.0, 8.0, 8.0, "gear", "endp", "gear", n=16, stagger_x=0.03)
+    # 4 heavy web spokes connecting ring gear down to the left axle stub
+    e.append(box("dfd_rg_sp1", (-13.3, -6.4, 6.7), (-11.7, 22.4, 9.3), "endp", uv_mode="full"))
+    e.append(box("dfd_rg_sp2", (-13.2, 6.7, -6.4), (-11.8, 9.3, 22.4), "endp", uv_mode="full"))
+    # Central hub on ring gear with radial bolt cap detail
+    e.append(box("dfd_rg_hub", (-14.1, 4.8, 4.8), (-10.9, 11.2, 11.2),
+                 {"west": "roller_side", "east": "gear", "default": "gear"}, uv_mode="full"))
+    # 16 radial teeth (r=15.8..16.8) meshing with pinion at center distance 20!
+    for i in range(16):
+        ang_deg = i * 22.5
+        card = round(ang_deg / 90.0) * 90 % 360
+        rem = ang_deg - card
+        if rem > 180:
+            rem -= 360
+        if rem < -180:
+            rem += 360
+        ttex = "brass" if i == 0 else "tooth"
+        if card == 0:
+            f, t = (-13.9, 15.8 + 8.0, 6.85), (-11.1, 16.8 + 8.0, 9.15)
+        elif card == 90:
+            f, t = (-13.9, 6.85, 15.8 + 8.0), (-11.1, 9.15, 16.8 + 8.0)
+        elif card == 180:
+            f, t = (-13.9, 8.0 - 16.8, 6.85), (-11.1, 8.0 - 15.8, 9.15)
+        else:
+            f, t = (-13.9, 6.85, 8.0 - 16.8), (-11.1, 9.15, 8.0 - 15.8)
+        rot = (8, 8, 8, "x", rem) if rem != 0 else None
+        e.append(box(f"dfd_rg_t_{i}", f, t, ttex, rot=rot, uv_mode="full"))
+    return e
+
+
+def build_drum_filter_cake():
+    """Single 22.5-degree crystalline cake strip on top of drum: x=-7..23, y=24..25.2, z=8+-3.4.
+    Nearly white texture so renderer's .color(cakeColor) tints accurately; 16 strips close cleanly."""
+    e = []
+    # Main continuous base strip (z=4.6..11.4 overlaps neighbors by ~0.22 for zero gaps!)
+    e.append(box("dfc_base", (-7.0, 23.9, 4.6), (23.0, 24.85, 11.4), "cake", uv_mode="full"))
+    # Lumpy crystalline relief patches (+0.3..0.8 above base, slightly inset in Z to avoid coplanar flicker)
+    patches = (
+        (-6.2, 2.0, 5.2, 9.4, 25.35),
+        (-1.5, 8.5, 6.8, 10.9, 25.55),
+        (4.0, 12.0, 4.9, 7.6, 25.25),
+        (9.5, 17.5, 6.2, 10.6, 25.60),
+        (14.5, 22.4, 5.0, 8.4, 25.30),
+        (19.0, 22.8, 8.2, 11.0, 25.45),
+    )
+    for idx, (x0, x1, z0, z1, y1) in enumerate(patches):
+        e.append(box(f"dfc_lump_{idx}", (x0, 24.85, z0), (x1, y1, z1), "cake", uv_mode="full"))
+    return e
+
+
+def build_drum_filter_pinion():
+    """Pinion of radius 4 at x=-14..-11 meshing with ring gear (20 apart), plus 4x4 shaft x=-16..32."""
+    e = []
+    # Full 4x4 drive shaft along X inside the machine
+    e.append(box("dfp_shaft", (-16.0, 6.0, 6.0), (32.0, 10.0, 10.0), "roller", uv_mode="full"))
+    # Pinion hub disc (x=-14..-11, r=3.2)
+    e.append(box("dfp_hub_a", (-14.0, 4.9, 4.9), (-11.0, 11.1, 11.1), "gear", uv_mode="full"))
+    e.append(box("dfp_hub_b", (-13.9, 4.9, 4.9), (-11.1, 11.1, 11.1), "gear",
+                 rot=(8, 8, 8, "x", 45), uv_mode="full"))
+    # Brass collar ring flanking the pinion
+    e.append(box("dfp_col", (-11.0, 5.4, 5.4), (-10.4, 10.6, 10.6), "brass", uv_mode="full"))
+    # 8 radial teeth (r=3.0..4.25) meshing cleanly with ring gear teeth
+    for i in range(8):
+        ang_deg = i * 45.0
+        card = round(ang_deg / 90.0) * 90 % 360
+        rem = ang_deg - card
+        if rem > 180:
+            rem -= 360
+        if rem < -180:
+            rem += 360
+        ttex = "brass" if i == 0 else "tooth"
+        if card == 0:
+            f, t = (-13.9, 10.9, 7.15), (-11.1, 12.25, 8.85)
+        elif card == 90:
+            f, t = (-13.9, 7.15, 10.9), (-11.1, 8.85, 12.25)
+        elif card == 180:
+            f, t = (-13.9, 3.75, 7.15), (-11.1, 5.1, 8.85)
+        else:
+            f, t = (-13.9, 7.15, 3.75), (-11.1, 8.85, 5.1)
+        rot = (8, 8, 8, "x", rem) if rem != 0 else None
+        e.append(box(f"dfp_t_{i}", f, t, ttex, rot=rot, uv_mode="full"))
+    return e
+
+
+def build_drum_filter_item(frame_els, drum_els, pinion_els, cake_els):
+    # Assemble full machine in FRAME coords (drum at z=12 -> +4 in Z from (8,8,8); pinion at z=-8 -> -16)
+    s = 1.0 / 3.0
+    els = []
+    els += _scale_translate_elements(frame_els, s, s, s, 8, 8, 8, 8, 8, 8, "fr")
+    drum_pos = _translate_elements(drum_els, 0, 0, 4)
+    els += _scale_translate_elements(drum_pos, s, s, s, 8, 8, 8, 8, 8, 8, "dr")
+    pinion_pos = _translate_elements(pinion_els, 0, 0, -16)
+    els += _scale_translate_elements(pinion_pos, s, s, s, 8, 8, 8, 8, 8, 8, "pn")
+    # Add a white cake cap strip across top of drum so inventory icon immediately reads as a drum filter!
+    cake_base = [el for el in cake_els if el["name"] == "dfc_base"]
+    for ang in (-45, -22.5, 0, 22.5, 45):
+        c_rot = []
+        for el in cake_base:
+            ne = dict(el)
+            ne["name"] = f"dfc_{int(ang)}"
+            ne["rotation"] = {"origin": [8, 8, 8], "axis": "x", "angle": ang}
+            c_rot.append(ne)
+        c_pos = _translate_elements(c_rot, 0, 0, 4)
+        els += _scale_translate_elements(c_pos, s, s, s, 8, 8, 8, 8, 8, 8, f"ck{int(ang)}")
+    return els
+
+
 def main():
     # 1. Jaw crusher
     jc_frame = build_jaw_crusher_frame()
@@ -988,6 +1364,18 @@ def main():
     write_model("vibrating_screen_deck", VS_TEX, vs_deck)
     write_model("vibrating_screen_item", VS_TEX, vs_item, display=ITEM_DISPLAY_LARGE)
 
+    # 4. Rotary drum vacuum filter
+    df_frame = build_drum_filter_frame()
+    df_drum = build_drum_filter_drum()
+    df_cake = build_drum_filter_cake()
+    df_pinion = build_drum_filter_pinion()
+    df_item = build_drum_filter_item(df_frame, df_drum, df_pinion, df_cake)
+    write_model("drum_filter_frame", DF_TEX, df_frame)
+    write_model("drum_filter_drum", DF_TEX, df_drum)
+    write_model("drum_filter_cake", DF_TEX, df_cake)
+    write_model("drum_filter_pinion", DF_TEX, df_pinion)
+    write_model("drum_filter_item", DF_TEX, df_item, display=ITEM_DISPLAY_LARGE)
+
     counts = {
         "jaw_crusher_frame": len(jc_frame),
         "jaw_crusher_jaw": len(jc_jaw),
@@ -1004,8 +1392,13 @@ def main():
         "vibrating_screen_outlet": len(vs_outlet),
         "vibrating_screen_deck": len(vs_deck),
         "vibrating_screen_item": len(vs_item),
+        "drum_filter_frame": len(df_frame),
+        "drum_filter_drum": len(df_drum),
+        "drum_filter_cake": len(df_cake),
+        "drum_filter_pinion": len(df_pinion),
+        "drum_filter_item": len(df_item),
     }
-    print("Generated 15 machine models:")
+    print(f"Generated {len(counts)} machine models:")
     for k, v in counts.items():
         print(f"  {k}: {v} elements")
 

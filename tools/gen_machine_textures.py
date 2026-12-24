@@ -1585,6 +1585,112 @@ def make_screen_spring():
     save("screen_spring.png", img)
 
 
+# ==============================================================================
+# Rotary Drum Vacuum Filter
+# ==============================================================================
+
+
+def make_filter_cloth():
+    """Medium damp woven canvas vacuum filter cloth so snow-white crystal cake pops clearly against it."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    CL_LO = hex_rgba("#7a7063")
+    CL_MID = hex_rgba("#94897a")
+    CL_HI = hex_rgba("#afa392")
+    for y in range(n):
+        for x in range(n):
+            v = (hash2(x, y, 601) - 0.5) * 0.09
+            weave = 0.12 if ((x + y) % 2 == 0) else -0.06
+            # Subtle underlying drainage grid lines every 4px
+            if x % 4 == 0 or y % 4 == 0:
+                c = mix(CL_LO, CL_MID, 0.25 + v)
+            else:
+                c = mix(CL_MID, CL_HI, max(0.0, min(1.0, 0.45 + weave + v)))
+            px[x, y] = c
+    save("filter_cloth.png", img)
+
+
+def make_filter_cloth_seam():
+    """Filter cloth division-bar seam with darker canvas flap and brass caulking studs so spin reads clearly."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    CL_DARK = hex_rgba("#595045")
+    CL_MID = hex_rgba("#8e8374")
+    CL_HI = hex_rgba("#a89c8b")
+    for y in range(n):
+        for x in range(n):
+            v = (hash2(x, y, 607) - 0.5) * 0.08
+            if y in (6, 7, 8, 9):
+                # Darker stitched division seam bar running horizontally across full drum width
+                if y in (6, 9):
+                    c = mix(BZ_DEEP, CL_DARK, 0.35)
+                else:
+                    c = mix(CL_DARK, BZ_MID, 0.55 + v)
+            else:
+                weave = 0.10 if ((x + y) % 2 == 0) else -0.05
+                c = mix(CL_MID, CL_HI, max(0.0, min(1.0, 0.45 + weave + v)))
+            px[x, y] = c
+    # Brass caulking studs along the division seam
+    for rx in (2, 6, 10, 14):
+        px[rx, 7] = BR_HI
+        px[rx, 8] = BR_DARK
+    save("filter_cloth_seam.png", img)
+
+
+def make_filter_cake():
+    """Nearly white sparkling crystalline filter cake (tinted by renderer's cakeColor)."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            v = hash2(x, y, 613)
+            # Subtle cool-grey micro-facets among bright snow-white crystal grains
+            if v > 0.72:
+                px[x, y] = hex_rgba("#ffffff")
+            elif v > 0.32:
+                px[x, y] = hex_rgba("#f0f2f4")
+            elif v > 0.12:
+                px[x, y] = hex_rgba("#e2e6ea")
+            else:
+                px[x, y] = hex_rgba("#d4d9df")
+    save("filter_cake.png", img)
+
+
+def _make_colored_pipe_flange(name, rim_dark, rim_mid, rim_hi):
+    """Bolted circular cutout-style industrial pipe flange with color-coded rim ring."""
+    n = 16
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    cx = cy = 7.5
+    for y in range(n):
+        for x in range(n):
+            d = math.hypot(x - cx, y - cy)
+            v = (hash2(x, y, 619) - 0.5) * 0.08
+            if d < 3.4:
+                px[x, y] = hex_rgba("#121316")
+            elif d < 5.2:
+                px[x, y] = mix(rim_dark, rim_hi, (0.72 if (x + y < 15) else 0.25) + v)
+            elif d < 6.8:
+                px[x, y] = mix(rim_dark, rim_mid, 0.55 + v)
+            else:
+                px[x, y] = mix(IR_DEEP, IR_MID, 0.45 + v)
+    for rx, ry in ((3, 3), (12, 3), (3, 12), (12, 12), (7, 1), (8, 14), (1, 7), (14, 8)):
+        px[rx, ry] = IR_SPEC
+    save(name, img)
+
+
+def make_filter_pipe_flanges():
+    # Slurry in: warm copper/amber
+    _make_colored_pipe_flange("filter_flange_slurry.png", CU_DARK, CU_MID, CU_SPEC)
+    # Wash water in: crisp ocean teal/blue
+    _make_colored_pipe_flange("filter_flange_water.png", SEA_DEEP, SEA_MID, SEA_FOAM)
+    # Vacuum filtrate out: muted industrial crimson
+    _make_colored_pipe_flange("filter_flange_filtrate.png", RD_DEEP, RD_MID, RD_HI)
+
+
 def main():
     make_electrolyzer()
     make_settling_basin()
@@ -1640,6 +1746,10 @@ def main():
     make_elevator_chain()
     make_screen_mesh()
     make_screen_spring()
+    make_filter_cloth()
+    make_filter_cloth_seam()
+    make_filter_cake()
+    make_filter_pipe_flanges()
     print("Generated machine textures in", TEX)
 
 

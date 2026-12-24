@@ -1,1 +1,36 @@
-{"parent": "minecraft:block/block", "textures": {"a": "create:block/andesite_casing", "b": "chemicaladdon:block/heavy_frame_iron", "w": "minecraft:block/white_concrete", "particle": "chemicaladdon:block/heavy_frame_iron"}, "elements": [{"from": [-7, 24, 4.618489754545814], "to": [23, 25, 11.381510245454187], "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#w"}, "down": {"uv": [0, 0, 16, 16], "texture": "#w"}, "north": {"uv": [0, 0, 16, 16], "texture": "#w"}, "south": {"uv": [0, 0, 16, 16], "texture": "#w"}, "east": {"uv": [0, 0, 16, 16], "texture": "#w"}, "west": {"uv": [0, 0, 16, 16], "texture": "#w"}}}]}
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "frame": "chemicaladdon:block/heavy_frame_iron",
+  "frame_top": "chemicaladdon:block/heavy_frame_top",
+  "bearing": "chemicaladdon:block/bearing_block",
+  "hood": "chemicaladdon:block/kiln_hood_steel",
+  "inner": "chemicaladdon:block/acid_chimney_inner",
+  "flange": "chemicaladdon:block/acid_flange_side",
+  "flange_top": "chemicaladdon:block/acid_flange_top",
+  "brass": "chemicaladdon:block/acid_brass_trim",
+  "brass_r": "chemicaladdon:block/sprayer_brass",
+  "copper": "chemicaladdon:block/sprayer_pipe_copper",
+  "endp": "chemicaladdon:block/mill_end_plate",
+  "gear": "chemicaladdon:block/ring_gear_iron",
+  "tooth": "chemicaladdon:block/ring_gear_tooth",
+  "roller": "chemicaladdon:block/drum_roller_face",
+  "roller_side": "chemicaladdon:block/drum_roller_side",
+  "cloth": "chemicaladdon:block/filter_cloth",
+  "cloth_seam": "chemicaladdon:block/filter_cloth_seam",
+  "cake": "chemicaladdon:block/filter_cake",
+  "flg_slurry": "chemicaladdon:block/filter_flange_slurry",
+  "flg_water": "chemicaladdon:block/filter_flange_water",
+  "flg_filtrate": "chemicaladdon:block/filter_flange_filtrate",
+  "particle": "chemicaladdon:block/heavy_frame_iron"
+ },
+ "elements": [
+  {"name":"dfc_base","from":[-7.0,23.9,4.6],"to":[23.0,24.85,11.4],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"}}},
+  {"name":"dfc_lump_0","from":[-6.2,24.85,5.2],"to":[2.0,25.35,9.4],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"}}},
+  {"name":"dfc_lump_1","from":[-1.5,24.85,6.8],"to":[8.5,25.55,10.9],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"}}},
+  {"name":"dfc_lump_2","from":[4.0,24.85,4.9],"to":[12.0,25.25,7.6],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"}}},
+  {"name":"dfc_lump_3","from":[9.5,24.85,6.2],"to":[17.5,25.6,10.6],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"}}},
+  {"name":"dfc_lump_4","from":[14.5,24.85,5.0],"to":[22.4,25.3,8.4],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"}}},
+  {"name":"dfc_lump_5","from":[19.0,24.85,8.2],"to":[22.8,25.45,11.0],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#cake"}}}
+ ]
+}

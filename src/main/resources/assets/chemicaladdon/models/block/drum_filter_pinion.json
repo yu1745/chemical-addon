@@ -1,1 +1,41 @@
-{"parent": "minecraft:block/block", "textures": {"a": "create:block/andesite_casing", "b": "chemicaladdon:block/heavy_frame_iron", "w": "minecraft:block/white_concrete", "particle": "chemicaladdon:block/heavy_frame_iron"}, "elements": [{"from": [-13, 4, 4], "to": [-10, 12, 12], "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#a"}, "down": {"uv": [0, 0, 16, 16], "texture": "#a"}, "north": {"uv": [0, 0, 16, 16], "texture": "#a"}, "south": {"uv": [0, 0, 16, 16], "texture": "#a"}, "east": {"uv": [0, 0, 16, 16], "texture": "#a"}, "west": {"uv": [0, 0, 16, 16], "texture": "#a"}}}]}
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "frame": "chemicaladdon:block/heavy_frame_iron",
+  "frame_top": "chemicaladdon:block/heavy_frame_top",
+  "bearing": "chemicaladdon:block/bearing_block",
+  "hood": "chemicaladdon:block/kiln_hood_steel",
+  "inner": "chemicaladdon:block/acid_chimney_inner",
+  "flange": "chemicaladdon:block/acid_flange_side",
+  "flange_top": "chemicaladdon:block/acid_flange_top",
+  "brass": "chemicaladdon:block/acid_brass_trim",
+  "brass_r": "chemicaladdon:block/sprayer_brass",
+  "copper": "chemicaladdon:block/sprayer_pipe_copper",
+  "endp": "chemicaladdon:block/mill_end_plate",
+  "gear": "chemicaladdon:block/ring_gear_iron",
+  "tooth": "chemicaladdon:block/ring_gear_tooth",
+  "roller": "chemicaladdon:block/drum_roller_face",
+  "roller_side": "chemicaladdon:block/drum_roller_side",
+  "cloth": "chemicaladdon:block/filter_cloth",
+  "cloth_seam": "chemicaladdon:block/filter_cloth_seam",
+  "cake": "chemicaladdon:block/filter_cake",
+  "flg_slurry": "chemicaladdon:block/filter_flange_slurry",
+  "flg_water": "chemicaladdon:block/filter_flange_water",
+  "flg_filtrate": "chemicaladdon:block/filter_flange_filtrate",
+  "particle": "chemicaladdon:block/heavy_frame_iron"
+ },
+ "elements": [
+  {"name":"dfp_shaft","from":[-16.0,6.0,6.0],"to":[32.0,10.0,10.0],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#roller"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#roller"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#roller"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#roller"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#roller"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#roller"}}},
+  {"name":"dfp_hub_a","from":[-14.0,4.9,4.9],"to":[-11.0,11.1,11.1],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#gear"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#gear"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#gear"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#gear"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#gear"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#gear"}}},
+  {"name":"dfp_hub_b","from":[-13.9,4.9,4.9],"to":[-11.1,11.1,11.1],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#gear"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#gear"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#gear"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#gear"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#gear"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#gear"}},"rotation":{"origin":[8.0,8.0,8.0],"axis":"x","angle":45}},
+  {"name":"dfp_col","from":[-11.0,5.4,5.4],"to":[-10.4,10.6,10.6],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"}}},
+  {"name":"dfp_t_0","from":[-13.9,10.9,7.15],"to":[-11.1,12.25,8.85],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#brass"}}},
+  {"name":"dfp_t_1","from":[-13.9,10.9,7.15],"to":[-11.1,12.25,8.85],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"}},"rotation":{"origin":[8.0,8.0,8.0],"axis":"x","angle":45.0}},
+  {"name":"dfp_t_2","from":[-13.9,7.15,10.9],"to":[-11.1,8.85,12.25],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"}}},
+  {"name":"dfp_t_3","from":[-13.9,3.75,7.15],"to":[-11.1,5.1,8.85],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"}},"rotation":{"origin":[8.0,8.0,8.0],"axis":"x","angle":-45.0}},
+  {"name":"dfp_t_4","from":[-13.9,3.75,7.15],"to":[-11.1,5.1,8.85],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"}}},
+  {"name":"dfp_t_5","from":[-13.9,3.75,7.15],"to":[-11.1,5.1,8.85],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"}},"rotation":{"origin":[8.0,8.0,8.0],"axis":"x","angle":45.0}},
+  {"name":"dfp_t_6","from":[-13.9,7.15,3.75],"to":[-11.1,8.85,5.1],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"}}},
+  {"name":"dfp_t_7","from":[-13.9,10.9,7.15],"to":[-11.1,12.25,8.85],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"east":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"west":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"up":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"},"down":{"uv":[0.0,0.0,16.0,16.0],"texture":"#tooth"}},"rotation":{"origin":[8.0,8.0,8.0],"axis":"x","angle":-45.0}}
+ ]
+}
