@@ -41,6 +41,8 @@ public class TowerControllerBlockEntity extends ReactorControllerBlockEntity {
 	public static final double HOLDUP = 0.05;
 	/** Gas that can rise through one interior cell of a tray per reaction step (mB). */
 	public static final int FLOOD_MB_PER_CELL = 100;
+	/** Share of a stage that gas may take up, so that a steady gas feed never shuts the liquor out. */
+	public static final double GAS_SHARE = 0.6;
 	/** Heat-loss multiplier of a stage with a cooling jacket. */
 	public static final double JACKET_FACTOR = 100.0;
 	private static final int LAYOUT_CHECK_TICKS = 100;
@@ -343,7 +345,7 @@ public class TowerControllerBlockEntity extends ReactorControllerBlockEntity {
 					continue;
 				}
 				int want = stack.getAmount();
-				int n = move(from, to, stack, Math.min(want, budget));
+				int n = move(from, to, stack, Math.min(Math.min(want, budget), gasRoom(to)));
 				budget -= n;
 				moved |= n > 0;
 				flooded |= n < want && budget <= 0;
@@ -375,6 +377,10 @@ public class TowerControllerBlockEntity extends ReactorControllerBlockEntity {
 		drawn = from.drain(request, IFluidHandler.FluidAction.EXECUTE);
 		int filled = to.fill(drawn, IFluidHandler.FluidAction.EXECUTE);
 		return filled;
+	}
+
+	private static int gasRoom(ReactorTank tank) {
+		return Math.max(0, (int) (tank.getTankCapacity(0) * GAS_SHARE) - (tank.getTotalAmount() - liquidMb(tank)));
 	}
 
 	private static int liquidMb(ReactorTank tank) {
@@ -428,7 +434,10 @@ public class TowerControllerBlockEntity extends ReactorControllerBlockEntity {
 
 			@Override
 			public int fill(FluidStack resource, FluidAction action) {
-				return (Miscibility.isGas(resource) ? tank : topTank()).fill(resource, action);
+				if (!Miscibility.isGas(resource)) return topTank().fill(resource, action);
+				FluidStack fits = resource.copy();
+				fits.setAmount(Math.min(resource.getAmount(), gasRoom(tank)));
+				return fits.isEmpty() ? 0 : tank.fill(fits, action);
 			}
 
 			@Override

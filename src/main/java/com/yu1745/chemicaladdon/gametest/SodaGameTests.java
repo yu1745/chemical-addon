@@ -131,9 +131,7 @@ public class SodaGameTests {
 	public static void towerSlurryIsPumpedIntoTheFilter(GameTestHelper helper) {
 		var tower = TowerGameTests.buildTower(helper, 9, java.util.Set.of(3, 6), java.util.Set.of(1, 2));
 		IFluidHandler sides = tower.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH).orElseThrow(AssertionError::new);
-		// trays hold liquor back, so the tower has to be topped up before any reaches the bottom
-		Runnable brine = () -> sides.fill(GameTestFixtures.declared(4, Map.of("NaCl", 20d, "NH3", 20d), 4000), FluidAction.EXECUTE);
-		for (int i = 0; i < 3; i++) brine.run();
+		Runnable brine = () -> sides.fill(GameTestFixtures.declared(.1, Map.of("NaCl", .5, "NH3", .5), 100), FluidAction.EXECUTE);
 		BlockPos core = new BlockPos(6, 2, 2);
 		var filter = filter(helper, core, 64);
 		// the pump sits between tower and filter; cogwheels beside it bring in the drive
@@ -142,16 +140,17 @@ public class SodaGameTests {
 			helper.setBlock(new BlockPos(5, 2, z), com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
 		IFluidHandler port = back(helper, core);
 		var soda = new net.minecraft.resources.ResourceLocation(ChemicalAddon.MODID, "sodium_bicarbonate");
+		int[] gas = {0};
 		java.util.function.BooleanSupplier carbonate = () -> {
 			if (tower.getTank().getFluids().stream().filter(com.yu1745.chemicaladdon.fluid.Miscibility::isGas).mapToInt(FluidStack::getAmount).sum() < 2000)
-				sides.fill(new FluidStack(com.yu1745.chemicaladdon.registry.AllFluids.CARBON_DIOXIDE.get().getSource(), 1000), FluidAction.EXECUTE);
-			// leave the gas room at the bottom
-			if (tower.getTank().getTotalAmount() < 8000 && tower.topTank().getTotalAmount() < tower.topTank().getTankCapacity(0) * .7) brine.run();
-			return GameTestFixtures.solids(tower.getTank()).getOrDefault(soda, 0) > 1000;
+				gas[0] += sides.fill(new FluidStack(com.yu1745.chemicaladdon.registry.AllFluids.CARBON_DIOXIDE.get().getSource(), 1000), FluidAction.EXECUTE);
+			// the trays do the carbonating, each some 185 mB of gas a second: brine only trickles in, and not before they are full of gas
+			if (helper.getTick() % SECOND == 0 && tower.getStages().size() == 3 && tower.topTank().getTotalAmount() - liquid(tower.topTank()) > 5000) brine.run();
+			return GameTestFixtures.solids(tower.getTank()).getOrDefault(soda, 0) > 1500;
 		};
 		int[] liquor = {0};
 		GameTestFixtures.waitFor(helper.startSequence()
-			.thenWaitUntil(() -> helper.assertTrue(carbonate.getAsBoolean(), "crystals: " + tower.getStages().stream().map(stage -> GameTestFixtures.solids(stage.tank) + " in " + stage.tank.getTotalAmount()).toList()))
+			.thenWaitUntil(() -> helper.assertTrue(carbonate.getAsBoolean(), gas[0] + " mB gas, crystals: " + tower.getStages().stream().map(stage -> GameTestFixtures.solids(stage.tank) + " in " + stage.tank.getFluids().stream().map(fluid -> fluid.getFluid().getFluidType() + " " + fluid.getAmount()).toList() + " of " + stage.tank.getTankCapacity(0)).toList()))
 			.thenExecute(() -> motor(helper, new BlockPos(6, 2, 5), Direction.WEST, 128)), () -> {
 				carbonate.getAsBoolean();
 				port.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
@@ -160,5 +159,9 @@ public class SodaGameTests {
 			})
 			.thenExecute(() -> helper.assertTrue(filter.getStatus() != DrumFilterBlockEntity.Status.NO_WASH, "still running"))
 			.thenSucceed();
+	}
+
+	private static int liquid(com.yu1745.chemicaladdon.reactor.ReactorTank tank) {
+		return tank.getFluids().stream().filter(fluid -> !com.yu1745.chemicaladdon.fluid.Miscibility.isGas(fluid)).mapToInt(FluidStack::getAmount).sum();
 	}
 }
