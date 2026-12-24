@@ -2,6 +2,7 @@
   "formula": "KCl(aq)",
   "phase": "LIQUID",
   "miscibilityGroup": "aqueous",
+  "color": "#8FB4E8",
   "solventRatio": 10,
   "bucketMolality": 3.0,
   "ions": [
