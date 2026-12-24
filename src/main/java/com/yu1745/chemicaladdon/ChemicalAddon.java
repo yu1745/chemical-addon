@@ -60,7 +60,10 @@ public class ChemicalAddon {
 	private static final SimpleChannel NETWORK_CHANNEL = NetworkRegistry.newSimpleChannel(
 		new net.minecraft.resources.ResourceLocation(MODID, "main"), () -> "1", s -> true, s -> true);
 
-	private static final CreateRegistrate REGISTRATE = CreateRegistrate.create(MODID);
+	private static final CreateRegistrate REGISTRATE = CreateRegistrate.create(MODID)
+		.setTooltipModifierFactory(item ->
+			new com.simibubi.create.foundation.item.ItemDescription.Modifier(
+				item, net.createmod.catnip.lang.FontHelper.Palette.STANDARD_CREATE));
 
 	public ChemicalAddon() {
 		IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
